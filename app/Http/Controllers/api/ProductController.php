@@ -33,9 +33,21 @@ class ProductController extends Controller
         $userRole     = $user->role;
         $userBranchId = $user->branch_id;
 
-        $query = Product::with(['category', 'brand'])
-            ->where('isDeleted', 0)
-            ->orderBy('id', 'desc');
+        $query = Product::with([
+        'category',
+        'brand',
+        'quantityType',
+        'shape',
+        'watt',
+        'bodyColor',
+        'powerConnector',
+        'surge',
+        'temparature',
+        'size',
+        ])
+        ->where('isDeleted', 0)
+        ->orderBy('id', 'desc');
+
 
         // Apply branch filter
         if ($userRole === 'admin') {
@@ -91,9 +103,17 @@ class ProductController extends Controller
         $query = DB::table('products')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+            ->leftJoin('shapes', 'products.shape_id', '=', 'shapes.id')
+            ->leftJoin('watts', 'products.watt_id', '=', 'watts.id')
+            ->leftJoin('body_colors', 'products.bodycolor_id', '=', 'body_colors.id')
+            ->leftJoin('power_connectors', 'products.power_id', '=', 'power_connectors.id')
+            ->leftJoin('surges', 'products.surge_id', '=', 'surges.id')
+            ->leftJoin('temparatures', 'products.temparature_id', '=', 'temparatures.id')
+            ->leftJoin('sizes', 'products.size_id', '=', 'sizes.id')
+            ->leftJoin('quantity_types', 'products.quantity_type_id', '=', 'quantity_types.id')
             ->select(
                 'products.id',
-                'products.name as product_name',
+                'products.name as base_name',
                 'products.SKU',
                 'products.barcode',
                 'products.price',
@@ -101,10 +121,21 @@ class ProductController extends Controller
                 'products.description',
                 'categories.name as category_name',
                 'brands.name as brand_name',
-                'products.created_at'
+                'products.created_at',
+
+                // ✅ spec fields
+                'shapes.shape_name',
+                'watts.wattname',
+                'body_colors.color_name',
+                'power_connectors.power_connector_name',
+                'surges.surge_name',
+                'temparatures.temparature_name',
+                'sizes.size_name',
+                'quantity_types.quantity_type'
             )
-            ->where('products.isDeleted', '=', 0)
-            ->where('products.branch_id', '=', $branch_id);
+            ->where('products.isDeleted', 0)
+            ->where('products.branch_id', $branch_id);
+
 
         // ✅ Filters
         if ($request->has('category_id') && ! empty($request->category_id)) {
@@ -141,7 +172,20 @@ class ProductController extends Controller
         // Data rows
         $row = 2;
         foreach ($products as $product) {
-            $sheet->setCellValue('A' . $row, $product->product_name);
+            $fullProductName = collect([
+                $product->base_name,
+                $product->shape_name,
+                $product->wattname,
+                $product->color_name,
+                $product->power_connector_name,
+                $product->surge_name,
+                $product->temparature_name,
+                $product->size_name,
+                $product->quantity_type,
+            ])->filter()->implode(' | ');
+
+            $sheet->setCellValue('A' . $row, $fullProductName);
+            // $sheet->setCellValue('A' . $row, $product->product_name);
             $sheet->setCellValue('B' . $row, $product->SKU);
             $sheet->setCellValue('C' . $row, $product->barcode);
             $sheet->setCellValue('D' . $row, $product->category_name ?? '-');
@@ -156,7 +200,7 @@ class ProductController extends Controller
         }
 
         // ✅ Download response
-        $writer   = new Xlsx($spreadsheet);
+        $writer = new Xlsx($spreadsheet);
         // $fileName = 'Products_' . date('Ymd_His') . '.xlsx';
 
         // return response()->streamDownload(function () use ($writer) {
@@ -165,7 +209,7 @@ class ProductController extends Controller
         //     'Content-Type'                  => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         //     'Access-Control-Expose-Headers' => 'Content-Disposition',
         // ]);
-         $fileName = 'Products_' . date('Ymd_His') . '.xlsx';
+        $fileName     = 'Products_' . date('Ymd_His') . '.xlsx';
         $relativePath = 'product-exports/' . $fileName;
 
         \Storage::disk('public')->makeDirectory('product-exports');
@@ -201,9 +245,17 @@ class ProductController extends Controller
         $query = DB::table('products')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+            ->leftJoin('shapes', 'products.shape_id', '=', 'shapes.id')
+            ->leftJoin('watts', 'products.watt_id', '=', 'watts.id')
+            ->leftJoin('body_colors', 'products.bodycolor_id', '=', 'body_colors.id')
+            ->leftJoin('power_connectors', 'products.power_id', '=', 'power_connectors.id')
+            ->leftJoin('surges', 'products.surge_id', '=', 'surges.id')
+            ->leftJoin('temparatures', 'products.temparature_id', '=', 'temparatures.id')
+            ->leftJoin('sizes', 'products.size_id', '=', 'sizes.id')
+            ->leftJoin('quantity_types', 'products.quantity_type_id', '=', 'quantity_types.id')
             ->select(
                 'products.id',
-                'products.name as product_name',
+                'products.name as base_name',
                 'products.SKU',
                 'products.barcode',
                 'products.price',
@@ -211,10 +263,21 @@ class ProductController extends Controller
                 'products.description',
                 'categories.name as category_name',
                 'brands.name as brand_name',
-                'products.created_at'
+                'products.created_at',
+
+                // ✅ Spec fields
+                'shapes.shape_name',
+                'watts.wattname',
+                'body_colors.color_name',
+                'power_connectors.power_connector_name',
+                'surges.surge_name',
+                'temparatures.temparature_name',
+                'sizes.size_name',
+                'quantity_types.quantity_type'
             )
-            ->where('products.isDeleted', '=', 0)
-            ->where('products.branch_id', '=', $branch_id);
+            ->where('products.isDeleted', 0)
+            ->where('products.branch_id', $branch_id);
+
 
         // ✅ Filters
         if ($request->has('category_id') && ! empty($request->category_id)) {
@@ -238,7 +301,7 @@ class ProductController extends Controller
 
         // ✅ Generate PDF using a Blade view
         $pdf = Pdf::loadView('product.product_pdf', [
-            'products'        => $products,
+            'products'         => $products,
             'currencySymbol'   => $currencySymbol,
             'currencyPosition' => $currencyPosition,
             'settings'         => $settings,
@@ -250,7 +313,6 @@ class ProductController extends Controller
 
         // return $pdf->download($fileName);
 
-        
         // ✅ Generate PDF first
         // $pdf = PDF::loadView('salary.pdf', [
         //     'data'     => $data,
@@ -389,26 +451,42 @@ class ProductController extends Controller
     public function createProduct(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'vendor_id'     => 'nullable|numeric',
-            'category_id'   => 'required|numeric',
-            'brand_id'      => 'nullable|numeric',
-            'name'          => 'required|string|max:255',
-            'description'   => 'nullable|string',
-            'price'         => 'required|numeric',
-            'SKU'           => 'required|string|max:255|unique:products,SKU', // ✅ removed $request->product_id (not needed for create)
-            'barcode'       => 'nullable|string|max:255|unique:products,barcode',
-            'quantity'      => 'required|integer|min:0',
-            'status'        => 'nullable|in:active,inactive',
-            'availablility' => 'nullable|in:in_stock,out_stock',
-            'images'        => 'nullable|array',
-            'images.*'      => 'image|mimes:jpeg,png,jpg,gif,webp',
-        ], [], [
-            'category_id'   => 'category',
-            'brand_id'      => 'brand',
-            'SKU'           => 'SKU',
-            'availablility' => 'availability',
-            // 'create_by'     => 'create_by'
-        ]);
+            'vendor_id'        => 'nullable|numeric',
+            'category_id'      => 'required|numeric',
+            'shape_id'         => 'nullable|numeric',
+            'watt_id'          => 'nullable|numeric',
+            'bodycolor_id'     => 'nullable|numeric',
+            'power_id'         => 'nullable|numeric',
+            'surge_id'         => 'nullable|numeric',
+            'temparature_id'   => 'nullable|numeric',
+            'size_id'          => 'nullable|numeric',
+
+            'quantity_type_id' => 'nullable|numeric',
+            'brand_id'         => 'nullable|numeric',
+            'name'             => 'required|string|max:255',
+            'description'      => 'nullable|string',
+            'price'            => 'required|numeric',
+            'SKU'              => 'required|string|max:255|unique:products,SKU', // ✅ removed $request->product_id (not needed for create)
+            'barcode'          => 'nullable|string|max:255|unique:products,barcode',
+            'quantity'         => 'required|integer|min:0',
+            'status'           => 'nullable|in:active,inactive',
+            'availablility'    => 'nullable|in:in_stock,out_stock',
+            'images'           => 'nullable|array',
+            'images.*'         => 'image|mimes:jpeg,png,jpg,gif,webp',
+        ],
+            [
+                'SKU.required' => 'The HSN code field is required.',
+                'SKU.unique'   => 'The HSN code has already been taken.',
+            ],
+            [
+                'SKU' => 'HSN code',
+            ], [], [
+                'category_id'   => 'category',
+                'brand_id'      => 'brand',
+                'SKU'           => 'SKU',
+                'availablility' => 'availability',
+                // 'create_by'     => 'create_by'
+            ]);
 
         if ($validator->fails()) {
             return response()->json([
@@ -431,7 +509,7 @@ class ProductController extends Controller
         $userRole      = $user->role ?? '';
         $userId        = $user->id ?? null;
         $StaffBranchId = $user->branch_id ?? null;
-        $branchId = null;
+        $branchId      = null;
         if ($userRole === 'sub-admin') {
             $branchId = $userId; // Sub-admin owns their branch
         } elseif ($userRole === 'admin') {
@@ -444,27 +522,35 @@ class ProductController extends Controller
         // if (! empty($request->sub_admin_id)) {
         //     $branchId = $request->sub_admin_id; // ✅ override if passed
         // }
-        if (!empty($request->sub_admin_id) && $userRole !== 'staff') {
+        if (! empty($request->sub_admin_id) && $userRole !== 'staff') {
             $branchId = $request->sub_admin_id;
         }
 
         // ✅ Create Product
         $product = Product::create([
-            'vendor_id'     => $request->vendor_id ?? 1,
-            'category_id'   => $request->category_id,
-            'brand_id'      => $request->brand_id,
-            'branch_id'     => $branchId,
-            'name'          => $request->name,
-            'description'   => $request->description,
-            'price'         => $request->price,
-            'SKU'           => $request->SKU,
-            'barcode'       => $request->barcode,
-            'quantity'      => $request->quantity,
-            'status'        => $request->status ?? 'active',
-            'availablility' => $request->quantity == 0
+            'vendor_id'        => $request->vendor_id ?? 1,
+            'category_id'      => $request->category_id,
+            'brand_id'         => $request->brand_id,
+            'shape_id'         => $request->shape_id,
+            'watt_id'          => $request->watt_id,
+            'bodycolor_id'     => $request->bodycolor_id,
+            'power_id'         => $request->power_id,
+            'surge_id'         => $request->surge_id,
+            'temparature_id'   => $request->temparature_id,
+            'size_id'          => $request->size_id,
+            'quantity_type_id' => $request->quantity_type_id,
+            'branch_id'        => $branchId,
+            'name'             => $request->name,
+            'description'      => $request->description,
+            'price'            => $request->price,
+            'SKU'              => $request->SKU,
+            'barcode'          => $request->barcode,
+            'quantity'         => $request->quantity,
+            'status'           => $request->status ?? 'active',
+            'availablility'    => $request->quantity == 0
                 ? 'out_stock'
                 : ($request->availablility ?? 'in_stock'),
-            'images'        => json_encode($imagePaths),
+            'images'           => json_encode($imagePaths),
             // 'create_by'     => $userId,
         ]);
 
@@ -489,25 +575,42 @@ class ProductController extends Controller
     public function updateProduct(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'vendor_id'     => 'nullable|numeric',
-            'category_id'   => 'required|numeric',
-            'brand_id'      => 'nullable|numeric',
-            'name'          => 'required|string|max:255',
-            'description'   => 'nullable|string',
-            'price'         => 'required|numeric',
-            'SKU'           => 'required|numeric|unique:products,SKU,' . $request->product_id . ',id',
-            'barcode'       => 'nullable|string|max:255|unique:products,barcode,' . $request->product_id . ',id',
-            'quantity'      => 'required|integer|min:0',
-            'status'        => 'nullable|in:active,inactive',
-            'availablility' => 'nullable|in:in_stock,out_stock',
-            'images'        => 'nullable|array',
-            'images.*'      => 'image|mimes:jpeg,png,jpg,gif,webp',
-        ], [], [
-            'category_id'   => 'category',
-            'brand_id'      => 'brand',
-            'SKU'           => 'SKU',
-            'availablility' => 'availability',
-        ]);
+            'vendor_id'        => 'nullable|numeric',
+            'category_id'      => 'required|numeric',
+            'shape_id'         => 'nullable|numeric',
+            'watt_id'          => 'nullable|numeric',
+            'bodycolor_id'     => 'nullable|numeric',
+            'power_id'         => 'nullable|numeric',
+            'surge_id'         => 'nullable|numeric',
+            'temparature_id'   => 'nullable|numeric',
+            'size_id'          => 'nullable|numeric',
+
+            'quantity_type_id' => 'nullable|numeric',
+            'brand_id'         => 'nullable|numeric',
+            'name'             => 'required|string|max:255',
+            'description'      => 'nullable|string',
+            'price'            => 'required|numeric',
+            'SKU'              => 'required|numeric|unique:products,SKU,' . $request->product_id . ',id',
+            'barcode'          => 'nullable|string|max:255|unique:products,barcode,' . $request->product_id . ',id',
+            'quantity'         => 'required|integer|min:0',
+            'status'           => 'nullable|in:active,inactive',
+            'availablility'    => 'nullable|in:in_stock,out_stock',
+            'images'           => 'nullable|array',
+            'images.*'         => 'image|mimes:jpeg,png,jpg,gif,webp',
+        ],
+            [
+                'SKU.required' => 'The HSN code field is required.',
+                'SKU.unique'   => 'The HSN code has already been taken.',
+            ],
+            [
+                'SKU' => 'HSN code',
+            ], [], [
+                'category_id'   => 'category',
+                'brand_id'      => 'brand',
+                'SKU'           => 'SKU',
+                'availablility' => 'availability',
+                // 'create_by'     => 'create_by'
+            ]);
 
         if ($validator->fails()) {
             return response()->json(['status' => false, 'errors' => $validator->errors()], 422);
@@ -545,23 +648,31 @@ class ProductController extends Controller
 
         // Update product
         $product->update([
-            'vendor_id'     => $request->vendor_id ?? 1,
-            'category_id'   => $request->category_id,
-            'brand_id'      => $request->brand_id,
-            'branch_id'     => $branchId,
-            'name'          => $request->name,
-            'description'   => $request->description,
-            'price'         => $request->price,
-            'SKU'           => $request->SKU,
-            'barcode'       => $request->barcode,
-            'quantity'      => $request->quantity,
-            'status'        => $request->status,
-            'availablility' => $request->quantity == 0 ? 'out_stock' : ($request->availablility ?? 'in_stock'),
-            'images'        => json_encode($existingImages),
-            'capacity'      => $request->capacity,
-            'voltage'       => $request->voltage,
-            'warranty'      => $request->warranty,
-            'expiry_date'   => $request->expiry_date,
+            'vendor_id'        => $request->vendor_id ?? 1,
+            'category_id'      => $request->category_id,
+            'shape_id'         => $request->shape_id,
+            'watt_id'          => $request->watt_id,
+            'bodycolor_id'     => $request->bodycolor_id,
+            'power_id'         => $request->power_id,
+            'surge_id'         => $request->surge_id,
+            'temparature_id'   => $request->temparature_id,
+            'size_id'          => $request->size_id,
+            'quantity_type_id' => $request->quantity_type_id,
+            'brand_id'         => $request->brand_id,
+            'branch_id'        => $branchId,
+            'name'             => $request->name,
+            'description'      => $request->description,
+            'price'            => $request->price,
+            'SKU'              => $request->SKU,
+            'barcode'          => $request->barcode,
+            'quantity'         => $request->quantity,
+            'status'           => $request->status,
+            'availablility'    => $request->quantity == 0 ? 'out_stock' : ($request->availablility ?? 'in_stock'),
+            'images'           => json_encode($existingImages),
+            'capacity'         => $request->capacity,
+            'voltage'          => $request->voltage,
+            'warranty'         => $request->warranty,
+            'expiry_date'      => $request->expiry_date,
         ]);
 
         // ✅ Insert into product inventory log
@@ -771,9 +882,19 @@ class ProductController extends Controller
 
     public function getProductDetails($id)
     {
-        $product = Product::with(['category', 'brand'])->findOrFail($id);
+        $product = Product::with([
+            'category',
+            'brand',
+            'shape',
+            'watt',
+            'bodyColor',
+            'powerConnector',
+            'surge',
+            'temparature',
+            'size',
+            'quantityType',
+        ])->findOrFail($id);
 
-        // Fetch currency settings
         $settings         = DB::table('settings')->first();
         $currencySymbol   = $settings->currency_symbol ?? '₹';
         $currencyPosition = $settings->currency_position ?? 'left';

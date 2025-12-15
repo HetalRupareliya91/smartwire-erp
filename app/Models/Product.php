@@ -26,7 +26,7 @@ class Product extends Model
         'barcode',
         'description',
         'price',
-        'quantity_type',
+        'quantity_type_id',
         'images',
         'quantity',
         'isDeleted',
@@ -50,6 +50,47 @@ class Product extends Model
     public function brand()
     {
         return $this->belongsTo(Brand::class, 'brand_id');
+    }
+
+        public function shape()
+    {
+        return $this->belongsTo(Shape::class);
+    }
+
+    public function watt()
+    {
+        return $this->belongsTo(Watt::class);
+    }
+
+  public function quantityType()
+{
+    return $this->belongsTo(QuantityType::class, 'quantity_type_id');
+}
+
+
+    public function bodyColor()
+    {
+        return $this->belongsTo(BodyColor::class, 'bodycolor_id');
+    }
+
+    public function powerConnector()
+    {
+        return $this->belongsTo(PowerConnector::class, 'power_id');
+    }
+
+    public function surge()
+    {
+        return $this->belongsTo(Surge::class);
+    }
+
+    public function temparature()
+    {
+        return $this->belongsTo(Temparature::class);
+    }
+
+    public function size()
+    {
+        return $this->belongsTo(Size::class);
     }
 
     // protected static function booted()

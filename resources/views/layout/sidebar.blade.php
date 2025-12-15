@@ -5,6 +5,8 @@
     $subAdminId = session('selectedSubAdminId');
     $role = Auth::user()->role;
 @endphp
+
+
 <div class="sidebar" id="sidebar">
     <div class="sidebar-inner slimscroll">
         <div id="sidebar-menu" class="sidebar-menu">
@@ -38,8 +40,10 @@
                                 <li><a href="{{ route('brand.list') }}">All Brands</a></li>
                                 <li><a href="{{ route('brand.add') }}">New Brand</a></li>
                             @endif
-                           @if (empty($subAdminId) && $role !== 'staff' && app('hasPermission')(8, 'view'))
-                                {{-- @if ($user && $user->id == 1 && app('hasPermission')(8, 'view')) --}}
+                        @if ($subAdminId == 1  &&  $role == 'admin')
+                            @if (app('hasPermission')(8, 'view'))
+
+                            {{-- @if ($user && $user->id == 1 && app('hasPermission')(8, 'view')) --}}
                                 <li><a href="{{ route('category.list') }}">All Shape</a></li>
                                 <li><a href="{{ route('category.add') }}">New Shape</a></li>
                                 <li><a href="{{ route('category.list') }}">All Watt</a></li>
@@ -58,7 +62,7 @@
                                 <li><a href="{{ route('category.add') }}">New Labour Items</a></li>
                                 <li><a href="{{ route('product.import') }}">Import Products</a></li>
                             @endif
-                            {{-- @endif --}}
+                            @endif
                         </ul>
                     </li>
                 @endif

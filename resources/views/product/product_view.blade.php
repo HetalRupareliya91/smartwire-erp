@@ -4,7 +4,10 @@
 
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-
+ @php
+        $subAdminId = session('selectedSubAdminId');
+        $role = Auth::user()->role;
+    @endphp
 <style>
     .product-gallery {
         border: 1px solid #dee2e6;
@@ -235,19 +238,51 @@
                 <div class="d-flex flex-wrap">
                     <!-- Left Column -->
                     <div class="flex-fill me-4" style="min-width: 250px;">
-                        <p><i class="bi bi-boxes me-1"></i><strong>Quantity:</strong> ${product.quantity ?? 'N/A'} Units</p>
+                        <p><i class="bi bi-boxes me-1"></i><strong>Quantity:</strong> ${product.quantity ?? 'N/A'}</p>
                         <hr>
+                        @if ($subAdminId == 1 && $role == 'admin')
+                        <p><i class="bi bi-boxes me-1"></i><strong>Quantity Type:</strong> ${product.quantity_type?.quantity_type ?? 'N/A'}</p>
+                        <hr>
+                        @endif
+
                         <div class="mb-2"><i class="bi bi-upc-scan me-1"></i><strong>SKU:</strong> ${product.SKU ?? 'N/A'}</div>
                         <hr>
+                                                @if ($subAdminId == 1 && $role == 'admin')
+
+                        <div class="mb-2"><i class="bi bi-bounding-box me-1"></i><strong>Shape:</strong> ${capitalizeWords(product.shape?.shape_name ?? 'N/A')}</div>
+                        <hr>
+                                                @endif
+
                         <p><i class="bi bi-arrow-repeat me-1"></i><strong>Stock:</strong>  ${formatAvailability(product.availablility ?? 'N/A')}</p>
                         <hr>
                         <p><i class="bi bi-building me-1"></i><strong>Brand:</strong> ${capitalizeWords(product.brand?.name)}</p>
                         <hr>
+                                                @if ($subAdminId == 1 && $role == 'admin')
+
+                        <p><i class="bi bi-thermometer-half me-1"></i><strong>Temperature:</strong> ${capitalizeWords(product.temparature?.temparature_name ?? 'N/A')}</p>
+                        <hr>
+                                                @endif
+
+                 
                     </div>
 
                     <!-- Right Column -->
                     <div class="flex-fill" style="min-width: 250px;">
-                        
+                                                @if ($subAdminId == 1 && $role == 'admin')
+
+                        <div class="mb-2"><i class="bi bi-lightning-charge-fill  me-1"></i><strong>Watt:</strong> ${capitalizeWords(product.watt?.wattname ?? 'N/A')}</div>
+                        <hr>
+                                           
+
+                        <div class="mb-2"><i class="bi bi-palette-fill me-1"></i><strong>Body Color:</strong> ${capitalizeWords(product.body_color?.color_name ?? 'N/A')}</div>
+                        <hr>
+                        <div class="mb-2"><i class="bi bi-plug-fill me-1"></i><strong>Power Connector:</strong> ${capitalizeWords(product.power_connector?.power_connector_name ?? 'N/A')}</div>
+                        <hr>
+                        <div class="mb-2"><i class="bi bi-graph-up-arrow me-1"></i><strong>Surge:</strong> ${capitalizeWords(product.surge?.surge_name ?? 'N/A')}</div>
+                        <hr>
+                        <div class="mb-2"><i class="bi bi-arrows-fullscreen me-1"></i><strong>Size:</strong> ${capitalizeWords(product.size?.size_name ?? 'N/A')}</div>
+                        <hr>
+                             @endif
                         <p><i class="bi bi-truck me-1"></i><strong>Status:</strong> ${capitalizeWords(product.status ?? 'N/A')}</p>
                         <hr>
                     </div>

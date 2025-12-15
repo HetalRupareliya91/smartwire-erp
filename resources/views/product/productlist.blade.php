@@ -325,8 +325,24 @@
                                     return char.toUpperCase();
                                 });
                             }
-                            $.each(products, function(index, product) {
-                                let productName = capitalizeWords(product.name || 'N/A');
+                            function buildFullProductName(product) {
+                                let parts = [];
+
+                                if (product.name) parts.push(product.name);
+                                if (product.shape?.shape_name) parts.push(product.shape.shape_name);
+                                if (product.watt?.wattname) parts.push(product.watt.wattname);
+                                if (product.body_color?.color_name) parts.push(product.body_color.color_name);
+                                if (product.power_connector?.power_connector_name) parts.push(product.power_connector.power_connector_name);
+                                if (product.surge?.surge_name) parts.push(product.surge.surge_name);
+                                if (product.temparature?.temparature_name) parts.push(product.temparature.temparature_name);
+                                if (product.size?.size_name) parts.push(product.size.size_name);
+                                if (product.quantity_type?.quantity_type)
+                                        parts.push(product.quantity_type.quantity_type);
+                                return parts.join(' | ');
+                            }
+
+                                $.each(products, function(index, product) {
+                                let productFullName = buildFullProductName(product);
                                 let sku = product.SKU || 'N/A';
                                 let quantity = product.quantity ?? 'N/A';
                                 let categoryName = capitalizeWords(product.category ? product
@@ -395,7 +411,7 @@
                                         <img src="${productImage}" alt="product" style="max-width: 60px;">
                                     </a>
                                     <a href="/product-view/${product.id}" style="color: #1b2850; font-weight: 500; text-align: center; margin-left: 8px;">
-                                        ${productName}
+                                        ${productFullName}
                                     </a>
                                   
                                 </div>
