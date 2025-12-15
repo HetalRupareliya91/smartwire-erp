@@ -269,7 +269,8 @@
                     <!-- Right Column -->
                     <div class="flex-fill" style="min-width: 250px;">
                                                 @if ($subAdminId == 1 && $role == 'admin')
-
+                            <div class="mb-2"><i class="bi bi-lightning-charge-fill  me-1"></i><strong>Product Code:</strong> ${capitalizeWords(product.product_code ?? 'N/A')}</div>
+                                                    <hr>
                         <div class="mb-2"><i class="bi bi-lightning-charge-fill  me-1"></i><strong>Watt:</strong> ${capitalizeWords(product.watt?.wattname ?? 'N/A')}</div>
                         <hr>
                                            
