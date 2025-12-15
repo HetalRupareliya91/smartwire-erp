@@ -11,12 +11,12 @@ use App\Models\PaymentStore;
 use App\Models\TaxRate;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Delivery;
 use App\Models\Setting;
 use App\Models\LabourItem;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-
 class SalesController extends Controller
 {
     public function sales_list(Request $request)
@@ -262,6 +262,307 @@ class SalesController extends Controller
             'currencySymbol',
             'currencyPosition'
         ));
+    }
+
+    public function delivery($id)
+    {
+        $user = auth()->user();
+        $subAdminId = session('selectedSubAdminId');
+
+        // 🔹 Decide branch_id based on role
+        if ($user->role === 'staff' && $user->branch_id) {
+            $branchIdToUse = $user->branch_id;
+        } elseif ($user->role === 'admin' && !empty($subAdminId)) {
+            $branchIdToUse = $subAdminId;
+        } else {
+            $branchIdToUse = $user->id;
+        }
+
+        // 🔹 Get branch-specific setting
+        $setting = Setting::where('branch_id', $branchIdToUse)->first();
+        $currencySymbol = $setting->currency_symbol ?? '₹';
+        $currencyPosition = $setting->currency_position ?? 'left';
+
+        // 🔹 Load sales with order items + products
+        $sales = Order::with(['order_items.product'])->find($id);
+
+        if (!$sales) {
+            return redirect()->route('sales.list')->with('error', 'Order not found.');
+        }
+
+        // 🔹 Company info (branch-specific setting)
+        $compenyinfo = $setting;
+
+        // 🔹 Get taxes (safely handle null/empty tax_id)
+        $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
+        $taxes = !empty($taxIds) 
+            ? TaxRate::where('branch_id', $branchIdToUse)
+                ->whereIn('id', $taxIds)
+                ->where('isDeleted', 0)
+                ->get()
+            : collect();
+
+        // 🔹 Order items & totals
+        $orderItems = OrderItem::where('order_id', $id)->get();
+        $totalAmount = $orderItems->sum('total_amount');
+
+        $view_id = $id; // define view_id for blade
+        $user = $sales->user_id ? User::with('userDetail')->find($sales->user_id) : null;
+
+        if ($user) {
+            $sales->customer_role       = ucfirst($user->role ?? 'Customer');
+            $sales->customer_name       = $user->name ?? 'Walk-in Customer';
+            $sales->customer_email      = $user->email ?? '';
+            $sales->customer_phone      = $user->phone ?? '';
+            $sales->customer_address    = optional($user->userDetail)->address ?? '';
+            $sales->customer_city       = optional($user->userDetail)->city ?? '';
+            $sales->customer_country    = optional($user->userDetail)->country ?? '';
+            $sales->customer_gst_number = optional($user->userDetail)->gst_number ?? '';
+            $sales->customer_pan_number = optional($user->userDetail)->pan_number ?? '';
+        } else {
+            // default values if no user is linked
+            $sales->customer_role       = 'Customer';
+            $sales->customer_name       = 'Walk-in Customer';
+            $sales->customer_email      = '';
+            $sales->customer_phone      = '';
+            $sales->customer_address    = '';
+            $sales->customer_city       = '';
+            $sales->customer_country    = '';
+            $sales->customer_gst_number = '';
+            $sales->customer_pan_number = '';
+        }
+
+        return view('sales.delivery', compact(
+            'view_id',
+            'sales',
+            'taxes',
+            'totalAmount',
+            'compenyinfo',
+            'setting',
+            'currencySymbol',
+            'currencyPosition'
+        ));
+    }
+
+    public function delivery_challan($id)
+    {
+        $user = auth()->user();
+        $subAdminId = session('selectedSubAdminId');
+
+        // 🔹 Decide branch_id based on role
+        if ($user->role === 'staff' && $user->branch_id) {
+            $branchIdToUse = $user->branch_id;
+        } elseif ($user->role === 'admin' && !empty($subAdminId)) {
+            $branchIdToUse = $subAdminId;
+        } else {
+            $branchIdToUse = $user->id;
+        }
+
+        // 🔹 Get branch-specific setting
+        $setting = Setting::where('branch_id', $branchIdToUse)->first();
+        $currencySymbol = $setting->currency_symbol ?? '₹';
+        $currencyPosition = $setting->currency_position ?? 'left';
+
+        // 🔹 Load sales with order items + products
+        $sales = Order::with(['order_items.product', 'deliveries'])->find($id);
+
+        if (!$sales) {
+            return redirect()->route('sales.list')->with('error', 'Order not found.');
+        }
+
+        // 🔹 Company info (branch-specific setting)
+        $companyInfo = $setting;
+
+        // 🔹 Get taxes (safely handle null/empty tax_id)
+        $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
+        $taxes = !empty($taxIds) 
+            ? TaxRate::where('branch_id', $branchIdToUse)
+                ->whereIn('id', $taxIds)
+                ->where('isDeleted', 0)
+                ->get()
+            : collect();
+
+        // 🔹 Order items & totals
+        $orderItems = OrderItem::where('order_id', $id)->get();
+        $totalAmount = $orderItems->sum('total_amount');
+
+        // 🔹 Get delivery information
+        $deliveries = Delivery::where('order_id', $id)->with('product')->get();
+
+        // 🔹 Group deliveries by product for easier display
+        $deliverySummary = [];
+        foreach ($deliveries as $delivery) {
+            $productId = $delivery->product_id;
+            if (!isset($deliverySummary[$productId])) {
+                $deliverySummary[$productId] = [
+                    'product_name' => $delivery->product ? $delivery->product->name : 'N/A',
+                    'total_delivered' => 0,
+                    'deliveries' => []
+                ];
+            }
+            $deliverySummary[$productId]['total_delivered'] += $delivery->delivered_quantity;
+            $deliverySummary[$productId]['deliveries'][] = $delivery;
+        }
+
+        $view_id = $id; // define view_id for blade
+        $user = $sales->user_id ? User::with('userDetail')->find($sales->user_id) : null;
+
+        if ($user) {
+            $sales->customer_role       = ucfirst($user->role ?? 'Customer');
+            $sales->customer_name       = $user->name ?? 'Walk-in Customer';
+            $sales->customer_email      = $user->email ?? '';
+            $sales->customer_phone      = $user->phone ?? '';
+            $sales->customer_address    = optional($user->userDetail)->address ?? '';
+            $sales->customer_city       = optional($user->userDetail)->city ?? '';
+            $sales->customer_country    = optional($user->userDetail)->country ?? '';
+            $sales->customer_gst_number = optional($user->userDetail)->gst_number ?? '';
+            $sales->customer_pan_number = optional($user->userDetail)->pan_number ?? '';
+        } else {
+            // default values if no user is linked
+            $sales->customer_role       = 'Customer';
+            $sales->customer_name       = 'Walk-in Customer';
+            $sales->customer_email      = '';
+            $sales->customer_phone      = '';
+            $sales->customer_address    = '';
+            $sales->customer_city       = '';
+            $sales->customer_country    = '';
+            $sales->customer_gst_number = '';
+            $sales->customer_pan_number = '';
+        }
+
+        return view('sales.delivery_challan', compact(
+            'view_id',
+            'sales',
+            'taxes',
+            'totalAmount',
+            'companyInfo',
+            'setting',
+            'currencySymbol',
+            'currencyPosition',
+            'deliveries',
+            'deliverySummary',
+            'orderItems'
+        ));    }
+
+    public function delivery_challan_pdf($id)
+    {
+        $user = auth()->user();
+        $subAdminId = session('selectedSubAdminId');
+
+        // 🔹 Decide branch_id based on role
+        if ($user->role === 'staff' && $user->branch_id) {
+            $branchIdToUse = $user->branch_id;
+        } elseif ($user->role === 'admin' && !empty($subAdminId)) {
+            $branchIdToUse = $subAdminId;
+        } else {
+            $branchIdToUse = $user->id;
+        }
+
+        // 🔹 Get branch-specific setting
+        $setting = Setting::where('branch_id', $branchIdToUse)->first();
+        $currencySymbol = $setting->currency_symbol ?? '₹';
+        $currencyPosition = $setting->currency_position ?? 'left';
+
+        // 🔹 Load sales with order items + products
+        $sales = Order::with(['order_items.product', 'deliveries'])->find($id);
+
+        if (!$sales) {
+            return redirect()->route('sales.list')->with('error', 'Order not found.');
+        }
+
+        // 🔹 Company info (branch-specific setting)
+        $companyInfo = $setting;
+
+        // 🔹 Get taxes (safely handle null/empty tax_id)
+        $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
+        $taxes = !empty($taxIds) 
+            ? TaxRate::where('branch_id', $branchIdToUse)
+                ->whereIn('id', $taxIds)
+                ->where('isDeleted', 0)
+                ->get()
+            : collect();
+
+        // 🔹 Order items & totals
+        $orderItems = OrderItem::where('order_id', $id)->get();
+        $totalAmount = $orderItems->sum('total_amount');
+
+        // 🔹 Get delivery information
+        $deliveries = Delivery::where('order_id', $id)->with('product')->get();
+
+        // 🔹 Group deliveries by product for easier display
+        $deliverySummary = [];
+        foreach ($deliveries as $delivery) {
+            $productId = $delivery->product_id;
+            if (!isset($deliverySummary[$productId])) {
+                $deliverySummary[$productId] = [
+                    'product_name' => $delivery->product ? $delivery->product->name : 'N/A',
+                    'total_delivered' => 0,
+                    'deliveries' => []
+                ];
+            }
+            $deliverySummary[$productId]['total_delivered'] += $delivery->delivered_quantity;
+            $deliverySummary[$productId]['deliveries'][] = $delivery;
+        }
+
+        $view_id = $id; // define view_id for blade
+        $user = $sales->user_id ? User::with('userDetail')->find($sales->user_id) : null;
+
+        if ($user) {
+            $sales->customer_role       = ucfirst($user->role ?? 'Customer');
+            $sales->customer_name       = $user->name ?? 'Walk-in Customer';
+            $sales->customer_email      = $user->email ?? '';
+            $sales->customer_phone      = $user->phone ?? '';
+            $sales->customer_address    = optional($user->userDetail)->address ?? '';
+            $sales->customer_city       = optional($user->userDetail)->city ?? '';
+            $sales->customer_country    = optional($user->userDetail)->country ?? '';
+            $sales->customer_gst_number = optional($user->userDetail)->gst_number ?? '';
+            $sales->customer_pan_number = optional($user->userDetail)->pan_number ?? '';
+        } else {
+            // default values if no user is linked
+            $sales->customer_role       = 'Customer';
+            $sales->customer_name       = 'Walk-in Customer';
+            $sales->customer_email      = '';
+            $sales->customer_phone      = '';
+            $sales->customer_address    = '';
+            $sales->customer_city       = '';
+            $sales->customer_country    = '';
+            $sales->customer_gst_number = '';
+            $sales->customer_pan_number = '';
+        }
+
+        // Render the view to HTML
+        $pdfContent = view('sales.delivery_challan', compact(
+            'view_id',
+            'sales',
+            'taxes',
+            'totalAmount',
+            'companyInfo',
+            'setting',
+            'currencySymbol',
+            'currencyPosition',
+            'deliveries',
+            'deliverySummary',
+            'orderItems'
+        ))->render();        // Generate PDF
+        // Prepare data for view
+        $pdfData = [
+            'view_id' => $id,
+            'sales' => $sales,
+            'setting' => $setting,
+            'orderItems' => $orderItems,
+            'taxes' => $taxes,
+            'totalAmount' => $totalAmount,
+            'companyInfo' => $companyInfo,
+            'currencySymbol' => $currencySymbol,
+            'currencyPosition' => $currencyPosition,
+            'deliveries' => $deliveries,
+            'deliverySummary' => $deliverySummary
+        ];
+
+        // Generate PDF
+        $pdf = Pdf::loadView('sales.delivery_challan', $pdfData);
+        $pdf->setPaper('A4');        // Return the PDF as a download
+        return $pdf->download("delivery_challan_{$id}.pdf");
     }
 
     public function salse_invoice($id)
@@ -1341,6 +1642,152 @@ public function show_sales_report_page(Request $request)
         abort(500, 'Error loading sales report: ' . $e->getMessage());
     }
 }
+
+    public function processDelivery(Request $request)
+    {
+        try {
+            // Validate the request
+            $validated = $request->validate([
+                'order_id' => 'required|exists:orders,id',
+                'selected_products' => 'required|array',
+                'delivery_quantities' => 'required|array',
+            ]);
+
+            $orderId = $validated['order_id'];
+            $selectedProducts = $validated['selected_products'];
+            $deliveryQuantities = $validated['delivery_quantities'];
+
+            // Get the order
+            $order = Order::findOrFail($orderId);
+
+            // Get the authenticated user
+            $user = auth()->user();
+            $deliveredBy = $user ? $user->name : 'System';
+            
+            // Flag to track if any deliveries were processed
+            $deliveriesProcessed = false;
+            
+            // Process delivery for each selected product
+            foreach ($selectedProducts as $orderItemId) {
+                if (isset($deliveryQuantities[$orderItemId])) {
+                    $deliveryQty = $deliveryQuantities[$orderItemId];
+                    
+                    // Skip if delivery quantity is 0
+                    if ($deliveryQty <= 0) {
+                        continue;
+                    }
+                    
+                    // Get the order item
+                    $orderItem = OrderItem::findOrFail($orderItemId);
+                    
+                    // Create a delivery record
+                    $delivery = new \App\Models\Delivery();
+                    $delivery->order_id = $orderId;
+                    $delivery->order_item_id = $orderItemId;
+                    $delivery->product_id = $orderItem->product_id;
+                    $delivery->delivered_quantity = $deliveryQty;
+                    $delivery->ordered_quantity = $orderItem->quantity;
+                    $delivery->delivered_by = $deliveredBy;
+                    $delivery->delivered_at = now();
+                    $delivery->status = 'delivered';
+                    $delivery->save();
+                    
+                    // Update the delivered quantity in the order item
+                    $orderItem->delivered_quantity = $orderItem->delivered_quantity + $deliveryQty;
+                    $orderItem->save();
+                    
+                    // Mark that we processed at least one delivery
+                    $deliveriesProcessed = true;
+                    
+                    // Update product inventory
+                    $product = $orderItem->product;
+                    if ($product) {
+                        // Reduce product quantity by delivered amount
+                        $product->decrement('quantity', $deliveryQty);
+                        // Optionally log inventory change
+                        \Log::info("Inventory reduced for product {$product->id} by {$deliveryQty} units. New quantity: " . ($product->quantity - $deliveryQty));
+                    }
+                    
+                    // Log the delivery
+                    \Log::info("Delivered {$deliveryQty} units of product {$orderItem->product_id} for order {$orderId}");
+                }
+            }
+            
+            // Update order delivery status based on delivered quantities
+            if ($deliveriesProcessed) {
+                // Get all order items for this order
+                $orderItems = OrderItem::where('order_id', $orderId)->get();
+                
+                // Check if all items are fully delivered
+                $allItemsDelivered = true;
+                $anyItemDelivered = false;
+                
+                foreach ($orderItems as $item) {
+                    // Check if item has been delivered (even partially)
+                    if ($item->delivered_quantity > 0) {
+                        $anyItemDelivered = true;
+                    }
+                    
+                    // Check if item is fully delivered
+                    if ($item->delivered_quantity < $item->quantity) {
+                        $allItemsDelivered = false;
+                    }
+                }
+                
+                // Set appropriate delivery status
+                if ($allItemsDelivered) {
+                    $order->delivery_status = 'delivered';
+                } elseif ($anyItemDelivered) {
+                    $order->delivery_status = 'partially_delivered';
+                } else {
+                    $order->delivery_status = 'pending';
+                }
+                
+                $order->save();
+            }
+            
+            return response()->json([
+                'status' => true,
+                'message' => 'Delivery processed successfully.'
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Error processing delivery: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getDeliveries($orderId)
+    {
+        try {
+            // Get all deliveries for this order with product information
+            $deliveries = \App\Models\Delivery::where('order_id', $orderId)
+                ->with('product')
+                ->get()
+                ->map(function ($delivery) {
+                    return [
+                        'id' => $delivery->id,
+                        'product_name' => $delivery->product ? $delivery->product->name : 'N/A',
+                        'delivered_quantity' => $delivery->delivered_quantity,
+                        'ordered_quantity' => $delivery->ordered_quantity,
+                        'delivered_by' => $delivery->delivered_by,
+                        'delivered_at' => $delivery->delivered_at ? $delivery->delivered_at->format('Y-m-d H:i:s') : null,
+                        'status' => $delivery->status,
+                    ];
+                });
+
+            return response()->json([
+                'status' => true,
+                'deliveries' => $deliveries
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Error fetching deliveries: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 
 
 }

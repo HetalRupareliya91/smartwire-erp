@@ -14,6 +14,7 @@ class OrderItem extends Model
         'product_id',
         'category_id',
         'quantity',
+        'delivered_quantity',
         'price',
         'total_amount',
         'branch_id',
@@ -48,6 +49,14 @@ class OrderItem extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+    
+    /**
+     * Get all deliveries for this order item.
+     */
+    public function deliveries()
+    {
+        return $this->hasMany(Delivery::class, 'order_item_id');
     }
      protected static function boot()
     {

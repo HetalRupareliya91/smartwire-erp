@@ -69,6 +69,7 @@ Route::middleware(['auth.api'])->group(function () {
     Route::get('/sales/invoice/pdf/download/{id}', [SalesController::class, 'salse_invoice_pdf_download'])->name('sales.invoice.pdf.download');
     Route::get('/purchase/invoice/pdf/download/{id}', [PurchaseController::class, 'purchase_invoice_pdf_download'])->name('purchase.invoice.pdf.download');
     Route::get('/custom-invoice/pdf/download/{id}', [CustomInvoiceController::class, 'custom_invoice_pdf_download'])->name('custom_invoice.pdf.download');
+    Route::get('/sales/delivery/challan/pdf/download/{id}', [SalesController::class, 'delivery_challan_pdf_download'])->name('sales.delivery.challan.pdf.download');
 
 
     // Route::get('/dashboard-api', [LoginController::class, 'dashboardApi']);
@@ -249,6 +250,8 @@ Route::middleware(['auth.api'])->group(function () {
 
     Route::get('/sales/payment-history/{id}', [SalesController::class, 'getHistory'])->name('sales.payment_history');
     Route::post('/sales/make-payment', [SalesController::class, 'makePaymentSubmit'])->name('sales.make_payment_submit');
+    Route::post('/delivery', [SalesController::class, 'processDelivery'])->name('sales.process_delivery');
+    Route::get('/deliveries/{orderId}', [SalesController::class, 'getDeliveries'])->name('sales.get_deliveries');
 
 
     // Salary

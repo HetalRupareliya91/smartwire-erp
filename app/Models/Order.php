@@ -22,6 +22,7 @@ class Order extends Model
         'total_amount',
         'remaining_amount',
         'payment_status',
+        'delivery_status',
         'payment_method',
         'order_invoice',
         'quotation_status',
@@ -61,6 +62,13 @@ class Order extends Model
         return $this->hasMany(Sales_Labour_Items::class, 'order_id', 'id');
     }
     
+    /**
+     * Get all deliveries for this order.
+     */
+    public function deliveries()
+    {
+        return $this->hasMany(Delivery::class, 'order_id');
+    }
     protected static function boot()
     {
         parent::boot();
