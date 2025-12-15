@@ -45,7 +45,15 @@ use App\Http\Controllers\SalesGSTR9CController;
 use App\Http\Controllers\SalesGSTR9Controller;
 use App\Http\Controllers\PurchaseGSTR9CController;
 use App\Http\Controllers\admin\BalanceSheetController;
-
+use App\Http\Controllers\admin\BodyColourController;
+use App\Http\Controllers\admin\LabourItemController;
+use App\Http\Controllers\admin\PowerConnectorController;
+use App\Http\Controllers\admin\QuantityTypeController;
+use App\Http\Controllers\admin\ShapeController;
+use App\Http\Controllers\admin\SizeController;
+use App\Http\Controllers\admin\SurgeController;
+use App\Http\Controllers\admin\TemperatureController;
+use App\Http\Controllers\admin\WattController;
 
 /*
 |--------------------------------------------------------------------------
@@ -269,6 +277,33 @@ Route::middleware(['auth:web'])->group(function () {
     Route::get('/expense-type-list', [ExpenseTypeController::class, 'expense_type_list'])->name('expensetype.list');
     Route::get('/expense-type/edit/{id}', [ExpenseTypeController::class, 'edit'])->name('expensetype.edit');
     Route::get('/edit-expense-type/{num}', [ExpenseTypeController::class, 'edit_expense_type'])->name('expensetype.edit');
+
+    //Quantity Type
+    Route::get('/quantity-type', [QuantityTypeController::class, 'index'])->name('quantity_type.quantity');
+
+    //Shape
+    Route::get('/shape', [ShapeController::class, 'index'])->name('shape.all_shape');
+
+    //Watt
+    Route::get('/watt', [WattController::class, 'index'])->name('watt.all_watt');
+
+    //Body Colour
+    Route::get('/body-colour', [BodyColourController::class, 'index'])->name('body_colour.all_body_colour');
+
+    //Power Connector
+    Route::get('/power-connector', [PowerConnectorController::class, 'index'])->name('power_connector.all_power_connector');
+
+    //Surge
+    Route::get('/surge', [SurgeController::class, 'index'])->name('surge.all_surge');
+
+    //Temperature
+    Route::get('/temperature', [TemperatureController::class, 'index'])->name('temperature.all_temperature');
+
+    //Size
+    Route::get('/size', [SizeController::class, 'index'])->name('size.all_size');
+
+    //Labour Item
+    Route::get('/labour-item', [LabourItemController::class, 'index'])->name('labour_item.all_labour_item');
 
     //invoice
     Route::get('/inventory-report', [InvoiceController::class, 'inventory_report'])->name('inventory.report');

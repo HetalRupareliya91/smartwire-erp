@@ -34,6 +34,15 @@ use App\Http\Controllers\api\InventoryController;
 use App\Http\Controllers\api\PurchaseReturnController;
 use App\Http\Controllers\api\IncomeSheetController;
 use App\Http\Controllers\api\BalanceSheetController;
+use App\Http\Controllers\api\QuantityTypeController;
+use App\Http\Controllers\api\ShapeController;
+use App\Http\Controllers\api\WattController;
+use App\Http\Controllers\api\BodyColourController;
+use App\Http\Controllers\api\LabourItemController;
+use App\Http\Controllers\api\PowerConnectorController;
+use App\Http\Controllers\api\SizeController;
+use App\Http\Controllers\api\SurgeController;
+use App\Http\Controllers\api\TemperatureController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,7 +87,7 @@ Route::middleware(['auth.api'])->group(function () {
 
     Route::get('income-statement', [IncomeSheetController::class, 'GetAll']);
     Route::get('balance-sheet', [BalanceSheetController::class, 'getBalanceSheet']);
-    
+
     Route::get('/get-category', [ProductController::class, 'getCategory']);
     Route::get('/get-brand', [ProductController::class, 'getBrand']);
     Route::get('/edit_product/{id}', [ProductController::class, 'edit_product']);
@@ -253,17 +262,17 @@ Route::middleware(['auth.api'])->group(function () {
     // Route::get('/salaries/staff/pdf', [SalaryController::class, 'generateStaffPDF']);
     Route::get('/salaries/staff/pdf', [SalaryController::class, 'generateStaffPDF'])->name('salary.staff_pdf');
 
-Route::get('/api-attendance', [AttendanceController::class, 'index']);
- 
+    Route::get('/api-attendance', [AttendanceController::class, 'index']);
+
     //advance pay
-Route::post('/advance-payments/{id}', [AdvancePaymentController::class, 'update']);
+    Route::post('/advance-payments/{id}', [AdvancePaymentController::class, 'update']);
 
     Route::apiResource('advance-payments', AdvancePaymentController::class);
     // routes/api.php
     Route::get('/advance-payment-filters', [AdvancePaymentController::class, 'getFilters']);
     Route::get('/export-advance-payments', [AdvancePaymentController::class, 'exportAdvancePayments'])
         ->name('export.advance-payments');
-        Route::get('/advance-history', [SalaryController::class, 'getAdvanceHistory']);
+    Route::get('/advance-history', [SalaryController::class, 'getAdvanceHistory']);
 
 
 
@@ -278,6 +287,60 @@ Route::post('/advance-payments/{id}', [AdvancePaymentController::class, 'update'
     Route::get('/attendance/filter', [AttendanceController::class, 'filter'])->name('attendance.filter');
     Route::get('/attendance/history', [AttendanceController::class, 'history'])->name('attendance.history');
 
+
+    //Quantity Type
+    Route::post('/add-quantity-type', [QuantityTypeController::class, 'addQuantityType']);
+    Route::get('/get-all-quantity-types', [QuantityTypeController::class, 'getAllQuantityTypes']);
+    Route::post('/update-quantity-type/{id}', [QuantityTypeController::class, 'updateQuantityType']);
+    Route::post('/delete-quantity-type/{id}', [QuantityTypeController::class, 'deleteQuantityType']);
+
+    //shape
+    Route::get('/get-all-shape', [ShapeController::class, 'getAllShape']);
+    Route::post('/add-shape', [ShapeController::class, 'storeShape']);
+    Route::post('/update-shape/{id}', [ShapeController::class, 'updateShape']);
+    Route::post('/delete-shape/{id}', [ShapeController::class, 'destroyShape']);
+
+    //Watt
+    Route::get('/get-all-watt', [WattController::class, 'getAllWatt']);
+    Route::post('/add-watt', [WattController::class, 'storeWatt']);
+    Route::post('/update-watt/{id}', [WattController::class, 'updateWatt']);
+    Route::post('/delete-watt/{id}', [WattController::class, 'destroyWatt']);
+
+    //Body Colour
+    Route::get('/get-all-body-color', [BodyColourController::class, 'getAllBodyColor']);
+    Route::post('/add-body-color', [BodyColourController::class, 'storeBodyColor']);
+    Route::post('/update-body-color/{id}', [BodyColourController::class, 'updateBodyColor']);
+    Route::post('/delete-body-color/{id}', [BodyColourController::class, 'destroyBodyColor']);
+
+    //Power Connector
+    Route::get('/get-all-power-connector', [PowerConnectorController::class, 'getAllPowerConnector']);
+    Route::post('/add-power-connector', [PowerConnectorController::class, 'storePowerConnector']);
+    Route::post('/update-power-connector/{id}', [PowerConnectorController::class, 'updatePowerConnector']);
+    Route::post('/delete-power-connector/{id}', [PowerConnectorController::class, 'destroyPowerConnector']);
+
+    //Surge
+    Route::get('/get-all-surge', [SurgeController::class, 'getAllSurge']);
+    Route::post('/add-surge', [SurgeController::class, 'storeSurge']);
+    Route::post('/update-surge/{id}', [SurgeController::class, 'updateSurge']);
+    Route::post('/delete-surge/{id}', [SurgeController::class, 'destroySurge']);
+
+    //Temperature
+    Route::get('/get-all-temperature', [TemperatureController::class, 'getAllTemperature']);
+    Route::post('/add-temperature', [TemperatureController::class, 'storeTemperature']);
+    Route::post('/update-temperature/{id}', [TemperatureController::class, 'updateTemperature']);
+    Route::post('/delete-temperature/{id}', [TemperatureController::class, 'destroyTemperature']);
+
+    //Size
+    Route::get('/get-all-sizes', [SizeController::class, 'getAllSizes']);
+    Route::post('/add-size', [SizeController::class, 'addSize']);
+    Route::post('/update-size/{id}', [SizeController::class, 'updateSize']);
+    Route::post('/delete-size/{id}', [SizeController::class, 'deleteSize']);
+
+    //Labour Item
+    Route::get('/get-all-labour-items', [LabourItemController::class, 'getAllLabourItems']);
+    Route::post('/add-labour-item', [LabourItemController::class, 'addLabourItem']);
+    Route::post('/update-labour-item/{id}', [LabourItemController::class, 'updateLabourItem']);
+    Route::post('/delete-labour-item/{id}', [LabourItemController::class, 'deleteLabourItem']);
 });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
