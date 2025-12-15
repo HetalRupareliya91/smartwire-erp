@@ -212,7 +212,19 @@
                     @foreach ($products as $index => $product)
                         <tr>
                             <td class="text-center">{{ $index + 1 }}</td>
-                            <td class="text-center">{{ $product->product_name }}</td>
+                            <td class="text-left">
+                                {{ collect([
+                                    $product->base_name,
+                                    $product->shape_name,
+                                    $product->wattname,
+                                    $product->color_name,
+                                    $product->power_connector_name,
+                                    $product->surge_name,
+                                    $product->temparature_name,
+                                    $product->size_name,
+                                    $product->quantity_type
+                                ])->filter()->implode(' | ') }}
+                            </td>
                             <td class="text-center">{{ $product->SKU }}</td>
                             <td class="text-center">{{ $product->barcode }}</td>
                             <td class="text-center">{{ $product->category_name }}</td>

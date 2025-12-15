@@ -7,6 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Shape;
+use App\Models\Temparature;
+use App\Models\Size;
+use App\Models\Surge;
+use App\Models\QuantityType;
+use App\Models\PowerConnector;
+use App\Models\BodyColor;
+use App\Models\Watt;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -35,62 +43,118 @@ class ProductController extends Controller
 
         return view('product/productlist', compact('categories', 'brands'));
     }
-
     public function add_product(Request $request)
     {
         $user       = auth()->user();
         $userRole   = $user->role ?? '';
         $userId     = $user->id ?? null;
-        $BranchId   = $user->branch_id ?? null;
-       
+        $branchId   = $user->branch_id ?? null;
         $subAdminId = session('selectedSubAdminId');
-        if ($userRole === 'sub-admin' && $userId) {
-            // Sub-admin sees only their brands and categories
-            $brands     = Brand::where('isDeleted', 0)->where('branch_id', $userId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $userId)->get();
+
+        // Decide owner id
+        if ($userRole === 'sub-admin') {
+            $ownerId = $userId;
         } elseif ($userRole === 'admin' && $subAdminId) {
-            $brands     = Brand::where('isDeleted', 0)->where('branch_id', $subAdminId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $subAdminId)->get();
-        } elseif (strtolower($userRole) === 'staff') {
-            $brands     = Brand::where('isDeleted', 0)->where('branch_id', $BranchId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $BranchId)->get();
+            $ownerId = $subAdminId;
+        } elseif ($userRole === 'staff') {
+            $ownerId = $branchId;
         } else {
-            $brands     = Brand::where('isDeleted', 0)->where('branch_id', $userId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $userId)->get();
-
+            $ownerId = $userId;
         }
-        //  dd($BranchId);
-        // dd($categories);
 
-        return view('product/addproduct', compact('categories', 'brands'));
+        $brands     = Brand::where('isDeleted', 0)->where('branch_id', $ownerId)->get();
+        $categories = Category::where('isDeleted', 0)->where('branch_id', $ownerId)->get();
+
+        $shapes       = Shape::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $watts        = Watt::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $bodyColors   = BodyColor::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $powerConnect = PowerConnector::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $surges       = Surge::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $temps        = Temparature::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $sizes        = Size::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $quantityTypes = QuantityType::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+
+        return view('product.addproduct', compact(
+            'brands',
+            'categories',
+            'shapes',
+            'watts',
+            'bodyColors',
+            'powerConnect',
+            'surges',
+            'temps',
+            'sizes',
+            'quantityTypes'
+        ));
     }
 
     public function edit_product($id)
     {
         $product    = Product::with(['category', 'brand'])->find($id);
+        // $user       = auth()->user();
+        // $userRole   = $user->role ?? '';
+        // $userId     = $user->id ?? null;
+        // $subAdminId = session('selectedSubAdminId');
+        // // if (!$product) {
+        // //     // Redirect to the view page if product doesn't exist
+        // //     return redirect()->route('product.list')->with('error', 'Product not found.');
+        // // }
+
+        // if ($userRole === 'sub-admin') {
+        //     // Sub-admin sees only their brands and categories
+        //     $brands     = Brand::where('isDeleted', 0)->where('branch_id', $userId)->get();
+        //     $categories = Category::where('isDeleted', 0)->where('branch_id', $userId)->get();
+        // } elseif ($userRole === 'admin' && $subAdminId) {
+        //     $brands     = Brand::where('isDeleted', 0)->where('branch_id', $subAdminId)->get();
+        //     $categories = Category::where('isDeleted', 0)->where('branch_id', $subAdminId)->get();
+        // } else {
+        //     // Admin sees all
+        //     $brands     = Brand::where('isDeleted', 0)->where('branch_id', $userId)->get();
+        //     $categories = Category::where('isDeleted', 0)->where('branch_id', $userId)->get();
+        // }
+
         $user       = auth()->user();
         $userRole   = $user->role ?? '';
         $userId     = $user->id ?? null;
+        $branchId   = $user->branch_id ?? null;
         $subAdminId = session('selectedSubAdminId');
-        // if (!$product) {
-        //     // Redirect to the view page if product doesn't exist
-        //     return redirect()->route('product.list')->with('error', 'Product not found.');
-        // }
 
+        // Decide owner id
         if ($userRole === 'sub-admin') {
-            // Sub-admin sees only their brands and categories
-            $brands     = Brand::where('isDeleted', 0)->where('branch_id', $userId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $userId)->get();
+            $ownerId = $userId;
         } elseif ($userRole === 'admin' && $subAdminId) {
-            $brands     = Brand::where('isDeleted', 0)->where('branch_id', $subAdminId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $subAdminId)->get();
+            $ownerId = $subAdminId;
+        } elseif ($userRole === 'staff') {
+            $ownerId = $branchId;
         } else {
-            // Admin sees all
-            $brands     = Brand::where('isDeleted', 0)->where('branch_id', $userId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $userId)->get();
+            $ownerId = $userId;
         }
 
-        return view('product/editproduct', compact('product', 'categories', 'brands'));
+        $brands     = Brand::where('isDeleted', 0)->where('branch_id', $ownerId)->get();
+        $categories = Category::where('isDeleted', 0)->where('branch_id', $ownerId)->get();
+
+        $shapes       = Shape::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $watts        = Watt::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $bodyColors   = BodyColor::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $powerConnect = PowerConnector::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $surges       = Surge::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $temps        = Temparature::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $sizes        = Size::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $quantityTypes = QuantityType::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+
+        return view('product.editproduct', compact(
+            'brands',
+            'categories',
+            'shapes',
+            'watts',
+            'bodyColors',
+            'powerConnect',
+            'surges',
+            'temps',
+            'sizes',
+            'quantityTypes',
+            'product',
+        ));
     }
     public function product_detail($id)
     {
