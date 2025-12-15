@@ -33,6 +33,17 @@
             <div class="card-body">
                 <form id="productForm">
                     <div class="row">
+                        @if ($subAdminId == 1  &&  $role == 'admin')
+                        
+                        <div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Product Code</label>
+                                <input type="text" name="product_code" id="product_code">
+                                <span class="error_product_code text-danger"></span>
+                            </div>
+                        </div>
+                        @endif
+
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Product Name</label>

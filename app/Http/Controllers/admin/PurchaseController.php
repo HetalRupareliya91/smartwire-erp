@@ -4,14 +4,22 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
+use App\Models\BodyColor;
 // use PDF;
+use App\Models\Category;
+use App\Models\PowerConnector;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Models\Purchases;
+use App\Models\QuantityType;
 use App\Models\Setting;
+use App\Models\Shape;
+use App\Models\Size;
+use App\Models\Surge;
 use App\Models\TaxRate;
+use App\Models\Temparature;
 use App\Models\User;
+use App\Models\Watt;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -55,7 +63,7 @@ class PurchaseController extends Controller
         //     ->where('branch_id', $branch_id)
         //     ->where('isDeleted', 0) // Only non-deleted vendors
         //     ->get();
-         // 🔹 Vendors logic
+        // 🔹 Vendors logic
         $vendorsQuery = User::where('role', 'vendor')
             ->where('isDeleted', 0);
 
@@ -67,19 +75,62 @@ class PurchaseController extends Controller
             $vendorsQuery->where('branch_id', $branch_id);
         }
 
-        $vendors = $vendorsQuery->get();
+        $vendors       = $vendorsQuery->get();
         $categories    = Category::where('branch_id', $branch_id)->where('isDeleted', 0)->get();
         $taxes         = TaxRate::where('branch_id', $branch_id)->where('isDeleted', 0)->where('status', 'active')->get();
+        $quantityTypes = QuantityType::where('created_by', $branch_id)
+            ->where('isDeleted', 0)
+            ->get();
+
+        $shapes = Shape::where('created_by', $branch_id)
+            ->where('isDeleted', 0)
+            ->get();
+
+        $watts = Watt::where('created_by', $branch_id)
+            ->where('isDeleted', 0)
+            ->get();
+
+        $bodyColors = BodyColor::where('created_by', $branch_id)
+            ->where('isDeleted', 0)
+            ->get();
+
+        $powerConnect = PowerConnector::where('created_by', $branch_id)
+            ->where('isDeleted', 0)
+            ->get();
+
+        $surges = Surge::where('created_by', $branch_id)
+            ->where('isDeleted', 0)
+            ->get();
+
+        $temps = Temparature::where('created_by', $branch_id)
+            ->where('isDeleted', 0)
+            ->get();
+
+        $sizes = Size::where('created_by', $branch_id)
+            ->where('isDeleted', 0)
+            ->get();
+
         // $products      = Product::where('isDeleted', 0)->get();
-         $products = Product::where('isDeleted', 0)
-        ->where('status', 'active')
-        ->get();
+        $products = Product::where('isDeleted', 0)
+            ->where('status', 'active')
+            ->get();
         $productsArray = $products->map(function ($product) {
             return [
-                'id'          => $product->id,
-                'name'        => $product->name,
-                'category_id' => $product->category_id,
-                'price'       => $product->price,
+                'id'               => $product->id,
+                'name'             => $product->name,
+                'category_id'      => $product->category_id,
+                'price'            => $product->price,
+                'bodycolor_id'     => $product->bodycolor_id,
+                'shape_id'         => $product->shape_id,
+                'watt_id'          => $product->watt_id,
+                'power_id'         => $product->power_id,
+                'quantity_type_id' => $product->quantity_type_id,
+                'size_id'          => $product->size_id,
+                'surge_id'         => $product->surge_id,
+                'temparature_id'   => $product->temparature_id,
+                'watt_id'          => $product->watt_id,
+                'power_id'         => $product->power_id,
+
             ];
         });
         $settings         = DB::table('settings')->first();
@@ -87,7 +138,27 @@ class PurchaseController extends Controller
         $currencyPosition = $settings->currency_position ?? 'left';
         $productsJson     = json_encode($productsArray);
 
-        return view('purchase/addpurchase', compact('vendors', 'categories', 'taxes', 'products', 'settings', 'currencySymbol', 'currencyPosition', 'productsArray'));
+        return view('purchase/addpurchase', compact(
+            'vendors',
+            'categories',
+            'taxes',
+            'products',
+            'settings',
+            'currencySymbol',
+            'currencyPosition',
+            'productsArray',
+
+            // ✅ ADD THESE
+            'quantityTypes',
+            'shapes',
+            'watts',
+            'bodyColors',
+            'powerConnect',
+            'surges',
+            'temps',
+            'sizes'
+        ));
+
     }
     public function edit_purchase(Request $request)
     {
@@ -106,7 +177,7 @@ class PurchaseController extends Controller
         }
         $vendorsQuery = User::where('role', 'vendor')
             ->where('isDeleted', 0);
-            
+
         // if ($userRole === 'staff') {
         //         // 🔹 Staff sees only vendors created by them
         //         $vendorsQuery->where('created_by', $user->id);
@@ -117,18 +188,92 @@ class PurchaseController extends Controller
 
         if ($userRole === 'sub-admin' && $branchId) {
             $vendorsQuery->where('branch_id', $branchId);
-            $products   = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $branchId)->get();
-            $settings   = DB::table('settings')->where('branch_id', $branchId)->first();
+            $products      = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
+            $categories    = Category::where('isDeleted', 0)->where('branch_id', $branchId)->get();
+            $settings      = DB::table('settings')->where('branch_id', $branchId)->first();
+            $quantityTypes = QuantityType::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $watts = Watt::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $bodyColors = BodyColor::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $powerConnect = PowerConnector::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $surges = Surge::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $temps = Temparature::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $sizes = Size::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+                 $shapes = Shape::where('created_by', $branchId)
+            ->where('isDeleted', 0)
+            ->get();
+
         } elseif ($userRole === 'admin' && $selectedSubAdminId) {
             $vendorsQuery->where('branch_id', $selectedSubAdminId);
-            $products   = Product::where('isDeleted', 0)->where('branch_id', $selectedSubAdminId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $selectedSubAdminId)->get();
-            $settings   = DB::table('settings')->where('branch_id', $selectedSubAdminId)->first();
+            $products      = Product::where('isDeleted', 0)->where('branch_id', $selectedSubAdminId)->get();
+            $categories    = Category::where('isDeleted', 0)->where('branch_id', $selectedSubAdminId)->get();
+            $settings      = DB::table('settings')->where('branch_id', $selectedSubAdminId)->first();
+            $quantityTypes = QuantityType::where('created_by', $selectedSubAdminId)
+                ->where('isDeleted', 0)
+                ->get();
+            $watts = Watt::where('created_by', $selectedSubAdminId)
+                ->where('isDeleted', 0)
+                ->get();
+            $bodyColors = BodyColor::where('created_by', $selectedSubAdminId)
+                ->where('isDeleted', 0)
+                ->get();
+            $powerConnect = PowerConnector::where('created_by', $selectedSubAdminId)
+                ->where('isDeleted', 0)
+                ->get();
+            $surges = Surge::where('created_by', $selectedSubAdminId)
+                ->where('isDeleted', 0)
+                ->get();
+
+            $temps = Temparature::where('created_by', $selectedSubAdminId)
+                ->where('isDeleted', 0)
+                ->get();
+            $sizes = Size::where('created_by', $selectedSubAdminId)
+                ->where('isDeleted', 0)
+                ->get();
+                 $shapes = Shape::where('created_by', $selectedSubAdminId)
+            ->where('isDeleted', 0)
+            ->get();
         } else {
-            $products   = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
-            $categories = Category::where('isDeleted', 0)->where('branch_id', $branchId)->get();
-            $settings   = DB::table('settings')->where('branch_id', $branchId)->first();
+            $products      = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
+            $categories    = Category::where('isDeleted', 0)->where('branch_id', $branchId)->get();
+            $settings      = DB::table('settings')->where('branch_id', $branchId)->first();
+            $quantityTypes = QuantityType::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $watts = Watt::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $bodyColors = BodyColor::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $powerConnect = PowerConnector::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $surges = Surge::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $temps = Temparature::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+            $sizes = Size::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
+                 $shapes = Shape::where('created_by', $branchId)
+            ->where('isDeleted', 0)
+            ->get();
         }
 
         $vendors  = $vendorsQuery->get();
@@ -142,15 +287,33 @@ class PurchaseController extends Controller
 
         $productsArray = $products->map(function ($product) {
             return [
-                'id'          => $product->id,
-                'name'        => $product->name,
-                'category_id' => $product->category_id,
-                'price'       => $product->price,
+                'id'               => $product->id,
+                'name'             => $product->name,
+                'category_id'      => $product->category_id,
+                'price'            => $product->price,
+                'bodycolor_id'     => $product->bodycolor_id,
+                'shape_id'         => $product->shape_id,
+                'watt_id'          => $product->watt_id,
+                'power_id'         => $product->power_id,
+                'quantity_type_id' => $product->quantity_type_id,
+                'size_id'          => $product->size_id,
+                'surge_id'         => $product->surge_id,
+                'temparature_id'   => $product->temparature_id,
+                'watt_id'          => $product->watt_id,
+                'power_id'         => $product->power_id,
+
             ];
         });
         $productsJson = json_encode($productsArray);
 
-        return view('purchase/editpurchase', compact('vendors', 'products', 'purchase', 'categories', 'settings', 'currencySymbol', 'currencyPosition', 'productsArray'));
+        return view('purchase/editpurchase', compact('vendors', 'products', 'purchase', 'categories', 'settings', 'currencySymbol', 'currencyPosition', 'productsArray', 'quantityTypes',
+            'shapes',
+            'watts',
+            'bodyColors',
+            'powerConnect',
+            'surges',
+            'temps',
+            'sizes'));
     }
     public function purchase_order_report(Request $request)
     {
@@ -160,7 +323,7 @@ class PurchaseController extends Controller
     {
         return view('purchase/importpurchase');
     }
-    
+
     // public function purchase_report(Request $request)
     // {
     //     $user         = Auth()->user();
@@ -215,7 +378,7 @@ class PurchaseController extends Controller
                 ->get();
         }
 
-         if ($userRole === 'staff') {
+        if ($userRole === 'staff') {
             $categories = Category::where('isDeleted', 0)
                 ->where('branch_id', $UserBranchId)
                 ->orderBy('name')
@@ -227,7 +390,7 @@ class PurchaseController extends Controller
                 ->get();
         }
 
-        return view('purchase.purchasereport', compact('vendors','categories'));
+        return view('purchase.purchasereport', compact('vendors', 'categories'));
     }
 
     public function purchase_invoice(Request $request)
@@ -238,7 +401,7 @@ class PurchaseController extends Controller
     public function printPurchase(Request $request, $id)
     {
 
-        $authUser         = Auth()->user();
+        $authUser   = Auth()->user();
         $subAdminId = session('selectedSubAdminId') ?? $authUser->id;
         // $invoice = PurchaseInvoice::find($id);
         // $setting    = Setting::where('branch_id', $subAdminId)->first();
@@ -288,9 +451,9 @@ class PurchaseController extends Controller
     }
     public function purchase_invoice_pdf($id)
     {
-        $authUser         = Auth()->user();
+        $authUser   = Auth()->user();
         $subAdminId = session('selectedSubAdminId') ?? $authUser->id;
-        $invoice = PurchaseInvoice::find($id);
+        $invoice    = PurchaseInvoice::find($id);
         $setting    = Setting::where('branch_id', $subAdminId)->first();
         // dd($setting);
 
@@ -675,85 +838,84 @@ class PurchaseController extends Controller
     }
 
     public function show_purchase_report_page(Request $request)
-{
-    try {
-        $ids = explode(',', $request->query('ids'));
-        $branchId = $request->query('branch');
+    {
+        try {
+            $ids      = explode(',', $request->query('ids'));
+            $branchId = $request->query('branch');
 
-        // Fetch purchases and related data
-        $purchases = Purchases::with('product.category', 'invoice', 'vendor.userDetail')
-            ->whereIn('id', $ids)
-            ->get();
+            // Fetch purchases and related data
+            $purchases = Purchases::with('product.category', 'invoice', 'vendor.userDetail')
+                ->whereIn('id', $ids)
+                ->get();
 
-        if ($purchases->isEmpty()) {
-            return "<h4 style='color:red;text-align:center;'>No purchase data found.</h4>";
-        }
-
-        // Get branch or global settings
-        $settings = Setting::where('branch_id', $branchId)->first() ?? Setting::first();
-
-        $subtotal = $purchases->sum('amount_total');
-
-        // Get tax details
-        $taxRates = TaxRate::where('status', 'active')
-            ->where('isDeleted', 0)
-            ->where(function ($query) use ($branchId) {
-                $query->where('branch_id', $branchId)->orWhereNull('branch_id');
-            })
-            ->get();
-
-        $taxDetails = [];
-        $totalTaxAmount = 0;
-        foreach ($taxRates as $tax) {
-            $amount = $subtotal * ($tax->tax_rate / 100);
-            $taxDetails[] = [
-                'name'   => $tax->tax_name,
-                'rate'   => $tax->tax_rate,
-                'amount' => $amount,
-            ];
-            $totalTaxAmount += $amount;
-        }
-
-        // Calculate total shipping (unique invoices only)
-        $invoiceIds = [];
-        $shipping = 0;
-        foreach ($purchases as $purchase) {
-            if ($purchase->invoice && !in_array($purchase->invoice->id, $invoiceIds)) {
-                $invoiceIds[] = $purchase->invoice->id;
-                $shipping += $purchase->invoice->shipping ?? 0;
+            if ($purchases->isEmpty()) {
+                return "<h4 style='color:red;text-align:center;'>No purchase data found.</h4>";
             }
+
+            // Get branch or global settings
+            $settings = Setting::where('branch_id', $branchId)->first() ?? Setting::first();
+
+            $subtotal = $purchases->sum('amount_total');
+
+            // Get tax details
+            $taxRates = TaxRate::where('status', 'active')
+                ->where('isDeleted', 0)
+                ->where(function ($query) use ($branchId) {
+                    $query->where('branch_id', $branchId)->orWhereNull('branch_id');
+                })
+                ->get();
+
+            $taxDetails     = [];
+            $totalTaxAmount = 0;
+            foreach ($taxRates as $tax) {
+                $amount       = $subtotal * ($tax->tax_rate / 100);
+                $taxDetails[] = [
+                    'name'   => $tax->tax_name,
+                    'rate'   => $tax->tax_rate,
+                    'amount' => $amount,
+                ];
+                $totalTaxAmount += $amount;
+            }
+
+            // Calculate total shipping (unique invoices only)
+            $invoiceIds = [];
+            $shipping   = 0;
+            foreach ($purchases as $purchase) {
+                if ($purchase->invoice && ! in_array($purchase->invoice->id, $invoiceIds)) {
+                    $invoiceIds[] = $purchase->invoice->id;
+                    $shipping += $purchase->invoice->shipping ?? 0;
+                }
+            }
+
+            $totalAmount = $subtotal + $totalTaxAmount + $shipping;
+
+            $currencySymbol   = $settings->currency_symbol ?? '₹';
+            $currencyPosition = $settings->currency_position ?? 'left';
+
+            $vendor        = $purchases->first()->vendor ?? null;
+            $vendorDetails = $vendor ? $vendor->userDetail : null;
+
+            return view('purchase.web_purchase_report', compact(
+                'purchases',
+                'settings',
+                'subtotal',
+                'taxDetails',
+                'shipping',
+                'totalTaxAmount',
+                'totalAmount',
+                'currencySymbol',
+                'currencyPosition',
+                'vendor',
+                'vendorDetails'
+            ));
+
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Failed to show purchase report page.',
+                'error'   => $e->getMessage(),
+            ]);
         }
-
-        $totalAmount = $subtotal + $totalTaxAmount + $shipping;
-
-        $currencySymbol = $settings->currency_symbol ?? '₹';
-        $currencyPosition = $settings->currency_position ?? 'left';
-
-        $vendor = $purchases->first()->vendor ?? null;
-        $vendorDetails = $vendor ? $vendor->userDetail : null;
-
-        return view('purchase.web_purchase_report', compact(
-            'purchases',
-            'settings',
-            'subtotal',
-            'taxDetails',
-            'shipping',
-            'totalTaxAmount',
-            'totalAmount',
-            'currencySymbol',
-            'currencyPosition',
-            'vendor',
-            'vendorDetails'
-        ));
-
-    } catch (\Throwable $e) {
-        return response()->json([
-            'status'  => false,
-            'message' => 'Failed to show purchase report page.',
-            'error'   => $e->getMessage(),
-        ]);
     }
-}
-
 
 }

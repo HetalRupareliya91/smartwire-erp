@@ -30,6 +30,16 @@
                 <form id="productForm">
                     <input type="hidden" name="product_id" id="product_id">
                     <div class="row">
+                         @if ($subAdminId == 1  &&  $role == 'admin')
+                        
+                        <div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Product Code</label>
+                                <input type="text" name="product_code" id="product_code">
+                                <span class="error_product_code text-danger"></span>
+                            </div>
+                        </div>
+                        @endif
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Product Name</label>
@@ -636,6 +646,7 @@
                         $('#quantity').val(product.quantity);
                         $('#price').val(product.price);
                         $('#barcode').val(product.barcode);
+                        $('#product_code').val(product.product_code);
                         $('#description').val(product.description);
                         $('#quantity_type_id').val(product.quantity_type_id).trigger('change');
                         $('#shape_id').val(product.shape_id).trigger('change');

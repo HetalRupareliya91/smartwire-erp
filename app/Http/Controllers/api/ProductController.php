@@ -452,6 +452,7 @@ class ProductController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
+            'product_code'        => 'nullable',
             'category_id'      => 'required|numeric',
             'shape_id'         => 'nullable|numeric',
             'watt_id'          => 'nullable|numeric',
@@ -530,6 +531,7 @@ class ProductController extends Controller
         $product = Product::create([
             'vendor_id'        => $request->vendor_id ?? 1,
             'category_id'      => $request->category_id,
+            'product_code'      => $request->product_code,
             'brand_id'         => $request->brand_id,
             'shape_id'         => $request->shape_id,
             'watt_id'          => $request->watt_id,
@@ -576,6 +578,8 @@ class ProductController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
+            'product_code'        => 'nullable',
+
             'category_id'      => 'required|numeric',
             'shape_id'         => 'nullable|numeric',
             'watt_id'          => 'nullable|numeric',
@@ -650,6 +654,7 @@ class ProductController extends Controller
         $product->update([
             'vendor_id'        => $request->vendor_id ?? 1,
             'category_id'      => $request->category_id,
+            'product_code'     => $request->product_code,
             'shape_id'         => $request->shape_id,
             'watt_id'          => $request->watt_id,
             'bodycolor_id'     => $request->bodycolor_id,

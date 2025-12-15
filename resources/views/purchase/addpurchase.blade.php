@@ -109,7 +109,10 @@
             color: #e6e4e4ff;
         }
     </style>
-
+    @php
+        $subAdminId = session('selectedSubAdminId');
+        $role = Auth::user()->role;
+    @endphp
     <div class="content">
         <div class="page-header">
             <div class="page-title">
@@ -160,7 +163,7 @@
                 <div class="mt-2">
                     <div class="row form-row">
 
-                        <div class="col-lg-3 col-sm-12 col-6">
+                        <div class="col-lg-2 col-sm-12 col-6">
                             <div class="form-group">
                                 <label>Category Name</label>
                                 <select id="category_name" name="category_name[]"
@@ -178,7 +181,7 @@
                         <div class="col-lg-2 col-sm-12 col-6">
                             <div class="form-group">
                                 <label>Product Name</label>
-                                <select id="product_name" name="product_name[]" class="form-control select2 product-select"
+                                {{-- <select id="product_name" name="product_name[]" class="form-control select2 product-select"
                                     disabled>
                                     <option value="">Product Name</option>
                                     @foreach ($products as $product)
@@ -187,30 +190,165 @@
                                             {{ $product->name }}
                                         </option>
                                     @endforeach
+                                </select> --}}
+                                <select id="product_name" name="product_name[]" class="form-control select2 product-select"
+                                    disabled>
+                                    <option value="">Product Name</option>
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->id }}" data-price="{{ $product->price }}"
+                                            data-category="{{ $product->category_id }}"
+                                            data-shape="{{ $product->shape_id }}" data-watt="{{ $product->watt_id }}"
+                                            data-bodycolor="{{ $product->bodycolor_id }}"
+                                            data-power="{{ $product->power_id }}" data-surge="{{ $product->surge_id }}"
+                                            data-temp="{{ $product->temparature_id }}" data-size="{{ $product->size_id }}"
+                                            data-qtytype="{{ $product->quantity_type_id }}">
+                                            {{ $product->name }}
+                                        </option>
+                                    @endforeach
                                 </select>
+
 
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-lg-2 col-sm-12 col-6">
+                        <div class="col-lg-1 col-sm-12 col-6">
                             <div class="form-group">
-                                <label>Product Price</label>
+                                <label> Price</label>
                                 <input type="number" name="price[]" class="form-control price-input"
-                                    placeholder="Enter Price" min="0" oninput="this.value = this.value < 0 ? 0 : this.value">
+                                    placeholder="Enter Price" min="0"
+                                    oninput="this.value = this.value < 0 ? 0 : this.value">
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-lg-2 col-sm-12 col-6">
+                        <div class="col-lg-1 col-sm-12 col-6">
                             <div class="form-group">
-                                <label>Product Quantity</label>
+                                <label> Quantity</label>
                                 <input type="number" name="quantity[]" class="form-control quantity-input"
-                                    placeholder="Enter Quantity" value="1" min="0" oninput="this.value = this.value < 0 ? 0 : this.value">
+                                    placeholder="Enter Quantity" value="1" min="0"
+                                    oninput="this.value = this.value < 0 ? 0 : this.value">
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-lg-2 col-sm-12 col-12">
+                        @if ($subAdminId == 1 && $role == 'admin')
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Quantity Type</label>
+                                    <select class="select quantity-type-select" name="quantity_type_id[]">
+                                        <option value="">Choose Quantity Type</option>
+                                        @foreach ($quantityTypes as $qt)
+                                            <option value="{{ $qt->id }}">{{ $qt->quantity_type }}</option>
+                                        @endforeach
+                                    </select>
+
+                                    <span class="error_quantity_type text-danger"></span>
+                                </div>
+                            </div>
+
+
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Shape</label>
+                                    <select class="select shape-select" name="shape_id[]">
+                                        <option value="">Choose Shape</option>
+                                        @foreach ($shapes as $shape)
+                                            <option value="{{ $shape->id }}">{{ $shape->shape_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+
+                                    <span class="error_shape_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Watt</label>
+                                    <select class="select watt-select" name="watt_id[]">
+                                        <option value="">Choose Watt</option>
+                                        @foreach ($watts as $watt)
+                                            <option value="{{ $watt->id }}">{{ $watt->wattname }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_watt_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Body Color</label>
+                                    <select class="select bodycolor-select" name="bodycolor_id[]">
+                                        <option value="">Choose Body Color</option>
+                                        @foreach ($bodyColors as $color)
+                                            <option value="{{ $color->id }}">{{ $color->color_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_bodycolor_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Power Connector</label>
+                                    <select class="select power-select" name="power_id[]">
+                                        <option value="">Choose Power Connector</option>
+                                        @foreach ($powerConnect as $power)
+                                            <option value="{{ $power->id }}">{{ $power->power_connector_name }}
+                                            </option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_power_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Surge</label>
+                                    <select class="select surge-select" name="surge_id[]">
+                                        <option value="">Choose Surge</option>
+                                        @foreach ($surges as $surge)
+                                            <option value="{{ $surge->id }}">{{ $surge->surge_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_surge_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Temparature</label>
+                                    <select class="select temparature_select" name="temparature_id[]">
+                                        <option value="">Choose Temperature</option>
+                                        @foreach ($temps as $temp)
+                                            <option value="{{ $temp->id }}">{{ $temp->temparature_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_temparature_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Size</label>
+                                    <select class="select size-select" name="size_id[]">
+                                        <option value="">Choose Size</option>
+                                        @foreach ($sizes as $size)
+                                            <option value="{{ $size->id }}">{{ $size->size_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_size_id text-danger"></span>
+                                </div>
+                            </div>
+                        @endif
+                        <div class="col-lg-1 col-sm-12 col-12">
                             <div class="form-group">
-                                <label>Total Amount</label>
+                                <label>Total</label>
                                 <input type="text" name="total[]" class="form-control total-input" placeholder="0"
                                     readonly>
                             </div>
@@ -226,16 +364,16 @@
                     <div class="col-lg-2 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Bill No.</label>
-                            <input type="text" name="bill_no" id="bill_no" class="form-control" placeholder="Bill No"
-                                min="0">
+                            <input type="text" name="bill_no" id="bill_no" class="form-control"
+                                placeholder="Bill No" min="0">
                             <span class="error text-danger"></span>
                         </div>
                     </div>
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Shipping</label>
-                            <input type="number" name="shipping" id="shipping" class="form-control" placeholder="0.00"
-                                min="0">
+                            <input type="number" name="shipping" id="shipping" class="form-control"
+                                placeholder="0.00" min="0">
                             <span class="error text-danger"></span>
                         </div>
                     </div>
@@ -389,7 +527,7 @@
         $(document).ready(function() {
             var authToken = localStorage.getItem("authToken");
             // Initialize Select2
-            $(".vendor-select,.product-select,.category-select").select2({
+            $(".vendor-select,.product-select,.category-select,.quantity-type-select").select2({
                 tags: true,
             });
             //  $(".select2, .category-select").select2({
@@ -586,7 +724,7 @@
                 if (pending <= 0 || isNaN(pending)) {
                     invalid1 = true;
                     $("#pending_error").text(
-                    "Cannot enter more than payable amount"); // <-- your error span
+                        "Cannot enter more than payable amount"); // <-- your error span
                 } else {
                     invalid1 = false;
                     $("#pending_error").text("");
@@ -623,61 +761,207 @@
             // Add new form row dynamically
             $(document).on("click", ".add-row", function() {
                 let row = `
-                                            <div class="row form-row">
+                                                 <div class="row form-row">
 
-                                                <div class="col-lg-3 col-sm-12 col-6">
-                                                    <div class="form-group">
-                                                        <label>Category Name</label>
-                                                        <select name="category_name[]" class="form-control category-select">
-                                                            <option value="">Category Name</option>
-                                                            @foreach ($categories as $category)
-                                                                <option value="{{ $category->id }}" data-price="{{ $category->price }}">{{ $category->name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                        <span class="error text-danger"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="col-lg-2 col-sm-12 col-6">
-                                                    <div class="form-group">
-                                                        <label>Product Name</label>
-                                                        <select name="product_name[]" class="form-control select2 product-select" disabled>
-                                                            <option value="">Product Name</option>
-                                                            @foreach ($products as $product)
-                                                                <option value="{{ $product->id }}" data-price="{{ $product->price }}" data-category="{{ $product->category_id }}">{{ $product->name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                        <span class="error text-danger"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="col-lg-2 col-sm-12 col-6">
-                                                    <div class="form-group">
-                                                        <label>Product Price</label>
-                                                        <input type="number" name="price[]" class="form-control price-input" placeholder="Enter Price" min="0" oninput="this.value = this.value < 0 ? 0 : this.value">
-                                                        <span class="error text-danger"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="col-lg-2 col-sm-12 col-6">
-                                                    <div class="form-group">
-                                                        <label>Product Quantity</label>
-                                                        <input type="number" name="quantity[]" class="form-control quantity-input" placeholder="Enter Quantity" value="0" min="0" oninput="this.value = this.value < 0 ? 0 : this.value">
-                                                        <span class="error text-danger"></span>
-                                                    </div>
-                                                </div>
-                                                <div class="col-lg-2 col-sm-12 col-12">
-                                                    <div class="form-group">
-                                                        <label>Total Amount</label>
-                                                        <input type="text" name="total[]" class="form-control total-input" placeholder="0" readonly>
-                                                    </div>
-                                                </div>
-                                                <div class="col-lg-1 col-sm-12 add-row-btn">
+                        <div class="col-lg-2 col-sm-12 col-6">
+                            <div class="form-group">
+                                <label>Category Name</label>
+                                <select id="category_name" name="category_name[]"
+                                    class="form-control select2 category-select">
+                                    <option value="">Category Name</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id }}" data-price="{{ $category->price }}">
+                                            {{ $category->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <span class="error text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-sm-12 col-6">
+                            <div class="form-group">
+                                <label>Product Name</label>
+                                {{-- <select id="product_name" name="product_name[]" class="form-control select2 product-select"
+                                    disabled>
+                                    <option value="">Product Name</option>
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->id }}" data-price="{{ $product->price }}"
+                                            data-category="{{ $product->category_id }}">
+                                            {{ $product->name }}
+                                        </option>
+                                    @endforeach
+                                </select> --}}
+                                <select id="product_name" name="product_name[]" class="form-control select2 product-select"
+                                    disabled>
+                                    <option value="">Product Name</option>
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->id }}" data-price="{{ $product->price }}"
+                                            data-category="{{ $product->category_id }}"
+                                            data-shape="{{ $product->shape_id }}" data-watt="{{ $product->watt_id }}"
+                                            data-bodycolor="{{ $product->bodycolor_id }}"
+                                            data-power="{{ $product->power_id }}" data-surge="{{ $product->surge_id }}"
+                                            data-temp="{{ $product->temparature_id }}" data-size="{{ $product->size_id }}"
+                                            data-qtytype="{{ $product->quantity_type_id }}">
+                                            {{ $product->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+
+                                <span class="error text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-lg-1 col-sm-12 col-6">
+                            <div class="form-group">
+                                <label> Price</label>
+                                <input type="number" name="price[]" class="form-control price-input"
+                                    placeholder="Enter Price" min="0"
+                                    oninput="this.value = this.value < 0 ? 0 : this.value">
+                                <span class="error text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-lg-1 col-sm-12 col-6">
+                            <div class="form-group">
+                                <label> Quantity</label>
+                                <input type="number" name="quantity[]" class="form-control quantity-input"
+                                    placeholder="Enter Quantity" value="1" min="0"
+                                    oninput="this.value = this.value < 0 ? 0 : this.value">
+                                <span class="error text-danger"></span>
+                            </div>
+                        </div>
+                        @if ($subAdminId == 1 && $role == 'admin')
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Quantity Type</label>
+                                    <select class="select quantity-type-select" name="quantity_type_id[]">
+                                        <option value="">Choose Quantity Type</option>
+                                        @foreach ($quantityTypes as $qt)
+                                            <option value="{{ $qt->id }}">{{ $qt->quantity_type }}</option>
+                                        @endforeach
+                                    </select>
+
+                                    <span class="error_quantity_type text-danger"></span>
+                                </div>
+                            </div>
+
+
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Shape</label>
+                                    <select class="select shape-select" name="shape_id[]">
+                                        <option value="">Choose Shape</option>
+                                        @foreach ($shapes as $shape)
+                                            <option value="{{ $shape->id }}">{{ $shape->shape_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+
+                                    <span class="error_shape_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Watt</label>
+                                    <select class="select watt-select" name="watt_id[]">
+                                        <option value="">Choose Watt</option>
+                                        @foreach ($watts as $watt)
+                                            <option value="{{ $watt->id }}">{{ $watt->wattname }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_watt_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Body Color</label>
+                                    <select class="select bodycolor-select" name="bodycolor_id[]">
+                                        <option value="">Choose Body Color</option>
+                                        @foreach ($bodyColors as $color)
+                                            <option value="{{ $color->id }}">{{ $color->color_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_bodycolor_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Power Connector</label>
+                                    <select class="select power-select" name="power_id[]">
+                                        <option value="">Choose Power Connector</option>
+                                        @foreach ($powerConnect as $power)
+                                            <option value="{{ $power->id }}">{{ $power->power_connector_name }}
+                                            </option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_power_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Surge</label>
+                                    <select class="select power-select" name="surge_id[]">
+                                        <option value="">Choose Surge</option>
+                                        @foreach ($surges as $surge)
+                                            <option value="{{ $surge->id }}">{{ $surge->surge_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_surge_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Temparature</label>
+                                    <select class="select temparature_select" name="temparature_id[]">
+                                        <option value="">Choose Temperature</option>
+                                        @foreach ($temps as $temp)
+                                            <option value="{{ $temp->id }}">{{ $temp->temparature_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_temparature_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Size</label>
+                                    <select class="select size-select" name="size_id[]">
+                                        <option value="">Choose Size</option>
+                                        @foreach ($sizes as $size)
+                                            <option value="{{ $size->id }}">{{ $size->size_name }}</option>
+                                        @endforeach
+
+                                    </select>
+
+                                    <span class="error_size_id text-danger"></span>
+                                </div>
+                            </div>
+                        @endif
+                        <div class="col-lg-1 col-sm-12 col-12">
+                            <div class="form-group">
+                                <label>Total</label>
+                                <input type="text" name="total[]" class="form-control total-input" placeholder="0"
+                                    readonly>
+                            </div>
+                        </div>
+                              <div class="col-lg-1 col-sm-12 add-row-btn">
                                                     <button type="button" class="btn btn-danger remove-row">-</button>
                                                 </div>
-                                            </div>`;
+                    </div>`;
 
                 let newRow = $(row).appendTo("#form-container");
 
                 // Reinitialize Select2 for dynamically added elements
-                newRow.find(".select2, .category-select").select2({
+                newRow.find(".select2, .category-select,.quantity-type-select ,.watt-select,.shape-select,.bodycolor-select,.power-select,.surge-select,.temparature_select,.size-select").select2({
                     tags: true
                 });
             });
@@ -720,8 +1004,15 @@
 
                         filteredProducts.forEach(function(product) {
                             $productDropdown.append(
-                                `<option value="${product.id}" data-price="${product.price}">${product.name}</option>`
-                                );
+                                `<option value="${product.id}" data-price="${product.price}" data-shape="${product.shape_id }"
+            data-watt="${product.watt_id }"
+            data-bodycolor="${product.bodycolor_id }"
+            data-power="${product.power_id }"
+            data-surge="${product.surge_id }"
+            data-temp="${product.temparature_id }"
+            data-size="${product.size_id }"
+            data-qtytype="${product.quantity_type_id }">${product.name}</option>`
+                            );
                         });
                     } else {
                         // No category selected, disable product dropdown and add placeholder
@@ -738,11 +1029,27 @@
                 let selectedOption = $(this).find("option:selected");
                 let price = selectedOption.data("price") || 0;
                 let categoryId = selectedOption.data("category") || ""; // Get category ID
+                let shapeId = selectedOption.data("shape") || "";
+                let wattId = selectedOption.data("watt") || "";
+                let bodyColorId = selectedOption.data("bodycolor") || "";
+                let powerId = selectedOption.data("power") || "";
+                let surgeId = selectedOption.data("surge") || "";
+                let tempId = selectedOption.data("temp") || "";
+                let sizeId = selectedOption.data("size") || "";
+                let qtyTypeId = selectedOption.data("qtytype") || "";
 
                 let row = $(this).closest(".form-row");
 
                 // Set price in input field
                 row.find(".price-input").val(parseInt(price)).trigger("input");
+                row.find('[name="quantity_type_id[]"]').val(selectedOption.data('qtytype')).trigger('change');
+                row.find('[name="shape_id[]"]').val(selectedOption.data('shape')).trigger('change');
+                row.find('[name="watt_id[]"]').val(selectedOption.data('watt')).trigger('change');
+                row.find('[name="bodycolor_id[]"]').val(selectedOption.data('bodycolor')).trigger('change');
+                row.find('[name="power_id[]"]').val(selectedOption.data('power')).trigger('change');
+                row.find('[name="surge_id[]"]').val(selectedOption.data('surge')).trigger('change');
+                row.find('[name="temparature_id[]"]').val(selectedOption.data('temp')).trigger('change');
+                row.find('[name="size_id[]"]').val(selectedOption.data('size')).trigger('change');
 
             });
 
@@ -768,8 +1075,16 @@
 
                         filteredProducts.forEach(function(product) {
                             $productDropdown.append(
-                                `<option value="${product.id}" data-price="${product.price}">${product.name}</option>`
-                                );
+                                `<option value="${product.id}" data-price="${product.price}"
+                                data-shape="${product.shape_id }"
+            data-watt="${product.watt_id }"
+            data-bodycolor="${product.bodycolor_id }"
+            data-power="${product.power_id }"
+            data-surge="${product.surge_id }"
+            data-temp="${product.temparature_id }"
+            data-size="${product.size_id }"
+            data-qtytype="${product.quantity_type_id }">${product.name}</option>`
+                            );
                         });
                     } else {
                         $productDropdown.prop('disabled', true);
@@ -784,9 +1099,34 @@
                 $(document).on('change', '.product-select', function() {
                     let selectedOption = $(this).find("option:selected");
                     let price = selectedOption.data("price") || 0;
+                    let shapeId = selectedOption.data("shape") || "";
+                    let wattId = selectedOption.data("watt") || "";
+                    let bodyColorId = selectedOption.data("bodycolor") || "";
+                    let powerId = selectedOption.data("power") || "";
+                    let surgeId = selectedOption.data("surge") || "";
+                    let tempId = selectedOption.data("temp") || "";
+                    let sizeId = selectedOption.data("size") || "";
+                    let qtyTypeId = selectedOption.data("qtytype") || "";
 
                     let $row = $(this).closest('.form-row');
                     $row.find(".price-input").val(parseInt(price)).trigger("input");
+                    $row.find('[name="quantity_type_id[]"]').val(selectedOption.data('qtytype'))
+                        .trigger('change');
+                    $row.find('[name="shape_id[]"]').val(selectedOption.data('shape')).trigger(
+                        'change');
+                    $row.find('[name="watt_id[]"]').val(selectedOption.data('watt')).trigger(
+                    'change');
+                    $row.find('[name="bodycolor_id[]"]').val(selectedOption.data('bodycolor'))
+                        .trigger(
+                            'change');
+                    $row.find('[name="power_id[]"]').val(selectedOption.data('power')).trigger(
+                        'change');
+                    $row.find('[name="surge_id[]"]').val(selectedOption.data('surge')).trigger(
+                        'change');
+                    $row.find('[name="temparature_id[]"]').val(selectedOption.data('temp')).trigger(
+                        'change');
+                    $row.find('[name="size_id[]"]').val(selectedOption.data('size')).trigger(
+                    'change');
                 });
             });
 
@@ -822,6 +1162,15 @@
                             price: price,
                             quantity: quantity,
                             total: total,
+
+                            quantity_type_id: $(this).find('[name="quantity_type_id[]"]').val() || null,
+                            shape_id: $(this).find('[name="shape_id[]"]').val() || null,
+                            watt_id: $(this).find('[name="watt_id[]"]').val() || null,
+                            bodycolor_id: $(this).find('[name="bodycolor_id[]"]').val() || null,
+                            power_id: $(this).find('[name="power_id[]"]').val() || null,
+                            surge_id: $(this).find('[name="surge_id[]"]').val() || null,
+                            temparature_id: $(this).find('[name="temparature_id[]"]').val() || null,
+                            size_id: $(this).find('[name="size_id[]"]').val() || null,
                         });
                     }
 
@@ -930,7 +1279,7 @@
                 // Validate Status
                 if ($("select[name='status']").val() === "") {
                     $("select[name='status']").closest(".form-group").find(".error").text(
-                    "Please select a status.");
+                        "Please select a status.");
                     isValid = false;
                 }
 
@@ -947,7 +1296,7 @@
                 // Show spinner and disable button
                 $btn.html(
                     '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...'
-                    ).css("pointer-events", "none");
+                ).css("pointer-events", "none");
 
                 if (!validateForm()) {
                     $btn.html(originalContent).css("pointer-events", "auto");

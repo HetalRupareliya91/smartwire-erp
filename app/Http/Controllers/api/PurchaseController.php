@@ -236,6 +236,14 @@ class PurchaseController extends Controller
             'products.*.price'       => 'required|numeric|min:0',
             'products.*.quantity'    => 'required|numeric|min:1',
             'products.*.total'       => 'required|numeric|min:0',
+            'products.*.quantity_type_id' => 'nullable|numeric',
+            'products.*.shape_id'         => 'nullable|numeric',
+            'products.*.watt_id'          => 'nullable|numeric',
+            'products.*.bodycolor_id'     => 'nullable|numeric',
+            'products.*.power_id'         => 'nullable|numeric',
+            'products.*.surge_id'         => 'nullable|numeric',
+            'products.*.temparature_id'   => 'nullable|numeric',
+            'products.*.size_id'          => 'nullable|numeric',
             'taxes'                  => 'nullable|array',
             'taxes.*.id'             => 'required|numeric',
             'taxes.*.name'           => 'required|string',
@@ -339,11 +347,22 @@ class PurchaseController extends Controller
                 }
 
                 $processedProducts[] = [
-                    'product_id' => $product_id,
-                    'price'      => $product['price'],
-                    'quantity'   => $product['quantity'],
-                    'total'      => $product['total'],
+                    'product_id'       => $product_id,
+                    'category_id'      => $category_id,
+                    'price'            => $product['price'],
+                    'quantity'         => $product['quantity'],
+                    'total'            => $product['total'],
+
+                    'quantity_type_id' => $product['quantity_type_id'] ?? null,
+                    'shape_id'         => $product['shape_id'] ?? null,
+                    'watt_id'          => $product['watt_id'] ?? null,
+                    'bodycolor_id'     => $product['bodycolor_id'] ?? null,
+                    'power_id'         => $product['power_id'] ?? null,
+                    'surge_id'         => $product['surge_id'] ?? null,
+                    'temparature_id'   => $product['temparature_id'] ?? null,
+                    'size_id'          => $product['size_id'] ?? null,
                 ];
+
             }
             // Determine remaining amount
             $remainingAmount = 0;
@@ -797,6 +816,7 @@ class PurchaseController extends Controller
                     'message' => 'Purchase not found',
                 ], 404);
             }
+            $invoiceProducts = json_decode($invoice->products, true) ?? [];
 
             // ✅ Decode taxes from JSON format
             $taxes    = json_decode($purchase->taxes, true) ?? [];
@@ -810,6 +830,7 @@ class PurchaseController extends Controller
                 'invoice'            => $invoice,
                 'vendor'             => $vendor,
                 'product_image_urls' => array_values($productImageUrls),
+                'invoice_products' => $invoiceProducts,
             ]);
         } catch (\Exception $e) {
             return response()->json([
