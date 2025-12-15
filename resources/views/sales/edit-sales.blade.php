@@ -30,7 +30,21 @@
             <div class="page-title">
                 <h4>Edit Sales</h4>
                 <!-- <h6>Edit your sale details</h6> -->
-            </div>
+                 
+            </div> 
+                        @php
+                            $user = auth()->user();
+                        @endphp
+                        @php
+                            $subAdminId = session('selectedSubAdminId');
+                            $role = Auth::user()->role;
+                        @endphp
+                        @if ($subAdminId == 1  &&  $role == 'admin')
+                            <div class="form-check ms-3">
+                                    <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
+                                    <label class="form-check-label" for="quotationToggle">Quotation</label>
+                            </div>  
+                        @endif
             <div class="gst-header mb-2" style="display: flex; align-items: center; justify-content: space-between;">
                 <div class="d-flex">
                     <label class="custom-radio-label" style="margin-right: 1rem;">
@@ -207,15 +221,17 @@
                             <div id="discount-error" class="text-danger mt-1" style="display:none;"></div>
                         </div>
                     </div>
-                    {{-- <div class="col-lg-4 col-sm-6 col-6">
+                    <div class="col-lg-4 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Payment Method</label>
-                            <select class="select" name="payment_method">
+                            <select class="select form-control" name="payment_method">
                                 <option value="cash" {{ $sales->payment_method == 'cash' ? 'selected' : '' }}>Cash
                                 </option>
                                 <option value="debit" {{ $sales->payment_method == 'debit' ? 'selected' : '' }}>Debit
                                 </option>
                                 <option value="scan" {{ $sales->payment_method == 'scan' ? 'selected' : '' }}>Scan
+                                </option>
+                                 <option value="cheque" {{ $sales->payment_method == 'cheque' ? 'selected' : '' }}>Cheque
                                 </option>
                             </select>
                         </div>
@@ -223,16 +239,15 @@
                     <div class="col-lg-4 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Payment Status</label>
-                            <select class="select" name="status">
-                                <option value="completed" {{ $sales->status == 'completed' ? 'selected' : '' }}>Completed
+                            <select class="select form-control" name="status">
+                                <option value="completed" {{ $sales->payment_status == 'completed' ? 'selected' : '' }}>Completed
                                 </option>
-                                <option value="pending" {{ $sales->status == 'pending' ? 'selected' : '' }}>Pending
+                                <option value="pending" {{ $sales->payment_status == 'pending' ? 'selected' : '' }}>Pending
                                 </option>
-                                <option value="failed" {{ $sales->status == 'failed' ? 'selected' : '' }}>Failed</option>
+                                <option value="failed" {{ $sales->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
                             </select>
                         </div>
-                    </div> --}}
-                    <div class="row justify-content-end">
+                    </div>                    <div class="row justify-content-end">
                         <div class="col-lg-6">
                             @php
                                 $subtotal = $sales->order_items->sum('total_amount');
@@ -262,6 +277,23 @@
                                 $grandTotal = $discountedSubtotal + $totalTaxAmount;
                             @endphp
 
+                            <!-- Labour Items Section -->
+                            @if ($subAdminId == 1  &&  $role == 'admin')
+                            <div class="col-lg-12 mb-3">
+                                <div class="select-split">
+                                    <div class="select-group w-100">
+                                        <label>Labour Items</label>
+                                        <div id="labour-items-container">
+                                            <!-- Existing labour items will be added here dynamically -->
+                                        </div>
+                                        <button type="button" class="btn btn-primary mt-2" id="add-labour-item">
+                                            <i class="fas fa-plus"></i> Add Labour Item
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            @endif
+                            <!-- End Labour Items Section -->
 
                             <div class="total-order w-100 max-widthauto m-auto mb-4">
                                 <ul>
@@ -341,17 +373,115 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-lg-12 mb-3">
+                        <div class="form-group">
+                            <label>Remarks</label>
+                            <textarea class="form-control" name="remarks" id="remarks" rows="3" placeholder="Enter any remarks">{{ old('remarks', $sales->remarks ?? '') }}</textarea>
+                        </div>
+                    </div>
                     <div class="col-lg-12">
                         <button type="submit" class="btn btn-submit me-2">Update Order</button>
                         <a href="{{ route('sales.list') }}" class="btn btn-cancel">Cancel</a>
-                    </div>
-                </div>
+                    </div>                </div>
             </div>
         </div>
     </div>
 @endsection
 @push('js')
     <script>
+        <!-- Labour Items Data -->
+        var labourItems = [
+            @foreach($labourItems as $item)
+                { id: {{ $item->id }}, name: "{{ $item->item_name }}", price: {{ $item->price }} },
+            @endforeach
+        ];
+        
+        // Pass PHP variables to JavaScript
+        var subAdminId = {{ $subAdminId ?? 0 }};
+        var userRole = "{{ $role ?? '' }}";
+        <!-- End Labour Items Data -->
+        
+        // Labour Items Functionality - only for subAdminId == 1 and userRole == 'admin'
+        if (subAdminId == 1 && userRole == 'admin') {
+            function addLabourItemRow(labourItemId = null, qty = 1, price = 0) {
+                const labourItemsContainer = $('#labour-items-container');
+                const rowId = 'labour-item-' + Date.now();
+                
+                // Create options for labour items dropdown
+                let optionsHtml = '<option value="">Select</option>';
+                labourItems.forEach(function(item) {
+                    const selected = labourItemId && labourItemId == item.id ? 'selected' : '';
+                    optionsHtml += `<option value="${item.id}" data-price="${item.price}" ${selected}>${item.name}</option>`;
+                });
+                
+                const labourItemHtml = `
+                    <div class="row mb-2 labour-item-row" id="${rowId}">
+                        <div class="col-md-4">
+                            <select class="form-control labour-item-select">
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" class="form-control labour-qty" value="${qty}" min="1" placeholder="Qty">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" value="${price}" readonly>
+                        </div>
+                        <div class="col-md-1">
+                            <button type="button" class="btn btn-danger remove-labour-item">X</button>
+                        </div>
+                    </div>
+                `;
+                
+                labourItemsContainer.append(labourItemHtml);
+                
+                // If this is an existing labour item, don't trigger the change event
+                if (!labourItemId) {
+                    setTimeout(function() {
+                        calculateAllTotals();
+                    }, 100);
+                }
+            }
+
+            // Add new labour item row
+            $('#add-labour-item').on('click', function() {
+                addLabourItemRow();
+            });
+
+            // Remove labour item row
+            $(document).on('click', '.remove-labour-item', function() {
+                $(this).closest('.labour-item-row').remove();
+                setTimeout(function() {
+                    calculateAllTotals();
+                }, 100);
+            });
+
+            // Update labour item price when selection changes
+            $(document).on('change', '.labour-item-select', function() {
+                const selectedOption = $(this).find('option:selected');
+                const price = selectedOption.data('price') || 0;
+                $(this).closest('.labour-item-row').find('.labour-price').val(price);
+                calculateAllTotals();
+            });
+
+            // Recalculate totals when labour item qty or price changes
+            $(document).on('input', '.labour-qty, .labour-price', function() {
+                calculateAllTotals();
+            });
+
+            // Initialize with existing labour items
+            @if(isset($sales) && $sales->labour_items)
+                @foreach($sales->labour_items as $labourItem)
+                    addLabourItemRow({{ $labourItem->labour_item_id }}, {{ $labourItem->qty }}, {{ $labourItem->price }});
+                @endforeach
+            @endif
+            
+            // If no existing labour items, add one empty row
+            @if(!isset($sales) || !$sales->labour_items || $sales->labour_items->isEmpty())
+                addLabourItemRow();
+            @endif
+        }
+        
         $(document).on("input", "#discount-input", function () {
             let value = parseFloat($(this).val());
             let errorDiv = $("#discount-error");
@@ -508,22 +638,54 @@
             }
 
             // Calculate all totals including discount and taxes
-            function calculateAllTotals() {
+            window.calculateAllTotals = function() {
                 let subtotal = 0;
 
-                // Subtotal from products
+                // Calculate products subtotal
+                let productsSubtotal = 0;
                 $('tbody tr[data-product-id]').each(function() {
                     const $row = $(this);
                     const quantity = parseFloat($row.find('.quantity-input').val()) || 0;
                     const price = parseFloat($row.find('.quantity-input').data('price')) || 0;
                     const rowTotal = quantity * price;
-
+                    
+                    // Update row total display
                     $row.find('.total-amount').text(rowTotal.toFixed(2));
-                    subtotal += rowTotal;
+                    productsSubtotal += rowTotal;
                 });
+                subtotal += productsSubtotal;
 
-                // Subtotal display
-                $('#subtotal-display').text(subtotal.toFixed(2));
+                // Calculate labour items subtotal - only for subAdminId == 1 and userRole == 'admin'
+                let labourSubtotal = 0;
+                if (subAdminId == 1 && userRole == 'admin') {
+                    const labourItemsContainer = $('#labour-items-container');
+                    labourItemsContainer.find('.labour-item-row').each(function() {
+                        const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                        const price = parseFloat($(this).find('.labour-price').val()) || 0;
+                        if (qty > 0 && price > 0) {
+                            const labourCost = qty * price;
+                            labourSubtotal += labourCost;
+                        }
+                    });
+                    subtotal += labourSubtotal;
+                }
+
+                // Update subtotal display with breakdown in green color
+                let subtotalDisplay = subtotal.toFixed(2);
+                if (labourSubtotal > 0) {
+                    // Get currency symbol and position from existing elements
+                    const currencyText = $('#subtotal-display').siblings().first().text();
+                    let currencySymbol = '₹'; // default
+                    
+                    // Extract currency symbol from the text
+                    if (currencyText.includes('₹')) currencySymbol = '₹';
+                    else if (currencyText.includes('$')) currencySymbol = '$';
+                    else if (currencyText.includes('€')) currencySymbol = '€';
+                    else if (currencyText.includes('£')) currencySymbol = '£';
+                    
+                    subtotalDisplay = `${subtotal.toFixed(2)} <small style="color: green;">(Products: ${currencySymbol}${productsSubtotal.toFixed(2)}, Labour: ${currencySymbol}${labourSubtotal.toFixed(2)})</small>`;
+                }
+                $('#subtotal-display').html(subtotalDisplay);
 
                 // Discount
                 const discountPercentage = parseFloat($('#discount-input').val()) || 0;
@@ -559,18 +721,18 @@
                 // ✅ Grand Total
                 const grandTotal = afterDiscount + totalTax;
                 $('#grand-total').text(grandTotal.toFixed(2));
-            }
+            };
 
             // Bind events for recalculation
             $(document).on('input', '.quantity-input, #discount-input', function() {
-                calculateAllTotals();
+                window.calculateAllTotals();
             });
             $(document).on('change', 'input[name="gst_option"]', function() {
-                calculateAllTotals();
+                window.calculateAllTotals();
             });
 
             // Initial calculation on page load
-            calculateAllTotals();
+            window.calculateAllTotals();
 
             // Handle product selection changes
             $('.product-select').on('change', function() {
@@ -601,22 +763,57 @@
                 });
 
                 toggleNoProductsMessage();
-                calculateAllTotals();
+                window.calculateAllTotals();
             });
 
             // Initialize existing quantity input events
-            $('.quantity-input').on('input', calculateAllTotals);
+            $('.quantity-input').on('input', window.calculateAllTotals);
 
             // Initialize existing delete buttons
             $('.delete-set').on('click', function() {
                 $(this).closest('tr').remove();
                 updateProductSelection();
                 toggleNoProductsMessage();
-                calculateAllTotals();
+                window.calculateAllTotals();
             });
 
             // Handle discount input change
-            $('#discount-input').on('input', calculateAllTotals);
+            $('#discount-input').on('input', window.calculateAllTotals);
+            
+            // Handle quotation toggle
+            const quotationCheckbox = document.getElementById('quotationToggle');
+            const paymentMethodField = $('select[name="payment_method"]').closest('.col-lg-4.col-sm-6.col-6');
+            const paymentStatusField = $('select[name="status"]').closest('.col-lg-4.col-sm-6.col-12');
+            const submitButton = $('.btn-submit');
+            
+            // Function to toggle payment fields based on quotation status
+            const togglePaymentFields = () => {
+                if (quotationCheckbox && quotationCheckbox.checked) {
+                    // Hide payment fields when quotation is selected
+                    paymentMethodField.hide();
+                    paymentStatusField.hide();
+                    submitButton.text('Save Quotation');
+                } else {
+                    // Show payment fields when quotation is deselected
+                    paymentMethodField.show();
+                    paymentStatusField.show();
+                    submitButton.text('Update Order');
+                }
+            };
+            
+            // Set initial state based on existing quotation status
+            @if(isset($sales) && $sales->quotation_status === 'quotation')
+                $('#quotationToggle').prop('checked', true);
+            @endif
+            
+            // Apply initial toggle state
+            togglePaymentFields();
+            
+            // Add event listener for quotation toggle
+            $('#quotationToggle').on('change', function() {
+                togglePaymentFields();
+                window.calculateAllTotals();
+            });
 
             // Form submission handler
             $(document).on("click", '.btn-submit', function(e) {
@@ -638,7 +835,30 @@
                     grand_total: $('#grand-total').text().replace('$', '').trim(),
                     gst_option: $('input[name="gst_option"]:checked').val(),
                     selectedSubAdminId: selectedSubAdminId || null,
+                    remarks: $('#remarks').val(), // Add remarks field
+                    // Check if quotationToggle checkbox is checked, then set quotation_status to 'quotation', otherwise 'sales'
+                    quotation_status: $('#quotationToggle').is(':checked') ? 'quotation' : 'sales',
                 };
+                // Prepare labour items data - only for subAdminId == 1 and userRole == 'admin'
+                if (subAdminId == 1 && userRole == 'admin') {
+                    let labourItemsData = [];
+                    const labourItemsContainer = $('#labour-items-container');
+                    labourItemsContainer.find('.labour-item-row').each(function() {
+                        const labourItemId = $(this).find('.labour-item-select').val();
+                        const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                        const price = parseFloat($(this).find('.labour-price').val()) || 0;
+                        
+                        if (labourItemId && qty > 0 && price > 0) {
+                            labourItemsData.push({
+                                labour_item_id: labourItemId,
+                                qty: qty,
+                                price: price,
+                                total: qty * price
+                            });
+                        }
+                    });
+                    formData.labour_items = labourItemsData;
+                }
 
                 // Collect quantities
                 $('.quantity-input').each(function() {
@@ -700,8 +920,6 @@
                     }
                 });
             });
-            // Initial calculation
-            calculateAllTotals();
         });
         // Initialize other select2 elements
         $(".select2").select2({

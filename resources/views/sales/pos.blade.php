@@ -243,9 +243,24 @@
 
                 <div class="card card-order">
                     <div class="card-body body_space">
+                        @php
+                            $user = auth()->user();
+                        @endphp
+                        @php
+                            $subAdminId = session('selectedSubAdminId');
+                            $role = Auth::user()->role;
+                        @endphp
+                        
+                       @if ($subAdminId == 1  &&  $role == 'admin')
+                            <div class="form-check ms-3 position-absolute">
+                                    <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
+                                    <label class="form-check-label" for="quotationToggle">Quotation</label>
+                            </div>  
+                        @endif
                         <div class="gst-header mb-2"
-                            style="display: flex; align-items: center; justify-content: space-between;">
-                            <div class="d-flex">
+                            style="display: flex; align-items: center; justify-content: end;">
+                           
+                            <div class="d-flex align-items-center">
                                 <label class="custom-radio-label" style="margin-right: 1rem;">
                                     <input type="radio" name="gst_option" id="without_gst" value="without" checked />
                                     Without GST
@@ -255,6 +270,8 @@
                                     <input type="radio" name="gst_option" id="with_gst" value="with" />
                                     With GST
                                 </label>
+
+                               
                             </div>
                         </div>
                         <div class="row">
@@ -319,6 +336,21 @@
                                 document.getElementById('customer_phone').value = phone || '';
                             });
                         </script>
+                        
+                        <!-- Labour Items Data -->
+                        <script>
+                            var labourItems = [
+                                @foreach($labourItems as $item)
+                                    { id: {{ $item->id }}, name: "{{ $item->item_name }}", price: {{ $item->price }} },
+                                @endforeach
+                            ];
+                            
+                            // Pass PHP variables to JavaScript
+                            var subAdminId = {{ $subAdminId ?? 0 }};
+                            var userRole = "{{ $role ?? '' }}";
+                        </script>
+                        <!-- End Labour Items Data -->
+                        
                         <div class="split-card">
 
                         </div>
@@ -334,6 +366,23 @@
                         <div class="split-card">
                         </div>
                         <div class="card-body pt-0 pb-2 body_space_two">
+                            @if ($subAdminId == 1  &&  $role == 'admin')
+                            <!-- Labour Items Section -->
+                            <div class="col-lg-12 mb-3">
+                                <div class="select-split">
+                                    <div class="select-group w-100">
+                                        <label>Labour Items</label>
+                                        <div id="labour-items-container">
+                                            <!-- Labour items will be added here dynamically -->
+                                        </div>
+                                        <button type="button" class="btn btn-primary mt-2" id="add-labour-item">
+                                            <i class="fas fa-plus"></i> Add Labour Item
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End Labour Items Section -->
+                            @endif
                             <div class="col-lg-12">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
@@ -341,6 +390,14 @@
                                         <input type="number" class="form-control" placeholder="Discount %" name="discount"
                                             id="discount">
                                         <span class="error_discount"></span>
+                                    </div>
+                                </div>
+                            </div>
+                              <div class="col-lg-12">
+                                <div class="select-split ">
+                                    <div class="select-group w-100">
+                                        <label for="remarks">Remarks (Optional)</label>
+                                        <textarea class="form-control" name="remarks" id="remarks" rows="4" cols="50" placeholder="Enter remarks"></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -415,76 +472,103 @@
                                     </li>
                                 </ul>
                             </div>
-                            <div class="payment_panel">
+                            <div class="payment_panel" id="paymentPanel">
                                 <div class="setvaluecash">
                                     <ul>
-                                        <li>
-                                            <a href="javascript:void(0);" class="paymentmethod">
-                                                <input type="radio" name="payment_method" value="pending" hidden>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                                    fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
-                                                    <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
-                                                    <path
-                                                        d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
-                                                </svg>
-                                                Pay Later
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void(0);" class="paymentmethod">
-                                                <input type="radio" name="payment_method" value="cash" hidden>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                                    fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
-                                                    <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
-                                                    <path
-                                                        d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
-                                                </svg>
-                                                Cash
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void(0);" class="paymentmethod">
-                                                <input type="radio" name="payment_method" value="debit card" hidden>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                                    fill="#1b2850" class="bi bi-credit-card" viewBox="0 0 16 16">
-                                                    <path
-                                                        d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1zm13 4H1v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z" />
-                                                    <path
-                                                        d="M2 10a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" />
-                                                </svg>
-                                                Debit
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void(0);" class="paymentmethod">
-                                                <input type="radio" name="payment_method" value="cash+online" hidden>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                                    fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
-                                                    <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
-                                                    <path
-                                                        d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
-                                                </svg>
-                                                Cash+Online
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="javascript:void(0);" class="paymentmethod">
-                                                <input type="radio" name="payment_method" value="scan" hidden>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                                    fill="#1b2850" class="bi bi-qr-code-scan" viewBox="0 0 16 16">
-                                                    <path
-                                                        d="M0 .5A.5.5 0 0 1 .5 0h3a.5.5 0 0 1 0 1H1v2.5a.5.5 0 0 1-1 0zm12 0a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0V1h-2.5a.5.5 0 0 1-.5-.5M.5 12a.5.5 0 0 1 .5.5V15h2.5a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1 0-1H15v-2.5a.5.5 0 0 1 .5-.5M4 4h1v1H4z" />
-                                                    <path d="M7 2H2v5h5zM3 3h3v3H3zm2 8H4v1h1z" />
-                                                    <path d="M7 9H2v5h5zm-4 1h3v3H3zm8-6h1v1h-1z" />
-                                                    <path
-                                                        d="M9 2h5v5H9zm1 1v3h3V3zM8 8v2h1v1H8v1h2v-2h1v2h1v-1h2v-1h-3V8zm2 2H9V9h1zm4 2h-1v1h-2v1h3zm-4 2v-1H8v1z" />
-                                                    <path d="M12 9h2V8h-2z" />
-                                                </svg>
-                                                Scan
-                                            </a>
-                                        </li>
-
+                                        <div class="row">
+                                            <div class="col-md-4 mb-2">
+                                                <li>
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="pending" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
+                                                            <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                                                            <path
+                                                                d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
+                                                        </svg>
+                                                        Pay Later
+                                                    </a>
+                                                </li>
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <li>
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="cash" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
+                                                            <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                                                            <path
+                                                                d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
+                                                        </svg>
+                                                        Cash
+                                                    </a>
+                                                </li>
+                                            </div>
+                                        
+                                    
+                                            <div class="col-md-4 mb-2">
+                                                <li>
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="debit card" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-credit-card" viewBox="0 0 16 16">
+                                                            <path
+                                                                d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1zm13 4H1v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z" />
+                                                            <path
+                                                                d="M2 10a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" />
+                                                        </svg>
+                                                        Debit
+                                                    </a>
+                                                </li>
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <li>
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="cash+online" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
+                                                            <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                                                            <path
+                                                                d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
+                                                        </svg>
+                                                        Cash+Online
+                                                    </a>
+                                                </li>
+                                            </div>
+                                    
+                                            <div class="col-md-4 mb-2">
+                                                <li>
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="scan" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-qr-code-scan" viewBox="0 0 16 16">
+                                                            <path
+                                                                d="M0 .5A.5.5 0 0 1 .5 0h3a.5.5 0 0 1 0 1H1v2.5a.5.5 0 0 1-1 0zm12 0a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0V1h-2.5a.5.5 0 0 1-.5-.5M.5 12a.5.5 0 0 1 .5.5V15h2.5a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1 0-1H15v-2.5a.5.5 0 0 1 .5-.5M4 4h1v1H4z" />
+                                                            <path d="M7 2H2v5h5zM3 3h3v3H3zm2 8H4v1h1z" />
+                                                            <path d="M7 9H2v5h5zm-4 1h3v3H3zm8-6h1v1h-1z" />
+                                                            <path
+                                                                d="M9 2h5v5H9zm1 1v3h3V3zM8 8v2h1v1H8v1h2v-2h1v2h1v-1h2v-1h-3V8zm2 2H9V9h1zm4 2h-1v1h-2v1h3zm-4 2v-1H8v1z" />
+                                                            <path d="M12 9h2V8h-2z" />
+                                                        </svg>
+                                                        Scan
+                                                    </a>
+                                                </li>
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <!-- Cheque Payment Option -->
+                                                <li>
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="cheque" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-wallet2" viewBox="0 0 16 16">
+                                                            <path d="M12.136.326A1.5 1.5 0 0 1 13 1.78V3h.5A1.5 1.5 0 0 1 15 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-9A1.5 1.5 0 0 1 2.5 3H3V1.78a1.5 1.5 0 0 1 .864-1.456.5.5 0 0 1 .27-.054.5.5 0 0 1 .27.054c.18.1 1.223.628 1.835.977a.5.5 0 0 1 .148.575c-.065.244-.1.5-.1.755 0 .255.035.51.1.755a.5.5 0 0 1-.148.575c-.612.35-.655.877-.18 1.12.184.095.4.14.62.14.22 0 .436-.045.62-.14.475-.243.432-.77.18-1.12a.5.5 0 0 1 .148-.575c.065-.244.1-.5.1-.755 0-.255-.035-.51-.1-.755a.5.5 0 0 1 .148-.575c.612-.35.655-.877.18-1.12-.184-.095-.4-.14-.62-.14-.22 0-.436.045-.62.14-.475.243-.432.77-.18 1.12a.5.5 0 0 1-.148.575c-.065.244-.1.5-.1.755 0 .255.035.51.1.755a.5.5 0 0 1-.148.575c-.612.35-.655.877-.18 1.12.184.095.4.14.62.14.22 0 .436-.045.62-.14.475-.243.432-.77.18-1.12a.5.5 0 0 1 .148-.575c.065-.244.1-.5.1-.755 0-.255-.035-.51-.1-.755a.5.5 0 0 1 .148-.575c.612-.35.655-.877.18-1.12-.184-.095-.4-.14-.62-.14-.22 0-.436.045-.62.14z"/>
+                                                            <path d="M3.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-7zM4 4.5v3h6v-3H4zm0 4v3h4v-3H4z"/>
+                                                        </svg>
+                                                        Cheque
+                                                    </a>
+                                                </li>
+                                            </div>
+                                        </div>
                                     </ul>
                                     <div id="cashOnlineBox" style="display:none; margin-top:10px;">
                                         <div class="form-group">
@@ -502,14 +586,38 @@
                                 </div>
 
                                 <div class="btn-totallabel">
-                                    <h6>Total Amount : 60.00$</h6>
-                                    <h5>Pay Now <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            fill="currentColor" class="bi bi-arrow-right" viewBox="0 0 16 16"
-                                            style="margin-bottom: 0.1rem;">
-                                            <path fill-rule="evenodd"
-                                                d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
-                                        </svg></h5>
-                                </div>
+    <h6 id="total-amount-label">Total Amount : ₹00.00</h6>
+    <h5 id="pay-now-btn-text">
+        Pay Now
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-right" viewBox="0 0 16 16" style="margin-bottom: 0.1rem;">
+            <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
+        </svg>
+    </h5>
+</div>
+<script>
+    // document.addEventListener('DOMContentLoaded', function () {
+    //     const quotationCheckbox = document.getElementById('quotationToggle');
+    //     const totalAmountLabel = document.getElementById('total-amount-label');
+    //     const payBtnText = document.getElementById('pay-now-btn-text');
+    //     const setvaluecash = document.querySelector('.setvaluecash');
+    //     function quotationToggleUI() {
+    //         if (quotationCheckbox && quotationCheckbox.checked) {
+    //             // Hide only setvaluecash (payment methods)
+    //             if(setvaluecash) setvaluecash.style.display = 'none';
+    //             // if(totalAmountLabel) totalAmountLabel.style.display = 'none';
+    //             // if(payBtnText) payBtnText.innerHTML = 'Submit';
+    //         } else {
+    //             if(setvaluecash) setvaluecash.style.display = '';
+    //             if(totalAmountLabel) totalAmountLabel.style.display = '';
+    //             if(payBtnText) payBtnText.innerHTML = 'Pay Now <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-right" viewBox="0 0 16 16" style="margin-bottom: 0.1rem;"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg>';
+    //         }
+    //     }
+    //     if(quotationCheckbox) {
+    //         quotationCheckbox.addEventListener('change', quotationToggleUI);
+    //         quotationToggleUI();
+    //     }
+    // });
+</script>
                             </div>
                         </div>
                     </div>
@@ -521,6 +629,28 @@
     @push('js')
         <script>
             let selectedItems = new Map();
+            const quotationCheckbox = document.getElementById('quotationToggle');
+            const paymentPanel = document.getElementById('paymentPanel');
+            const setvaluecash = document.querySelector('.setvaluecash');
+
+            const togglePaymentPanel = () => {
+                if (!paymentPanel) return;
+
+                if (quotationCheckbox && quotationCheckbox.checked) {
+                    // Hide all payment options when quotation is selected
+                     if(setvaluecash) setvaluecash.style.display = 'none';
+                    $("input[name='payment_method']").prop("checked", false);
+                    $(".paymentmethod").removeClass("active");
+                    $("#cashOnlineBox").slideUp();
+                } else {
+                    setvaluecash.style.display = 'block';
+                }
+            };
+
+            if (quotationCheckbox) {
+                quotationCheckbox.addEventListener('change', togglePaymentPanel);
+                togglePaymentPanel(); // set initial state
+            }
             document.querySelectorAll('.paymentmethod').forEach(el => {
                 el.addEventListener('click', function() {
                     document.querySelectorAll('input[name="payment_method"]').forEach(radio => radio.checked =
@@ -669,7 +799,7 @@
                 //     }
 
                 // }
-                function calculateTotals() {
+                window.calculateTotals = function() {
                     const firstTaxElement = $(".tax-value").first();
                     const currencySymbol = firstTaxElement.data("symbol") || '{{ $currency_symbol }}'; // fallback
                     const currencyPosition = firstTaxElement.data("position") ||
@@ -683,10 +813,52 @@
                         subtotal += price * item.quantity;
                     });
 
-                    // Update subtotal display
-                    $(".setvalue li:nth-child(1) h6").html(
-                        formatCurrency(subtotal.toFixed(2), currencySymbol, currencyPosition)
-                    );
+                    // Add labour items to subtotal - only for subAdminId == 1 and userRole == 'admin'
+                    if (subAdminId == 1 && userRole == 'admin') {
+                        const labourItemsContainer = $('#labour-items-container');
+                        let labourItemCount = 0;
+                        let labourTotal = 0;
+                        labourItemsContainer.find('.labour-item-row').each(function() {
+                            const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                            const price = parseFloat($(this).find('.labour-price').val()) || 0;
+                            if (qty > 0 && price > 0) {
+                                const labourCost = qty * price;
+                                labourTotal += labourCost;
+                                labourItemCount++;
+                                // console.log('Adding labour item: qty=' + qty + ', price=' + price + ', cost=' + labourCost);
+                            }
+                        });
+                        subtotal += labourTotal; // Explicitly add labour total to subtotal
+                        // console.log('Labour items count:', labourItemCount, 'Labour total:', labourTotal, 'Final subtotal:', subtotal);
+                    }
+
+                    // Calculate products subtotal
+                    let productsSubtotal = 0;
+                    selectedItems.forEach(function(item) {
+                        const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                        productsSubtotal += price * item.quantity;
+                    });
+
+                    // Calculate labour items subtotal - only for subAdminId == 1 and userRole == 'admin'
+                    let labourSubtotal = 0;
+                    if (subAdminId == 1 && userRole == 'admin') {
+                        const labourItemsContainer = $('#labour-items-container');
+                        labourItemsContainer.find('.labour-item-row').each(function() {
+                            const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                            const price = parseFloat($(this).find('.labour-price').val()) || 0;
+                            if (qty > 0 && price > 0) {
+                                const labourCost = qty * price;
+                                labourSubtotal += labourCost;
+                            }
+                        });
+                    }
+
+                    // Update subtotal display with breakdown
+                    let subtotalDisplay = formatCurrency(subtotal.toFixed(2), currencySymbol, currencyPosition);
+                    if (labourSubtotal > 0) {
+                        subtotalDisplay += ` <small>(Products: ${formatCurrency(productsSubtotal.toFixed(2), currencySymbol, currencyPosition)}, Labour: ${formatCurrency(labourSubtotal.toFixed(2), currencySymbol, currencyPosition)})</small>`;
+                    }
+                    $(".setvalue li:nth-child(1) h6").html(subtotalDisplay);
                     $("input[name='subtotal']").val(subtotal.toFixed(2));
 
                     if (subtotal > 0) {
@@ -982,7 +1154,7 @@
                     let subtotal = parseFloat($("input[name='subtotal']").val()) || 0;
                     let total = parseFloat($("input[name='total']").val()) || 0;
                     let discount = parseFloat($("#discount").val()) || 0;
-
+                    let remarks = $("#remarks").val().trim();
                     // Validation
                     let isValid = true;
 
@@ -1000,7 +1172,10 @@
                         isValid = false;
                     }
 
-                    if (!selectedPayment) {
+                    // Check if quotationToggle checkbox is unchecked, then set quotation_status to 'sales'
+                    const quotationStatus = $("#quotationToggle").is(':checked') ? 'quotation' : 'sales';
+                    
+                    if (quotationStatus === 'sales' && !selectedPayment) {
                         $(".error_peymentmethod").text("Please select a payment method").css("color", "red");
                         isValid = false;
                     }
@@ -1081,6 +1256,26 @@
                     let cash = parseFloat($("#cashAmount").val()) || 0;
                     let online = parseFloat($("#onlineAmount").val()) || 0;
 
+                    // Prepare labour items data - only for subAdminId == 1 and userRole == 'admin'
+                    let labourItemsData = [];
+                    if (subAdminId == 1 && userRole == 'admin') {
+                        const labourItemsContainer = $('#labour-items-container');
+                        labourItemsContainer.find('.labour-item-row').each(function() {
+                            const labourItemId = $(this).find('.labour-item-select').val();
+                            const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                            const price = parseFloat($(this).find('.labour-price').val()) || 0;
+                            
+                            if (labourItemId && qty > 0 && price > 0) {
+                                labourItemsData.push({
+                                    labour_item_id: labourItemId,
+                                    qty: qty,
+                                    price: price,
+                                    total: qty * price
+                                });
+                            }
+                        });
+                    }
+                    // console.log('Labour items data being sent:', labourItemsData);
 
                     // Prepare order data
                     let orderData = {
@@ -1096,7 +1291,10 @@
                         total: total,
                         cash_amount: cash,
                         online_amount: online,
-                        items: orderItems
+                        items: orderItems,
+                        labour_items: labourItemsData,
+                        quotation_status:quotationStatus,
+                        remarks: remarks
                     };
 
                     // Submit order via AJAX
@@ -1488,6 +1686,100 @@
                     if (!$(e.target).closest($searchInput).length && !$(e.target).closest($resultBox).length) {
                         $resultBox.hide();
                     }
+                });
+
+                // Labour Items Functionality - only for subAdminId == 1 and userRole == 'admin'
+                if (subAdminId == 1 && userRole == 'admin') {
+                    function addLabourItemRow() {
+                        const labourItemsContainer = $('#labour-items-container');
+                        const labourItemId = 'labour-item-' + Date.now();
+                        
+                        // Create options for labour items dropdown
+                        let optionsHtml = '<option value="">Select</option>';
+                        labourItems.forEach(function(item) {
+                            optionsHtml += `<option value="${item.id}" data-price="${item.price}">${item.name}</option>`;
+                        });
+                        
+                        const labourItemHtml = `
+                            <div class="row mb-2 labour-item-row" id="${labourItemId}">
+                                <div class="col-md-4">
+                                    <select class="form-control labour-item-select">
+                                        ${optionsHtml}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" class="form-control labour-qty" value="1" min="1" placeholder="Qty">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" readonly>
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="button" class="btn btn-danger remove-labour-item">X</button>
+                                </div>
+                            </div>
+                        `;
+                        
+                        labourItemsContainer.append(labourItemHtml);
+                    }
+
+                    // Add new labour item row
+                    $('#add-labour-item').on('click', function() {
+                        addLabourItemRow();
+                        setTimeout(function() {
+                            calculateTotals();
+                        }, 100); // Small delay to ensure DOM is updated
+                    });
+
+                    // Remove labour item row
+                    $(document).on('click', '.remove-labour-item', function() {
+                        $(this).closest('.labour-item-row').remove();
+                        setTimeout(function() {
+                            calculateTotals();
+                        }, 100); // Small delay to ensure DOM is updated
+                    });
+
+                    // Update labour item price when selection changes
+                    $(document).on('change', '.labour-item-select', function() {
+                        const selectedOption = $(this).find('option:selected');
+                        const price = selectedOption.data('price') || 0;
+                        $(this).closest('.labour-item-row').find('.labour-price').val(price);
+                        calculateTotals();
+                    });
+
+                    // Recalculate totals when labour item qty or price changes
+                    $(document).on('input', '.labour-qty, .labour-price', function() {
+                        calculateTotals();
+                    });
+
+                    // Initialize with one empty labour item row
+                    addLabourItemRow();
+                }
+
+                // Ensure calculateTotals is called when page loads
+                setTimeout(function() {
+                    calculateTotals();
+                }, 300);
+
+                // Also recalculate when the window is fully loaded
+                $(window).on('load', function() {
+                    setTimeout(function() {
+                        calculateTotals();
+                    }, 500);
+                });
+
+                // Recalculate totals when discount changes
+                $('#discount').on('input', function() {
+                    calculateTotals();
+                });
+
+                // Recalculate totals when shipping changes
+                $('#shipping').on('input', function() {
+                    calculateTotals();
+                });
+
+                // Recalculate totals when GST option changes
+                $('input[name="gst_option"]').on('change', function() {
+                    calculateTotals();
                 });
             });
         </script>

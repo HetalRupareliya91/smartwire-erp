@@ -24,6 +24,8 @@ class Order extends Model
         'payment_status',
         'payment_method',
         'order_invoice',
+        'quotation_status',
+        'remarks',
         'isDeleted',
         'created_at',
         'updated_at	',
@@ -53,6 +55,12 @@ class Order extends Model
     {
         return $this->hasMany(PaymentStore::class, 'order_id', 'id');
     }
+    
+    public function labour_items()
+    {
+        return $this->hasMany(Sales_Labour_Items::class, 'order_id', 'id');
+    }
+    
     protected static function boot()
     {
         parent::boot();
