@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Models\TaxRate;
 use App\Models\User;
 use App\Models\UserDetail;
+use App\Models\Sales_Labour_Items;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -315,7 +316,7 @@ class SalesController extends Controller
         $request->validate([
             'customer_id'        => 'nullable|string|max:255',
             'customer_phone'     => 'nullable|string|max:255',
-            'payment_method'     => 'required|string',
+            'payment_method' => 'required_if:quotation_status,sales|string',
             'subtotal'           => 'required|numeric|min:0',
             'discount'           => 'nullable|numeric|min:0|max:100',
             'tax'                => 'nullable|array',
@@ -328,7 +329,13 @@ class SalesController extends Controller
             'items.*.price'      => 'required|numeric|min:0',
             'items.*.total'      => 'required|numeric|min:0',
             'items.*.categoryId' => 'nullable|integer|exists:categories,id',
+            // 'labour_items'       => 'nullable|array',
+            // 'labour_items.*.labour_item_id' => 'required|integer|exists:labour_items,id',
+            // 'labour_items.*.qty' => 'required|integer|min:1',
+            // 'labour_items.*.price' => 'required|numeric|min:0',
+            // 'labour_items.*.total' => 'required|numeric|min:0',
             'total'              => 'required|numeric|min:0',
+            'quotation_status'   => 'nullable',  // Add validation for quotation_status
         ]);
 
         DB::beginTransaction();
@@ -421,6 +428,8 @@ class SalesController extends Controller
                 'total_amount'     => $request->total,
                 'remaining_amount' => $remain,
                 'payment_status'   => $payment_status,
+                'quotation_status' => $request->quotation_status ?? 'sales',  // Add quotation_status
+                'remarks'          => $request->remarks,
                 'branch_id'        => $branchIdToUse,
                 'created_by'       => $userData->id,
             ]);
@@ -456,6 +465,22 @@ class SalesController extends Controller
                     'date'          => now(),
                 ]);
             }
+                        
+            // Insert labour items if any
+            if ($request->has('labour_items') && !empty($request->labour_items)) {
+                foreach ($request->labour_items as $labourItem) {
+                  Sales_Labour_Items::create([
+                        'order_id' => $order->id,
+                        'user_id' => $userData->id,
+                        'labour_item_id' => $labourItem['labour_item_id'],
+                        'qty' => $labourItem['qty'],
+                        'price' => $labourItem['price'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+                        
             if ($request->payment_method != 'pending') {
 
                 if ($request->payment_method === 'cash+online') {
@@ -740,8 +765,13 @@ class SalesController extends Controller
             // 'payment_method' => 'required|in:cash,debit,scan',
             // 'status' => 'required|in:completed,pending,failed',
             'grand_total'    => 'required|numeric|min:0',
+            'remarks'        => 'nullable|string|max:500',
+            // Add validation for labour items
+            // 'labour_items'   => 'nullable|array',
+            // 'labour_items.*.labour_item_id' => 'required|integer|exists:labour_items,id',
+            // 'labour_items.*.qty' => 'required|integer|min:1',
+            // 'labour_items.*.price' => 'required|numeric|min:0',
         ]);
-
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
@@ -825,6 +855,25 @@ class SalesController extends Controller
                 $taxJson = json_encode([]);
             }
 
+            // Add labour items cost to subtotal
+            $labourCost = 0;
+            if ($request->has('labour_items') && !empty($request->labour_items)) {
+                foreach ($request->labour_items as $labourItem) {
+                    $labourCost += $labourItem['qty'] * $labourItem['price'];
+                }
+            }
+            
+            $subtotal += $labourCost;
+            $taxableAmount = $subtotal - $discountAmount;
+            
+            // Recalculate tax if applicable
+            if ($request->gst_option === 'with_gst') {
+                $totalTax = 0;
+                foreach ($taxRates as $tax) {
+                    $totalTax += $taxableAmount * ($tax->tax_rate / 100);
+                }
+            }
+            
             $grandTotal = $taxableAmount + $totalTax;
 
             // If you track payments, subtract paid_amount; if not, just set = grandTotal
@@ -844,11 +893,15 @@ class SalesController extends Controller
                 'total_amount'     => $grandTotal,
                 'remaining_amount' => $remainingAmount,
                 'payment_status'   => 'pending',
+                'quotation_status' => $request->quotation_status ?? 'sales',  // Add quotation_status
+                'remarks'          => $request->remarks,  // Add remarks field
             ]);
             // dd($order);
-
             // Remove old order items
             OrderItem::where('order_id', $order->id)->delete();
+            
+            // Remove old labour items
+            Sales_Labour_Items::where('order_id', $order->id)->delete();
 
             // Reinsert updated order items
             foreach ($request->product_ids as $productId) {
@@ -883,6 +936,21 @@ class SalesController extends Controller
                     ]);
                 }
             }
+            
+            // Insert labour items if any
+            if ($request->has('labour_items') && !empty($request->labour_items)) {
+                foreach ($request->labour_items as $labourItem) {
+                    Sales_Labour_Items::create([
+                        'order_id' => $order->id,
+                        'user_id' => $userData->id,
+                        'labour_item_id' => $labourItem['labour_item_id'],
+                        'qty' => $labourItem['qty'],
+                        'price' => $labourItem['price'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
 
             DB::commit();
 
@@ -900,7 +968,6 @@ class SalesController extends Controller
             ], 500);
         }
     }
-
     public function orderReport(Request $request)
     {
         $user = Auth::guard('api')->user();

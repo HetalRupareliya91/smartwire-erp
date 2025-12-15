@@ -12,6 +12,7 @@ use App\Models\TaxRate;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Setting;
+use App\Models\LabourItem;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -51,7 +52,7 @@ class SalesController extends Controller
         }
 
         // 🔹 Load sales record
-        $sales = Order::with(['order_items.product'])->find($id);
+        $sales = Order::with(['order_items.product', 'labour_items'])->find($id);
         if (!$sales) {
             return redirect()->route('sales.list')->with('error', 'Sales record not found.');
         }
@@ -79,7 +80,11 @@ class SalesController extends Controller
         // dd($sales);
         $setting = Setting::where('branch_id', $branchIdToUse)->first();
 
-        return view('sales/edit-sales', compact('sales', 'TaxRate', 'category', 'usernames', 'products', 'update_id', 'setting'));
+        // 🔹 Labour items
+        $labourItems = LabourItem::where('isDeleted', false)
+            ->get();
+
+        return view('sales/edit-sales', compact('sales', 'TaxRate', 'category', 'usernames', 'products', 'update_id', 'setting', 'labourItems'));
     }
     // public function sales_details($id)
     // {
@@ -570,6 +575,10 @@ class SalesController extends Controller
             ->where('branch_id', $branchIdToUse)
             ->get();
 
+        // 🔹 Labour items
+        $labourItems = LabourItem::where('isDeleted', false)
+            ->get();
+
         $taxRates = TaxRate::where('status', 'active')->where('isDeleted', 0)
             ->where('branch_id', $branchIdToUse)
             ->where('isDeleted', 0)
@@ -604,6 +613,7 @@ class SalesController extends Controller
             'taxRates',
             'customers',
             'vendors',
+            'labourItems',
             'currency_symbol',
             'currency_position',
             'setting'
