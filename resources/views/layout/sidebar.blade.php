@@ -39,27 +39,27 @@
                                 <li><a href="{{ route('category.add') }}">New Category</a></li>
                                 <li><a href="{{ route('brand.list') }}">All Brands</a></li>
                                 <li><a href="{{ route('brand.add') }}">New Brand</a></li>
-                            @endif
-                        @if ($subAdminId == 1  &&  $role == 'admin')
-                            @if (app('hasPermission')(8, 'view'))
 
-                            {{-- @if ($user && $user->id == 1 && app('hasPermission')(8, 'view')) --}}
-                                <li><a href="{{ route('category.list') }}">All Shape</a></li>
-                                <li><a href="{{ route('category.add') }}">New Shape</a></li>
-                                <li><a href="{{ route('category.list') }}">All Watt</a></li>
-                                <li><a href="{{ route('category.add') }}">New Watt</a></li>
-                                <li><a href="{{ route('category.list') }}">All Body Color</a></li>
-                                <li><a href="{{ route('category.add') }}">New Body Color</a></li>
-                                <li><a href="{{ route('category.list') }}">All Power Connector</a></li>
-                                <li><a href="{{ route('category.add') }}">New Power Connector</a></li>
-                                <li><a href="{{ route('category.list') }}">All Surge</a></li>
-                                <li><a href="{{ route('category.add') }}">New Surge</a></li>
-                                <li><a href="{{ route('category.list') }}">All Temparature</a></li>
-                                <li><a href="{{ route('category.add') }}">New Temparature</a></li>
-                                <li><a href="{{ route('category.list') }}">All Size</a></li>
-                                <li><a href="{{ route('category.add') }}">New Size</a></li>
-                                <li><a href="{{ route('category.list') }}">All Labour Items</a></li>
-                                <li><a href="{{ route('category.add') }}">New Labour Items</a></li>
+                            @endif
+                           @if ($subAdminId == 1  &&  $role == 'admin')
+                            @if (app('hasPermission')(8, 'view'))
+                                <li><a href="{{route('quantity_type.quantity')}}">Quantity Type</a></li>
+                                <li><a href="{{ route('shape.all_shape') }}">All Shape</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Shape</a></li> -->
+                                <li><a href="{{ route('watt.all_watt') }}">All Watt</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Watt</a></li> -->
+                                <li><a href="{{ route('body_colour.all_body_colour') }}">All Body Color</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Body Color</a></li> -->
+                                <li><a href="{{ route('power_connector.all_power_connector') }}">All Power Connector</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Power Connector</a></li> -->
+                                <li><a href="{{ route('surge.all_surge') }}">All Surge</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Surge</a></li> -->
+                                <li><a href="{{ route('temperature.all_temperature') }}">All Temparature</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Temparature</a></li> -->
+                                <li><a href="{{ route('size.all_size') }}">All Size</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Size</a></li> -->
+                                <li><a href="{{ route('labour_item.all_labour_item') }}">All Labour Items</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Labour Items</a></li> -->
                                 <li><a href="{{ route('product.import') }}">Import Products</a></li>
                             @endif
                             @endif

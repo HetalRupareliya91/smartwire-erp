@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Temparature extends Model
 {
+    protected $table = 'temparatures';
+    
     protected $fillable = [
         'temparature_name',
         'created_by',
