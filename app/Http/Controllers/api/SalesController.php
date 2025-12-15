@@ -12,6 +12,7 @@ use App\Models\TaxRate;
 use App\Models\User;
 use App\Models\UserDetail;
 use App\Models\Sales_Labour_Items;
+use App\Models\Delivery;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -693,6 +694,7 @@ class SalesController extends Controller
                     'id'       => $item->id,
                     'product'  => $item->product,
                     'quantity' => $item->quantity,
+                    'delivered_quantity' => $item->delivered_quantity,
                     'price'    => $item->price,
                     // 'date'     => $item->created_at, // or your own date column
                     // Add more fields as needed
@@ -2021,4 +2023,149 @@ class SalesController extends Controller
         }
     }
 
+    public function processDelivery(Request $request)
+    {
+        try {
+            // Validate the request
+            $validated = $request->validate([
+                'order_id' => 'required|exists:orders,id',
+                'selected_products' => 'required|array',
+                'delivery_quantities' => 'required|array',
+            ]);
+
+            $orderId = $validated['order_id'];
+            $selectedProducts = $validated['selected_products'];
+            $deliveryQuantities = $validated['delivery_quantities'];
+
+            // Get the order
+            $order = Order::findOrFail($orderId);
+
+            // Get the authenticated user
+            $user = auth()->user();
+            $deliveredBy = $user ? $user->name : 'System';
+            
+            // Flag to track if any deliveries were processed
+            $deliveriesProcessed = false;
+            
+            // Process delivery for each selected product
+            foreach ($selectedProducts as $orderItemId) {
+                if (isset($deliveryQuantities[$orderItemId])) {
+                    $deliveryQty = $deliveryQuantities[$orderItemId];
+                    
+                    // Skip if delivery quantity is 0
+                    if ($deliveryQty <= 0) {
+                        continue;
+                    }
+                    
+                    // Get the order item
+                    $orderItem = OrderItem::findOrFail($orderItemId);
+                    
+                    // Create a delivery record
+                    $delivery = new \App\Models\Delivery();
+                    $delivery->order_id = $orderId;
+                    $delivery->order_item_id = $orderItemId;
+                    $delivery->product_id = $orderItem->product_id;
+                    $delivery->delivered_quantity = $deliveryQty;
+                    $delivery->ordered_quantity = $orderItem->quantity;
+                    $delivery->delivered_by = $deliveredBy;
+                    $delivery->delivered_at = now();
+                    $delivery->status = 'delivered';
+                    $delivery->save();
+                    
+                    // Update the delivered quantity in the order item
+                    $orderItem->delivered_quantity = $orderItem->delivered_quantity + $deliveryQty;
+                    $orderItem->save();
+                    
+                    // Mark that we processed at least one delivery
+                    $deliveriesProcessed = true;
+                    
+                    // Update product inventory
+                    $product = $orderItem->product;
+                    if ($product) {
+                        // Reduce product quantity by delivered amount
+                        $product->decrement('quantity', $deliveryQty);
+                        // Optionally log inventory change
+                        \Log::info("Inventory reduced for product {$product->id} by {$deliveryQty} units. New quantity: " . ($product->quantity - $deliveryQty));
+                    }
+                    
+                    // Log the delivery
+                    \Log::info("Delivered {$deliveryQty} units of product {$orderItem->product_id} for order {$orderId}");
+                }
+            }
+            
+            // Update order delivery status based on delivered quantities
+            if ($deliveriesProcessed) {
+                // Get all order items for this order
+                $orderItems = OrderItem::where('order_id', $orderId)->get();
+                
+                // Check if all items are fully delivered
+                $allItemsDelivered = true;
+                $anyItemDelivered = false;
+                
+                foreach ($orderItems as $item) {
+                    // Check if item has been delivered (even partially)
+                    if ($item->delivered_quantity > 0) {
+                        $anyItemDelivered = true;
+                    }
+                    
+                    // Check if item is fully delivered
+                    if ($item->delivered_quantity < $item->quantity) {
+                        $allItemsDelivered = false;
+                    }
+                }
+                
+                // Set appropriate delivery status
+                if ($allItemsDelivered) {
+                    $order->delivery_status = 'delivered';
+                } elseif ($anyItemDelivered) {
+                    $order->delivery_status = 'partially_delivered';
+                } else {
+                    $order->delivery_status = 'pending';
+                }
+                
+                $order->save();
+            }
+            
+            return response()->json([
+                'status' => true,
+                'message' => 'Delivery processed successfully.'
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Error processing delivery: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getDeliveries($orderId)
+    {
+        try {
+            // Get all deliveries for this order with product information
+            $deliveries = \App\Models\Delivery::where('order_id', $orderId)
+                ->with('product')
+                ->get()
+                ->map(function ($delivery) {
+                    return [
+                        'id' => $delivery->id,
+                        'product_name' => $delivery->product ? $delivery->product->name : 'N/A',
+                        'delivered_quantity' => $delivery->delivered_quantity,
+                        'ordered_quantity' => $delivery->ordered_quantity,
+                        'delivered_by' => $delivery->delivered_by,
+                        'delivered_at' => $delivery->delivered_at ? $delivery->delivered_at->format('Y-m-d H:i:s') : null,
+                        'status' => $delivery->status,
+                    ];
+                });
+
+            return response()->json([
+                'status' => true,
+                'deliveries' => $deliveries
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Error fetching deliveries: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

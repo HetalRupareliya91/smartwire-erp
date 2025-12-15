@@ -152,6 +152,9 @@ Route::middleware(['auth:web'])->group(function () {
     Route::get('/edit-sales/{num}', [SalesController::class, 'edit_sales'])->name('sales.edit');
     Route::get('/sales-report', [SalesController::class, 'sales_report'])->name('sales.report');
     Route::get('/sales-details/{num}', [SalesController::class, 'sales_details'])->name('sales.details');
+    Route::get('/delivery/{num}', [SalesController::class, 'delivery'])->name('sales.delivery');
+    Route::get('/sales/delivery/challan/{num}', [SalesController::class, 'delivery_challan'])->name('sales.delivery.challan');
+    Route::get('/sales/delivery/challan/pdf/{id}', [SalesController::class, 'delivery_challan_pdf'])->name('sales.delivery.challan.pdf');
     Route::get('/sales-invoice/{num}', [SalesController::class, 'salse_invoice'])->name('sales.invoice');
     Route::get('/add-sales', [SalesController::class, 'pos'])->name('sales.add');
     Route::get('/sales/invoice/pdf/{id}', [SalesController::class, 'salse_invoice_pdf'])->name('sales.invoice.pdf');

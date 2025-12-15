@@ -201,6 +201,7 @@
                                 <th>Date</th>
                                 <th>Customer Name</th>
                                 <th>Payment Status</th>
+                                <th>Delivery Status</th>
                                 <th>Payment Method</th>
                                 <th>Total</th>
                                 <th>Biller</th>
@@ -1152,6 +1153,11 @@
 
 
                                         </a>`;
+                                actionBtns += `<a class="me-3" href="/delivery/${order.id}">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 1H5C3.9 1 3 1.9 3 3V7H1V9H3V15C3 16.1 3.9 17 5 17H8V19H10V22H14V19H16V17H19C20.1 17 21 16.1 21 15V9H21ZM5 15V7H19V9H13V11H11V9H5V15Z" fill="#092C4C"/>
+            </svg>
+                                        </a>`;
                             @endif
                             if (!order.has_payment || order.has_payment === 0) {
                                 @if (app('hasPermission')(2, 'edit'))
@@ -1195,11 +1201,22 @@
                                     `;
                                 @endif
                             }
+                            // Format delivery status with appropriate styling
+                            let deliveryStatusHtml = '';
+                            if (order.delivery_status === 'delivered') {
+                                deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
+                            } else if (order.delivery_status === 'partially_delivered') {
+                                deliveryStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
+                            } else {
+                                deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
+                            }
+                            
                             tableBody.push([
                                 `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                                 order.created_date,
                                 order.user?.name || '',
                                 `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`,
+                                deliveryStatusHtml,
                                 `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || ''}</span>`,
                                 displayAmount || '0.00',
                                 order.biller || 'Admin',
@@ -1234,7 +1251,7 @@
                         }, 100);
                     } else {
                         table.clear().draw();
-                        $(".datanew tbody").html('<tr><td colspan="9">No order found</td></tr>');
+                        $(".datanew tbody").html('<tr><td colspan="10">No order found</td></tr>');
                         $('#filtered-total').text('₹0.00');
                     }
                 },
@@ -1270,7 +1287,7 @@
                     filter: 'applied'
                 }).every(function() {
                     const row = this.data();
-                    const amountText = row[5]; // column index of amount
+                    const amountText = row[6]; // column index of amount (updated due to new delivery status column)
                     const rawAmount = parseFloat(amountText.replace(/[^0-9.-]+/g, '')) || 0;
                     total += rawAmount;
                 });
@@ -1498,11 +1515,22 @@
                                     ` : ''}
     `
                 // Your existing HTML table rendering here...
+                // Format delivery status with appropriate styling
+                let deliveryStatusHtml = '';
+                if (order.delivery_status === 'delivered') {
+                    deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
+                } else if (order.delivery_status === 'partially_delivered') {
+                    deliveryStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
+                } else {
+                    deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
+                }
+                
                 tableBody.push([
                     `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                     order.created_date || 'N/A',
                     order.user?.name || 'N/A',
                     `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`,
+                    deliveryStatusHtml,
                     `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || ''}</span>`,
                     displayAmount || '0.00',
                     order.biller || 'Admin',
@@ -1617,12 +1645,23 @@
                                     ` : ''}
     `
 
+                // Format delivery status with appropriate styling
+                let deliveryStatusHtml = '';
+                if (order.delivery_status === 'delivered') {
+                    deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
+                } else if (order.delivery_status === 'partially_delivered') {
+                    deliveryStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
+                } else {
+                    deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
+                }
+                
                 tableBody.push([
                     `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                     // formattedDate,
                     order.created_date || 'N/A',
                     order.user?.name || 'N/A',
                     `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`,
+                    deliveryStatusHtml,
                     `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || ''}</span>`,
                     displayAmount || '0.00',
                     order.biller || 'Admin',
