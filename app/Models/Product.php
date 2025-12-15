@@ -12,6 +12,13 @@ class Product extends Model
     protected $fillable = [
         'vendor_id',
         'category_id',
+        'bodycolor_id',
+        'shape_id',
+        'watt_id',
+        'power_id',
+        'surge_id',
+        'temparature_id',
+        'size_id',
         'brand_id',
         'branch_id',
         'name',
@@ -19,6 +26,7 @@ class Product extends Model
         'barcode',
         'description',
         'price',
+        'quantity_type',
         'images',
         'quantity',
         'isDeleted',
@@ -28,6 +36,7 @@ class Product extends Model
         'updated_at',
         'create_by',
     ];
+
 
     protected $appends = ['image_url'];
 

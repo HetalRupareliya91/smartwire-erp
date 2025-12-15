@@ -3,7 +3,10 @@
 @section('title', 'Product Add')
 
 @section('content')
-
+@php
+    $subAdminId = session('selectedSubAdminId');
+    $role = Auth::user()->role;
+@endphp
     <style>
         @media screen and (max-width: 768px) {
             .select2-container {
@@ -37,15 +40,7 @@
                                 <span class="error_name text-danger"></span>
                             </div>
                         </div>
-                        <!-- <div class="col-lg-3 col-sm-6 col-6">
-                            <div class="form-group">
-                                <label>Product Type</label>
-                                <select class="select" name="product_type_id" id="product_type_id">
-                                    <option value="">Choose Product Type</option>
-                                </select>
-                                <span class="error_product_type_id text-danger"></span>
-                            </div>
-                        </div> -->
+                       
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Category</label>
@@ -68,11 +63,9 @@
                             </div>
                         </div>
 
-
-
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
-                                <label>SKU</label>
+                                <label>HSN Code</label>
                                 <input type="number" class="form-control" name="SKU" id="SKU">
                                 <span class="error_SKU text-danger"></span>
                             </div>
@@ -86,7 +79,6 @@
                                 <span class="error_quantity text-danger"></span>
                             </div>
                         </div>
-
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Price</label>
@@ -95,6 +87,76 @@
                                 <span class="error_price text-danger"></span>
                             </div>
                         </div>
+                        @if (empty($subAdminId) && $role !== 'staff')
+                        <div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Quantity Type</label>
+                               <select class="select" name="quantity_type_id" id="quantity_type_id">
+                                <option value="">Choose Quantity Type</option>
+                            </select>
+                                <span class="error_quantity_type text-danger"></span>
+                            </div>
+                        </div>
+
+                        
+                        <div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Shape</label>
+                                <select class="select" name="shape_id" id="shape_id">
+                                    <option value="">Choose Shape</option>
+                                </select>
+                                <span class="error_shape_id text-danger"></span>
+                            </div>
+                        </div><div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Watt</label>
+                                <select class="select" name="watt_id" id="watt_id">
+                                    <option value="">Choose Watt</option>
+                                </select>
+                                <span class="error_watt_id text-danger"></span>
+                            </div>
+                        </div><div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Body Color</label>
+                                <select class="select" name="bodycolor_id" id="bodycolor_id">
+                                    <option value="">Choose Body Color</option>
+                                </select>
+                                <span class="error_bodycolor_id text-danger"></span>
+                            </div>
+                        </div><div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Power Connector</label>
+                                <select class="select" name="power_id" id="power_id">
+                                    <option value="">Choose Power Connector</option>
+                                </select>
+                                <span class="error_power_id text-danger"></span>
+                            </div>
+                        </div><div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Surge</label>
+                                <select class="select" name="surge_id" id="surge_id">
+                                    <option value="">Choose Surge</option>
+                                </select>
+                                <span class="error_surge_id text-danger"></span>
+                            </div>
+                        </div><div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Temparature</label>
+                                <select class="select" name="temparature_id" id="temparature_id">
+                                    <option value="">Choose Temparature</option>
+                                </select>
+                                <span class="error_temparature_id text-danger"></span>
+                            </div>
+                        </div><div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>Size</label>
+                                <select class="select" name="size_id" id="size_id">
+                                    <option value="">Choose Size</option>
+                                </select>
+                                <span class="error_size_id text-danger"></span>
+                            </div>
+                        </div>
+                        @endif
 
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
