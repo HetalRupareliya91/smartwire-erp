@@ -397,6 +397,7 @@
                                 <option value="cash">Cash</option>
                                 <option value="online">Online</option>
                                 <option value="cashonline">Cash + Online</option>
+                                <option value="cheque">Cheque</option>
                             </select>
                             <div class="text-danger error-payment_mode"></div>
                         </div>

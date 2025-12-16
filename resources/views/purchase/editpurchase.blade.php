@@ -60,23 +60,22 @@
         $settings = \DB::table('settings')->where('branch_id', $branchId)->first();
         $currencySymbol = $settings->currency_symbol ?? '₹';
         $currencyPosition = $settings->currency_position ?? 'left';
-         $productsArray = $products->map(function ($product) {
+        $productsArray = $products->map(function ($product) {
             return [
-                'id'               => $product->id,
-                'name'             => $product->name,
-                'category_id'      => $product->category_id,
-                'price'            => $product->price,
-                'bodycolor_id'     => $product->bodycolor_id,
-                'shape_id'         => $product->shape_id,
-                'watt_id'          => $product->watt_id,
-                'power_id'         => $product->power_id,
+                'id' => $product->id,
+                'name' => $product->name,
+                'category_id' => $product->category_id,
+                'price' => $product->price,
+                'bodycolor_id' => $product->bodycolor_id,
+                'shape_id' => $product->shape_id,
+                'watt_id' => $product->watt_id,
+                'power_id' => $product->power_id,
                 'quantity_type_id' => $product->quantity_type_id,
-                'size_id'          => $product->size_id,
-                'surge_id'         => $product->surge_id,
-                'temparature_id'   => $product->temparature_id,
-                'watt_id'          => $product->watt_id,
-                'power_id'         => $product->power_id,
-
+                'size_id' => $product->size_id,
+                'surge_id' => $product->surge_id,
+                'temparature_id' => $product->temparature_id,
+                'watt_id' => $product->watt_id,
+                'power_id' => $product->power_id,
             ];
         });
         $productsJson = json_encode($productsArray);
@@ -317,12 +316,12 @@
 
                 <div class="row">
                     <!-- <div class="col-lg-3 col-sm-6 col-12">
-                                                                                                                                                                    <div class="form-group">
-                                                                                                                                                                        <label>Discount</label>
-                                                                                                                                                                        <input type="number" name="discount" id="discount" class="form-control" placeholder="0.00%">
-                                                                                                                                                                        <span class="error text-danger"></span>
-                                                                                                                                                                    </div>
-                                                                                                                                                                </div> -->
+                                                                                                                                                                        <div class="form-group">
+                                                                                                                                                                            <label>Discount</label>
+                                                                                                                                                                            <input type="number" name="discount" id="discount" class="form-control" placeholder="0.00%">
+                                                                                                                                                                            <span class="error text-danger"></span>
+                                                                                                                                                                        </div>
+                                                                                                                                                                    </div> -->
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Shipping</label>
@@ -441,7 +440,7 @@
             function initSelect2(context = document) {
                 $(context).find(
                         '.select2, .category-select, .product-select, .quantity-type-select, .shape-select, .watt-select, .bodycolor-select, .power-select, .surge-select, .temparature_select, .size-select'
-                        )
+                    )
                     .select2({
                         width: '100%',
                         tags: false
@@ -832,6 +831,14 @@
                             price: price,
                             quantity: quantity,
                             total: total,
+                             quantity_type_id: $(this).find('[name="quantity_type_id[]"]').val() || null,
+                            shape_id: $(this).find('[name="shape_id[]"]').val() || null,
+                            watt_id: $(this).find('[name="watt_id[]"]').val() || null,
+                            bodycolor_id: $(this).find('[name="bodycolor_id[]"]').val() || null,
+                            power_id: $(this).find('[name="power_id[]"]').val() || null,
+                            surge_id: $(this).find('[name="surge_id[]"]').val() || null,
+                            temparature_id: $(this).find('[name="temparature_id[]"]').val() || null,
+                            size_id: $(this).find('[name="size_id[]"]').val() || null,
                         });
                     }
 
@@ -1051,21 +1058,22 @@
                             let productQuantities = data.product_quantities.split(", ");
                             let categoryIds = data.category_ids.split(", ");
                             let categoryNames = data.category_names.split(", ");
-                            let invoiceProducts = response.invoice_products || [];
+                            let shapeIds = data.product_shape_ids.split(", ");
+                            let bodyColorIds = data.product_bodycolor_ids.split(", ");
+                            let wattIds = data.product_watt_ids.split(", ");
+                            let powerIds = data.product_power_ids.split(", ");
+                            let surgeIds = data.product_surge_ids.split(", ");
+                            let tempIds = data.product_temparature_ids.split(", ");
+                            let sizeIds = data.product_size_ids.split(", ");
+                            let quantityTypeIds = data.product_quantity_type_ids.split(", ");
 
-                            // 🔥 Create map by product_id
-                            let invoiceProductMap = {};
-                            invoiceProducts.forEach(p => {
-                                invoiceProductMap[p.product_id] = p;
-                            });
 
                             // ✅ Clear previous product rows
                             $("#form-container").empty();
 
                             // ✅ Loop through products & add rows
                             for (let i = 0; i < productIds.length; i++) {
-                                 let pId = productIds[i];
-                                let extra = invoiceProductMap[pId] || {}; // ✅ SAFE ACCESS
+
                                 let rowHtml = `
                                                             <div class="row form-row">
 
@@ -1107,6 +1115,7 @@
                                                                                 <option value="">Choose Quantity Type</option>
                                                                                 @foreach ($quantityTypes as $qt)
                                                                                     <option value="{{ $qt->id }}">{{ $qt->quantity_type }}</option>
+                                                                                    
                                                                                 @endforeach
                                                                             </select>
 
@@ -1227,6 +1236,48 @@
 
                                 $("#form-container").append(rowHtml);
                                 initSelect2("#form-container");
+                                let $row = $("#form-container .form-row").last();
+
+                                // Quantity Type
+                                $row.find(".quantity-type-select")
+                                    .val(quantityTypeIds[i])
+                                    .trigger("change");
+
+                                // Shape
+                                $row.find(".shape-select")
+                                    .val(shapeIds[i])
+                                    .trigger("change");
+
+                                // Watt
+                                $row.find(".watt-select")
+                                    .val(wattIds[i])
+                                    .trigger("change");
+
+                                // Body Color
+                                $row.find(".bodycolor-select")
+                                    .val(bodyColorIds[i])
+                                    .trigger("change");
+
+                                // Power
+                                $row.find(".power-select")
+                                    .val(powerIds[i])
+                                    .trigger("change");
+
+                                // Surge
+                                $row.find(".surge-select")
+                                    .val(surgeIds[i])
+                                    .trigger("change");
+
+                                // Temperature
+                                $row.find(".temparature_select")
+                                    .val(tempIds[i])
+                                    .trigger("change");
+
+                                // Size
+                                $row.find(".size-select")
+                                    .val(sizeIds[i])
+                                    .trigger("change");
+
                             }
                             calculateTotal();
 

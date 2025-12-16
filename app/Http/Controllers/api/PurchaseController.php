@@ -578,6 +578,26 @@ class PurchaseController extends Controller
                         'isDeleted'        => 0,
                     ]);
                 }
+                // ✅ CASE 5: Cheque (Full Payment)
+                elseif ($paymentMode === 'cheque') {
+
+                    PaymentStore::create([
+                        'user_id'          => $vendor_id,
+                        'purchase_id'      => $purchaseInvoice->id,
+                        'payment_amount'   => $grandTotal,     // Full amount
+                        'payment_date'     => now(),
+                        'payment_method'   => 'Cheque',         // ✅ Cheque
+                        'payment_type'     => 'full',           // ✅ Full payment
+                        'cash_amount'      => 0,
+                        'upi_amount'       => 0,
+                        'remaining_amount' => 0,                // No pending
+                        'emi_month'        => null,
+                        'order_id'         => null,
+                        'jobcard_id'       => 0,
+                        'isDeleted'        => 0,
+                    ]);
+                }
+
             }
             // ✅ After payment handling and before DB::commit()
             if (! empty($request->payment_mode)) {
@@ -764,6 +784,14 @@ class PurchaseController extends Controller
                     DB::raw("GROUP_CONCAT(products.name ORDER BY products.id SEPARATOR ', ') as product_names"),
                     DB::raw("GROUP_CONCAT(products.price ORDER BY products.id SEPARATOR ', ') as product_prices"),
                     DB::raw("GROUP_CONCAT(purchases.quantity ORDER BY products.id SEPARATOR ', ') as product_quantities"),
+                    DB::raw("GROUP_CONCAT(products.shape_id ORDER BY products.id SEPARATOR ', ') as product_shape_ids"),
+                    DB::raw("GROUP_CONCAT(products.bodycolor_id ORDER BY products.id SEPARATOR ', ') as product_bodycolor_ids"),
+                    DB::raw("GROUP_CONCAT(products.watt_id ORDER BY products.id SEPARATOR ', ') as product_watt_ids"),
+                    DB::raw("GROUP_CONCAT(products.power_id ORDER BY products.id SEPARATOR ', ') as product_power_ids"),
+                    DB::raw("GROUP_CONCAT(products.surge_id ORDER BY products.id SEPARATOR ', ') as product_surge_ids"),
+                    DB::raw("GROUP_CONCAT(products.temparature_id ORDER BY products.id SEPARATOR ', ') as product_temparature_ids"),
+                    DB::raw("GROUP_CONCAT(products.size_id ORDER BY products.id SEPARATOR ', ') as product_size_ids"),
+                    DB::raw("GROUP_CONCAT(products.quantity_type_id ORDER BY products.id SEPARATOR ', ') as product_quantity_type_ids"),
                     DB::raw("GROUP_CONCAT(categories.id ORDER BY products.id SEPARATOR ', ') as category_ids"),
                     DB::raw("GROUP_CONCAT(categories.name ORDER BY products.id SEPARATOR ', ') as category_names"),
                     DB::raw("GROUP_CONCAT(products.images ORDER BY products.id SEPARATOR ', ') as product_images"),
@@ -816,7 +844,7 @@ class PurchaseController extends Controller
                     'message' => 'Purchase not found',
                 ], 404);
             }
-            $invoiceProducts = json_decode($invoice->products, true) ?? [];
+            
 
             // ✅ Decode taxes from JSON format
             $taxes    = json_decode($purchase->taxes, true) ?? [];
@@ -830,7 +858,7 @@ class PurchaseController extends Controller
                 'invoice'            => $invoice,
                 'vendor'             => $vendor,
                 'product_image_urls' => array_values($productImageUrls),
-                'invoice_products' => $invoiceProducts,
+                
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -971,6 +999,14 @@ class PurchaseController extends Controller
             'products.*.category_id' => 'required',
             'products.*.price'       => 'required|numeric|min:0',
             'products.*.quantity'    => 'required|numeric|min:1',
+            'products.*.quantity_type_id' => 'nullable|numeric',
+            'products.*.shape_id'         => 'nullable|numeric',
+            'products.*.watt_id'          => 'nullable|numeric',
+            'products.*.bodycolor_id'     => 'nullable|numeric',
+            'products.*.power_id'         => 'nullable|numeric',
+            'products.*.surge_id'         => 'nullable|numeric',
+            'products.*.temparature_id'   => 'nullable|numeric',
+            'products.*.size_id'          => 'nullable|numeric',
             'products.*.total'       => 'required|numeric|min:0',
         ]);
 
@@ -1068,8 +1104,9 @@ class PurchaseController extends Controller
                         'amount_total'    => $product['total'],
                         'vendor_id'       => $vendor_id,
                         'purchase_status' => $request->status,
-                        'payment_status'  => 'Unpaid',
+                        'payment_status'  => $request->payment_status ?? 'unpaid',
                         'branch_id'       => $userBranchId ?? $userId,
+                        'created_by'       => $userBranchId ?? $userId,
                     ]
                 );
 
@@ -1079,6 +1116,15 @@ class PurchaseController extends Controller
                     'price'      => $product['price'],
                     'quantity'   => $product['quantity'],
                     'total'      => $product['total'],
+
+                    'quantity_type_id' => $product['quantity_type_id'] ?? null,
+                    'shape_id'         => $product['shape_id'] ?? null,
+                    'watt_id'          => $product['watt_id'] ?? null,
+                    'bodycolor_id'     => $product['bodycolor_id'] ?? null,
+                    'power_id'         => $product['power_id'] ?? null,
+                    'surge_id'         => $product['surge_id'] ?? null,
+                    'temparature_id'   => $product['temparature_id'] ?? null,
+                    'size_id'          => $product['size_id'] ?? null,
                 ];
 
             }
