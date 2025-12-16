@@ -386,7 +386,8 @@
                             </div>
                             <!-- End Labour Items Section -->
                             @endif
-                            <div class="col-lg-12">
+                            <div class="row">
+                            <div class="col-lg-6">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
                                         <label for="discount">Discount (%)</label>
@@ -396,6 +397,17 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="col-lg-6">
+                                <div class="select-split ">
+                                    <div class="select-group w-100">
+                                        <label for="shipping">Shipping Cost</label>
+                                        <input type="number" class="form-control" placeholder="Shipping Cost." name="shipping"
+                                            id="shipping">
+                                        <span class="error_shipping"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
                               <div class="col-lg-12">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
@@ -404,7 +416,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="setvalue">
+                            <div class="setvalue" style="    margin-bottom: 100px;">
                                 <ul>
                                     <li>
 
@@ -457,6 +469,18 @@
                                             </h6>
                                         </li>
                                     @endforeach
+
+                                    <li class="shipping-cost">
+                                        <h5>Shipping Cost</h5>
+                                        <h6>
+                                            @if ($currency_position === 'right')
+                                                <span class="shipping-amount">0.00</span>{{ $currency_symbol }}
+                                            @else
+                                                {{ $currency_symbol }}<span class="shipping-amount">0.00</span>
+                                            @endif
+                                        </h6>
+                                        <input type="hidden" name="shipping_display" value="0.00" class="tax-hidden">
+                                    </li>
 
                                     <li class="total-value">
                                         <h5>Total</h5>
@@ -901,6 +925,11 @@
                         // ✅ Final total (price after discount + tax + shipping)
                         const shipping = parseFloat($("#shipping").val()) || 0;
                         const total = priceAfterDiscount + totalTax + shipping;
+                        
+                        // Update shipping cost display
+                        $(".shipping-amount").text(shipping.toFixed(2));
+                        $("input[name='shipping_display']").val(shipping.toFixed(2));
+                        
                         $("#cashAmount").on("input", function(){
                             let cash = parseFloat($(this).val()) || 0;
                             let remaining = total - cash;
@@ -938,12 +967,14 @@
                         $(".taxList").hide().find("h6").html(formatCurrency("0.00", currencySymbol, currencyPosition));
                         $(".discount-amount").html(formatCurrency("0.00", currencySymbol, currencyPosition));
                         $(".price-after-discount").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                        $(".shipping-amount").text("0.00");
                         $(".total-value h6").html(formatCurrency("0.00", currencySymbol, currencyPosition));
                         $(".btn-totallabel h6").html('Total Amount : ' + formatCurrency("0.00", currencySymbol,
                             currencyPosition));
 
                         $("input[name='discount_amount']").val("0.00");
                         $("input[name='price_after_discount']").val("0.00");
+                        $("input[name='shipping_display']").val("0.00");
                         $("input[name='total']").val("0.00");
                         $("#onlineAmount").val("0.00");
                     }
@@ -1157,6 +1188,7 @@
                     let subtotal = parseFloat($("input[name='subtotal']").val()) || 0;
                     let total = parseFloat($("input[name='total']").val()) || 0;
                     let discount = parseFloat($("#discount").val()) || 0;
+                    let shipping = parseFloat($("#shipping").val()) || 0;
                     let remarks = $("#remarks").val().trim();
                     // Validation
                     let isValid = true;
@@ -1279,7 +1311,9 @@
                         });
                     }
                     // console.log('Labour items data being sent:', labourItemsData);
-
+                    if (selectedPayment == null || selectedPayment === '') {
+                            selectedPayment = 'pending';
+                        }
                     // Prepare order data
                     let orderData = {
                         selectedSubAdminId: selectedSubAdminId,
@@ -1288,6 +1322,7 @@
                         payment_method: selectedPayment,
                         subtotal: subtotal,
                         discount: discount,
+                        shipping: shipping,
                         discount_amount: subtotal * (discount / 100),
                         tax: taxes,
                         gst_option: gstOption,
@@ -1339,6 +1374,7 @@
                                 $("input[name='payment_method']").prop("checked", false);
                                 $(".paymentmethod").removeClass("active");
                                 $("#discount").val("");
+                                $("#shipping").val("");
                                 updateTotalItems();
                             } else {
                                 alert("Error: " + response.message);
@@ -1440,6 +1476,14 @@
                     });
                 }
 
+                // Helper function to render field only if not empty
+                function renderIfNotEmpty(value, label) {
+                    if (value && value !== null && value !== undefined && value !== '') {
+                        return value;
+                    }
+                    return null;
+                }
+
                 // Function to render products
                 function renderProducts(products, categoryId, currencySymbol, currencyPosition) {
 
@@ -1504,6 +1548,20 @@
                                 addButtonDisabled = 'disabled'; // disable button
                             }
 
+                            // Build attributes array and join with pipe
+                            let attributes = [
+                                renderIfNotEmpty(product.quantity_type),
+                                renderIfNotEmpty(product.shape_name),
+                                renderIfNotEmpty(product.watt_name),
+                                renderIfNotEmpty(product.body_color_name),
+                                renderIfNotEmpty(product.power_connector_name),
+                                renderIfNotEmpty(product.surge_name),
+                                renderIfNotEmpty(product.size_name),
+                                renderIfNotEmpty(product.temparature_name)
+                            ].filter(attr => attr !== null);
+                            
+                            let attributesText = attributes.length > 0 ? ' ' + attributes.join(' ') : '';
+                            let productCodeText = renderIfNotEmpty(product.product_code) ? renderIfNotEmpty(product.product_code) + ' ' : '';
                             productsHtml += `
                                     <div class="col-lg-3 col-sm-6 d-flex position-relative">
                                         <div class="productset flex-fill text-center ${disabledClass}" data-id="${product.id}" data-stock="${product.quantity}" style="position: relative;">
@@ -1514,12 +1572,14 @@
                                             </div>
                                             <div class="productsetcontent" style="padding: 0.5rem;">
                                                 <h4 style="font-size: 14px; font-weight: 600; margin: 0.5rem 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                                    ${product.name}
+                                                    ${productCodeText}
+                                                    ${product.name}${attributesText}
                                                 </h4>
                                                 <h1 class="d-none">${product.categoryId || 'Uncategorized'}</h5>
                                                 <h5 style="text-transform: capitalize;">${product.category_name || 'Uncategorized'}</h5>
                                                 <h6>${displayPrice}</h6>
                                             </div>
+                                        
                                             <div class="productsetbtn">
                                                 <button class="btn btn-added" ${addButtonDisabled}>+ Add</button>
                                             </div>

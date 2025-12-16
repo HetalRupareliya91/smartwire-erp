@@ -268,7 +268,7 @@
                                 <option value="cash">Cash</option>
                                 <option value="online">Online</option>
                                 <option value="cash_online">Cash + Online</option>
-
+                                <option value="cheque">Cheque</option>
                             </select>
                             <div class="text-danger" id="paymentMethodError"></div>
                         </div>
@@ -371,6 +371,41 @@
                             <input type="number" class="form-control" id="cashAmount" name="cashAmount" min="0"
                                 step="0.01">
                             <div class="text-danger" id="cashAmountError"></div>
+                        </div>
+
+                        <!-- Cheque Type Dropdown -->
+                        <div class="mb-3 d-none" id="chequeTypeDiv">
+                            <label for="chequeTypeSelect" class="form-label">Select Cheque Type</label>
+                            <select class="form-select" id="chequeTypeSelect" name="cheque_type">
+                                <option value="" selected disabled>Select</option>
+                                <option value="cheque_fully">Cheque Fully</option>
+                                <option value="cheque_partially">Cheque Partially</option>
+                            </select>
+                            <div class="text-danger" id="chequeTypeError"></div>
+                        </div>
+
+                        <!-- Fully Cheque Fields -->
+                        <div class="mb-3 d-none" id="fullyChequeFields">
+                            <label class="form-label">Cheque Amount</label>
+                            <input type="number" class="form-control" id="chequeFullAmount" name="cheque_full_amount" min="0"
+                                step="0.01" readonly>
+                            <div class="text-danger" id="chequeFullAmountError"></div>
+                        </div>
+
+                        <!-- Partially Cheque Fields -->
+                        <div class="mb-3 d-none" id="partialChequeFields">
+                            <label for="chequePartialAmount" class="form-label">Cheque Amount</label>
+                            <input type="number" class="form-control mb-2" id="chequePartialAmount" name="cheque_amount"
+                                min="1" step="0.01">
+                            <div class="text-danger" id="chequePartialAmountError"></div>
+
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                                <div style="flex: 1;">
+                                    <label for="chequePendingAmount" class="form-label">Pending Amount</label>
+                                    <input type="number" class="form-control" id="chequePendingAmount"
+                                        name="cheque_pending_amount" readonly>
+                                </div>
+                            </div>
                         </div>
 
 
@@ -508,7 +543,7 @@
                 let method = $(this).val();
 
                 // Hide all optional sections first
-                $('#cashOnlineTypeDiv, #fullyCashOnlineFields, #partialCashOnlineFields, #onlineTypeDiv, #paidTypeDiv, #upiAmountDiv, #partialPaidFields, #fullyPaidFields')
+                $('#cashOnlineTypeDiv, #fullyCashOnlineFields, #partialCashOnlineFields, #onlineTypeDiv, #paidTypeDiv, #upiAmountDiv, #partialPaidFields, #fullyPaidFields, #chequeTypeDiv, #fullyChequeFields, #partialChequeFields')
                     .addClass('d-none');
 
                 if (method === 'cash') {
@@ -519,6 +554,8 @@
 
                 } else if (method === 'cash_online') {
                     $('#cashOnlineTypeDiv').removeClass('d-none'); // Show Cash + Online type dropdown
+                } else if (method === 'cheque') {
+                    $('#chequeTypeDiv').removeClass('d-none'); // Show Cheque type dropdown
                 }
             });
 
@@ -756,6 +793,49 @@
 
                     // Disable fully fields
                     $('#fullyCashOnlineFields input').prop('disabled', true);
+                }  
+            });
+
+            // ✅ Handle Cheque Type (when Payment Method = Cheque)
+            $('#chequeTypeSelect').on('change', function() {
+                let type = $(this).val();
+                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                // Hide both sections
+                $('#fullyChequeFields, #partialChequeFields').addClass('d-none');
+                // Disable all inputs first
+                $('#fullyChequeFields input, #partialChequeFields input').prop('disabled', true);
+
+                if (type === 'cheque_fully') {
+                    // Show fully cheque section
+                    $('#fullyChequeFields').removeClass('d-none');
+                    $('#fullyChequeFields input').prop('disabled', false);
+
+                    // Fill with remaining and lock editing
+                    $('#chequeFullAmount').val(remaining.toFixed(2)).prop('readonly', true);
+
+                    // Reset partial section
+                    $('#chequePartialAmount, #chequePendingAmount').val('');
+                    $('#partialChequeFields input').prop('disabled', true);
+
+                } else if (type === 'cheque_partially') {
+                    // Show partial cheque section
+                    $('#partialChequeFields').removeClass('d-none');
+                    $('#partialChequeFields input').prop('disabled', false);
+
+                    // Reset values
+                    $('#chequePartialAmount').val('');
+                    $('#chequePendingAmount').val(remaining.toFixed(2));
+
+                    // Clear and disable fully field
+                    $('#chequeFullAmount').val('').prop('readonly', false).prop('disabled', true);
+
+                    // Live pending update
+                    $('#chequePartialAmount').off('input').on('input', function() {
+                        let entered = parseFloat($(this).val()) || 0;
+                        let newPending = Math.max(remaining - entered, 0);
+                        $('#chequePendingAmount').val(newPending.toFixed(2));
+                    });
                 }
             });
 
@@ -776,6 +856,7 @@
                 let paidType = $('#paidTypeSelect').val();
                 let onlineType = $('#onlineTypeSelect').val();
                 let cashOnlineType = $('#cashOnlineTypeSelect').val();
+                let chequeType = $('#chequeTypeSelect').val();
 
 
 
@@ -998,6 +1079,63 @@
 
                 }
 
+                // Cheque Payment Validation
+                if (paymentMethod === 'cheque') {
+                    console.log("Cheque payment selected");
+
+                    let chequeType = $('#chequeTypeSelect').val();
+                    if (!chequeType) {
+                        isValid = false;
+                        console.log("Validation failed: Cheque type not selected");
+                        $('#chequeTypeError').text("Please select cheque type.");
+                        return false;
+                    } else {
+                        console.log("Cheque type selected:", chequeType);
+                    }
+
+                    if (chequeType === 'cheque_fully') {
+                        let chequeAmount = parseFloat($('#chequeFullAmount').val()) || 0;
+                        let remainingAmount = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                        console.log("Cheque fully selected, amount:", chequeAmount, "Remaining:", remainingAmount);
+
+                        if (!chequeAmount || isNaN(chequeAmount) || chequeAmount <= 0) {
+                            isValid = false;
+                            $('#chequeFullAmountError').text("Enter a valid cheque amount.");
+                            return false;
+                        }
+
+                        console.log("Full cheque amount valid");
+                    } else if (chequeType === 'cheque_partially') {
+                        let chequePartialAmount = parseFloat($('#chequePartialAmount').val()) || 0;
+                        let remainingAmount = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                        console.log("Cheque partially selected, entered amount:", chequePartialAmount, "Remaining:", remainingAmount);
+
+                        if (!chequePartialAmount || isNaN(chequePartialAmount) || chequePartialAmount <= 0) {
+                            isValid = false;
+                            $('#chequePartialAmountError').text("Enter a valid positive cheque partial amount.");
+                            return false;
+                        }
+
+                        if (chequePartialAmount > remainingAmount) {
+                            isValid = false;
+                            $('#chequePartialAmountError').text(
+                                "Cheque partial amount cannot exceed remaining amount (" + remainingAmount.toFixed(2) + ")."
+                            );
+                            return false;
+                        }
+
+                        if (chequePartialAmount < 0) {
+                            isValid = false;
+                            $('#chequePartialAmountError').text("Amount cannot be negative.");
+                            return false;
+                        }
+
+                        console.log("Partial cheque amount valid");
+                    }
+                }
+
 
 
                 console.log('done pay');
@@ -1006,7 +1144,23 @@
                 if (isValid) {
                     // this.submit(); // submit the form
                 }
-                let selectedPaymentType = $('#paymentType').val();
+                
+                // Set payment_type based on payment method
+                let selectedPaymentType = '';
+                if (paymentMethod === 'cash') {
+                    selectedPaymentType = paidType; // cash_fully or cash_partially
+                } else if (paymentMethod === 'online') {
+                    selectedPaymentType = onlineType; // online_fully or online_partially
+                } else if (paymentMethod === 'cash_online') {
+                    selectedPaymentType = cashOnlineType; // cash_online_fully or cash_online_partially
+                } else if (paymentMethod === 'cheque') {
+                    selectedPaymentType = chequeType; // cheque_fully or cheque_partially
+                } else if (paymentMethod === 'emi') {
+                    selectedPaymentType = 'emi';
+                } else {
+                    selectedPaymentType = $('#paymentType').val();
+                }
+                
                 $('#paymentMethodHidden').val(selectedPaymentType);
 
                 if ($("#paymentMethodDiv").hasClass("d-none")) {
@@ -1017,7 +1171,7 @@
 
                 let formElement = $(this)[0];
                 let formData = new FormData(formElement);
-
+                console.log(formData);
                 let submitButton = $(this).find('button[type="submit"]');
                 submitButton.prop('disabled', true).text('Processing...');
                 if (paymentMethodSelect === 'emi') {
@@ -1129,7 +1283,7 @@
 
                             let actionBtns = ``;
 
-                            if (parseFloat(order.remaining_amount) > 0) {
+                            if (parseFloat(order.remaining_amount) > 0 && order.quotation_status !== 'quotation') {
                                 console.log(order.remaining_amount);
                                 actionBtns += `<a href="javascript:void(0);" class="me-3 make-payment-btn" data-bs-toggle="modal" data-bs-target="#makePaymentModal"
                                         data-id="${order.id}" data-amount="${order.remaining_amount}" data-method="${order.payment_method || ''}"
@@ -1474,7 +1628,7 @@
 
                 let actionBtns = ``;
 
-                if (parseFloat(order.remaining_amount) > 0) {
+                if (parseFloat(order.remaining_amount) > 0 && order.quotation_status !== 'quotation') {
                     actionBtns += `<a href="javascript:void(0);" class="me-3 make-payment-btn"
                                 data-bs-toggle="modal" data-bs-target="#makePaymentModal"
                                 data-id="${order.id}" data-amount="${order.remaining_amount}"
@@ -1514,8 +1668,8 @@
                                         </a>`;
                     @endif
                 }
-                // Add Convert to Sales button for quotations
-                if (order.quotation_status === 'quotation') {
+                // Add Convert to Sales button for quotations (admin only)
+                if (order.quotation_status === 'quotation' && userRole === 'admin') {
                     actionBtns += `
                         <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1615,7 +1769,7 @@
                 // 🔹 Build action buttons properly
                 let actionBtns = ``;
 
-                if (parseFloat(order.remaining_amount) > 0) {
+                if (parseFloat(order.remaining_amount) > 0 && order.quotation_status !== 'quotation') {
                     actionBtns += `<a href="javascript:void(0);" class="me-3 make-payment-btn"
                                 data-bs-toggle="modal" data-bs-target="#makePaymentModal"
                                 data-id="${order.id}" data-amount="${order.remaining_amount}"
@@ -1656,8 +1810,8 @@
                                         </a>`;
                     @endif
                 }
-                // Add Convert to Sales button for quotations
-                if (order.quotation_status === 'quotation') {
+                // Add Convert to Sales button for quotations (admin only)
+                if (order.quotation_status === 'quotation' && userRole === 'admin') {
                     actionBtns += `
                         <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1944,17 +2098,17 @@
 
         $(document).on('click', '.quotation', function () {
 
-            let orderId = $(this).data('quotation-id');
-                    console
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You want to convert this order to quotation!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, convert it!'
-            }).then((result) => {
+    let orderId = $(this).data('quotation-id');
+            console
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "You want to sales this order to quotation!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, sales it!'
+    }).then((result) => {
 
                 if (result.isConfirmed) {
 

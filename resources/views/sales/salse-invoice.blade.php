@@ -70,14 +70,22 @@
             </div>
 
             <div class="page-btn d-flex">
-
-                <a href="{{ route('sales.list') }}" class="btn btn-added mx-3">
+                <a href="{{ route('sales.list') }}" class="btn btn-added mx-1">
                     Back
+                </a>
+                <a href="{{ route('sales.edit', $view_id) }}" class="btn btn-success mx-1">
+                    <!-- <i class="fa fa-pencil mx-1"></i> -->
+                    Edit
+                </a>
+                <a href="{{ route('sales.invoice.pdf', $view_id) }}" class="btn btn-danger mx-1">
+                    <!-- <i class="fa fa-print mx-1"></i> -->
+                    Print
                 </a>
             </div>
         </div>
 
 
+     
         <div class="card">
             <div class="card-body">
                 <input type="hidden" name="selse_id" id="selse_id" value="{{ $view_id }}">
