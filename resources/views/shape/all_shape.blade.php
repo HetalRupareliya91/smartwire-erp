@@ -86,7 +86,7 @@ $(document).ready(function () {
                 if (response.status) {
                     let rows = [];
                     response.data.forEach(shape => {
-                        let createdAt = shape.created_at ? shape.created_at.split(' ')[0] : 'N/A';
+                        let createdAt = shape.created_at ? shape.created_at.split("T")[0] : 'N/A';
 
                         rows.push([
                             `<span>${shape.shape_name}</span>`,
@@ -125,6 +125,7 @@ $(document).ready(function () {
     $(document).on('click', '.edit-shape', function () {
         $('#shape_id').val($(this).data('id'));
         $('#shape_name').val($(this).data('name'));
+        $('#shape_name_error').text('');
         $('#shapeModalLabel').text('Edit Shape');
         $('#shapeModal').modal('show');
     });

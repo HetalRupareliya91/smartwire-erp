@@ -78,7 +78,7 @@ $(document).ready(function () {
                     let rows = [];
                     response.data.forEach(item => {
                         let createdAt = item.created_at
-                            ? item.created_at.split(' ')[0]
+                            ? item.created_at.split('T')[0]
                             : 'N/A';
 
                         rows.push([

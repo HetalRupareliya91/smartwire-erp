@@ -39,6 +39,7 @@ use App\Http\Controllers\api\ShapeController;
 use App\Http\Controllers\api\WattController;
 use App\Http\Controllers\api\BodyColourController;
 use App\Http\Controllers\api\LabourItemController;
+use App\Http\Controllers\api\MessageTemplateController;
 use App\Http\Controllers\api\PowerConnectorController;
 use App\Http\Controllers\api\SizeController;
 use App\Http\Controllers\api\SurgeController;
@@ -344,6 +345,13 @@ Route::middleware(['auth.api'])->group(function () {
     Route::post('/add-labour-item', [LabourItemController::class, 'addLabourItem']);
     Route::post('/update-labour-item/{id}', [LabourItemController::class, 'updateLabourItem']);
     Route::post('/delete-labour-item/{id}', [LabourItemController::class, 'deleteLabourItem']);
+
+    //Message Template
+    Route::post('/add-message-template', [MessageTemplateController::class, 'addMessageTemplate']);
+    Route::get('/message-templates', [MessageTemplateController::class, 'getAllMessageTemplates']);
+    Route::post('/message-template/delete/{id}', [MessageTemplateController::class, 'deleteMessageTemplate']);
+     Route::get('/message-template/{id}', [MessageTemplateController::class, 'getMessageTemplateById']);
+    Route::post('/edit-message-template/{id}', [MessageTemplateController::class, 'updateMessageTemplate']);
 });
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
