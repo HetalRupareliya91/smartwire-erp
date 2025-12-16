@@ -80,7 +80,7 @@
 
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
-                                <label>SKU</label>
+                                <label>HSN Code</label>
                                 <input type="number" name="SKU" id="SKU" class="form-control" step="1"
                                     min="0">
                                 <span class="error_SKU text-danger"></span>

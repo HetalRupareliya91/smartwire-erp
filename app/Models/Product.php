@@ -104,6 +104,25 @@ class Product extends Model
     //         $product->barcode = $barcode;
     //     });
     // }
+
+    public function getFullNameAttribute()
+    {
+        $parts = [];
+
+        if ($this->name) $parts[] = $this->name;
+        if ($this->product_code) $parts[] = $this->product_code;
+        if ($this->shape?->shape_name) $parts[] = $this->shape->shape_name;
+        if ($this->watt?->wattname) $parts[] = $this->watt->wattname;
+        if ($this->bodyColor?->color_name) $parts[] = $this->bodyColor->color_name;
+        if ($this->powerConnector?->power_connector_name) $parts[] = $this->powerConnector->power_connector_name;
+        if ($this->surge?->surge_name) $parts[] = $this->surge->surge_name;
+        if ($this->temparature?->temparature_name) $parts[] = $this->temparature->temparature_name;
+        if ($this->size?->size_name) $parts[] = $this->size->size_name;
+        if ($this->quantityType?->quantity_type) $parts[] = $this->quantityType->quantity_type;
+
+        return implode(' ', $parts);
+    }
+
     protected static function booted()
     {
         static::creating(function ($product) {

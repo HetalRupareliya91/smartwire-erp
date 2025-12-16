@@ -344,7 +344,7 @@
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Payment Status</label>
-                            <select name="payment_status" class="form-control payment_status">
+                            <select name="payment_status" class="form-control payment_status" disabled>
                                 <option value="">Choose Status</option>
                                 <option value="paid">Paid</option>
                                 <option value="unpaid">Unpaid</option>

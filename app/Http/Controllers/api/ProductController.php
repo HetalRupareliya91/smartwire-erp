@@ -182,7 +182,7 @@ class ProductController extends Controller
                 $product->temparature_name,
                 $product->size_name,
                 $product->quantity_type,
-            ])->filter()->implode(' | ');
+            ])->filter()->implode(' ');
 
             $sheet->setCellValue('A' . $row, $fullProductName);
             // $sheet->setCellValue('A' . $row, $product->product_name);

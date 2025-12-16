@@ -215,7 +215,7 @@
                                                                                                         </th> -->
                                 <th>Product Name</th>
                                 <th class="details-column">Details</th>
-                                <th>SKU</th>
+                                <th>HSN Code</th>
                                 <th>Category </th>
                                 <th>Brand</th>
                                 <th>Price</th>
@@ -329,6 +329,7 @@
                                 let parts = [];
 
                                 if (product.name) parts.push(product.name);
+                                if (product.product_code) parts.push(product.product_code);
                                 if (product.shape?.shape_name) parts.push(product.shape.shape_name);
                                 if (product.watt?.wattname) parts.push(product.watt.wattname);
                                 if (product.body_color?.color_name) parts.push(product.body_color.color_name);
@@ -338,7 +339,7 @@
                                 if (product.size?.size_name) parts.push(product.size.size_name);
                                 if (product.quantity_type?.quantity_type)
                                         parts.push(product.quantity_type.quantity_type);
-                                return parts.join(' | ');
+                                return parts.join(' ');
                             }
 
                                 $.each(products, function(index, product) {

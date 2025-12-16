@@ -47,7 +47,8 @@ class LoginController extends Controller
     if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
         $user = Auth::user();
         $token = $user->createToken('LaravelPassportToken')->accessToken;
-
+        $selectedSubAdminId = $request->input('selectedSubAdminId');
+        session(['selectedSubAdminId' => $selectedSubAdminId]);
         // Get permissions
         $permissions = $user->permissions()->with('module')->get();
         $formattedPermissions = [];

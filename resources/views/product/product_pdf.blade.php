@@ -223,7 +223,7 @@
                                     $product->temparature_name,
                                     $product->size_name,
                                     $product->quantity_type
-                                ])->filter()->implode(' | ') }}
+                                ])->filter()->implode(' ') }}
                             </td>
                             <td class="text-center">{{ $product->SKU }}</td>
                             <td class="text-center">{{ $product->barcode }}</td>

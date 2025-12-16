@@ -18,7 +18,7 @@
     <div class="content">
         <div class="page-header">
             <div class="page-title">
-                <h4>Shop & Company Settings</h4>
+                <h4> Settings</h4>
             </div>
             <div class="page-btn">
                 <a href="{{ route('auth.profile') }}" class="btn btn-added">View Profile</a>
@@ -35,12 +35,12 @@
                             🏪 Shop Settings
                         </button>
                     </li>
-                    <li class="nav-item" role="presentation">
+                    {{-- <li class="nav-item" role="presentation">
                         <button class="nav-link" id="rules-tab" data-bs-toggle="tab" data-bs-target="#company-rules"
                             type="button" role="tab" aria-controls="company-rules" aria-selected="false">
                             🏢 Company Rules
                         </button>
-                    </li>
+                    </li> --}}
                 </ul>
 
                 <!-- Tab Content -->
