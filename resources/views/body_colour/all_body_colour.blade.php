@@ -88,7 +88,7 @@ $(document).ready(function () {
                 if (response.status) {
                     let rows = [];
                     response.data.forEach(item => {
-                        let createdAt = item.created_at ? item.created_at.split(' ')[0] : 'N/A';
+                        let createdAt = item.created_at ? item.created_at.split("T")[0] : 'N/A';
 
                         rows.push([
                             `<span>${item.color_name}</span>`,
@@ -128,6 +128,7 @@ $(document).ready(function () {
     $(document).on('click', '.edit-body-color', function () {
         $('#body_color_id').val($(this).data('id'));
         $('#color_name').val($(this).data('name'));
+        $('#color_name_error').text('');
         $('#bodyColorModalLabel').text('Edit Body Color');
         $('#bodyColorModal').modal('show');
     });

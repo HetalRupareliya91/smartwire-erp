@@ -86,7 +86,7 @@ $(document).ready(function () {
                 if (response.status) {
                     let rows = [];
                     response.data.forEach(watt => {
-                        let createdAt = watt.created_at ? watt.created_at.split(' ')[0] : 'N/A';
+                        let createdAt = watt.created_at ? watt.created_at.split("T")[0] : 'N/A';
 
                         rows.push([
                             `<span>${watt.wattname}</span>`,
@@ -125,6 +125,7 @@ $(document).ready(function () {
     $(document).on('click', '.edit-watt', function () {
         $('#watt_id').val($(this).data('id'));
         $('#wattname').val($(this).data('name'));
+        $('#wattname_error').text('');
         $('#wattModalLabel').text('Edit Watt');
         $('#wattModal').modal('show');
     });

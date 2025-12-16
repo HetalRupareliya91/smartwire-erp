@@ -47,6 +47,7 @@ use App\Http\Controllers\PurchaseGSTR9CController;
 use App\Http\Controllers\admin\BalanceSheetController;
 use App\Http\Controllers\admin\BodyColourController;
 use App\Http\Controllers\admin\LabourItemController;
+use App\Http\Controllers\admin\MessageTemplateController;
 use App\Http\Controllers\admin\PowerConnectorController;
 use App\Http\Controllers\admin\QuantityTypeController;
 use App\Http\Controllers\admin\ShapeController;
@@ -310,6 +311,11 @@ Route::middleware(['auth:web'])->group(function () {
 
     //Labour Item
     Route::get('/labour-item', [LabourItemController::class, 'index'])->name('labour_item.all_labour_item');
+
+    //Message Template 
+    Route::get('/message-template', [MessageTemplateController::class, 'index'])->name('message_template.template');
+    Route::get('/all_message_template', [MessageTemplateController::class, 'showlist'])->name('message_template.all_message_template');
+    Route::get('/edit-message-template/{id}', [MessageTemplateController::class, 'showedit'])->name('message_template.edit_message_template');
 
     //invoice
     Route::get('/inventory-report', [InvoiceController::class, 'inventory_report'])->name('inventory.report');

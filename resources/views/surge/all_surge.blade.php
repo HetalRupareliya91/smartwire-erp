@@ -84,7 +84,7 @@ $(document).ready(function () {
                 if (response.status) {
                     let rows = [];
                     response.data.forEach(item => {
-                        let createdAt = item.created_at ? item.created_at.split(' ')[0] : 'N/A';
+                        let createdAt = item.created_at ? item.created_at.split("T")[0] : 'N/A';
 
                         rows.push([
                             `<span>${item.surge_name}</span>`,

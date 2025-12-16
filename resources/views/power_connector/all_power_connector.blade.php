@@ -84,8 +84,7 @@ $(document).ready(function () {
                 if (response.status) {
                     let rows = [];
                     response.data.forEach(item => {
-                        let createdAt = item.created_at ? item.created_at.split(' ')[0] : 'N/A';
-
+                        let createdAt = item.created_at ? item.created_at.split("T")[0] : 'N/A';
                         rows.push([
                             `<span>${item.power_connector_name}</span>`,
                             createdAt,
@@ -121,6 +120,7 @@ $(document).ready(function () {
     $(document).on('click', '.edit-power-connector', function () {
         $('#power_connector_id').val($(this).data('id'));
         $('#power_connector_name').val($(this).data('name'));
+        $('#power_connector_name_error').text('');
         $('#powerConnectorModalLabel').text('Edit Power Connector');
         $('#powerConnectorModal').modal('show');
     });

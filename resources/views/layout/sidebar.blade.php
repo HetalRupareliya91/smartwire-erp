@@ -325,6 +325,7 @@
                         </ul>
                     </li>
                 @endif
+             
                 {{-- Settings --}}
                 @if (app('hasPermission')(14, 'view') || app('hasPermission')(15, 'view'))
                     <li class="submenu">
@@ -339,6 +340,8 @@
                             @endif
                             @if (app('hasPermission')(15, 'view'))
                                 <li><a href="{{ route('auth.taxrates') }}">Tax Rates</a></li>
+                                <li><a href="{{ route('message_template.all_message_template') }}">All Message Template</a></li>                                   
+                                <li><a href="{{ route('message_template.template') }}">Message Template</a></li>
                             @endif
                         </ul>
                     </li>

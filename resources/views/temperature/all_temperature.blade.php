@@ -85,7 +85,7 @@ $(document).ready(function () {
                     res.data.forEach(item => {
                         rows.push([
                             item.temparature_name,
-                            item.created_at.split(' ')[0],
+                            item.created_at.split('T')[0],
                             `
                             <a href="javascript:void(0)" class="me-2 edit-temp"
                                data-id="${item.id}"
