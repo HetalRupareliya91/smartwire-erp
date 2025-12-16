@@ -104,7 +104,6 @@ class Product extends Model
     //         $product->barcode = $barcode;
     //     });
     // }
-
     public function getFullNameAttribute()
     {
         $parts = [];
@@ -122,7 +121,6 @@ class Product extends Model
 
         return implode(' ', $parts);
     }
-
     protected static function booted()
     {
         static::creating(function ($product) {
