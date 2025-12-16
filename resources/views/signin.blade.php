@@ -114,6 +114,9 @@
     <script>
         $(document).ready(function () {
             $("#loginForm").submit(function (e) {
+            const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
+console.log(selectedSubAdminId);
+
         e.preventDefault();
 
         let email = $("#email").val().trim();
@@ -140,6 +143,7 @@
                 dataType: "json",
                 data: {
                     email: email,
+                    selectedSubAdminId: selectedSubAdminId,
                     password: password,
                     force: forceLogin ? 1 : 0,
                     _token: $('meta[name="csrf-token"]').attr('content'),

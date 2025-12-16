@@ -560,7 +560,8 @@
                                             style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                     </td>
                                     <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: nowrap;">
-                                        {{ $item->product->name ?? 'Product' }}
+                                        {{ $item->product->full_name ?? 'Product' }}
+
                                     </td>
                                 </tr>
                             </table>

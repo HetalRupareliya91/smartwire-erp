@@ -212,9 +212,9 @@ class PurchaseController extends Controller
             $sizes = Size::where('created_by', $branchId)
                 ->where('isDeleted', 0)
                 ->get();
-                 $shapes = Shape::where('created_by', $branchId)
-            ->where('isDeleted', 0)
-            ->get();
+            $shapes = Shape::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
 
         } elseif ($userRole === 'admin' && $selectedSubAdminId) {
             $vendorsQuery->where('branch_id', $selectedSubAdminId);
@@ -243,9 +243,9 @@ class PurchaseController extends Controller
             $sizes = Size::where('created_by', $selectedSubAdminId)
                 ->where('isDeleted', 0)
                 ->get();
-                 $shapes = Shape::where('created_by', $selectedSubAdminId)
-            ->where('isDeleted', 0)
-            ->get();
+            $shapes = Shape::where('created_by', $selectedSubAdminId)
+                ->where('isDeleted', 0)
+                ->get();
         } else {
             $products      = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
             $categories    = Category::where('isDeleted', 0)->where('branch_id', $branchId)->get();
@@ -271,9 +271,9 @@ class PurchaseController extends Controller
             $sizes = Size::where('created_by', $branchId)
                 ->where('isDeleted', 0)
                 ->get();
-                 $shapes = Shape::where('created_by', $branchId)
-            ->where('isDeleted', 0)
-            ->get();
+            $shapes = Shape::where('created_by', $branchId)
+                ->where('isDeleted', 0)
+                ->get();
         }
 
         $vendors  = $vendorsQuery->get();
@@ -424,11 +424,22 @@ class PurchaseController extends Controller
 
         $productsData = json_decode($invoice->products, true);
         $productIds   = collect($productsData)->pluck('product_id')->unique()->toArray();
-        $products     = Product::whereIn('id', $productIds)->get()->keyBy('id');
+        // $products     = Product::whereIn('id', $productIds)->get()->keyBy('id');
+        $products = Product::with([
+            'shape',
+            'watt',
+            'bodyColor',
+            'powerConnector',
+            'surge',
+            'temparature',
+            'size',
+            'quantityType',
+        ])->whereIn('id', $productIds)->get()->keyBy('id');
 
         foreach ($productsData as &$item) {
-            $product              = $products->get($item['product_id']);
-            $item['product_name'] = $product ? $product->name : 'Unknown Product';
+            $product = $products->get($item['product_id']);
+            // $item['product_name'] = $product ? $product->name : 'Unknown Product';
+            $item['product_name'] = $product ? $product->full_name : 'Unknown Product';
 
             $images                = $product && $product->images ? json_decode($product->images, true) : [];
             $item['product_image'] = ! empty($images)
@@ -470,7 +481,18 @@ class PurchaseController extends Controller
         ];
 
         // Fetch purchase items
-        $purchaseItems = Purchases::where('invoice_id', $invoice->id)->get();
+        // $purchaseItems = Purchases::where('invoice_id', $invoice->id)->get();
+        $purchaseItems = Purchases::with([
+            'product.shape',
+            'product.watt',
+            'product.bodyColor',
+            'product.powerConnector',
+            'product.surge',
+            'product.temparature',
+            'product.size',
+            'product.quantityType',
+        ])->where('invoice_id', $invoice->id)->get();
+
         // Get payment status & method from purchases table
         $paymentStatus = $purchaseItems->first()->payment_status ?? 'Pending';
         $paymentMethod = $purchaseItems->first()->payment_method ?? 'N/A';

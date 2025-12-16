@@ -259,7 +259,7 @@
                                 <option value="cash">Cash</option>
                                 <option value="online">Online</option>
                                 <option value="cash_online">Cash + Online</option>
-
+                                <option value="cheque">Cheque</option>
                             </select>
                             <div class="text-danger" id="paymentMethodError"></div>
                         </div>
@@ -273,6 +273,18 @@
                             </select>
                             <div class="text-danger" id="cashOnlineTypeError"></div>
                         </div>
+
+                        <!-- Cheque Type Dropdown -->
+                    <div class="mb-3 d-none" id="chequeTypeDiv">
+                        <label for="chequeTypeSelect" class="form-label">Select Cheque Type</label>
+                        <select class="form-select" id="chequeTypeSelect" name="paid_type">
+                            <option value="" selected disabled>Select</option>
+                            <option value="cheque_fully">Cheque Fully</option>
+                            <option value="cheque_partially">Cheque Partially</option>
+                        </select>
+                        <div class="text-danger" id="chequeTypeError"></div>
+                    </div>
+
 
                         <!-- Fully Cash + Online -->
                         <!-- Fully Cash + Online -->
@@ -301,11 +313,6 @@
                             <input type="number" id="remainingCashOnlineAmount" name="remaining_amount"
                                 class="form-control" readonly>
                         </div>
-
-
-
-
-
 
 
                         <div class="mb-3 d-none" id="onlineTypeDiv">
@@ -626,6 +633,9 @@
                 } else if (method === 'cash_online') {
                     $('#cashOnlineTypeDiv').removeClass('d-none'); // Show Cash + Online type dropdown
                 }
+                 else if (method === 'cheque') {
+                    $('#chequeTypeDiv').removeClass('d-none'); // ✅ SHOW CHEQUE TYPE
+                }
             });
 
             // ✅ Handle Paid Type (when Payment Method = Cash)
@@ -795,6 +805,35 @@
                     $('#fullyCashOnlineFields input').prop('disabled', true);
                 }
             });
+$('#chequeTypeSelect').on('change', function () {
+    let type = $(this).val();
+    let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+    // Hide both first
+    $('#partialPaidFields, #fullyPaidFields').addClass('d-none');
+    $('#partialPaidFields input, #fullyPaidFields input').prop('disabled', true);
+
+    if (type === 'cheque_partially') {
+        $('#partialPaidFields').removeClass('d-none');
+        $('#partialPaidFields input').prop('disabled', false);
+
+        $('#partialAmount').val('');
+        $('#pendingAmount').val(remaining.toFixed(2));
+
+        $('#partialAmount').off('input').on('input', function () {
+            let entered = parseFloat($(this).val()) || 0;
+            let newPending = Math.max(remaining - entered, 0);
+            $('#pendingAmount').val(newPending.toFixed(2));
+        });
+
+    } else if (type === 'cheque_fully') {
+        $('#fullyPaidFields').removeClass('d-none');
+        $('#fullyPaidFields input').prop('disabled', false);
+
+        $('#cashAmount').val(remaining.toFixed(2)).prop('readonly', true);
+        $('#partialAmount, #pendingAmount').val('');
+    }
+});
 
             $('#makePaymentForm').on('submit', function(e) {
                 e.preventDefault();
@@ -1036,6 +1075,27 @@
                     }
 
                 }
+
+                if (paymentMethod === 'cheque') {
+
+                let chequeType = $('#chequeTypeSelect').val();
+                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                if (!chequeType) {
+                    $('#chequeTypeError').text('Please select cheque type.');
+                    return false;
+                }
+
+                if (chequeType === 'cheque_partially') {
+                    let amt = parseFloat($('#partialAmount').val()) || 0;
+
+                    if (amt <= 0 || amt > remaining) {
+                        $('#partialAmountError').text('Enter valid cheque amount.');
+                        return false;
+                    }
+                }
+            }
+
 
 
                 console.log('done pay');

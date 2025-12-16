@@ -600,18 +600,39 @@ class PurchaseController extends Controller
 
             }
             // ✅ After payment handling and before DB::commit()
-            if (! empty($request->payment_mode)) {
-                $grandTotal = (float) ($request->grand_total ?? 0);
-                $cashAmount = (float) ($request->cash_amount ?? 0);
-                // $upiAmount   = (float) ($request->upi_amount ?? 0);
-                $upiAmount = (float) ($request->upi_amount ?? ($request->amount ?? 0));
-                $totalPaid = $cashAmount + $upiAmount;
-                $remaining = max(0, $grandTotal - $totalPaid);
+            // if (! empty($request->payment_mode)) {
+            //     $grandTotal = (float) ($request->grand_total ?? 0);
+            //     $cashAmount = (float) ($request->cash_amount ?? 0);
+            //     // $upiAmount   = (float) ($request->upi_amount ?? 0);
+            //     $upiAmount = (float) ($request->upi_amount ?? ($request->amount ?? 0));
+            //     $totalPaid = $cashAmount + $upiAmount;
+            //     $remaining = max(0, $grandTotal - $totalPaid);
 
-                // ✅ Update remaining_amount in purchase invoice
-                $purchaseInvoice->update([
-                    'remaining_amount' => $remaining,
-                ]);
+            //     // ✅ Update remaining_amount in purchase invoice
+            //     $purchaseInvoice->update([
+            //         'remaining_amount' => $remaining,
+            //     ]);
+            // }
+            // ✅ After payment handling and before DB::commit()
+            if (! empty($request->payment_mode)) {
+
+                if ($paymentMode === 'cheque') {
+                    // ✅ Cheque = FULL payment → remaining MUST be 0
+                    $purchaseInvoice->update([
+                        'remaining_amount' => 0,
+                    ]);
+                } else {
+                    // Normal calculation for other payment modes
+                    $grandTotal = (float) ($request->grand_total ?? 0);
+                    $cashAmount = (float) ($request->cash_amount ?? 0);
+                    $upiAmount  = (float) ($request->upi_amount ?? ($request->amount ?? 0));
+                    $totalPaid  = $cashAmount + $upiAmount;
+                    $remaining  = max(0, $grandTotal - $totalPaid);
+
+                    $purchaseInvoice->update([
+                        'remaining_amount' => $remaining,
+                    ]);
+                }
             }
 
             DB::commit();
@@ -1951,6 +1972,63 @@ class PurchaseController extends Controller
             }
 
             $payments = [];
+if ($request->payment_method === 'cheque') {
+
+    if ($request->paid_type === 'cheque_partially') {
+        $type          = 'partially';
+        $paymentAmount = (float) $request->amount;
+    } elseif ($request->paid_type === 'cheque_fully') {
+        $type          = 'fully';
+        $paymentAmount = $currentRemaining;
+    } else {
+        return response()->json([
+            'status'  => 'error',
+            'message' => 'Invalid cheque payment type',
+        ], 422);
+    }
+
+    if ($paymentAmount <= 0 || $paymentAmount > $currentRemaining) {
+        return response()->json([
+            'status'  => 'error',
+            'message' => 'Invalid cheque amount',
+        ], 422);
+    }
+
+    $newRemaining = max(0, $currentRemaining - $paymentAmount);
+
+    $payment = PaymentStore::create([
+        'user_id'          => $user_id,
+        'purchase_id'      => $jobCard->id,
+        'payment_amount'   => $paymentAmount,
+        'remaining_amount' => $newRemaining,
+        'payment_method'   => 'cheque',
+        'payment_date'     => now(),
+        'payment_type'     => $type,
+        'cash_amount'      => 0,
+        'upi_amount'       => 0,
+        'emi_month'        => 1,
+        'isDeleted'        => 0,
+    ]);
+
+    // ✅ Update remaining & status
+    $jobCard->update(['remaining_amount' => $newRemaining]);
+
+    $paymentStatus  = $newRemaining == 0 ? 'paid' : 'partial';
+    $purchaseStatus = $newRemaining == 0 ? 'completed' : 'pending';
+
+    Purchases::where('invoice_id', $jobCard->id)->update([
+        'payment_status'  => $paymentStatus,
+        'purchase_status' => $purchaseStatus,
+        'updated_at'      => now(),
+    ]);
+
+    // ✅ STOP HERE (IMPORTANT)
+    return response()->json([
+        'status'  => 'success',
+        'message' => 'Cheque payment submitted successfully.',
+        'data'    => [$payment],
+    ]);
+}
 
             // ✅ Handle cash_online separate entries
             if (in_array($request->cash_online_type, ['cash_online_partially', 'cash_online_fully'])) {
