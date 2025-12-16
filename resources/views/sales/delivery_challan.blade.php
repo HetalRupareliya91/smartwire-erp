@@ -1,309 +1,405 @@
-<!DOCTYPE html>
-<html>
+@extends('layout.app')
 
-<head>
-    <meta charset="utf-8">
-    <title>Delivery Challan</title>
+@section('title', 'Delivery Challan')
+
+@section('content')
     <style>
-        @page {
-            size: A4;
-            margin: 1mm 1mm;
-        }
-
-        body {
-            font-family: 'DejaVu Sans', 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
-            font-size: 12px;
-            margin: 0;
-            padding: 0;
-        }
-
-        .invoice-box {
-            max-width: 100%;
-            margin: auto;
-            padding: 10px;
-            border: 1px solid #eee;
-            box-shadow: 0 0 10px rgba(0, 0, 0, .15);
-            font-size: 12px;
-            line-height: 18px;
-            color: #555;
+        .logo_img {
+            max-width: 150px;
+            height: auto;
         }
 
         .invoice-box table {
             width: 100%;
-            line-height: inherit;
-            text-align: left;
+            border-collapse: collapse;
         }
 
         .invoice-box table td {
-            padding: 5px;
-            vertical-align: top;
+            white-space: nowrap;
         }
 
-        .invoice-box table tr.top table td {
-            padding-bottom: 20px;
-        }
+        /* Adjust columns for mobile, keep same layout */
+        @media (max-width: 767px) {
+            .invoice-box {
+                overflow-x: auto;
+            }
 
-        .invoice-box table tr.heading td {
-            background: #f3f2f7;
-            font-weight: 600;
-            color: #5E5873;
-            font-size: 14px;
-            padding: 10px;
-        }
+            .card-sales-split {
+                flex-direction: row;
+            }
 
-        .invoice-box table tr.item td {
-            border-bottom: 1px solid #eee;
-        }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+            }
 
-        .invoice-box table tr.item.last td {
-            border-bottom: none;
-        }
+            .col-lg-6.table_view {
+                flex: 0 0 50%;
+                max-width: 50%;
+            }
 
-        .invoice-box table tr.total td:nth-child(2) {
-            font-weight: bold;
-        }
+            .col-lg-6.total-order {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
 
-        .text-center {
-            text-align: center;
-        }
+            .invoice-box,
+            .invoice-box table,
+            .invoice-box td,
+            .invoice-box h4,
+            .invoice-box h5 {
+                font-size: 12px;
+                line-height: 1.2;
+            }
 
-        .text-right {
-            text-align: right;
-        }
+            .logo_img {
+                max-width: 130px;
+                height: auto;
+            }
 
-        .mb-20 {
-            margin-bottom: 20px;
-        }
-
-        .section-title {
-            background: #f3f3f3;
-            font-weight: bold;
-        }
-
-        .right {
-            text-align: right;
-        }
-
-        .center {
-            text-align: center;
-        }
-
-        .print-button {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            z-index: 1000;
-        }
-
-        .print-button:hover {
-            background-color: #0056b3;
-        }
-
-        @media print {
-            .print-button {
-                display: none;
+            font {
+                line-height: 22px !important;
             }
         }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .fully-delivered {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .partially-delivered {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .not-delivered {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
     </style>
-</head>
+    <div class="content">
+        <div class="page-header">
+            <div class="page-title">
+                <h4>Delivery Challan</h4>
+            </div>
 
-<body>
-    <button class="print-button" onclick="window.print()">Print Challan</button>
-    
-    <div class="invoice-box">
-        <!-- Header -->
-        <table style="width:100%; border-collapse:collapse; margin-bottom:5px;">
-            <tr>
-                <!-- Logo -->
-                <td style="width:50%; text-align:left; vertical-align:top;">
-                    @if($setting && $setting->logo)
-                        <img src="{{ storage_path('app/public/' . $setting->logo) }}" 
-                             style="height:60px; max-width:120px;">
-                    @else
-                        <img src="{{ public_path('/admin/assets/img/weblogo.jpeg') }}" 
-                             style="height:60px; max-width:120px;">
-                    @endif
-                </td>
-
-                <!-- Company Info -->
-                <td style="width:50%; text-align:right; vertical-align:top; font-size:13px; line-height:1.4;">
-                    <b>{{ $setting->name ?? '' }}</b><br>
-                    {{ $setting->address ?? '' }}<br>
-                    Phone : {{ $setting->phone ?? '' }} | Email : {{ $setting->email ?? '' }}
-                </td>
-            </tr>
-        </table>
-
-        <!-- Separator line -->
-        <hr style="border:0; border-top:1px solid #000; margin:5px 0;">
-
-        <!-- Delivery Challan Title -->
-        <div style="text-align:center; font-weight:bold; font-size:16px; margin:5px 0;">
-            Delivery Challan
+            <div class="page-btn d-flex">
+                <a href="{{ route('sales.list') }}" class="btn btn-added mx-3">
+                    Back
+                </a>
+            </div>
         </div>
 
-        <!-- Challan No / Date -->
-        <table style="width:100%; border-collapse:collapse; margin-bottom:10px;">
-            <tr>
-                <td style="width:50%; text-align:left; font-size:13px; padding:4px;">
-                    <b>CHALLAN NO :</b> DC{{ $sales->id ?? '' }}
-                </td>
-                <td style="width:50%; text-align:right; font-size:13px; padding:4px;">
-                    <b>DATE :</b> {{ $sales->created_at ? date('d M Y', strtotime($sales->created_at)) : '' }}
-                </td>
-            </tr>
-        </table>
+        <div class="card">
+            <div class="card-body">
+                <input type="hidden" name="sales_id" id="sales_id" value="{{ $view_id }}">
 
-        <!-- Info Section -->
-        <table class="invoice-box" style="width:100%; border-collapse:collapse; border:1px solid #000;">
-            <tr>
-                <!-- Customer Details -->
-                <td style="width:33%; padding:10px; vertical-align:top; border-right:1px solid #000;">
-                    <b>Customer Details:</b><br>
-                    Name : {{ $sales->customer_name }}<br>
-                    Email : {{ $sales->customer_email }}<br>
-                    Phone : {{ $sales->customer_phone }}<br>
-                    Address : {{ $sales->customer_address }}, {{ $sales->customer_city }}, {{ $sales->customer_country }}<br>
-                    GST No : {{ $sales->customer_gst_number }}<br>
-                    PAN No : {{ $sales->customer_pan_number }}
-                </td>
+                <div class="download_pdf">
+                    <div class="invoice-box table-height"
+                        style="max-width: 1600px;width:100%;margin:15px auto;padding: 0;font-size: 14px;line-height: 24px;color: #555;">
+                        <table cellpadding="0" cellspacing="0" style="width: 100%;line-height: inherit;text-align: left;">
+                            <tbody id="delivery-details">
+                                <!-- Delivery details will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
 
-                <!-- Company Info -->
-                <td style="width:33%; padding:10px; vertical-align:top; border-right:1px solid #000;">
-                    <b>Company Info:</b><br>
-                    {{ $setting->name ?? '' }}<br>
-                    {{ $setting->email ?? '' }}<br>
-                    {{ $setting->phone ?? '' }}<br>
-                    {{ $setting->address ?? '' }}<br>
-                    GST : {{ $setting->gst_num ?? '' }}
-                </td>
-
-                <!-- Order Info -->
-                <td style="width:34%; padding:10px; vertical-align:top;">
-                    <b>Order Info:</b><br>
-                    Order Number: {{ $sales->order_number ?? '' }}<br>
-                    Order Date: {{ $sales->created_at ? date('d M Y', strtotime($sales->created_at)) : '' }}<br>
-                    Order Status: {{ ucfirst($sales->status ?? '') }}<br>
-                    Payment Status: {{ ucfirst($sales->payment_status ?? 'Pending') }}<br>
-                    Payment Method: {{ ucfirst($sales->payment_method ?? 'Pending') }}<br> 
-                </td>
-            </tr>
-        </table>
-
-        <br>
-
-        <!-- Delivery Items Table -->
-        <table class="invoice-box">
-            <tr class="section-title">
-                <td>Sr No</td>
-                <td>Product Name</td>
-                <td class="center">Ordered QTY</td>
-                <td class="center">Delivered QTY</td>
-                <td class="center">Pending QTY</td>
-                <td class="right">Price</td>
-                <td class="right">Subtotal</td>
-            </tr>
-            @foreach ($orderItems as $i => $item) 
-            <tr>
-                <td>{{ $i+1 }}</td>
-                <td>{{ $item->product->name ?? 'Product' }}</td>
-                <td class="center">{{ $item->quantity }}</td>
-                <td class="center">{{ $item->delivered_quantity ?? 0 }}</td>
-                <td class="center">{{ $item->quantity - ($item->delivered_quantity ?? 0) }}</td>
-                <td class="right">
-                    @if ($setting->currency_position === 'right')
-                        {{ number_format($item->price, 2) }}{{ $setting->currency_symbol }}
-                    @else
-                        {{ $setting->currency_symbol }}{{ number_format($item->price, 2) }}
-                    @endif
-                </td>
-                <td class="right">
-                    @if ($setting->currency_position === 'right')
-                        {{ number_format($item->total_amount, 2) }}{{ $setting->currency_symbol }}
-                    @else
-                        {{ $setting->currency_symbol }}{{ number_format($item->total_amount, 2) }}
-                    @endif
-                </td>
-            </tr>
-            @endforeach
-        </table>
-
-        <br>
-
-        <!-- Delivery Details Table -->
-        @if(count($deliveries) > 0)
-        <div style="margin-top: 20px;">
-            <h3>Delivery Details</h3>
-            <table class="invoice-box">
-                <tr class="section-title">
-                    <td>Sr No</td>
-                    <td>Product Name</td>
-                    <td class="center">Delivery Date</td>
-                    <td class="center">Delivered By</td>
-                    <td class="center">Delivered QTY</td>
-                    <td class="right">Status</td>
-                </tr>
-                @foreach ($deliveries as $i => $delivery) 
-                <tr>
-                    <td>{{ $i+1 }}</td>
-                    <td>{{ $delivery->product ? $delivery->product->name : 'N/A' }}</td>
-                    <td class="center">{{ $delivery->delivered_at ? date('d M Y H:i', strtotime($delivery->delivered_at)) : 'N/A' }}</td>
-                    <td class="center">{{ $delivery->delivered_by ?? 'N/A' }}</td>
-                    <td class="center">{{ $delivery->delivered_quantity }}</td>
-                    <td class="right">{{ ucfirst($delivery->status) }}</td>
-                </tr>
-                @endforeach
-            </table>
+                    <div class="row">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="total-order w-100 max-widthauto m-auto mb-4">
+                                    <!-- Delivery summary will be populated by JavaScript -->
+                                </div>
+                            </div>
+                            
+                            <div class="col-lg-6">
+                                <div class="total-order w-100 max-widthauto m-auto mb-4">
+                                    <ul id="delivery-summary">
+                                        <!-- Delivery summary details will be populated by JavaScript -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 50px;">
+                        <h2 style="color: #7367F0; font-size: 24px; margin-bottom: 10px;">Delivery Challan</h2>
+                        <p style="font-size: 16px; color: #555;">Thank you for your business.</p>
+                    </div>
+                </div>
+            </div>
         </div>
-        @endif
-
-        <br>
-
-        <!-- Totals -->
-        <table class="invoice-box" style="width: 300px; margin-left:auto;">
-            <tr>
-                <td>Subtotal</td>
-                <td class="right">
-                    @if ($setting->currency_position === 'right')
-                        {{ number_format($totalAmount, 2) }}{{ $setting->currency_symbol }}
-                    @else
-                        {{ $setting->currency_symbol }}{{ number_format($totalAmount, 2) }}
-                    @endif
-                </td>
-            </tr>
-            <tr class="section-title">
-                <td>Total</td>
-                <td class="right">
-                    @if ($setting->currency_position === 'right')
-                        {{ number_format($totalAmount, 2) }}{{ $setting->currency_symbol }}
-                    @else
-                        {{ $setting->currency_symbol }}{{ number_format($totalAmount, 2) }}
-                    @endif
-                </td>
-            </tr>
-        </table>
-
-        <br>
-
-        <!-- Footer -->
-        <table class="no-border" style="width:100%; margin-top:50px;">
-            <tr>
-                <td>
-                    <b>Remarks :</b> {{ $sales->remarks ?? 'N/A' }}
-                </td>
-                <td class="right">
-                    For, {{ $setting->name ?? 'Company' }}<br><br><br>
-                    (Authorized Signatory)
-                </td>
-            </tr>
-        </table>
     </div>
-</body>
+@endsection
 
-</html>
+@push('js')
+    <script>
+        $(document).ready(function() {
+            var authToken = localStorage.getItem("authToken");
+            let sales_id = $("#sales_id").val();
+            const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
+
+            if (sales_id) {
+                fetchDeliveryDetails(sales_id);
+            }
+
+            function fetchDeliveryDetails(sales_id) {
+                $.ajax({
+                    url: `/api/getsalseById/${sales_id}`,
+                    type: "GET",
+                    data: {
+                        selectedSubAdminId: selectedSubAdminId
+                    },
+                    dataType: "json",
+                    headers: {
+                        "Authorization": "Bearer " + authToken,
+                    },
+                    success: function(response) {
+                        if (response.error) {
+                            console.error(response.error);
+                            return;
+                        }
+                        
+                        const sale = response.sales;
+                        const company_info = response.company_info;
+                        const items = response.order_items;
+
+                        // Generate delivery details HTML
+                        let deliveryRows = `
+                            <tr class="top">
+                                <td colspan="6" style="padding: 5px;vertical-align: top;">
+                                    <table style="width: 100%;line-height: inherit;text-align: left;" class="product-list">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <img src="{{ $setting->logo ? env('ImagePath') . 'storage/' . $setting->logo : env('ImagePath') . '/admin/assets/img/logso.png' }}" 
+                                                     alt="logo" class="logo_img">
+                                            </div>
+                                            <div class="col-6 mt-4" style=" text-align: end; ">
+                                                <h1>Delivery Challan</h1>
+                                                <h4 class="mt-3">#DC-${sale.order_number}</h4>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <tbody>
+                                            <tr>
+                                                <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px">
+                                                    <font style="vertical-align: inherit; margin-bottom:25px;">
+                                                        <font style="vertical-align: inherit; font-size:14px; color:#7367F0; font-weight:600; line-height:35px;">
+                                                            Customer Info
+                                                        </font>
+                                                    </font><br>
+                                                    <font style="vertical-align: inherit;">
+                                                        <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-name">
+                                                            ${sale.customer_name || "walk-in-customer"}
+                                                        </font>
+                                                    </font><br>
+                                                    ${sale.customer_email ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-email">
+                                                                ${sale.customer_email}
+                                                            </font>
+                                                        </font><br>` : ''}
+                                                    ${sale.customer_address ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-address">
+                                                                ${sale.customer_address}
+                                                            </font>
+                                                        </font><br>` : ''}
+                                                    ${sale.customer_phone ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-phone">
+                                                                ${sale.customer_phone}
+                                                            </font>
+                                                        </font><br>` : ''}
+                                                </td>
+
+                                                <td style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px">
+                                                    <font style="vertical-align: inherit; margin-bottom:25px;">
+                                                        <font style="vertical-align: inherit; font-size:14px; color:#7367F0; font-weight:600; line-height: 35px;">
+                                                            Company Info
+                                                        </font>
+                                                    </font><br>
+                                                    ${company_info.name ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                ${company_info.name}
+                                                            </font>
+                                                        </font><br>` : ''}
+                                                    ${company_info.email ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                ${company_info.email}
+                                                            </font>
+                                                        </font><br>` : ''}
+                                                    ${company_info.phone ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                ${company_info.phone}
+                                                            </font>
+                                                        </font><br>` : ''}
+                                                    ${company_info.address ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                ${company_info.address}
+                                                            </font>
+                                                        </font><br>` : ''}
+                                                </td>
+
+                                                <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px">
+                                                    <font style="vertical-align: inherit;margin-bottom:25px;">
+                                                        <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">Order Info</font>
+                                                    </font><br>
+                                                    <font style="vertical-align: inherit;">
+                                                        <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> Order Number  </font>
+                                                    </font><br>
+                                                    <font style="vertical-align: inherit;">
+                                                        <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> Order Date  </font>
+                                                    </font><br>
+                                                    <font style="vertical-align: inherit;">
+                                                        <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> Payment Status</font>
+                                                    </font><br>
+                                                </td>
+                                                <td style="padding:5px;vertical-align:top;text-align:right;padding-bottom:20px">
+                                                    <font style="vertical-align: inherit;margin-bottom:25px;">
+                                                        <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">&nbsp;</font>
+                                                    </font><br>
+                                                    <font style="vertical-align: inherit;">
+                                                        <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">#${sale.order_number}</font>
+                                                    </font><br>
+                                                    <font style="vertical-align: inherit;">
+                                                        <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">${sale.created_at}</font>
+                                                    </font><br>
+                                                    <font style="vertical-align: inherit;">
+                                                        <font style="vertical-align: inherit;font-size: 14px;color:#2E7D32;font-weight: 400;" class="payment-status">${sale.payment_status.charAt(0).toUpperCase() + sale.payment_status.slice(1)}</font>
+                                                    </font><br>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr class="heading " style="background: #F3F2F7;">
+                                <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                    Product Name
+                                </td>
+                                <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: center;">
+                                    Ordered Qty
+                                </td>
+                                <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: center;">
+                                    Delivered Qty
+                                </td>
+                                <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: center;">
+                                    Pending Qty
+                                </td>
+                                <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: center;">
+                                    Status
+                                </td>
+                            </tr>`;
+
+                        let totalOrdered = 0;
+                        let totalDelivered = 0;
+                        let totalPending = 0;
+
+                        items.forEach((item) => {
+                            const product = item.product;
+                            const orderedQty = parseInt(item.quantity) || 0;
+                            const deliveredQty = parseInt(item.delivered_quantity) || 0;
+                            const pendingQty = orderedQty - deliveredQty;
+                            
+                            totalOrdered += orderedQty;
+                            totalDelivered += deliveredQty;
+                            totalPending += pendingQty;
+
+                            // Determine status class and text
+                            let statusClass = '';
+                            let statusText = '';
+                            if (deliveredQty === 0) {
+                                statusClass = 'not-delivered';
+                                statusText = 'Not Delivered';
+                            } else if (pendingQty === 0) {
+                                statusClass = 'fully-delivered';
+                                statusText = 'Fully Delivered';
+                            } else {
+                                statusClass = 'partially-delivered';
+                                statusText = 'Partially Delivered';
+                            }
+
+                            let imagePath = '';
+                            let imageBasePath = '{{ env('ImagePath') }}';
+
+                            try {
+                                const images = JSON.parse(product.images);
+                                if (images && images.length > 0 && images[0]) {
+                                    imagePath = `${imageBasePath}/storage/${images[0]}`;
+                                } else {
+                                    imagePath = `${imageBasePath}/admin/assets/img/product/noimage.png`;
+                                }
+                            } catch (e) {
+                                imagePath = `${imageBasePath}/admin/assets/img/product/noimage.png`;
+                            }
+
+                            deliveryRows += `
+                                <tr class="details" style="border-bottom:1px solid #E9ECEF;">
+                                    <td style="padding: 10px; vertical-align: top;">
+                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
+                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px;">
+                                            ${product.name}
+                                        </a>
+                                    </td>
+                                    <td style="padding: 10px;vertical-align: top; text-align: center;">${orderedQty}</td>
+                                    <td style="padding: 10px;vertical-align: top; text-align: center;">${deliveredQty}</td>
+                                    <td style="padding: 10px;vertical-align: top; text-align: center;">${pendingQty}</td>
+                                    <td style="padding: 10px;vertical-align: top; text-align: center;">
+                                        <span class="status-badge ${statusClass}">${statusText}</span>
+                                    </td>
+                                </tr>`;
+                        });
+
+                        // Generate PDF download button with proper URL
+                        deliveryRows += `
+                            <tr style="border-top: 2px solid #7367F0;">
+                                <td colspan="5" style="padding: 10px; text-align: right;">
+                                    <a href="/sales/delivery/challan/pdf/${sales_id}" class="btn btn-primary" target="_blank">
+                                        <i class="fas fa-file-pdf"></i> Download PDF
+                                    </a>
+                                </td>
+                            </tr>`;
+
+                        $("#delivery-details").html(deliveryRows);
+
+                        // Populate delivery summary
+                        let summaryHtml = `
+                            <li>
+                                <h4>Total Items</h4>
+                                <h5>${items.length}</h5>
+                            </li>
+                            <li>
+                                <h4>Total Ordered Quantity</h4>
+                                <h5>${totalOrdered}</h5>
+                            </li>
+                            <li>
+                                <h4>Total Delivered Quantity</h4>
+                                <h5>${totalDelivered}</h5>
+                            </li>
+                            <li>
+                                <h4>Total Pending Quantity</h4>
+                                <h5>${totalPending}</h5>
+                            </li>`;
+
+                        $("#delivery-summary").html(summaryHtml);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Error fetching delivery details:", error);
+                    }
+                });
+            }
+        });
+    </script>
+@endpush

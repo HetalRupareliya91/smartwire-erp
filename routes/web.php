@@ -155,6 +155,9 @@ Route::middleware(['auth:web'])->group(function () {
     Route::get('/delivery/{num}', [SalesController::class, 'delivery'])->name('sales.delivery');
     Route::get('/sales/delivery/challan/{num}', [SalesController::class, 'delivery_challan'])->name('sales.delivery.challan');
     Route::get('/sales/delivery/challan/pdf/{id}', [SalesController::class, 'delivery_challan_pdf'])->name('sales.delivery.challan.pdf');
+    Route::get('/sales/delivery/challan/test', function () {
+        return view('sales.test-delivery-challan');
+    })->name('sales.delivery.challan.test');
     Route::get('/sales-invoice/{num}', [SalesController::class, 'salse_invoice'])->name('sales.invoice');
     Route::get('/add-sales', [SalesController::class, 'pos'])->name('sales.add');
     Route::get('/sales/invoice/pdf/{id}', [SalesController::class, 'salse_invoice_pdf'])->name('sales.invoice.pdf');

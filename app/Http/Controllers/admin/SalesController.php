@@ -541,20 +541,6 @@ class SalesController extends Controller
             $sales->customer_pan_number = '';
         }
 
-        // Render the view to HTML
-        $pdfContent = view('sales.delivery_challan', compact(
-            'view_id',
-            'sales',
-            'taxes',
-            'totalAmount',
-            'companyInfo',
-            'setting',
-            'currencySymbol',
-            'currencyPosition',
-            'deliveries',
-            'deliverySummary',
-            'orderItems'
-        ))->render();        // Generate PDF
         // Prepare data for view
         $pdfData = [
             'view_id' => $id,
@@ -570,10 +556,12 @@ class SalesController extends Controller
             'deliverySummary' => $deliverySummary
         ];
 
-        // Generate PDF
-        $pdf = Pdf::loadView('sales.delivery_challan', $pdfData);
-        $pdf->setPaper('A4');        // Return the PDF as a download
-        return $pdf->download("delivery_challan_{$id}.pdf");
+        // Generate PDF using the new dynamic view
+        $pdf = Pdf::loadView('sales.delivery-challan-pdf', $pdfData);
+        $pdf->setPaper('A4');
+        
+        // Return the PDF as a download
+        return $pdf->stream("delivery_challan_{$id}.pdf");
     }
 
     public function salse_invoice($id)

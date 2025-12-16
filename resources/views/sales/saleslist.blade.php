@@ -1147,52 +1147,69 @@
                             @if (app('hasPermission')(2, 'view'))
                                 actionBtns += `<a class="me-3" href="/sales-details/${order.id}">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 9C11.206 9.00524 10.4459 9.32299 9.88447 9.88447C9.32299 10.4459 9.00524 11.206 9 12C9 13.642 10.358 15 12 15C13.641 15 15 13.642 15 12C15 10.359 13.641 9 12 9Z" fill="#092C4C"/>
-            <path d="M12 5C4.36704 5 2.07304 11.617 2.05204 11.684L1.94604 12L2.05105 12.316C2.07305 12.383 4.36704 19 12 19C19.633 19 21.927 12.383 21.948 12.316L22.054 12L21.949 11.684C21.927 11.617 19.633 5 12 5ZM12 17C6.64904 17 4.57604 13.154 4.07404 12C4.57804 10.842 6.65204 7 12 7C17.351 7 19.424 10.846 19.926 12C19.422 13.158 17.348 17 12 17Z" fill="#092C4C"/>
-            </svg>
-
-
-                                        </a>`;
-                                actionBtns += `<a class="me-3" href="/delivery/${order.id}">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 1H5C3.9 1 3 1.9 3 3V7H1V9H3V15C3 16.1 3.9 17 5 17H8V19H10V22H14V19H16V17H19C20.1 17 21 16.1 21 15V9H21ZM5 15V7H19V9H13V11H11V9H5V15Z" fill="#092C4C"/>
-            </svg>
-                                        </a>`;
-                            @endif
-                            if (!order.has_payment || order.has_payment === 0) {
-                                @if (app('hasPermission')(2, 'edit'))
-                                    actionBtns += `
-                                        <a class="me-3" href="/edit-sales/${order.id}">
-                                            <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
-            </svg>
-
-                                        </a>`;
-                                @endif
-                            }
-                            // Add Convert to Sales button for quotations
-                            if (order.quotation_status === 'quotation') {
-                                actionBtns += `
-                                    <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z" fill="#092C4C"/>
+                                            <path d="M12 9C11.206 9.00524 10.4459 9.32299 9.88447 9.88447C9.32299 10.4459 9.00524 11.206 9 12C9 13.642 10.358 15 12 15C13.641 15 15 13.642 15 12C15 10.359 13.641 9 12 9Z" fill="#092C4C"/>
+                                            <path d="M12 5C4.36704 5 2.07304 11.617 2.05204 11.684L1.94604 12L2.05105 12.316C2.07305 12.383 4.36704 19 12 19C19.633 19 21.927 12.383 21.948 12.316L22.054 12L21.949 11.684C21.927 11.617 19.633 5 12 5ZM12 17C6.64904 17 4.57604 13.154 4.07404 12C4.57804 10.842 6.65204 7 12 7C17.351 7 19.424 10.846 19.926 12C19.422 13.158 17.348 17 12 17Z" fill="#092C4C"/>
                                         </svg>
-                                    </a>
-                                `;
-                            }
-                            
-                            @if (app('hasPermission')(2, 'view'))
-                                actionBtns += `
-                                        <a class="me-3" href="/sales-invoice/${order.id}">
 
-            <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="25" height="25" x="0" y="0" viewBox="0 0 32 32" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" data-name="Download" fill="#092C4C" opacity="1" data-original="#092C4C" class=""></path></g></svg>
-                                        </a>
-                                        <a class="me-3" href="javascript:void(0);" onclick="window.open('/sales/invoice/pdf/' + ${order.id});"  title="Print Invoice">
-            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
-                <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
-            </svg>
-        </a>`;
-                            @endif
+
+                                        </a>`;
+                                actionBtns += `<a class="me-3" href="/delivery/${order.id}" title="Delivery">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M3 5H15V15H3V5Z" stroke="#092C4C" stroke-width="2"/>
+                                                <path d="M15 8H19L22 11V15H15V8Z" stroke="#092C4C" stroke-width="2"/>
+                                                <circle cx="7" cy="17" r="2" stroke="#092C4C" stroke-width="2"/>
+                                                <circle cx="17" cy="17" r="2" stroke="#092C4C" stroke-width="2"/>
+                                            </svg>
+                                        </a>`;
+
+
+                                        actionBtns += `
+                                            <a class="me-3 delivery-tooltip showDeliveryChallan"
+                                            href="#"
+                                            data-order-id="${order.id}" title="Delivery Challan">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M6 2H14L18 6V22H6V2Z"
+                                                        stroke="#092C4C" stroke-width="2"/>
+                                                    <path d="M14 2V6H18"
+                                                        stroke="#092C4C" stroke-width="2"/>
+                                                    <path d="M12 10V16"
+                                                        stroke="#092C4C" stroke-width="2" stroke-linecap="round"/>
+                                                    <path d="M9 13L12 16L15 13"
+                                                        stroke="#092C4C" stroke-width="2"
+                                                        stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                <span class="tooltip-text"></span>
+                                            </a>`;
+
+
+
+
+
+                                @endif
+                                if (!order.has_payment || order.has_payment === 0) {
+                                    @if (app('hasPermission')(2, 'edit'))
+                                        actionBtns += `
+                                            <a class="me-3" href="/edit-sales/${order.id}">
+                                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
+                                                </svg>
+
+                                            </a>`;
+                                    @endif
+                                }
+                                @if (app('hasPermission')(2, 'view'))
+                                    actionBtns += `
+                                    <a class="me-3" href="/sales-invoice/${order.id}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="25" height="25" x="0" y="0" viewBox="0 0 32 32" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" data-name="Download" fill="#092C4C" opacity="1" data-original="#092C4C" class=""></path></g></svg>
+                                                                    </a>
+                                                                    <a class="me-3" href="javascript:void(0);" onclick="window.open('/sales/invoice/pdf/' + ${order.id});"  title="Print Invoice">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
+                                            <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
+                                        </svg>
+                                    </a>`;
+                                @endif
                             let deleteButton = '';
 
                             if (
@@ -1927,45 +1944,52 @@
 
         $(document).on('click', '.quotation', function () {
 
-    let orderId = $(this).data('quotation-id');
-            console
-    Swal.fire({
-        title: 'Are you sure?',
-        text: "You want to convert this order to quotation!",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, convert it!'
-    }).then((result) => {
+            let orderId = $(this).data('quotation-id');
+                    console
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to convert this order to quotation!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, convert it!'
+            }).then((result) => {
 
-        if (result.isConfirmed) {
+                if (result.isConfirmed) {
 
-            $.ajax({
-                url: "/order/quotation/" + orderId,
-                type: "POST",
-                data: {
-                    _token: "{{ csrf_token() }}"
-                },
-                success: function (response) {
-                    Swal.fire(
-                        'Success!',
-                        response.message,
-                        'success'
-                    ).then(() => {
-                        location.reload();
+                    $.ajax({
+                        url: "/order/quotation/" + orderId,
+                        type: "POST",
+                        data: {
+                            _token: "{{ csrf_token() }}"
+                        },
+                        success: function (response) {
+                            Swal.fire(
+                                'Success!',
+                                response.message,
+                                'success'
+                            ).then(() => {
+                                location.reload();
+                            });
+                        },
+                        error: function () {
+                            Swal.fire(
+                                'Error!',
+                                'Something went wrong.',
+                                'error'
+                            );
+                        }
                     });
-                },
-                error: function () {
-                    Swal.fire(
-                        'Error!',
-                        'Something went wrong.',
-                        'error'
-                    );
                 }
             });
-        }
-    });
-});
+        });
+        $(document).on('click', '.showDeliveryChallan', function (e) {
+            e.preventDefault();
+
+            const orderId = $(this).data('order-id');
+            window.open(`/sales/delivery/challan/pdf/${orderId}`, '_blank');
+        });
+
     </script>
 @endpush

@@ -1611,6 +1611,151 @@ class SalesController extends Controller
             'file_name' => $fileName,
         ]);
     }
+
+    public function delivery_challan_pdf_download($id)
+    {
+        // Validate the ID parameter
+        if (!is_numeric($id) || $id <= 0) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Invalid delivery challan ID.',
+            ], 400);
+        }
+
+        $user = Auth::guard('api')->user();
+
+        if (! $user) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Unauthenticated access',
+            ], 401);
+        }
+
+        $userId             = $user->id;
+        $role               = $user->role;
+        $userBranchId       = $user->branch_id;
+        $selectedSubAdminId = $userId;
+
+        // 🔹 Decide branch_id based on role
+        if ($role === 'staff' && $userBranchId) {
+            $branchIdToUse = $userBranchId;
+        } elseif ($role === 'admin' && ! empty($selectedSubAdminId)) {
+            $branchIdToUse = $selectedSubAdminId;
+        } elseif ($role === 'sub-admin') {
+            $branchIdToUse = $userId;
+        } else {
+            $branchIdToUse = $userId;
+        }
+
+        // 🔹 Get branch-specific setting
+        $setting = Setting::where('branch_id', $branchIdToUse)->first();
+
+        // 🔹 Load sales with order items + products
+        $sales = Order::with(['order_items.product', 'deliveries'])->find($id);
+
+        if (! $sales) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Order not found.',
+            ], 404);
+        }
+
+        // 🔹 Company info (branch-specific setting)
+        $companyInfo = $setting;
+
+        // 🔹 Get taxes (safely handle null/empty tax_id)
+        $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
+        $taxes = !empty($taxIds) 
+            ? TaxRate::where('branch_id', $branchIdToUse)
+                ->whereIn('id', $taxIds)
+                ->where('isDeleted', 0)
+                ->get()
+            : collect();
+
+        // 🔹 Order items & totals
+        $orderItems = OrderItem::where('order_id', $id)->get();
+        $totalAmount = $orderItems->sum('total_amount');
+
+        // 🔹 Get delivery information
+        $deliveries = Delivery::where('order_id', $id)->with('product')->get();
+
+        // 🔹 Group deliveries by product for easier display
+        $deliverySummary = [];
+        foreach ($deliveries as $delivery) {
+            $productId = $delivery->product_id;
+            if (!isset($deliverySummary[$productId])) {
+                $deliverySummary[$productId] = [
+                    'product_name' => $delivery->product ? $delivery->product->name : 'N/A',
+                    'total_delivered' => 0,
+                    'deliveries' => []
+                ];
+            }
+            $deliverySummary[$productId]['total_delivered'] += $delivery->delivered_quantity;
+            $deliverySummary[$productId]['deliveries'][] = $delivery;
+        }
+
+        $view_id = $id; // define view_id for blade
+        $user = $sales->user_id ? User::with('userDetail')->find($sales->user_id) : null;
+
+        if ($user) {
+            $sales->customer_role       = ucfirst($user->role ?? 'Customer');
+            $sales->customer_name       = $user->name ?? 'Walk-in Customer';
+            $sales->customer_email      = $user->email ?? '';
+            $sales->customer_phone      = $user->phone ?? '';
+            $sales->customer_address    = optional($user->userDetail)->address ?? '';
+            $sales->customer_city       = optional($user->userDetail)->city ?? '';
+            $sales->customer_country    = optional($user->userDetail)->country ?? '';
+            $sales->customer_gst_number = optional($user->userDetail)->gst_number ?? '';
+            $sales->customer_pan_number = optional($user->userDetail)->pan_number ?? '';
+        } else {
+            // default values if no user is linked
+            $sales->customer_role       = 'Customer';
+            $sales->customer_name       = 'Walk-in Customer';
+            $sales->customer_email      = '';
+            $sales->customer_phone      = '';
+            $sales->customer_address    = '';
+            $sales->customer_city       = '';
+            $sales->customer_country    = '';
+            $sales->customer_gst_number = '';
+            $sales->customer_pan_number = '';
+        }
+
+        // Prepare data for view
+        $pdfData = [
+            'view_id' => $id,
+            'sales' => $sales,
+            'setting' => $setting,
+            'orderItems' => $orderItems,
+            'taxes' => $taxes,
+            'totalAmount' => $totalAmount,
+            'companyInfo' => $companyInfo,
+            'currencySymbol' => $setting->currency_symbol ?? '₹',
+            'currencyPosition' => $setting->currency_position ?? 'left',
+            'deliveries' => $deliveries,
+            'deliverySummary' => $deliverySummary
+        ];
+
+        // Generate PDF using the new dynamic view
+        $pdf = PDF::loadView('sales.delivery-challan-pdf', $pdfData);
+        $pdf->setPaper('A4');
+
+        // Save PDF to storage
+        $fileName = 'delivery_challan_' . $id . '.pdf';
+        $relativePath = 'delivery-challans/' . $fileName;
+
+        \Storage::disk('public')->put($relativePath, $pdf->output());
+
+        // Public URL
+        $fileUrl = asset(env('ImagePath') . 'storage/' . $relativePath);
+
+        return response()->json([
+            'status'    => true,
+            'message'   => 'Delivery Challan PDF generated successfully.',
+            'file_url'  => $fileUrl,
+            'file_name' => $fileName,
+        ]);
+    }
+
     // public function exportOrdersPDF(Request $request)
     // {
     //     // $user = auth()->user();
