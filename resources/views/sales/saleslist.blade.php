@@ -1170,10 +1170,20 @@
                                         </a>`;
                                 @endif
                             }
+                            // Add Convert to Sales button for quotations
+                            if (order.quotation_status === 'quotation') {
+                                actionBtns += `
+                                    <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z" fill="#092C4C"/>
+                                        </svg>
+                                    </a>
+                                `;
+                            }
+                            
                             @if (app('hasPermission')(2, 'view'))
                                 actionBtns += `
                                         <a class="me-3" href="/sales-invoice/${order.id}">
-
 
             <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="25" height="25" x="0" y="0" viewBox="0 0 32 32" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" data-name="Download" fill="#092C4C" opacity="1" data-original="#092C4C" class=""></path></g></svg>
                                         </a>
@@ -1487,6 +1497,17 @@
                                         </a>`;
                     @endif
                 }
+                // Add Convert to Sales button for quotations
+                if (order.quotation_status === 'quotation') {
+                    actionBtns += `
+                        <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z" fill="#092C4C"/>
+                            </svg>
+                        </a>
+                    `;
+                }
+                
                 actionBtns += `
                 @if (app('hasPermission')(2, 'view'))
 
@@ -1513,8 +1534,7 @@
                                         @endif
                                         
                                     ` : ''}
-    `
-                // Your existing HTML table rendering here...
+    `                // Your existing HTML table rendering here...
                 // Format delivery status with appropriate styling
                 let deliveryStatusHtml = '';
                 if (order.delivery_status === 'delivered') {
@@ -1619,6 +1639,17 @@
                                         </a>`;
                     @endif
                 }
+                // Add Convert to Sales button for quotations
+                if (order.quotation_status === 'quotation') {
+                    actionBtns += `
+                        <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z" fill="#092C4C"/>
+                            </svg>
+                        </a>
+                    `;
+                }
+                
                 actionBtns += `
                 @if (app('hasPermission')(2, 'view'))
                                         <a class="me-3" href="/sales-invoice/${order.id}">
@@ -1643,9 +1674,7 @@
                                         </a>
                                         @endif
                                     ` : ''}
-    `
-
-                // Format delivery status with appropriate styling
+    `                // Format delivery status with appropriate styling
                 let deliveryStatusHtml = '';
                 if (order.delivery_status === 'delivered') {
                     deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
@@ -1895,5 +1924,48 @@
                 }
             });
         });
+
+        $(document).on('click', '.quotation', function () {
+
+    let orderId = $(this).data('quotation-id');
+            console
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "You want to convert this order to quotation!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, convert it!'
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            $.ajax({
+                url: "/order/quotation/" + orderId,
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function (response) {
+                    Swal.fire(
+                        'Success!',
+                        response.message,
+                        'success'
+                    ).then(() => {
+                        location.reload();
+                    });
+                },
+                error: function () {
+                    Swal.fire(
+                        'Error!',
+                        'Something went wrong.',
+                        'error'
+                    );
+                }
+            });
+        }
+    });
+});
     </script>
 @endpush

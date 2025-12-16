@@ -31,7 +31,18 @@ class SalesController extends Controller
 
         return view('sales/saleslist', compact('years'));
     }
+    public function quotation($id)
+{
+    $order = Order::findOrFail($id);
 
+    $order->quotation_status = 'sales'; // or 'approved'
+    $order->save();
+
+    return response()->json([
+        'status' => true,
+        'message' => 'Order converted to quotation successfully!'
+    ]);
+}
     public function add_sales(Request $request)
     {
 
