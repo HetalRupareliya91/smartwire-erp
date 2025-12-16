@@ -1636,7 +1636,14 @@
             $(document).ready(function() {
                 const $searchInput = $('#customerSearch1');
                 const $resultBox = $('#searchResults1');
-                let searchTimeout;
+
+                // Helper function to render field only if not empty
+                function renderIfNotEmpty(value, label) {
+                    if (value && value !== null && value !== undefined && value !== '') {
+                        return value;
+                    }
+                    return null;
+                }
 
                 $searchInput.on('input', function() {
                     const query = $(this).val().trim();
@@ -1646,38 +1653,54 @@
                         return;
                     }
 
-                    // Clear previous timeout
-                    clearTimeout(searchTimeout);
+                    $.ajax({
+                        url: `/search-users`,
+                        method: 'GET',
+                        data: {
+                            query: query
+                        },
+                        dataType: 'json',
+                        success: function(data) {
+                            $resultBox.empty();
 
-                    // Set new timeout (debounce for 300ms)
-                    searchTimeout = setTimeout(function() {
-                        $.ajax({
-                            url: `/search-users`,
-                            method: 'GET',
-                            data: {
-                                query: query
-                            },
-                            dataType: 'json',
-                            success: function(data) {
-                                $resultBox.empty();
+                            let hasResults = false;
 
-                                let hasResults = false;
+                            // Users section
+                            // (add user search results here if needed)
 
-                                // Users section
-                                // (add user search results here if needed)
-
-                                // Products section
-                                if (data.products && data.products.length > 0) {
-                                    hasResults = true;
-                                    $resultBox.append(
-                                        `<div class="list-group-item fw-bold mt-2">Products</div>`);
-                                    data.products.forEach(product => {
-                                        $resultBox.append(`
+                            // Products section
+                            if (data.products && data.products.length > 0) {
+                                hasResults = true;
+                                $resultBox.append(
+                                    `<div class="list-group-item fw-bold mt-2">Products</div>`);
+                                data.products.forEach(product => {
+                                    // Build attributes array and join with space
+                                    let attributes = [
+                                        renderIfNotEmpty(product.quantity_type),
+                                        renderIfNotEmpty(product.shape_name),
+                                        renderIfNotEmpty(product.watt_name),
+                                        renderIfNotEmpty(product.body_color_name),
+                                        renderIfNotEmpty(product.power_connector_name),
+                                        renderIfNotEmpty(product.surge_name),
+                                        renderIfNotEmpty(product.size_name),
+                                        renderIfNotEmpty(product.temparature_name)
+                                    ].filter(attr => attr !== null);
+                                    
+                                    // Use full_name if available, otherwise construct with attributes
+                                    let displayName = product.full_name || (product.name ?? 'N/A');
+                                    
+                                    // If full_name is not available, construct it with attributes like in the main product listing
+                                    if (!product.full_name) {
+                                        let attributesText = attributes.length > 0 ? ' ' + attributes.join(' ') : '';
+                                        displayName = (product.name ?? 'N/A') + attributesText;
+                                    }
+                                    
+                                    $resultBox.append(`
                                             <div class="list-group-item d-flex align-items-center justify-content-between">
                                                 <div class="d-flex align-items-center">
                                                     <img src="${product.image}" alt="Product Image" class="rounded me-2" style="width:30px; height:30px; object-fit: cover;">
                                                     <div>
-                                                        <strong>${product.name ?? 'N/A'}</strong><br>
+                                                        <strong>${displayName}</strong><br>
                                                         <small>Price: ${product.price ?? 'N/A'}</small>
                                                     </div>
                                                 </div>
@@ -1690,24 +1713,24 @@
                                                     data-category="${product.category_id ?? 0}">+ Add</button>
                                             </div>
                                         `);
-                                    });
-                                }
-
-                                // Orders section
-                                // (add orders section if needed)
-
-                                if (!hasResults) {
-                                    $resultBox.html(
-                                        '<div class="list-group-item">No results found</div>');
-                                }
-
-                                $resultBox.show();
-                            },
-                            error: function(xhr, status, error) {
-                                $resultBox.hide();
+                                });
                             }
-                        });
-                    }, 300); // Wait 300ms after user stops typing
+
+                            // Orders section
+                            // (add orders section if needed)
+
+                            if (!hasResults) {
+                                $resultBox.html(
+                                    '<div class="list-group-item">No results found</div>');
+                            }
+
+                            $resultBox.show();
+                        },
+                        error: function(xhr, status, error) {
+
+                            $resultBox.hide();
+                        }
+                    });
                 });
 
                 $(document).on("click", ".add-product", function() {
