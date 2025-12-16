@@ -55,7 +55,10 @@
     <div class="content">
         <div class="page-header">
             <div class="page-title">
-                <h4>Sale Details</h4>
+                <h4>
+    {{ $sales->quotation_status == 'quotation' ? 'Sale Quotation Details' : 'Sale Details' }}
+</h4>
+
 
             </div>
             <div class="page-btn">
@@ -233,18 +236,30 @@
                             $taxDetails = [];
                             $totalTaxAmount = 0;
 
-                            foreach ($taxes as $tax) {
-                                $taxAmount = ($taxableAmount * $tax->tax_rate) / 100;
-                                $taxDetails[] = [
-                                    'name' => $tax->tax_name,
-                                    'rate' => $tax->tax_rate,
-                                    'amount' => $taxAmount,
-                                ];
-                                $totalTaxAmount += $taxAmount;
+                            // ✅ Add GST only if gst_option is NOT 'without_gst'
+                            if ($sales->gst_option !== 'without_gst') {
+                                foreach ($taxes as $tax) {
+                                    $taxAmount = ($taxableAmount * $tax->tax_rate) / 100;
+                                    $taxDetails[] = [
+                                        'name'   => $tax->tax_name,
+                                        'rate'   => $tax->tax_rate,
+                                        'amount' => $taxAmount,
+                                    ];
+                                    $totalTaxAmount += $taxAmount;
+                                }
                             }
 
+                            // ✅ Add shipping only if shipping is not 0
+                            $shippingCharge = ($sales->shipping ?? 0);
+                            if ($shippingCharge != 0) {
+                                $taxableAmount += $shippingCharge;
+                            }
+
+                            // ✅ Final total
                             $finalTotal = $taxableAmount + $totalTaxAmount;
                         @endphp
+
+
 
                         <div class="col-lg-6">
                             <div class="total-order w-100 max-widthauto m-auto mb-4">
@@ -284,20 +299,31 @@
                                             @endif
                                         </h5>
                                     </li>
-
-                                    @foreach ($taxDetails as $tax)
-                                        <li>
-                                            <h4>{{ $tax['name'] }} Tax</h4>
-                                            <h5>
-                                                {{ $tax['rate'] }}%
-                                                (@if ($currencyPosition === 'left')
-                                                    {{ $currencySymbol }}{{ number_format($tax['amount'], 2) }}
-                                                @else
-                                                    {{ number_format($tax['amount'], 2) }}{{ $currencySymbol }}
-                                                @endif)
-                                            </h5>
-                                        </li>
-                                    @endforeach
+                                    <li>
+                                        <h4>Shipping</h4>
+                                        <h5>
+                                            @if ($currencyPosition === 'left')
+                                                {{ $currencySymbol }}{{ number_format($sales->shipping ?? 0, 2) }}
+                                            @else
+                                                {{ number_format($sales->shipping ?? 0, 2) }}{{ $currencySymbol }}
+                                            @endif
+                                        </h5>
+                                    </li>
+                                    @if (isset($sales->gst_option) && $sales->gst_option === 'with_gst')
+                                        @foreach ($taxDetails as $tax)
+                                            <li>
+                                                <h4>{{ $tax['name'] }} Tax</h4>
+                                                <h5>
+                                                    {{ $tax['rate'] }}%
+                                                    (@if ($currencyPosition === 'left')
+                                                        {{ $currencySymbol }}{{ number_format($tax['amount'], 2) }}
+                                                    @else
+                                                        {{ number_format($tax['amount'], 2) }}{{ $currencySymbol }}
+                                                    @endif)
+                                                </h5>
+                                            </li>
+                                        @endforeach
+                                    @endif
 
                                     <li class="total">
                                         <h4>Total</h4>
@@ -372,8 +398,6 @@
                         const sale = response.sales;
                         // console.log(sale.user.gst_number);
                         const company_info = response.company_info;
-
-
 
                         // Update customer and invoice info
                         $(".customer-name").text(sale.user_name || "walk-in-customer");
@@ -471,7 +495,14 @@
                                                 </tbody>
                                             </table>
                                         </td>
-                                    </tr>
+                                    </tr>`;
+
+                        // Check if GST should be applied
+                        const showTaxes = sale.gst_option === 'with_gst';
+
+                        // Generate header row based on GST option
+                        if (showTaxes) {
+                            productRows += `
                                     <tr class="heading " style="background: #F3F2F7;">
                                         <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
                                             Product Name
@@ -482,11 +513,33 @@
                                         <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
                                             Price
                                         </td>
-
+                                        <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                            Discount
+                                        </td>
+                                        <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                            TAX
+                                        </td>
                                         <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
                                             Subtotal
                                         </td>
                                     </tr>`;
+                        } else {
+                            productRows += `
+                                    <tr class="heading " style="background: #F3F2F7;">
+                                        <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                            Product Name
+                                        </td>
+                                        <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                            QTY
+                                        </td>
+                                        <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                            Price
+                                        </td>
+                                        <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                            Subtotal
+                                        </td>
+                                    </tr>`;
+                        }
 
                         items.forEach((item) => {
                             const product = item.product;
@@ -517,20 +570,41 @@
                                 .currency_symbol, response.currency_position);
 
 
-                            // let orderSubtotal = 0;
-                            productRows += `
+                            // Check if GST should be applied
+                            const showTaxes = sale.gst_option === 'with_gst';
+
+                            // Generate product row with conditional tax display
+                            let productRow = `
                                 <tr class="details" style="border-bottom:1px solid #E9ECEF;">
                                    <td style="padding: 10px; vertical-align: top;">
                                         <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
                                             <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px;">
+<<<<<<< HEAD
                                             ${product.full_name || product.name}
+=======
+                                             ${product.full_name || product.name}
+>>>>>>> d71fe7e (pos sales destails)
                                         </a>
                                     </td>
                                     <td style="padding: 10px;vertical-align: top;">${item.quantity}</td>
-                                    <td style="padding: 10px;vertical-align: top;">${unitPrice}</td>
+                                    <td style="padding: 10px;vertical-align: top;">${unitPrice}</td>`;
 
+                            // Add tax and subtotal columns if GST is enabled
+                            if (showTaxes) {
+                                // Calculate discount and tax for this item
+                                const itemDiscount = 0; // You might need to adjust this based on your discount logic
+                                const itemTax = 0; // You might need to adjust this based on your tax logic
+                                
+                                productRow += `
+                                    <td style="padding: 10px;vertical-align: top;">${itemDiscount}%</td>
+                                    <td style="padding: 10px;vertical-align: top;">${itemTax}%</td>`;
+                            }
+
+                            productRow += `
                                     <td style="padding: 10px;vertical-align: top;">${totalAmount}</td>
                                 </tr>`;
+
+                            productRows += productRow;
                         });
                         $("#product-details").html(productRows);
                     },

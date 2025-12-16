@@ -462,6 +462,7 @@
 @push('js')
     <script>
         const userRole = "{{ auth()->user()->role }}";
+        console.log(userRole);
     </script>
 
     <script>
@@ -558,30 +559,6 @@
                     $('#chequeTypeDiv').removeClass('d-none'); // Show Cheque type dropdown
                 }
             });
-
-            // ✅ Handle Paid Type (when Payment Method = Cash)
-            // $('#paidTypeSelect').on('change', function() {
-            //     let type = $(this).val();
-            //     let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
-
-            //     $('#partialPaidFields, #fullyPaidFields').addClass('d-none');
-
-            //     if (type === 'cash_partially') {
-            //         $('#partialPaidFields').removeClass('d-none');
-            //         $('#partialAmount').val(''); // clear input
-            //         $('#pendingAmount').val(remaining); // show full pending initially
-
-            //         // When user types partial amount → auto update pending
-            //         $('#partialAmount').off('input').on('input', function() {
-            //             let entered = parseFloat($(this).val()) || 0;
-            //             let newPending = Math.max(remaining - entered, 0);
-            //             $('#pendingAmount').val(newPending.toFixed(2));
-            //         });
-            //     } else if (type === 'cash_fully') {
-            //         $('#fullyPaidFields').removeClass('d-none');
-            //         $('#cashAmount').val(remaining.toFixed(2)).prop('readonly', true);
-            //     }
-            // });
             $('#paidTypeSelect').on('change', function() {
                 let type = $(this).val();
                 let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
@@ -1364,6 +1341,16 @@
                                         </svg>
                                     </a>`;
                                 @endif
+                                 // Add Convert to Sales button for quotations (admin only)
+                            if (order.quotation_status === 'quotation' && userRole === 'admin') {
+                                actionBtns += `
+                                    <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z" fill="#092C4C"/>
+                                        </svg>
+                                    </a>
+                                `;
+                            }
                             let deleteButton = '';
 
                             if (
@@ -1382,6 +1369,7 @@
                                     `;
                                 @endif
                             }
+                           
                             // Format delivery status with appropriate styling
                             let deliveryStatusHtml = '';
                             if (order.delivery_status === 'delivered') {

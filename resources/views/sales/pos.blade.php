@@ -4,9 +4,9 @@
 
 @section('content')
     <style>
-         li {
+         /* li {
             width: 100% !important;
-        }
+        } */
         .setvaluecash ul li a {
             border: 1px solid #e9ecef;
             color: #000;
@@ -504,7 +504,7 @@
                                     <ul>
                                         <div class="row">
                                             <div class="col-md-4 mb-2">
-                                                <li>
+                                                <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="pending" hidden>
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -518,7 +518,7 @@
                                                 </li>
                                             </div>
                                             <div class="col-md-4 mb-2">
-                                                <li>
+                                                <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="cash" hidden>
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -534,7 +534,7 @@
                                         
                                     
                                             <div class="col-md-4 mb-2">
-                                                <li>
+                                                <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="debit card" hidden>
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -549,7 +549,7 @@
                                                 </li>
                                             </div>
                                             <div class="col-md-4 mb-2">
-                                                <li>
+                                                <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="cash+online" hidden>
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -564,7 +564,7 @@
                                             </div>
                                     
                                             <div class="col-md-4 mb-2">
-                                                <li>
+                                                <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="scan" hidden>
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -583,7 +583,7 @@
                                             </div>
                                             <div class="col-md-4 mb-2">
                                                 <!-- Cheque Payment Option -->
-                                                <li>
+                                                <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="cheque" hidden>
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -1636,6 +1636,7 @@
             $(document).ready(function() {
                 const $searchInput = $('#customerSearch1');
                 const $resultBox = $('#searchResults1');
+                let searchTimeout;
 
                 $searchInput.on('input', function() {
                     const query = $(this).val().trim();
@@ -1645,28 +1646,33 @@
                         return;
                     }
 
-                    $.ajax({
-                        url: `/search-users`,
-                        method: 'GET',
-                        data: {
-                            query: query
-                        },
-                        dataType: 'json',
-                        success: function(data) {
-                            $resultBox.empty();
+                    // Clear previous timeout
+                    clearTimeout(searchTimeout);
 
-                            let hasResults = false;
+                    // Set new timeout (debounce for 300ms)
+                    searchTimeout = setTimeout(function() {
+                        $.ajax({
+                            url: `/search-users`,
+                            method: 'GET',
+                            data: {
+                                query: query
+                            },
+                            dataType: 'json',
+                            success: function(data) {
+                                $resultBox.empty();
 
-                            // Users section
-                            // (add user search results here if needed)
+                                let hasResults = false;
 
-                            // Products section
-                            if (data.products && data.products.length > 0) {
-                                hasResults = true;
-                                $resultBox.append(
-                                    `<div class="list-group-item fw-bold mt-2">Products</div>`);
-                                data.products.forEach(product => {
-                                    $resultBox.append(`
+                                // Users section
+                                // (add user search results here if needed)
+
+                                // Products section
+                                if (data.products && data.products.length > 0) {
+                                    hasResults = true;
+                                    $resultBox.append(
+                                        `<div class="list-group-item fw-bold mt-2">Products</div>`);
+                                    data.products.forEach(product => {
+                                        $resultBox.append(`
                                             <div class="list-group-item d-flex align-items-center justify-content-between">
                                                 <div class="d-flex align-items-center">
                                                     <img src="${product.image}" alt="Product Image" class="rounded me-2" style="width:30px; height:30px; object-fit: cover;">
@@ -1684,24 +1690,24 @@
                                                     data-category="${product.category_id ?? 0}">+ Add</button>
                                             </div>
                                         `);
-                                });
+                                    });
+                                }
+
+                                // Orders section
+                                // (add orders section if needed)
+
+                                if (!hasResults) {
+                                    $resultBox.html(
+                                        '<div class="list-group-item">No results found</div>');
+                                }
+
+                                $resultBox.show();
+                            },
+                            error: function(xhr, status, error) {
+                                $resultBox.hide();
                             }
-
-                            // Orders section
-                            // (add orders section if needed)
-
-                            if (!hasResults) {
-                                $resultBox.html(
-                                    '<div class="list-group-item">No results found</div>');
-                            }
-
-                            $resultBox.show();
-                        },
-                        error: function(xhr, status, error) {
-
-                            $resultBox.hide();
-                        }
-                    });
+                        });
+                    }, 300); // Wait 300ms after user stops typing
                 });
 
                 $(document).on("click", ".add-product", function() {

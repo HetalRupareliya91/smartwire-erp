@@ -31,18 +31,69 @@ class SalesController extends Controller
 
         return view('sales/saleslist', compact('years'));
     }
-    public function quotation($id)
+//     public function quotation($id)
+// {
+//     $order = Order::findOrFail($id);
+
+//     $order->quotation_status = 'sales'; // or 'approved'
+//     $order->save();
+
+//     return response()->json([
+//         'status' => true,
+//         'message' => 'Order converted to quotation successfully!'
+//     ]);
+// }
+public function quotation($id)
 {
     $order = Order::findOrFail($id);
 
-    $order->quotation_status = 'sales'; // or 'approved'
+    // Check if already converted
+    $isQuotation = ($order->quotation_status === 'quotation');
+
+    // Update quotation status
+    $order->quotation_status = 'sales';
     $order->save();
 
+    // If converting quotation → sale, reduce stock
+    if ($isQuotation) {
+
+        $orderItems = OrderItem::where('order_id', $order->id)->get();
+
+        foreach ($orderItems as $item) {
+
+            $product = Product::find($item->product_id);
+            if (!$product) {
+                continue;
+            }
+
+            // ✅ Reduce product stock
+            $product->quantity -= $item->quantity;
+            $product->save();
+
+            // ✅ Get last inventory record
+            $lastInventory = ProductInventory::where('product_id', $product->id)
+                                ->latest()
+                                ->first();
+
+            // ✅ Insert inventory log
+            ProductInventory::create([
+                'product_id'    => $product->id,
+                'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item->quantity),
+                'current_stock' => $product->quantity,
+                'branch_id'     => $order->branch_id,
+                'create_by'     => auth()->id(),
+                'type'          => 'Sale',
+                'date'          => now(),
+            ]);
+        }
+    }
+
     return response()->json([
-        'status' => true,
-        'message' => 'Order converted to quotation successfully!'
+        'status'  => true,
+        'message' => 'Quotation converted to Sale successfully!'
     ]);
 }
+
     public function add_sales(Request $request)
     {
 
