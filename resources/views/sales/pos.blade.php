@@ -4,6 +4,9 @@
 
 @section('content')
     <style>
+         li {
+            width: 100% !important;
+        }
         .setvaluecash ul li a {
             border: 1px solid #e9ecef;
             color: #000;
