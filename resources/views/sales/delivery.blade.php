@@ -305,20 +305,24 @@
                                             </h5>
                                         </li>
 
-                                        @foreach ($taxDetails as $tax)
-                                            <li>
-                                                <h4>{{ $tax['name'] }} Tax</h4>
-                                                <h5 class="tax-amount" data-tax-rate="{{ $tax['rate'] }}">
-                                                    {{ $tax['rate'] }}%
-                                                    <br>
-                                                    (@if ($currencyPosition === 'left')
-                                                        {{ $currencySymbol }}{{ number_format($tax['amount'], 2) }}
-                                                    @else
-                                                        {{ number_format($tax['amount'], 2) }}{{ $currencySymbol }}
-                                                    @endif)
-                                                </h5>
-                                            </li>
-                                        @endforeach
+
+                                        @if (isset($sales->gst_option) && $sales->gst_option === 'with_gst')
+
+                                            @foreach ($taxDetails as $tax)
+                                                <li>
+                                                    <h4>{{ $tax['name'] }} Tax</h4>
+                                                    <h5 class="tax-amount" data-tax-rate="{{ $tax['rate'] }}">
+                                                        {{ $tax['rate'] }}%
+                                                        <br>
+                                                        (@if ($currencyPosition === 'left')
+                                                            {{ $currencySymbol }}{{ number_format($tax['amount'], 2) }}
+                                                        @else
+                                                            {{ number_format($tax['amount'], 2) }}{{ $currencySymbol }}
+                                                        @endif)
+                                                    </h5>
+                                                </li>
+                                            @endforeach
+                                        @endif
 
                                         <li class="total">
                                             <h4>Total</h4>

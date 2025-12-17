@@ -163,7 +163,7 @@
     <div class="card-body">
         <table style="width:100%; margin-bottom: 10px; border-collapse: collapse;">
             <tr>
-                <td style="width: 150px; vertical-align: top;">
+                <td style="width: 50px; vertical-align: top;">
                     @if (isset($setting->logo) && file_exists(storage_path('app/public/' . $setting->logo)))
                         @php
                             $logoPath = storage_path('app/public/' . $setting->logo);
@@ -171,7 +171,7 @@
                             $logoMime = mime_content_type($logoPath);
                         @endphp
                         <img src="data:{{ $logoMime }};base64,{{ $logoData }}" alt="Company Logo"
-                            style="height: 100px; width: auto;"> {{-- adjust height as needed --}}
+                            style="height: 50px; width: auto;"> {{-- adjust height as needed --}}
                     @endif
                 </td>
                 <td style="vertical-align: middle; padding-left: 15px; text-align: right;">
