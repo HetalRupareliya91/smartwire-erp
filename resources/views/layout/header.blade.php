@@ -114,7 +114,7 @@ $user = auth()->user();
             <!-- New Order Button -->
             @if(in_array($user->role, ['sales-manager', 'inventory-manager', 'admin']))
             <a href="/add-sales" class="btn btn-sm d-flex align-items-center justify-content-center me-3"
-                style="height: 38px; background-color: #ff9f43; color: white;">
+                style="height: 38px; background-color: #2f198a; color: white;">
                 + New Order
             </a>
             @endif
