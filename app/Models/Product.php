@@ -108,8 +108,8 @@ class Product extends Model
     {
         $parts = [];
 
-        if ($this->name) $parts[] = $this->name;
         if ($this->product_code) $parts[] = $this->product_code;
+        if ($this->name) $parts[] = $this->name;
         if ($this->shape?->shape_name) $parts[] = $this->shape->shape_name;
         if ($this->watt?->wattname) $parts[] = $this->watt->wattname;
         if ($this->bodyColor?->color_name) $parts[] = $this->bodyColor->color_name;
@@ -117,7 +117,7 @@ class Product extends Model
         if ($this->surge?->surge_name) $parts[] = $this->surge->surge_name;
         if ($this->temparature?->temparature_name) $parts[] = $this->temparature->temparature_name;
         if ($this->size?->size_name) $parts[] = $this->size->size_name;
-        if ($this->quantityType?->quantity_type) $parts[] = $this->quantityType->quantity_type;
+        // if ($this->quantityType?->quantity_type) $parts[] = $this->quantityType->quantity_type;
 
         return implode(' ', $parts);
     }
