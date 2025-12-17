@@ -53,10 +53,11 @@ jobs:
           server: 72.60.216.54
           username: 'u573967329.smartwire-erp.fableadtech.com'
           password: 'neFmjwyWde461/Iv'
-          server-dir: /
+          server-dir: /public_html/
           local-dir: ./build_output/
           protocol: ftps
           port: 21
+          passive: true
           exclude: |
             **/.git*
             **/.env
