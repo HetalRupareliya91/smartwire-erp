@@ -199,6 +199,53 @@
                                 </div>
                             </div>
 
+                            <!-- Document Settings in Row -->
+                            <div class="row mt-4">
+                                <!-- Sales Settings -->
+                                <div class="col-lg-3 col-md-6 col-12">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" id="enable_sales_thank_you" name="enable_sales_thank_you">
+                                        <label class="form-check-label h5" for="enable_sales_thank_you">Sales</label>
+                                    </div>
+                                    <div class="form-group mt-2">
+                                        <textarea id="sales_thank_you_message" class="form-control" rows="3" placeholder="Enter thank you message for sales"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Quotation Settings -->
+                                <div class="col-lg-3 col-md-6 col-12">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" id="enable_quotation_thank_you" name="enable_quotation_thank_you">
+                                        <label class="form-check-label h5" for="enable_quotation_thank_you">Quotation</label>
+                                    </div>
+                                    <div class="form-group mt-2">
+                                        <textarea id="quotation_thank_you_message" class="form-control" rows="3" placeholder="Enter thank you message for quotation"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Invoice Settings -->
+                                <div class="col-lg-3 col-md-6 col-12">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" id="enable_invoice_thank_you" name="enable_invoice_thank_you">
+                                        <label class="form-check-label h5" for="enable_invoice_thank_you">Invoice</label>
+                                    </div>
+                                    <div class="form-group mt-2">
+                                        <textarea id="invoice_thank_you_message" class="form-control" rows="3" placeholder="Enter thank you message for invoice"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Delivery Settings -->
+                                <div class="col-lg-3 col-md-6 col-12">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" id="enable_delivery_thank_you" name="enable_delivery_thank_you">
+                                        <label class="form-check-label h5" for="enable_delivery_thank_you">Delivery</label>
+                                    </div>
+                                    <div class="form-group mt-2">
+                                        <textarea id="delivery_thank_you_message" class="form-control" rows="3" placeholder="Enter thank you message for delivery"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="col-lg-12">
                                 <a href="javascript:void(0);" class="btn btn-submit me-2"
                                     id="btn-setting-submit">Submit</a>
@@ -339,6 +386,27 @@
                         }
                         $("#currency_symbol").val(settings.currency_symbol);
 
+                        // Thank You Messages
+                        if (settings.enable_sales_thank_you === 1) {
+                            $("#enable_sales_thank_you").prop("checked", true);
+                        }
+                        $("#sales_thank_you_message").val(settings.sales_thank_you_message || '');
+                        
+                        if (settings.enable_quotation_thank_you === 1) {
+                            $("#enable_quotation_thank_you").prop("checked", true);
+                        }
+                        $("#quotation_thank_you_message").val(settings.quotation_thank_you_message || '');
+                        
+                        if (settings.enable_invoice_thank_you === 1) {
+                            $("#enable_invoice_thank_you").prop("checked", true);
+                        }
+                        $("#invoice_thank_you_message").val(settings.invoice_thank_you_message || '');
+                        
+                        if (settings.enable_delivery_thank_you === 1) {
+                            $("#enable_delivery_thank_you").prop("checked", true);
+                        }
+                        $("#delivery_thank_you_message").val(settings.delivery_thank_you_message || '');
+
                         // Logos and Images
                         if (settings.logo) {
                             $("#logo_preview").attr("src", ImagePath + '/storage/' + settings.logo)
@@ -469,6 +537,17 @@
                 formData.append("ifsc_code", $("#ifsc_code").val());
                 formData.append("currency_position", $("#currency_position").val());
                 formData.append("currency_symbol", $("#currency_symbol").val());
+                
+                // Thank You Messages
+                formData.append("enable_sales_thank_you", $("#enable_sales_thank_you").is(":checked") ? 1 : 0);
+                formData.append("sales_thank_you_message", $("#sales_thank_you_message").val());
+                formData.append("enable_quotation_thank_you", $("#enable_quotation_thank_you").is(":checked") ? 1 : 0);
+                formData.append("quotation_thank_you_message", $("#quotation_thank_you_message").val());
+                formData.append("enable_invoice_thank_you", $("#enable_invoice_thank_you").is(":checked") ? 1 : 0);
+                formData.append("invoice_thank_you_message", $("#invoice_thank_you_message").val());
+                formData.append("enable_delivery_thank_you", $("#enable_delivery_thank_you").is(":checked") ? 1 : 0);
+                formData.append("delivery_thank_you_message", $("#delivery_thank_you_message").val());
+                
                 formData.append("selectedSubAdminId", selectedSubAdminId);
                 if (logo) formData.append("logo", logo);
                 if (favicon) formData.append("favicon", favicon);

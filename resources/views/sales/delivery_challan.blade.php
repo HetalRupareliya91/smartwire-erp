@@ -129,9 +129,10 @@
                         </div>
                     </div>
                     
-                    <div style="text-align: center; margin-top: 50px;">
-                        <h2 style="color: #7367F0; font-size: 24px; margin-bottom: 10px;">Delivery Challan</h2>
-                        <p style="font-size: 16px; color: #555;">Thank you for your business.</p>
+                    <!-- Thank You Message Section -->
+                    <div id="thank-you-section" style="text-align: center; margin-top: 50px; display: none;">
+                        <h2 id="thank-you-title" style="color: #7367F0; font-size: 24px; margin-bottom: 10px;"></h2>
+                        <p id="thank-you-message" style="font-size: 16px; color: #555;"></p>
                     </div>
                 </div>
             </div>
@@ -394,6 +395,14 @@
                             </li>`;
 
                         $("#delivery-summary").html(summaryHtml);
+                        
+                        // ✅ Display Thank You Message based on settings
+                        const settings = response.settings;
+                        if (settings && settings.enable_delivery_thank_you == 1 && settings.delivery_thank_you_message) {
+                            $('#thank-you-title').text('Delivery Challan');
+                            $('#thank-you-message').text(settings.delivery_thank_you_message);
+                            $('#thank-you-section').show();
+                        }
                     },
                     error: function(xhr, status, error) {
                         console.error("Error fetching delivery details:", error);

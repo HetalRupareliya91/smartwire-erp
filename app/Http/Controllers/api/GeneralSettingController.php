@@ -69,10 +69,10 @@ class GeneralSettingController extends Controller
             'logo'              => 'nullable|image|mimes:jpeg,png,jpg,webp',
             'favicon'           => 'nullable|image|mimes:jpeg,png,jpg,webp',
             'qr_code'           => 'nullable|image|mimes:jpeg,png,jpg,webp',
-   'bank_name' => 'required|string',
-            'branch' => 'required|string',
-            'ac_no' => 'required|string',
-            'ifsc_code' => 'required|string',
+            'bank_name'         => 'required|string',
+            'branch'            => 'required|string',
+            'ac_no'             => 'required|string',
+            'ifsc_code'         => 'required|string',
             // ✅ New Rules validation
             'working_hours'     => 'nullable|numeric|min:0',
             'sunday_off'        => 'nullable|in:yes,no',
@@ -80,6 +80,15 @@ class GeneralSettingController extends Controller
             'lunch_break'       => 'nullable|numeric|min:0',
             'open_time'         => 'nullable|date_format:H:i',
             'close_time'        => 'nullable|date_format:H:i',
+            // ✅ Thank You Messages validation
+            'enable_sales_thank_you'      => 'nullable|boolean',
+            'sales_thank_you_message'     => 'nullable|string',
+            'enable_quotation_thank_you'  => 'nullable|boolean',
+            'quotation_thank_you_message' => 'nullable|string',
+            'enable_invoice_thank_you'    => 'nullable|boolean',
+            'invoice_thank_you_message'   => 'nullable|string',
+            'enable_delivery_thank_you'   => 'nullable|boolean',
+            'delivery_thank_you_message'  => 'nullable|string',
         ]);
 
         // Fetch or create branch-specific settings
@@ -109,6 +118,16 @@ class GeneralSettingController extends Controller
         $settings->lunch_break   = $request->lunch_break;
         $settings->open_time     = $request->open_time;
         $settings->close_time    = $request->close_time;
+        
+        // ✅ Thank You Messages
+        $settings->enable_sales_thank_you      = $request->enable_sales_thank_you;
+        $settings->sales_thank_you_message     = $request->sales_thank_you_message;
+        $settings->enable_quotation_thank_you  = $request->enable_quotation_thank_you;
+        $settings->quotation_thank_you_message = $request->quotation_thank_you_message;
+        $settings->enable_invoice_thank_you    = $request->enable_invoice_thank_you;
+        $settings->invoice_thank_you_message   = $request->invoice_thank_you_message;
+        $settings->enable_delivery_thank_you   = $request->enable_delivery_thank_you;
+        $settings->delivery_thank_you_message  = $request->delivery_thank_you_message;
 
         if ($request->hasFile('logo')) {
             $logoPath       = $request->file('logo')->store('logos', 'public');
