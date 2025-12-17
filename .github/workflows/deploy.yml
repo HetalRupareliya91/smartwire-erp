@@ -23,6 +23,7 @@ jobs:
           context: .
           push: false
           tags: my-app:latest
+          load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
  
