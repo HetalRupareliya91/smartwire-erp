@@ -24,45 +24,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class SalesController extends Controller
 {
-    // public function getAllSales(Request $request)
-    // {
-    //     $settings = DB::table('settings')->first();
-    //     $currencySymbol = $settings->currency_symbol ?? '₹';
-    //     $currencyPosition = $settings->currency_position ?? 'left';
-
-    //     $query = Auth::guard('api')->user()
-    //         ->sales()
-    //         ->where('isDeleted', 0)
-    //         ->with('customer');
-
-    //     if ($request->has('date') && !empty($request->date)) {
-    //         // 🟩 Only filter by date
-    //         $query->whereDate('created_at', $request->date);
-    //     } else {
-    //         // 🟦 If date is not selected, apply month/year
-    //         if ($request->has('year') && !empty($request->year)) {
-    //             $query->whereYear('created_at', $request->year);
-    //         }
-
-    //         if ($request->has('month') && !empty($request->month)) {
-    //             $query->whereMonth('created_at', $request->month);
-    //         }
-    //     }
-
-    //     $sales = $query->get();
-
-    //     if ($sales->isEmpty()) {
-    //         return response()->json(['status' => false, 'message' => 'No sales found'], 404);
-    //     }
-
-    //     return response()->json([
-    //         'status' => true,
-    //         'data' => $sales,
-    //         'currency_symbol' => $currencySymbol,
-    //         'currency_position' => $currencyPosition,
-    //     ], 200);
-    // }
-
+   
     public function getHistory($order_id)
     {
         // $history = PaymentStore::where('order_id', $job_card_id)
@@ -148,24 +110,7 @@ class SalesController extends Controller
             // Calculate remaining amount
             $currentRemaining = $invoice->remaining_amount ?? 0;
             $newRemaining     = max(0, $currentRemaining - $paymentAmount);
-            // dd($currentRemaining,$newRemaining);
-
-            // $payment = PaymentStore::create([
-            //     'user_id'           => $user_id,
-            //     'order_id'          => $request->order_id,
-            //     'custom_invoice_id' => 0,
-            //     'payment_amount'    => $paymentAmount,
-            //     'remaining_amount'  => $newRemaining,
-            //     'payment_method'    => $request->payment_method ?? $request->payment_type ?? '',
-            //     'payment_date'      => \Carbon\Carbon::now(),
-            //     'payment_type'      => $type,
-            //     'cash_amount'       => $request->cash_amount,
-            //     'upi_amount'        => $request->online_amount,
-            //     'emi_month'         => $request->emi_month ?? 1,
-            //     'isDeleted'         => 0,
-            // ]);
-            // Handle cash_online_partially separately
-            // ✅ Handle cash_online cases separately
+            
             if ($request->cash_online_type === 'cash_online_partially' || $request->cash_online_type === 'cash_online_fully') {
                 $payments = [];
 
@@ -629,6 +574,11 @@ public function order_sale(Request $request)
         'items.*.quantity'   => 'required|integer|min:1',
         'items.*.price'      => 'required|numeric|min:0',
         'items.*.total'      => 'required|numeric|min:0',
+        'labour_items'       => 'nullable|array',
+        'labour_items.*.labour_item_id' => 'required|integer|exists:labour_items,id',
+        'labour_items.*.qty'   => 'required|integer|min:1',
+        'labour_items.*.price' => 'required|numeric|min:0',
+        'labour_items.*.total' => 'required|numeric|min:0',
         'total'              => 'required|numeric|min:0',
         'shipping'           => 'nullable|numeric|min:0',
         'quotation_status'   => 'nullable|string',
@@ -755,6 +705,21 @@ public function order_sale(Request $request)
                     'create_by'     => $userData->id,
                     'type'          => 'Sale',
                     'date'          => now(),
+                ]);
+            }
+        }
+
+        // ✅ Insert labour items if any
+        if ($request->has('labour_items') && !empty($request->labour_items)) {
+            foreach ($request->labour_items as $labourItem) {
+                Sales_Labour_Items::create([
+                    'order_id' => $order->id,
+                    'user_id' => $userData->id,
+                    'labour_item_id' => $labourItem['labour_item_id'],
+                    'qty' => $labourItem['qty'],
+                    'price' => $labourItem['price'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
         }
@@ -900,7 +865,7 @@ public function order_sale(Request $request)
 
         // $setting    = Setting::where('branch_id', $subAdminId)->first();
 
-        $sales       = Order::with(['order_items.product', 'user'])->find($id);
+        $sales       = Order::with(['order_items.product', 'user', 'labour_items.labourItem'])->find($id);
         $companyInfo = Setting::where('branch_id', $selectedSubAdminID)->first();
         $taxIds      = json_decode($sales->tax_id, true) ?? [];
 
@@ -962,7 +927,7 @@ public function order_sale(Request $request)
                         : null,
                 ];
             });
-
+            // dd($orderItems);
         return response()->json([
             'status'            => true,
             'sales'             => [
@@ -970,11 +935,13 @@ public function order_sale(Request $request)
                 'created_at' => $formattedCreatedAt,
                 'user_name'  => $sales->user->name ?? 'walk-in-customer',
                 'user_phone' => $sales->user->phone ?? 'N/A',
+                'quotation_status ' => $sales->quotation_status  ?? 'N/A',
                 'taxes'      => $taxDetails,
                 'gst_option' => $sales->gst_option, // Add gst_option to the response
                 'total_tax_amount' => $totalTaxAmount, // Add total tax amount
             ],
             'order_items'       => $orderItems,
+            'labour_items'      => $sales->labour_items,
             'company_info'      => $companyInfo,
             'settings'          => $companyInfo, // Include settings for thank you message
             'currency_symbol'   => $companyInfo->currency_symbol ?? '₹',

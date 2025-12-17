@@ -24,6 +24,15 @@
         .select2-container--default .select2-selection--single .select2-selection__rendered {
             line-height: 29px !important;
         }
+        
+        /* Ensure Select2 dropdown is visible */
+        .select2-dropdown {
+            z-index: 9999 !important;
+        }
+        
+        .select2-container {
+            width: 100% !important;
+        }
     </style>
     <div class="content">
         <div class="page-header">
@@ -130,9 +139,9 @@
                                         @endphp
 
                                         <option value="{{ $product->id }}" data-image="{{ $imageUrl }}"
-                                            data-price="{{ $product->price }}" data-name="{{ $product->name }}"
+                                            data-price="{{ $product->price }}" data-name="{{ $product->full_name ?? $product->name }}"
                                             {{ in_array((string) $product->id, $selectedProductIds) ? 'selected' : '' }}>
-                                            {{ $product->name }} - {{ $displayPrice }}
+                                            {{ $product->full_name ?? $product->name }} - {{ $displayPrice }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -176,7 +185,7 @@
                                                         alt="No image" width="40">
                                                 @endif
                                             </a>
-                                            <a href="javascript:void(0);">{{ $item->product->name ?? 'N/A' }}</a>
+                                            <a href="javascript:void(0);">{{ $item->product->full_name ?? $item->product->name ?? 'N/A' }}</a>
                                         </td>
                                         <td>
                                             <input type="number" name="quantities[{{ $item->product_id }}]"
@@ -213,7 +222,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-lg-4 col-sm-6 col-6">
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Discount(%)</label>
                             <input type="number" class="form-control" name="discount" id="discount-input"
@@ -221,7 +230,15 @@
                             <div id="discount-error" class="text-danger mt-1" style="display:none;"></div>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-sm-6 col-6">
+                    <div class="col-lg-3 col-sm-6 col-6">
+                        <div class="form-group">
+                            <label>Shipping</label>
+                            <input type="number" class="form-control" name="shipping" id="shipping-input"
+                                value="{{ number_format($sales->shipping, 2) }}" min="0">
+                            <div id="shipping-error" class="text-danger mt-1" style="display:none;"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Payment Method</label>
                             <select class="select form-control" name="payment_method">
@@ -236,7 +253,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Payment Status</label>
                             <select class="select form-control" name="status">
@@ -247,8 +264,15 @@
                                 <option value="failed" {{ $sales->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
                             </select>
                         </div>
-                    </div>                    <div class="row justify-content-end">
-                        <div class="col-lg-6">
+                    </div>                    
+                    <div class="row ">
+                        <div class="col-lg-6 mb-3">
+                        <div class="form-group">
+                            <label>Remarks</label>
+                            <textarea class="form-control" name="remarks" id="remarks" rows="6" placeholder="Enter any remarks">{{ old('remarks', $sales->remarks ?? '') }}</textarea>
+                        </div>
+                    </div>
+                        <div class="col-lg-6 justify-content-end">
                             @php
                                 $subtotal = $sales->order_items->sum('total_amount');
                                 $discountPercent = $sales->discount ?? 0;
@@ -339,6 +363,18 @@
                                             @endif
                                         </h5>
                                     </li>
+                                    <li class="shipping-cost">
+                                        <h4>Shipping Cost</h4>
+                                        <h5>
+                                            @if ($setting->currency_position === 'right')
+                                                <span
+                                                    id="shipping-cost-display">{{ number_format($sales->shipping ?? 0, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
+                                            @else
+                                                {{ $setting->currency_symbol ?? '₹' }}<span
+                                                    id="shipping-cost-display">{{ number_format($sales->shipping ?? 0, 2) }}</span>
+                                            @endif
+                                        </h5>
+                                    </li>
 
                                     <div class="tax-section">
                                         @foreach ($TaxRate as $tax)
@@ -373,12 +409,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-12 mb-3">
-                        <div class="form-group">
-                            <label>Remarks</label>
-                            <textarea class="form-control" name="remarks" id="remarks" rows="3" placeholder="Enter any remarks">{{ old('remarks', $sales->remarks ?? '') }}</textarea>
-                        </div>
-                    </div>
+                    
                     <div class="col-lg-12">
                         <button type="submit" class="btn btn-submit me-2">Update Order</button>
                         <a href="{{ route('sales.list') }}" class="btn btn-cancel">Cancel</a>
@@ -396,13 +427,22 @@
             @endforeach
         ];
         
+        // Debug: Log labour items data
+        console.log('Labour Items Data:', labourItems);
+        
         // Pass PHP variables to JavaScript
         var subAdminId = {{ $subAdminId ?? 0 }};
         var userRole = "{{ $role ?? '' }}";
+        
+        // Debug: Log user permissions
+        console.log('Sub Admin ID:', subAdminId);
+        console.log('User Role:', userRole);
         <!-- End Labour Items Data -->
         
         // Labour Items Functionality - only for subAdminId == 1 and userRole == 'admin'
+        console.log('Checking labour items conditions:', subAdminId == 1, userRole == 'admin');
         if (subAdminId == 1 && userRole == 'admin') {
+            console.log('Labour items functionality enabled');
             function addLabourItemRow(labourItemId = null, qty = 1, price = 0) {
                 const labourItemsContainer = $('#labour-items-container');
                 const rowId = 'labour-item-' + Date.now();
@@ -428,12 +468,31 @@
                             <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" value="${price}" readonly>
                         </div>
                         <div class="col-md-1">
-                            <button type="button" class="btn btn-danger remove-labour-item">X</button>
+                            <a href="javascript:void(0);" type="button" class="btn btn-danger remove-labour-item">-</a>
                         </div>
                     </div>
                 `;
                 
                 labourItemsContainer.append(labourItemHtml);
+                
+                // Initialize Select2 for the new select element
+                setTimeout(function() {
+                    try {
+                        const selectElement = $('#' + rowId + ' .labour-item-select');
+                        selectElement.select2({
+                            placeholder: 'Select Labour Item',
+                            allowClear: true
+                        });
+                                    
+                        // Set the selected value after Select2 initialization if labourItemId is provided
+                        if (labourItemId) {
+                            console.log('Setting selected labour item:', labourItemId);
+                            selectElement.val(labourItemId).trigger('change');
+                        }
+                    } catch (e) {
+                        console.log('Select2 initialization error:', e);
+                    }
+                }, 50);
                 
                 // If this is an existing labour item, don't trigger the change event
                 if (!labourItemId) {
@@ -480,6 +539,30 @@
             @if(!isset($sales) || !$sales->labour_items || $sales->labour_items->isEmpty())
                 addLabourItemRow();
             @endif
+            
+            // Initialize Select2 for existing labour item selects with a slight delay
+            setTimeout(function() {
+                try {
+                    $('.labour-item-select').each(function() {
+                        const selectElement = $(this);
+                        // Store the current value before initializing Select2
+                        const currentValue = selectElement.val();
+                        
+                        selectElement.select2({
+                            placeholder: 'Select Labour Item',
+                            allowClear: true
+                        });
+                        
+                        // Restore the value after Select2 initialization
+                        if (currentValue) {
+                            console.log('Restoring selected value for existing select:', currentValue);
+                            selectElement.val(currentValue).trigger('change');
+                        }
+                    });
+                } catch (e) {
+                    console.log('Select2 initialization error for existing selects:', e);
+                }
+            }, 100);
         }
         
         $(document).on("input", "#discount-input", function () {
@@ -697,6 +780,10 @@
                 const afterDiscount = subtotal - discountAmount;
                 $('#after-discount-display').text(afterDiscount.toFixed(2));
 
+                // Shipping cost
+                const shippingCost = parseFloat($('#shipping-input').val()) || 0;
+                $('#shipping-cost-display').text(shippingCost.toFixed(2));
+
                 // GST Option
                 const gstOption = $('input[name="gst_option"]:checked').val();
                 let totalTax = 0;
@@ -718,13 +805,13 @@
                     totalTax = 0;
                 }
 
-                // ✅ Grand Total
-                const grandTotal = afterDiscount + totalTax;
+                // ✅ Grand Total (including shipping)
+                const grandTotal = afterDiscount + totalTax + shippingCost;
                 $('#grand-total').text(grandTotal.toFixed(2));
             };
 
             // Bind events for recalculation
-            $(document).on('input', '.quantity-input, #discount-input', function() {
+            $(document).on('input', '.quantity-input, #discount-input, #shipping-input', function() {
                 window.calculateAllTotals();
             });
             $(document).on('change', 'input[name="gst_option"]', function() {
@@ -733,6 +820,9 @@
 
             // Initial calculation on page load
             window.calculateAllTotals();
+
+            // Handle shipping input change
+            $('#shipping-input').on('input', window.calculateAllTotals);
 
             // Handle product selection changes
             $('.product-select').on('change', function() {
@@ -830,6 +920,7 @@
                     product_ids: $('.product-select').val(),
                     quantities: {},
                     discount: $('#discount-input').val(),
+                    shipping: $('#shipping-input').val(),
                     payment_method: $('select[name="payment_method"]').val(),
                     status: $('select[name="status"]').val(),
                     grand_total: $('#grand-total').text().replace('$', '').trim(),

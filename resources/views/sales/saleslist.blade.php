@@ -89,9 +89,9 @@
                         <!-- Month Filter -->
                         <div class="col-md-2 col-6">
                             <!-- Total (only for admin/sub-admin) -->
-                            @if (in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                            @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
                                 <div class="mb-1"
-                                    style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;     font-weight: bold;">
+                                    style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;font-weight: bold;">
                                     Total: <span style="color: #ff9f43" id="filtered-total">₹0.00</span>
                                 </div>
                             @endif
@@ -200,7 +200,7 @@
                                 <th>Order Number</th>
                                 <th>Date</th>
                                 <th>Customer Name</th>
-                                <th>Quote/Sales</th>
+                                <th>Quotation/Sales</th>
                                 <th>Payment Status</th>
                                 <th>Delivery Status</th>
                                 <th>Payment Method</th>
@@ -1166,7 +1166,13 @@
                                 currencySymbol + amount;
 
                             let actionBtns = ``;
-
+                            if (order.quotation_status === 'quotation' && userRole === 'admin') {
+                                actionBtns += `
+                                    <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
+                                        <span class="badge bg-success" style="font-size: 12px;">Convert to Sales</span>
+                                    </a>
+                                `;
+                            }
                             if (parseFloat(order.remaining_amount) > 0 && order.quotation_status !== 'quotation') {
                                 console.log(order.remaining_amount);
                                 actionBtns += `<a href="javascript:void(0);" class="me-3 make-payment-btn" data-bs-toggle="modal" data-bs-target="#makePaymentModal"
@@ -1204,7 +1210,7 @@
                                             </svg>
                                         </a>`;
                                         }
-
+                                        if (order.quotation_status && order.quotation_status !== 'quotation') {
                                         actionBtns += `
                                             <a class="me-3 delivery-tooltip showDeliveryChallan"
                                             href="#"
@@ -1223,23 +1229,21 @@
                                                 </svg>
                                                 <span class="tooltip-text"></span>
                                             </a>`;
-
+                                        }
 
 
 
 
                                 @endif
-                                if (!order.has_payment || order.has_payment === 0) {
-                                    @if (app('hasPermission')(2, 'edit'))
-                                        actionBtns += `
-                                            <a class="me-3" href="/edit-sales/${order.id}">
-                                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
-                                                </svg>
+                                @if (app('hasPermission')(2, 'edit'))
+                                    actionBtns += `
+                                        <a class="me-3" href="/edit-sales/${order.id}">
+                                            <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
+                                            </svg>
 
-                                            </a>`;
-                                    @endif
-                                }
+                                        </a>`;
+                                @endif
                                 @if (app('hasPermission')(2, 'view'))
                                     actionBtns += `
                                     <a class="me-3" href="/sales-invoice/${order.id}">
@@ -1252,15 +1256,7 @@
                                     </a>`;
                                 @endif
                                  // Add Convert to Sales button for quotations (admin only)
-                            if (order.quotation_status === 'quotation' && userRole === 'admin') {
-                                actionBtns += `
-                                    <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z" fill="#092C4C"/>
-                                        </svg>
-                                    </a>
-                                `;
-                            }
+                            
                             let deleteButton = '';
 
                             if (
@@ -1303,12 +1299,17 @@
                             } else {
                                 PaymentMethosdHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || 'pending'}</span>`;
                             }
-                            
+                             let quotationStatusHtml = '';
+                            if (order.quotation_status === 'quotation') {
+                                quotationStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                            } else {
+                                quotationStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                            }
                             tableBody.push([
                                 `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                                 order.created_date,
                                 order.user?.name || '',
-                                order.quotation_status || '',
+                                quotationStatusHtml,
                                 PaymentStatusHtml,
                                 deliveryStatusHtml,
                                 PaymentMethosdHtml,
@@ -1316,6 +1317,7 @@
                                 order.biller || 'Admin',
                                 actionBtns
                             ]);
+
                         });
 
 
@@ -1380,8 +1382,7 @@
                     filter: 'applied'
                 }).every(function() {
                     const row = this.data();
-                    const amountText = row[7]; // column index of amount (updated due to new columns)
-                    // Extract numeric value from formatted currency string
+                    const amountText = row[7]; // column index of amount (Total column)
                     const rawAmount = parseFloat(amountText.toString().replace(/[^0-9.-]+/g, '')) || 0;
                     total += rawAmount;
                 });
@@ -1389,6 +1390,7 @@
                 const currencySymbol = "₹";
                 $('#filtered-total').text(`${currencySymbol}${total.toFixed(2)}`);
             }
+
             // Apply month/year filter
             $("#filter-month, #filter-year").on("change", function() {
                 const selectedMonth = $("#filter-month").val();
@@ -1571,24 +1573,20 @@
             </svg>
                                         </a>`;
                 @endif
-                if (!order.has_payment || order.has_payment === 0) {
-                    @if (app('hasPermission')(2, 'edit'))
-                        actionBtns += `
-                                        <a class="me-3" href="/edit-sales/${order.id}">
-                                            <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
-            </svg>
+                @if (app('hasPermission')(2, 'edit'))
+                    actionBtns += `
+                                    <a class="me-3" href="/edit-sales/${order.id}">
+                                        <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
+        </svg>
 
-                                        </a>`;
-                    @endif
-                }
+                                    </a>`;
+                @endif
                 // Add Convert to Sales button for quotations (admin only)
                 if (order.quotation_status === 'quotation' && userRole === 'admin') {
                     actionBtns += `
                         <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z" fill="#092C4C"/>
-                            </svg>
+                            <span class="badge bg-success" style="font-size: 12px;">Convert to Sales</span>
                         </a>
                     `;
                 }
@@ -1643,12 +1641,17 @@
                             } else {
                                 PaymentMethosdHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || 'pending'}</span>`;
                             }
-                            
+                            let quotationStatusHtml = '';
+                            if (order.quotation_status === 'quotation') {
+                                quotationStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                            } else {
+                                quotationStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                            }
                             tableBody.push([
                                 `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                                 order.created_date,
                                 order.user?.name || '',
-                                order.quotation_status || '',
+                                quotationStatusHtml,
                                 PaymentStatusHtml,
                                 deliveryStatusHtml,
                                 PaymentMethosdHtml,
@@ -1729,24 +1732,20 @@
 
                                         </a>`;
                 @endif
-                if (!order.has_payment || order.has_payment === 0) {
-                    @if (app('hasPermission')(2, 'edit'))
-                        actionBtns += `
-                                        <a class="me-3" href="/edit-sales/${order.id}">
-                                            <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
-            </svg>
+                @if (app('hasPermission')(2, 'edit'))
+                    actionBtns += `
+                                    <a class="me-3" href="/edit-sales/${order.id}">
+                                        <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
+        </svg>
 
-                                        </a>`;
-                    @endif
-                }
+                                    </a>`;
+                @endif
                 // Add Convert to Sales button for quotations (admin only)
                 if (order.quotation_status === 'quotation' && userRole === 'admin') {
                     actionBtns += `
                         <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z" fill="#092C4C"/>
-                            </svg>
+                            <span class="badge bg-success" style="font-size: 12px;">Convert to Sales</span>
                         </a>
                     `;
                 }
@@ -1764,6 +1763,7 @@
             </svg>
         </a>
                         @endif
+                        
 
                                          ${!['sales-manager', 'purchase-manager', 'inventory-manager'].includes(userRole) ? `
                                                                                  @if (app('hasPermission')(2, 'delete'))
@@ -1775,6 +1775,7 @@
                                         </a>
                                         @endif
                                     ` : ''}
+
     `                // Format delivery status with appropriate styling
                 let deliveryStatusHtml = '';
                             if (order.delivery_status === 'delivered') {
@@ -1798,12 +1799,17 @@
                             } else {
                                 PaymentMethosdHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || 'pending'}</span>`;
                             }
-                            
+                            let quotationStatusHtml = '';
+                            if (order.quotation_status === 'quotation') {
+                                quotationStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                            } else {
+                                quotationStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                            }
                             tableBody.push([
                                 `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                                 order.created_date,
                                 order.user?.name || '',
-                                order.quotation_status || '',
+                                quotationStatusHtml,
                                 PaymentStatusHtml,
                                 deliveryStatusHtml,
                                 PaymentMethosdHtml,

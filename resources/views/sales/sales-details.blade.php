@@ -226,7 +226,15 @@
                             </div>
                         </div>
                         @php
-                            $subtotal = $totalAmount;
+                            // ✅ Calculate labor cost
+                            $labourCost = 0;
+                            if (isset($labourItems) && $labourItems->isNotEmpty()) {
+                                foreach ($labourItems as $item) {
+                                    $labourCost += ($item->qty ?? 0) * ($item->price ?? 0);
+                                }
+                            }
+                            
+                            $subtotal = $totalAmount + $labourCost;
                             $discountPercentage = $sales->discount ?? 0;
                             $discountAmount = ($subtotal * $discountPercentage) / 100;
 
@@ -265,7 +273,31 @@
                             <div class="total-order w-100 max-widthauto m-auto mb-4">
                                 <ul>
                                     <li>
-                                        <h4>Subtotal</h4>
+                                        <h4>Subtotal (Products)</h4>
+                                        <h5>
+                                            @if ($currencyPosition === 'left')
+                                                {{ $currencySymbol }}{{ number_format($totalAmount, 2) }}
+                                            @else
+                                                {{ number_format($totalAmount, 2) }}{{ $currencySymbol }}
+                                            @endif
+                                        </h5>
+                                    </li>
+                                    
+                                    @if($labourCost > 0)
+                                    <li>
+                                        <h4>Labour Cost</h4>
+                                        <h5>
+                                            @if ($currencyPosition === 'left')
+                                                {{ $currencySymbol }}{{ number_format($labourCost, 2) }}
+                                            @else
+                                                {{ number_format($labourCost, 2) }}{{ $currencySymbol }}
+                                            @endif
+                                        </h5>
+                                    </li>
+                                    @endif
+
+                                    <li>
+                                        <h4>Total Amount</h4>
                                         <h5>
                                             @if ($currencyPosition === 'left')
                                                 {{ $currencySymbol }}{{ number_format($subtotal, 2) }}
@@ -602,6 +634,70 @@
 
                             productRows += productRow;
                         });
+                        
+                        // Add labour items if they exist
+                        if (response.labour_items && response.labour_items.length > 0) {
+                            productRows += `
+                                <tr class="heading " style="background: #F3F2F7;">
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        Labour Item
+                                    </td>
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        QTY
+                                    </td>
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        Price
+                                    </td>`;
+                            
+                            // Check if GST should be applied
+                            if (showTaxes) {
+                                productRows += `
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        Discount
+                                    </td>
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        TAX
+                                    </td>`;
+                            }
+                            
+                            productRows += `
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        Subtotal
+                                    </td>
+                                </tr>`;
+                            
+                            response.labour_items.forEach((item) => {
+                                const labourItemName = item.labourItem ? item.labourItem.item_name : 'Labour Item';
+                                const unitPrice = formatCurrency(item.price, response.currency_symbol, response.currency_position);
+                                const totalAmount = formatCurrency(item.qty * item.price, response.currency_symbol, response.currency_position);
+                                
+                                let labourRow = `
+                                    <tr class="details" style="border-bottom:1px solid #E9ECEF;">
+                                        <td style="padding: 10px; vertical-align: top;">
+                                            ${labourItemName}
+                                        </td>
+                                        <td style="padding: 10px;vertical-align: top;">${item.qty}</td>
+                                        <td style="padding: 10px;vertical-align: top;">${unitPrice}</td>`;
+                                
+                                // Add tax and subtotal columns if GST is enabled
+                                if (showTaxes) {
+                                    // Calculate discount and tax for this item
+                                    const itemDiscount = 0; // You might need to adjust this based on your discount logic
+                                    const itemTax = 0; // You might need to adjust this based on your tax logic
+                                    
+                                    labourRow += `
+                                        <td style="padding: 10px;vertical-align: top;">${itemDiscount}%</td>
+                                        <td style="padding: 10px;vertical-align: top;">${itemTax}%</td>`;
+                                }
+                                
+                                labourRow += `
+                                        <td style="padding: 10px;vertical-align: top;">${totalAmount}</td>
+                                    </tr>`;
+                                
+                                productRows += labourRow;
+                            });
+                        }
+                        
                         $("#product-details").html(productRows);
                     },
                     error: function(xhr, status, error) {

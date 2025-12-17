@@ -15,6 +15,7 @@ use App\Models\OrderItem;
 use App\Models\Delivery;
 use App\Models\Setting;
 use App\Models\LabourItem;
+use App\Models\Sales_Labour_Items;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -267,8 +268,8 @@ public function quotation($id)
         $currencySymbol = $setting->currency_symbol ?? '₹';
         $currencyPosition = $setting->currency_position ?? 'left';
 
-        // 🔹 Load sales with order items + products
-        $sales = Order::with(['order_items.product'])->find($id);
+        // 🔹 Load sales with order items + products + labour items
+        $sales = Order::with(['order_items.product', 'labour_items.labourItem'])->find($id);
 
         if (!$sales) {
             return redirect()->route('sales.list')->with('error', 'Order not found.');
@@ -289,6 +290,9 @@ public function quotation($id)
         // 🔹 Order items & totals
         $orderItems = OrderItem::where('order_id', $id)->get();
         $totalAmount = $orderItems->sum('total_amount');
+        
+        // 🔹 Labour items
+        $labourItems = $sales->labour_items;
 
         $view_id = $id; // define view_id for blade
         $user = $sales->user_id ? User::with('userDetail')->find($sales->user_id) : null;
@@ -323,7 +327,8 @@ public function quotation($id)
             'compenyinfo',
             'setting',
             'currencySymbol',
-            'currencyPosition'
+            'currencyPosition',
+            'labourItems'
         ));
     }
 
@@ -641,12 +646,17 @@ public function quotation($id)
         $taxes = TaxRate::where('branch_id',$branchIdToUse)->whereIn('id', $taxIds)->where('isDeleted', 0)->get();
         $orderItems = OrderItem::where('order_id', $view_id)->get();
         $totalAmount = $orderItems->sum('total_amount');
+        
+        // ✅ Labour items
+        $labourItems = Sales_Labour_Items::where('order_id', $view_id)
+            ->with('labourItem')
+            ->get();
 
         $user = $sales->user_id ? User::with('userDetail')->find($sales->user_id) : null;
 
         $userAddress = $user && $user->userDetail ? $user->userDetail->address : null;
 
-        return view('sales/salse-invoice', compact('view_id', 'sales', 'taxes', 'totalAmount', 'setting', 'userAddress'));
+        return view('sales/salse-invoice', compact('view_id', 'sales', 'taxes', 'totalAmount', 'setting', 'userAddress', 'labourItems'));
     }
 
     // public function salse_invoice_pdf($id)
@@ -769,9 +779,20 @@ public function quotation($id)
                 : $setting->currency_symbol . $amount;
         };
 
-        // ✅ Subtotal
+        // ✅ Subtotal (includes both products and labour items)
         $orderItems = OrderItem::where('order_id', $view_id)->get();
         $subtotal = $orderItems->sum('total_amount');
+        
+        // ✅ Labour items
+        $labourItems = Sales_Labour_Items::where('order_id', $view_id)
+            ->with('labourItem')
+            ->get();
+        // dd($labourItems);
+        // ✅ Add labour items cost to subtotal
+        $labourCost = $labourItems->sum(function ($item) {
+            return ($item->qty ?? 0) * ($item->price ?? 0);
+        });
+        $subtotal += $labourCost;
 
         // ✅ Discount
         $discountPercent = $sales->discount ?? 0;
@@ -820,6 +841,7 @@ public function quotation($id)
             'setting' => $setting,
             'orderItems' => $orderItems,
             'salesItems' => $orderItems,
+            'labourItems' => $labourItems,
             'customer' => [
                 'name' => $user->name ?? 'walk-in-customer',
                 'email' => $user->email ?? '',

@@ -194,7 +194,11 @@
             <!-- <h3 class="mb-3" style="text-transform: uppercase;">Bill of Supply</h3> -->
             <div style="margin-bottom: 10px; width: 100%; text-align: center;">
                 <div style="display: inline-block; width: 49%; text-align: left;">
-                    <strong>INVOICE NO : {{ $sales->order_number ?? '-' }}</strong>
+                    <strong>
+                        {{ $sales->quotation_status == 'quotation' ? 'QUOTATION NO' : 'INVOICE NO' }}
+                        : {{ $sales->order_number ?? '-' }}
+                    </strong>
+
                 </div>
                 <div style="display: inline-block; width: 49%; text-align: right;">
                     <strong>GST NO : {{ $setting->gst_num ?? ' -- ' }}</strong>
@@ -364,7 +368,7 @@
                                             style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                     </td>
                                     <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: nowrap;">
-                                        {{ $item->product->name ?? 'Product' }}
+                                        {{ $item->product->full_name ?? $item->product->name ?? 'Product' }}
                                     </td>
                                 </tr>
                             </table>
@@ -398,7 +402,55 @@
             </tbody>
         </table>
 
-    
+        {{-- Labour Items Table --}}
+        @if(isset($labourItems) && $labourItems->isNotEmpty())
+        <div class="text-center" style="margin-top: 20px;">
+            <h4 style="text-transform: uppercase;">Labour Items</h4>
+        </div>
+
+        <table class="table-bordered"
+            style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 7px 0;">
+            <thead>
+                <tr style="background-color:#ff9f43; color:#fff;">
+                    <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
+                    <th style="padding: 8px; text-align:left;">Labour Item</th>
+                    <th style="padding: 8px; text-align:right;">Price</th>
+                    <th style="width:15%; padding: 8px; text-align:center;">QTY</th>
+                    <th style="width:20%; padding: 8px; text-align:right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($labourItems as $item)
+                    <tr>
+                        <td style="text-align:center; padding:8px;">{{ $loop->iteration }}</td>
+                        <td style="padding:8px; text-align:left;">
+                            {{ $item->labourItem->item_name ?? 'Labour Item' }}
+                        </td>
+                        <td style="padding:8px; text-align:right;">
+                            @if ($setting->currency_position === 'right')
+                                {{ number_format((float)($item->price ?? 0), 2) }}{{ $setting->currency_symbol }}
+                            @else
+                                {{ $setting->currency_symbol }}{{ number_format((float)($item->price ?? 0), 2) }}
+                            @endif
+                        </td>
+                        <td style="padding:8px; text-align:center;">
+                            {{ $item->qty ?? 0 }}
+                        </td>
+                        <td style="padding:8px; text-align:right;">
+                            @php
+                                $total = ($item->qty ?? 0) * ($item->price ?? 0);
+                            @endphp
+                            @if ($setting->currency_position === 'right')
+                                {{ number_format((float)$total, 2) }}{{ $setting->currency_symbol }}
+                            @else
+                                {{ $setting->currency_symbol }}{{ number_format((float)$total, 2) }}
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @endif
 
         <table style="width: 300px; margin-left: auto; border-collapse: collapse; font-size: 12px; color: #333;">
          
@@ -423,8 +475,30 @@
         </table>
 
         @php
-            $grandTotal = $finalTotal;
-
+            // Calculate grand total: After Discount + Shipping Cost (excluding Labour Cost)
+            $grandTotal = 0;
+            
+            // Start with After Discount value
+            if (isset($formattedAfterDiscount)) {
+                // Extract numeric value from formatted currency string
+                $afterDiscountValue = preg_replace('/[^0-9.]/', '', $formattedAfterDiscount);
+                if (is_numeric($afterDiscountValue)) {
+                    $grandTotal += (float)$afterDiscountValue;
+                }
+            }
+            
+            // Add shipping cost if available
+            if (isset($sales->shipping) && is_numeric($sales->shipping) && $sales->shipping > 0) {
+                $grandTotal += $sales->shipping;
+            }
+            
+            // Calculate labour cost for display purposes but don't add to grand total
+            $totalLabourCost = 0;
+            if (isset($labourItems) && $labourItems->isNotEmpty()) {
+                $totalLabourCost = $labourItems->sum(function ($item) {
+                    return ($item->qty ?? 0) * ($item->price ?? 0);
+                });
+            }            
             function convertNumberToWords($number)
             {
                 $hyphen = '-';
@@ -502,7 +576,9 @@
                 }
                 return $string;
             }
-            $numericValue = str_replace(['₹', ','], '', $grandTotal);
+            $numericValue = str_replace(['₹', ',', ' '], '', $grandTotal);
+            // Ensure we have a valid numeric value
+            $numericValue = is_numeric($numericValue) ? $numericValue : 0;
 
             // Now convert the number to words
             $amountInWords = ucwords(convertNumberToWords((int)$numericValue)) . ' Rupees';
@@ -600,18 +676,38 @@
                                     {{ $formattedAfterDiscount }}
                                 </td>
                             </tr>
+                            @if(isset($sales->shipping) && $sales->shipping > 0)
+                            <tr>
+                                <td style="padding: 0 0 5px 0;">Shipping Cost :</td>
+                                <td style="text-align: right; padding: 0 0 5px 0;">
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($sales->shipping ?? 0), 2) }}
+                                </td>
+                            </tr>
+                            @endif
+                            
+                            {{-- Labour Cost --}}
+                            @if(isset($labourItems) && $labourItems->isNotEmpty())
+                            @php
+                                $totalLabourCost = $labourItems->sum(function ($item) {
+                                    return ($item->qty ?? 0) * ($item->price ?? 0);
+                                });
+                            @endphp
+                            @if($totalLabourCost > 0)
+                            <tr>
+                                <td style="padding: 0 0 5px 0;">Labour Cost :</td>
+                                <td style="text-align: right; padding: 0 0 5px 0;">
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)$totalLabourCost, 2) }}
+                                </td>
+                            </tr>
+                            @endif
+                            @endif
                             <tr>
                                 <td style="padding: 0 0 5px 0;">Grand Total :</td>
                                 <td style="text-align: right; padding: 0 0 5px 0;">
-                                    {{ $finalTotal }}
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($grandTotal ?? 0), 2) }}
                                 </td>
                             </tr>
-                            <tr>
-                                <td style="padding: 0 0 5px 0;">Total Pending :</td>
-                                <td style="text-align: right; padding: 0 0 5px 0;">
-                                    {{ $sales->remaining_amount }}
-                                </td>
-                            </tr>
+                            
                         </table>
                     </td>
 
@@ -625,15 +721,10 @@
                     </td>
                     <td
                         style="width: 40%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top; background-color:#ff9f43; color:#fff;">
-                        @php
-                            $grandTotal = $finalTotal;
-                        @endphp
-
-                        <strong>Grand Total : {{ $grandTotal }}</strong>
+                        <strong>Grand Total : {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($grandTotal ?? 0), 2) }}</strong>
 
                     </td>
-                </tr>
-            </table>
+                </tr>            </table>    
 
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #000;">
                 <tr>
