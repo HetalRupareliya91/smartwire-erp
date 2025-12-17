@@ -15,8 +15,10 @@ use App\Models\User;
 
 class SalesReturnController extends Controller
 {
+     
     public function createsales_return(Request $request)
     {
+       
         $invoiceNumbers = Order::where('isDeleted', 0)
             ->whereHas('user', function ($query) {
                 $query->where('isDeleted', 0);
@@ -39,6 +41,7 @@ class SalesReturnController extends Controller
 
     public function createsales_returns(Request $request)
     {
+        
         return view('salesreturn/createsalesreturns');
     }
     public function editsales_return(Request $request)

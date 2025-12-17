@@ -210,7 +210,6 @@ Route::middleware(['auth:web'])->group(function () {
     Route::get('/account-ledger', [AccountLedgerController::class, 'add'])->name('account_ledger.add');
 
     //salesreturn
-
     Route::get('/create-sales-return', [SalesReturnController::class, 'createsales_return'])->name('salesreturn.add');
     Route::get('/create-sales-returns', [SalesReturnController::class, 'createsales_returns'])->name('salesreturn.adds');
 

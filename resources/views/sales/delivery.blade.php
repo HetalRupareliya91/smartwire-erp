@@ -56,9 +56,7 @@
         <div class="page-header">
             <div class="page-title">
                 <h4>Delivery</h4>
-                <div id="deliveryStatusIndicator" style="margin-top: 10px; font-size: 14px;">
-                    <!-- Delivery status will be populated here by JavaScript -->
-                </div>
+                
             </div>
             <div class="page-btn">
                 <div class="row">
@@ -80,6 +78,9 @@
             <input type="hidden" name="order_id" id="order_id" value="{{ $view_id }}">
             <div class="card">
                 <div class="card-body">
+                    <div id="deliveryStatusIndicator" class="text-end" style="font-size: 14px;">
+                        <!-- Delivery status will be populated here by JavaScript -->
+                    </div>
                     <input type="hidden" name="selse_id" id="selse_id" value="{{ $view_id }}">
 
                     <div class="invoice-box table-height"
@@ -541,18 +542,17 @@
                     }
                 });
                 
-                // Update the delivery status indicator
+                // Update the delivery status indicator with simplified format
                 const statusIndicator = $('#deliveryStatusIndicator');
                 
                 if (totalProducts === 0) {
-                    statusIndicator.html('<span style="color: #6c757d;">No products found</span>');
+                    statusIndicator.html('<span style="color: black;">Status:</span> <span style="color: #6c757d;">No products found</span>');
                 } else if (deliveredProducts === totalProducts) {
-                    statusIndicator.html('<span style="color: #28a745; font-weight: bold;">All products delivered</span>');
+                    statusIndicator.html('<span style="color: black;">Status:</span> <span style="color: #28a745;">Delivered</span>');
                 } else if (deliveredProducts > 0) {
-                    const remaining = totalProducts - deliveredProducts;
-                    statusIndicator.html(`<span style="color: #ffc107; font-weight: bold;">${deliveredProducts}/${totalProducts} products delivered (${remaining} remaining)</span>`);
+                    statusIndicator.html('<span style="color: black;">Status:</span> <span style="color: #ffc107;">Partially Delivered</span>');
                 } else {
-                    statusIndicator.html(`<span style="color: #007bff; font-weight: bold;">${totalProducts} products pending delivery</span>`);
+                    statusIndicator.html('<span style="color: black;">Status:</span> <span style="color: #dc3545;">Pending</span>');
                 }
             }
 
@@ -767,6 +767,37 @@
                             const formattedProductSubtotal = formatCurrency(productSubtotal, response.currency_symbol, response.currency_position);
                             
                             // let orderSubtotal = 0;
+                            // Build product name with all attributes
+                            let productNameWithAttributes = product.name || 'N/A';
+                            
+                            if (product.quantity_type) {
+                                productNameWithAttributes += ' ' + product.quantity_type.quantity_type;
+                            }
+                            
+                            if (product.shape) {
+                                productNameWithAttributes += ' ' + product.shape.shape_name;
+                            }
+                            
+                            if (product.body_color) {
+                                productNameWithAttributes += ' ' + product.body_color.color_name;
+                            }
+                            
+                            if (product.power_connector) {
+                                productNameWithAttributes += ' ' + product.power_connector.power_connector_name;
+                            }
+                            
+                            if (product.surge) {
+                                productNameWithAttributes += ' ' + product.surge.surge_name;
+                            }
+                            
+                            if (product.temparature) {
+                                productNameWithAttributes += ' ' + product.temparature.temparature_name;
+                            }
+                            
+                            if (product.size) {
+                                productNameWithAttributes += ' ' + product.size.size_name;
+                            }
+                            
                             productRows += `
                                 <tr class="details" style="border-bottom:1px solid #E9ECEF; ${isFullyDelivered ? 'background-color: #f0f8ff;' : ''}">
                                     <td style="padding: 10px; vertical-align: top;">
@@ -777,7 +808,7 @@
                                    <td style="padding: 10px; vertical-align: top;">
                                         <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
                                             <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px;">
-                                            ${product.name}
+                                            ${productNameWithAttributes}
                                         </a>
                                     </td>
                                     <td style="padding: 10px;vertical-align: top;">${item.quantity}</td>
@@ -853,7 +884,7 @@
                     success: function(response) {
                         if (response.status && response.deliveries.length > 0) {
                             let deliveryHtml = '<table style="width: 100%; border-collapse: collapse; margin-bottom: 0;">';
-                            deliveryHtml += '<thead style="background-color: #f3f2f7;"><tr><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Product</th><th style="padding: 10px; text-align: right; border-bottom: 1px solid #ddd;">Delivered Qty</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Date</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">By</th></tr></thead>';
+                            deliveryHtml += '<thead style="background-color: #f3f2f7;"><tr><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Product</th><th style="padding: 10px; text-align: right; border-bottom: 1px solid #ddd;">Delivered Qty</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Date</th></tr></thead>';
                             deliveryHtml += '<tbody>';
                             
                             response.deliveries.forEach((delivery, index) => {
@@ -864,7 +895,6 @@
                                         <td style="padding: 8px; vertical-align: top;">${delivery.product_name || 'N/A'}</td>
                                         <td style="padding: 8px; vertical-align: top; text-align: right;">${delivery.delivered_quantity}</td>
                                         <td style="padding: 8px; vertical-align: top;">${delivery.delivered_at}</td>
-                                        <td style="padding: 8px; vertical-align: top;">${delivery.delivered_by}</td>
                                     </tr>`;
                             });
                             

@@ -39,7 +39,7 @@ class Product extends Model
     ];
 
 
-    protected $appends = ['image_url'];
+    protected $appends = ['image_url', 'full_name'];
 
     // Relationship with Category
     public function category()

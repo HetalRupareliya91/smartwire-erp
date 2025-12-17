@@ -40,7 +40,7 @@ class AccountLedgerController extends Controller
             $branch_id = $userId;
         }
         // dd($branch_id);
-        try {
+        // try {
             $type       = $request->input('type'); // customer | vendor
             $customerId = $request->input('customer_id');
             $vendorId   = $request->input('vendor_id');
@@ -56,17 +56,13 @@ class AccountLedgerController extends Controller
             // === Customer Orders ===
             if ($type === 'customer') {
                 $ordersQuery = Order::with('items.product:id,name')
-                    ->where('isDeleted', 0);
-                // ->where('branch_id', $branch_id);
+                    ->where('isDeleted', 0)
+                    ->where('quotation_status', 'sales');
+                    // ->where('branch_id', $branch_id);
 
-                // if (!empty($customerId)) {
-                //     $ordersQuery->where('user_id', $customerId);
-                // }
                 // ✅ Staff: see only their created orders
                 if ($role === 'staff') {
                     $ordersQuery->where('created_by', $userId);
-                } else {
-                    $ordersQuery->where('branch_id', $branch_id);
                 }
                 if (! empty($customerId) && $customerId !== 'all') {
                     $ordersQuery->where('user_id', $customerId);
@@ -86,6 +82,7 @@ class AccountLedgerController extends Controller
                     'payment_status',
                     'created_at',
                 ]);
+
                 // === Fetch Payments from payment_store ===
                 $paymentsQuery = PaymentStore::where('isDeleted', 0)
                     ->whereIn('order_id', $orders->pluck('id'));
@@ -243,10 +240,10 @@ class AccountLedgerController extends Controller
                 'pendingPayments' => $pendingPayments,
                 'settings'        => $settings,
             ]);
-        } catch (\Exception $e) {
-            \Log::error('getPaymentDetails Error: ' . $e->getMessage() . ' online ' . $e->getLine());
-            return response()->json(['error' => 'Failed to fetch payment details.'], 500);
-        }
+        // } catch (\Exception $e) {
+        //     \Log::error('getPaymentDetails Error: ' . $e->getMessage() . ' online ' . $e->getLine());
+        //     return response()->json(['error' => 'Failed to fetch payment details.'], 500);
+        // }
     }
 
     public function exportAccountLedgerExcel(Request $request)
