@@ -1847,6 +1847,8 @@ public function order_sale(Request $request)
             'formattedAfterDiscount' => $formattedAfterDiscount,
             'finalTotal'             => $formattedFinalTotal,
             'taxDetails1'            => $taxDetails,
+            'invoice_thank_you_message' => $setting->invoice_thank_you_message ?? '',
+            'enable_invoice_thank_you' => $setting->enable_invoice_thank_you ?? 0
         ];
 
         // ✅ Generate PDF
@@ -2552,47 +2554,16 @@ public function order_sale(Request $request)
         try {
             // Get all deliveries for this order with product information
             $deliveries = \App\Models\Delivery::where('order_id', $orderId)
-                ->with('product.quantityType', 'product.shape', 'product.bodyColor', 'product.powerConnector', 'product.surge', 'product.temparature', 'product.size')
+                ->with('product')
                 ->get()
                 ->map(function ($delivery) {
-                    // Build product name with all attributes
-                    $productNameWithAttributes = $delivery->product ? $delivery->product->name : 'N/A';
-                    
-                    if ($delivery->product) {
-                        $product = $delivery->product;
-                        
-                        if ($product->quantityType) {
-                            $productNameWithAttributes .= ' ' . $product->quantityType->quantity_type;
-                        }
-                        
-                        if ($product->shape) {
-                            $productNameWithAttributes .= ' ' . $product->shape->shape_name;
-                        }
-                        
-                        if ($product->bodyColor) {
-                            $productNameWithAttributes .= ' ' . $product->bodyColor->color_name;
-                        }
-                        
-                        if ($product->powerConnector) {
-                            $productNameWithAttributes .= ' ' . $product->powerConnector->power_connector_name;
-                        }
-                        
-                        if ($product->surge) {
-                            $productNameWithAttributes .= ' ' . $product->surge->surge_name;
-                        }
-                        
-                        if ($product->temparature) {
-                            $productNameWithAttributes .= ' ' . $product->temparature->temparature_name;
-                        }
-                        
-                        if ($product->size) {
-                            $productNameWithAttributes .= ' ' . $product->size->size_name;
-                        }
-                    }
+                    // Use the full_name attribute from the Product model
+                    $productName = $delivery->product ? ($delivery->product->full_name ?? $delivery->product->name) : 'N/A';
                     
                     return [
                         'id' => $delivery->id,
-                        'product_name' => $productNameWithAttributes,
+                        'product_name' => $productName,
+                        'product_full_name' => $delivery->product ? $delivery->product->full_name : null,
                         'delivered_quantity' => $delivery->delivered_quantity,
                         'ordered_quantity' => $delivery->ordered_quantity,
                         'delivered_by' => $delivery->delivered_by,

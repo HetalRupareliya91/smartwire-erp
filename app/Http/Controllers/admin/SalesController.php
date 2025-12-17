@@ -833,7 +833,9 @@ public function quotation($id)
             'afterDiscount' => (float) $afterDiscount,              // numeric
             'formattedAfterDiscount' => $formattedAfterDiscount,    // formatted
             'finalTotal' => $formattedFinalTotal,
-            'taxDetails1' => $taxDetails
+            'taxDetails1' => $taxDetails,
+            'invoice_thank_you_message' => $setting->invoice_thank_you_message ?? '',
+            'enable_invoice_thank_you' => $setting->enable_invoice_thank_you ?? 0
         ];
 
         // ✅ Load and render PDF
