@@ -107,7 +107,7 @@
                             $logoData = base64_encode(file_get_contents($logoPath));
                             $logoMime = mime_content_type($logoPath);
                         @endphp
-                        <img src="data:{{ $logoMime }};base64,{{ $logoData }}" class="logo">
+                        <img src="data:{{ $logoMime }};base64,{{ $logoData }}" class="logo" style="height: 50px; width: auto;">
                     @endif
                 </td>
                 <td style="border: none; text-align: right; vertical-align: top;">
