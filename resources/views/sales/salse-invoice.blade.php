@@ -187,10 +187,10 @@
 
                         </div>
                     </div>
-                    <div style="text-align: center; margin-top: 100px;">
-                        <h2 style="color: #7367F0; font-size: 24px; margin-bottom: 10px;">Thank You for Your Purchase!</h2>
-                        <p style="font-size: 16px; color: #555;">We appreciate your business and hope to serve you again
-                            soon.</p>
+                    <!-- Thank You Message Section -->
+                    <div id="thank-you-section" style="text-align: center; margin-top: 100px; display: none;">
+                        <h2 id="thank-you-title" style="color: #7367F0; font-size: 24px; margin-bottom: 10px;"></h2>
+                        <p id="thank-you-message" style="font-size: 16px; color: #555;"></p>
                     </div>
 
                 </div>
@@ -509,6 +509,14 @@
                                             </tr>`;
                         });
                         $("#product-details").html(productRows);
+                        
+                        // ✅ Display Thank You Message based on settings
+                        const settings = response.settings;
+                        if (settings && settings.enable_sales_thank_you == 1 && settings.sales_thank_you_message) {
+                            $('#thank-you-title').text('Thank You for Your Purchase!');
+                            $('#thank-you-message').text(settings.sales_thank_you_message);
+                            $('#thank-you-section').show();
+                        }
                     },
                     error: function(xhr, status, error) {
                         console.error("Error fetching sales details:", error);

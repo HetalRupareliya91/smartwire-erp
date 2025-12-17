@@ -343,10 +343,10 @@
                     </div>
                 </div>
 
-                <div style="text-align: center; margin-top: 100px;">
-                    <h2 style="color: #7367F0; font-size: 24px; margin-bottom: 10px;">Thank You for Your Business!</h2>
-                    <p style="font-size: 16px; color: #555;">We appreciate your business and hope to serve you again
-                        soon.</p>
+                <!-- Thank You Message Section -->
+                <div id="thank-you-section" style="text-align: center; margin-top: 100px; display: none;">
+                    <h2 id="thank-you-title" style="color: #7367F0; font-size: 24px; margin-bottom: 10px;"></h2>
+                    <p id="thank-you-message" style="font-size: 16px; color: #555;"></p>
                 </div>
             </div>
         </div>

@@ -33,6 +33,15 @@ class GeneralSettingController extends Controller
             'currency_position' => 'required|string',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,webp',
             'favicon' => 'nullable|image|mimes:jpeg,png,jpg,webp',
+            // ✅ Thank You Messages validation
+            'enable_sales_thank_you'      => 'nullable|boolean',
+            'sales_thank_you_message'     => 'nullable|string',
+            'enable_quotation_thank_you'  => 'nullable|boolean',
+            'quotation_thank_you_message' => 'nullable|string',
+            'enable_invoice_thank_you'    => 'nullable|boolean',
+            'invoice_thank_you_message'   => 'nullable|string',
+            'enable_delivery_thank_you'   => 'nullable|boolean',
+            'delivery_thank_you_message'  => 'nullable|string',
         ]);
 
         $settings = Setting::first();
@@ -46,6 +55,16 @@ class GeneralSettingController extends Controller
         $settings->address = $request->address;
         $settings->currency_position = $request->currency_position;
         $settings->currency_symbol = $request->currency_symbol;
+        
+        // ✅ Thank You Messages
+        $settings->enable_sales_thank_you      = $request->enable_sales_thank_you;
+        $settings->sales_thank_you_message     = $request->sales_thank_you_message;
+        $settings->enable_quotation_thank_you  = $request->enable_quotation_thank_you;
+        $settings->quotation_thank_you_message = $request->quotation_thank_you_message;
+        $settings->enable_invoice_thank_you    = $request->enable_invoice_thank_you;
+        $settings->invoice_thank_you_message   = $request->invoice_thank_you_message;
+        $settings->enable_delivery_thank_you   = $request->enable_delivery_thank_you;
+        $settings->delivery_thank_you_message  = $request->delivery_thank_you_message;
 
         if ($request->hasFile('logo')) {
             $logoPath = $request->file('logo')->store('logos', 'public');

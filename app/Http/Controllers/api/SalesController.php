@@ -976,6 +976,7 @@ public function order_sale(Request $request)
             ],
             'order_items'       => $orderItems,
             'company_info'      => $companyInfo,
+            'settings'          => $companyInfo, // Include settings for thank you message
             'currency_symbol'   => $companyInfo->currency_symbol ?? '₹',
             'currency_position' => $companyInfo->currency_position ?? 'left',
         ], 200);
