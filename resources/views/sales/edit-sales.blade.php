@@ -33,6 +33,11 @@
         .select2-container {
             width: 100% !important;
         }
+        
+        hr {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+        }
     </style>
     <div class="content">
         <div class="page-header">
@@ -306,13 +311,12 @@
                             <div class="col-lg-12 mb-3">
                                 <div class="select-split">
                                     <div class="select-group w-100">
-                                        <label>Labour Items</label>
+                                        <hr>
+                                        <h5 style=" font-weight: 600; font-size: 19px; ">Labour Items</h5>
                                         <div id="labour-items-container">
                                             <!-- Existing labour items will be added here dynamically -->
                                         </div>
-                                        <button type="button" class="btn btn-primary mt-2" id="add-labour-item">
-                                            <i class="fas fa-plus"></i> Add Labour Item
-                                        </button>
+                                        <hr>
                                     </div>
                                 </div>
                             </div>
@@ -443,6 +447,7 @@
         console.log('Checking labour items conditions:', subAdminId == 1, userRole == 'admin');
         if (subAdminId == 1 && userRole == 'admin') {
             console.log('Labour items functionality enabled');
+            
             function addLabourItemRow(labourItemId = null, qty = 1, price = 0) {
                 const labourItemsContainer = $('#labour-items-container');
                 const rowId = 'labour-item-' + Date.now();
@@ -455,20 +460,20 @@
                 });
                 
                 const labourItemHtml = `
-                    <div class="row mb-2 labour-item-row" id="${rowId}">
+                    <div class="row mb-2 labour-item-row align-items-center" id="${rowId}">
                         <div class="col-md-4">
-                            <select class="form-control labour-item-select">
+                            <select class="form-control labour-item-select select2-labour">
                                 ${optionsHtml}
                             </select>
                         </div>
                         <div class="col-md-3">
                             <input type="number" class="form-control labour-qty" value="${qty}" min="1" placeholder="Qty">
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" value="${price}" readonly>
                         </div>
-                        <div class="col-md-1">
-                            <a href="javascript:void(0);" type="button" class="btn btn-danger remove-labour-item">-</a>
+                        <div class="col-md-2 text-end labour-action">
+                            <!-- icons injected here -->
                         </div>
                     </div>
                 `;
@@ -478,12 +483,12 @@
                 // Initialize Select2 for the new select element
                 setTimeout(function() {
                     try {
-                        const selectElement = $('#' + rowId + ' .labour-item-select');
+                        const selectElement = $('#' + rowId + ' .select2-labour');
                         selectElement.select2({
                             placeholder: 'Select Labour Item',
                             allowClear: true
                         });
-                                    
+                        
                         // Set the selected value after Select2 initialization if labourItemId is provided
                         if (labourItemId) {
                             console.log('Setting selected labour item:', labourItemId);
@@ -494,6 +499,8 @@
                     }
                 }, 50);
                 
+                updateLabourIcons();
+                
                 // If this is an existing labour item, don't trigger the change event
                 if (!labourItemId) {
                     setTimeout(function() {
@@ -501,18 +508,42 @@
                     }, 100);
                 }
             }
-
-            // Add new labour item row
-            $('#add-labour-item').on('click', function() {
+            
+            function updateLabourIcons() {
+                const rows = $('.labour-item-row');
+                
+                rows.find('.labour-action').html(''); // clear all icons
+                
+                rows.each(function(index) {
+                    const isLast = index === rows.length - 1;
+                    
+                    if (isLast) {
+                        $(this).find('.labour-action').html(`
+                            <button type="button" class="btn btn-success add-labour-item" title="Add">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        `);
+                    } else {
+                        $(this).find('.labour-action').html(`
+                            <button type="button" class="btn btn-danger remove-labour-item" title="Remove">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `);
+                    }
+                });
+            }
+            
+            // Add row
+            $(document).on('click', '.add-labour-item', function () {
                 addLabourItemRow();
+                calculateAllTotals();
             });
-
-            // Remove labour item row
-            $(document).on('click', '.remove-labour-item', function() {
+            
+            // Remove row
+            $(document).on('click', '.remove-labour-item', function () {
                 $(this).closest('.labour-item-row').remove();
-                setTimeout(function() {
-                    calculateAllTotals();
-                }, 100);
+                updateLabourIcons();
+                calculateAllTotals();
             });
 
             // Update labour item price when selection changes
@@ -543,7 +574,7 @@
             // Initialize Select2 for existing labour item selects with a slight delay
             setTimeout(function() {
                 try {
-                    $('.labour-item-select').each(function() {
+                    $('.select2-labour').each(function() {
                         const selectElement = $(this);
                         // Store the current value before initializing Select2
                         const currentValue = selectElement.val();
@@ -559,10 +590,31 @@
                             selectElement.val(currentValue).trigger('change');
                         }
                     });
+                    updateLabourIcons();
                 } catch (e) {
                     console.log('Select2 initialization error for existing selects:', e);
                 }
             }, 100);
+            
+            // Initialize Select2 for the first labor item select
+            setTimeout(function() {
+                $('.select2-labour').select2({
+                    placeholder: "Select Labour Item",
+                    allowClear: true
+                });
+            }, 100);
+            
+            // Ensure calculateAllTotals is called when page loads
+            setTimeout(function() {
+                calculateAllTotals();
+            }, 300);
+
+            // Also recalculate when the window is fully loaded
+            $(window).on('load', function() {
+                setTimeout(function() {
+                    calculateAllTotals();
+                }, 500);
+            });
         }
         
         $(document).on("input", "#discount-input", function () {
@@ -582,56 +634,6 @@
 
         $(".select2").select2({
             tags: true,
-        });
-        $('#customer_select').on('change', function() {
-            var phone = $(this).find(':selected').data('phone');
-            $('#customer_phone').val(phone || '');
-        });
-        document.addEventListener("DOMContentLoaded", function() {
-            document.querySelectorAll('.quantity-input').forEach(input => {
-                input.addEventListener('input', function() {
-                    const quantity = parseFloat(this.value) || 0;
-                    const price = parseFloat(this.dataset.price) || 0;
-                    const total = quantity * price;
-
-                    // Find the closest row
-                    const row = this.closest('tr');
-                    if (row) {
-                        const totalSpan = row.querySelector('.total-amount');
-                        if (totalSpan) {
-                            totalSpan.textContent = total.toFixed(2);
-                        }
-                    }
-                });
-            });
-        });
-
-        function updateSubtotal() {
-            let subtotal = 0;
-            document.querySelectorAll('.quantity-input').forEach(input => {
-                const quantity = parseFloat(input.value) || 0;
-                const price = parseFloat(input.dataset.price) || 0;
-                subtotal += quantity * price;
-
-                const row = input.closest('tr');
-                const totalSpan = row.querySelector('.total-amount');
-                if (totalSpan) {
-                    totalSpan.textContent = (quantity * price).toFixed(2);
-                }
-            });
-
-            // Update the order subtotal
-            const subtotalSpan = document.getElementById('order-subtotal');
-            if (subtotalSpan) {
-                subtotalSpan.textContent = subtotal.toFixed(2);
-            }
-        }
-
-        // Add event listener to all quantity inputs
-        document.addEventListener("DOMContentLoaded", function() {
-            document.querySelectorAll('.quantity-input').forEach(input => {
-                input.addEventListener('input', updateSubtotal);
-            });
         });
         $(document).ready(function() {
             // Initialize Select2 with images
@@ -867,14 +869,26 @@
                 window.calculateAllTotals();
             });
 
-            // Handle discount input change
-            $('#discount-input').on('input', window.calculateAllTotals);
-            
             // Handle quotation toggle
             const quotationCheckbox = document.getElementById('quotationToggle');
             const paymentMethodField = $('select[name="payment_method"]').closest('.col-lg-4.col-sm-6.col-6');
             const paymentStatusField = $('select[name="status"]').closest('.col-lg-4.col-sm-6.col-12');
             const submitButton = $('.btn-submit');
+            
+            // Recalculate totals when discount changes
+            $('#discount-input').on('input', function() {
+                calculateAllTotals();
+            });
+
+            // Recalculate totals when shipping changes
+            $('#shipping-input').on('input', function() {
+                calculateAllTotals();
+            });
+
+            // Recalculate totals when GST option changes
+            $('input[name="gst_option"]').on('change', function() {
+                calculateAllTotals();
+            });
             
             // Function to toggle payment fields based on quotation status
             const togglePaymentFields = () => {

@@ -7,6 +7,10 @@
          /* li {
             width: 100% !important;
         } */
+         hr {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+}
         .setvaluecash ul li a {
             border: 1px solid #e9ecef;
             color: #000;
@@ -374,13 +378,15 @@
                             <div class="col-lg-12 mb-3">
                                 <div class="select-split">
                                     <div class="select-group w-100">
-                                        <strong>Labour Items</strong>
+                                        <hr>
+                                        <h5 style=" font-weight: 600; font-size: 19px; ">Labour Items</h5>
                                         <div id="labour-items-container">
                                             <!-- Labour items will be added here dynamically -->
                                         </div>
                                         <!-- <button type="button" class="btn btn-primary mt-2" id="add-labour-item">
                                             <i class="fas fa-plus"></i> Add Labour Item
                                         </button> -->
+                                        <hr>
                                     </div>
                                 </div>
                             </div>
