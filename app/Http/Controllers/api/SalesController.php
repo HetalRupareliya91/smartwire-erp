@@ -807,7 +807,8 @@ public function order_sale(Request $request)
 
         // ✅ Prefer request input over route param
         $selectedSubAdminID = $request->input('selectedSubAdminId');
-
+        // print_r();die;
+        // dd($selectedSubAdminID);
         // ✅ Build the query
         $query = Order::with([
             'user:id,name,phone',
@@ -906,10 +907,39 @@ public function order_sale(Request $request)
         if (! $sales) {
             return response()->json(['status' => false, 'error' => 'Sale not found'], 404);
         }
-        $taxDetails = TaxRate::whereIn('id', $taxIds)
-            ->where('isDeleted', 0)
-            ->where('status', 'active')
-            ->get(['id', 'tax_name', 'tax_rate']);
+        
+        // Calculate tax details
+        $taxDetails = [];
+        $totalTaxAmount = 0;
+        
+        // Only calculate taxes if GST is enabled
+        if ($sales->gst_option === 'with_gst') {
+            $taxRates = TaxRate::whereIn('id', $taxIds)
+                ->where('isDeleted', 0)
+                ->where('status', 'active')
+                ->get(['id', 'tax_name', 'tax_rate']);
+                
+            // Calculate subtotal from order items
+            $subtotal = 0;
+            foreach ($sales->order_items as $item) {
+                $subtotal += $item->price * $item->quantity;
+            }
+            
+            // Apply discount
+            $discountAmount = $subtotal * ($sales->discount / 100);
+            $taxableAmount = $subtotal - $discountAmount;
+            
+            // Calculate tax amounts
+            foreach ($taxRates as $tax) {
+                $taxAmount = $taxableAmount * ($tax->tax_rate / 100);
+                $taxDetails[] = [
+                    'name' => $tax->tax_name,
+                    'rate' => $tax->tax_rate,
+                    'amount' => $taxAmount,
+                ];
+                $totalTaxAmount += $taxAmount;
+            }
+        }
         // ✅ Format created_at to "2025-10-29 11:46 AM" (IST)
         $formattedCreatedAt = $sales->created_at
             ? $sales->created_at->format('Y-m-d h:i A')
@@ -941,6 +971,8 @@ public function order_sale(Request $request)
                 'user_name'  => $sales->user->name ?? 'walk-in-customer',
                 'user_phone' => $sales->user->phone ?? 'N/A',
                 'taxes'      => $taxDetails,
+                'gst_option' => $sales->gst_option, // Add gst_option to the response
+                'total_tax_amount' => $totalTaxAmount, // Add total tax amount
             ],
             'order_items'       => $orderItems,
             'company_info'      => $companyInfo,
