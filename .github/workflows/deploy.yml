@@ -8,7 +8,7 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
  
     steps:
       - name: Checkout Code
@@ -35,9 +35,11 @@ jobs:
  
       - name: Clean unwanted folders from build_output
         run: |
-          rm -rf ./build_output/{vendor,vendor_old,system,node_modules,storage,.git} \
-                 ./build_output/public/{upload,uploads,storage,assets/img} \
-                 ./build_output/.gitignore ./build_output/.gitattributes 2>/dev/null || true
+          rm -rf ./build_output/{vendor,vendor_old,system,node_modules,storage,.git,tests,docs,documentation} \
+                 ./build_output/public/{upload,uploads,storage,assets/img,build,hot} \
+                 ./build_output/{.gitignore,.gitattributes,.env.example,.phpunit.xml,phpunit.xml,composer.lock,package-lock.json} \
+                 ./build_output/{*.log,*.cache,*.tmp} 2>/dev/null || true
+          find ./build_output -type f \( -name "*.log" -o -name "*.cache" -o -name "*.tmp" -o -name ".DS_Store" \) -delete 2>/dev/null || true
  
       - name: Deploy to cPanel via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
@@ -51,25 +53,40 @@ jobs:
           port: 21
           passive: true
           secure: explicit
-          timeout: 120000
+          timeout: 300000
+          state-name: .ftp-deploy-sync-state.json
           log-level: minimal
           dangerous-clean-slate: false
-          dry-run: false
           exclude: |
             **/.git*
-            **/.env
+            **/.env*
+            **/.DS_Store
             **/vendor/**
             **/vendor_old/**
             **/system/**
             **/node_modules/**
             **/storage/**
+            **/tests/**
+            **/docs/**
+            **/documentation/**
+            **/*.log
+            **/*.cache
+            **/*.tmp
             **/public/upload/**
             **/public/uploads/**
             **/public/storage/**
             **/public/assets/img/**
+            **/public/build/**
+            **/public/hot
             **/app/Config/App.php
             **/app/Config/Database.php
             **/app/Config/Email.php
             **/app/Config/Paths.php
             **/app/Config/Encryption.php
             **/app/Config/Logger.php
+            **/composer.lock
+            **/package-lock.json
+            **/.env.example
+            **/phpunit.xml
+            **/.phpunit.cache/**
+            **/resources/old-views/**
