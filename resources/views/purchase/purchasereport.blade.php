@@ -146,7 +146,7 @@
                                     <i class="fa-solid fa-file-pdf"></i> View PDF
                                 </button>
                             </li>
-                            <li class="ms-2">
+                            {{-- <li class="ms-2">
                             <div class="dropdown">
                                 <button class="btn btn-outline-primary btn-sm dropdown-toggle" id="gstDropdownBtn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     GST Reports
@@ -160,13 +160,13 @@
                                     <li><a class="dropdown-item" href="{{ url('/tds') }}" target="_blank">TDS</a></li>
                                 </ul>
                             </div>
-                        </li>
+                            </li> --}}
 
-                        <li>
+                        {{-- <li>
                             <a id="export-excel" href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" title="Export to CSV">
                                 <img src="admin/assets/img/icons/excel.svg" alt="img">
                             </a>
-                        </li>
+                        </li> --}}
                         </ul>
                     </div>
                 </div>
@@ -434,7 +434,8 @@
                         // 🔹 Transform API data into DataTable format
                         const data = response.data.map(purchase => ({
                             checkbox: `<input type="checkbox" name="purchase_ids[]" value="${purchase.id}">`,
-                            product: purchase.product ? purchase.product.name : 'N/A',
+                            // product: purchase.product ? purchase.product.name : 'N/A',
+                            product: purchase.product ? purchase.product.full_name : 'N/A',
                             vendor: purchase.vendor ? purchase.vendor.name : 'N/A',
                             amount: `₹${parseFloat(purchase.amount_total).toFixed(2)}`,
                             quantity: purchase.quantity

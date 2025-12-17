@@ -104,7 +104,7 @@ class PurchaseReturnController extends Controller
             }
 
             return [
-                'product_name' => $purchase->product->name ?? 'N/A',
+                'product_name' => $purchase->product->full_name ?? 'N/A',
                 'category'     => $purchase->product->category->name ?? 'N/A',
                 'price'        => number_format($purchase->price, 2),
                 'quantity'     => $purchase->quantity,

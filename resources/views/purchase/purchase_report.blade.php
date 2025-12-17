@@ -94,7 +94,7 @@
                                 <td colspan="6">
                                     <table style="width: 100%;" class="purchase_report_table1">
                                         <tr>
-                                            <td
+                                            <td class="d-none"
                                                 style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px">
                                                 <font style="vertical-align: inherit; margin-bottom:25px;">
                                                     <font
@@ -234,7 +234,7 @@
                                             style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;">
                                             <img src="{{ $imagePath }}" alt="Product Image"
                                                 style="width: 50px; height: 50px;">
-                                            <div style="font-weight: 500;">{{ $purchase->product->name ?? '-' }}</div>
+                                            <div style="font-weight: 500;">{{ $purchase->product->full_name ?? '-' }}</div>
                                         </a>
                                     </td>
 

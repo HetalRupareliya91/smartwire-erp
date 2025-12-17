@@ -59,7 +59,7 @@ class SaleReturnController extends Controller
             return [
                 'id'                => $item->id,
                 'product_id'        => $item->product_id, // ✅ Add this
-                'product_name'      => $product->name ?? 'N/A',
+                'product_name'      => $product->full_name ?? 'N/A',
                 'product_image'     => $images[0] ?? null,
                 'product_image_url' => $imageUrls[0] ?? null,
                 'quantity'          => $item->quantity,

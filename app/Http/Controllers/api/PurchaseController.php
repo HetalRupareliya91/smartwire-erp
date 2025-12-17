@@ -2799,14 +2799,35 @@ class PurchaseController extends Controller
         }
         // dd($request->category_id);
         // 🔹 Aggregate totals
-        $data = $query->selectRaw('item, SUM(quantity) as total_qty, SUM(amount_total) as total_amount')
-            ->groupBy('item')
-            ->with('product:id,name')
-            ->orderByDesc('total_qty')
-            ->limit(10)
-            ->get();
+        // $data = $query->selectRaw('item, SUM(quantity) as total_qty, SUM(amount_total) as total_amount')
+        //     ->groupBy('item')
+        //     ->with('product:id,name')
+        //     ->orderByDesc('total_qty')
+        //     ->limit(10)
+        //     ->get();
 
-        $labels     = $data->pluck('product.name')->toArray();
+        $data = $query
+    ->selectRaw('item, SUM(quantity) as total_qty, SUM(amount_total) as total_amount')
+    ->groupBy('item')
+    ->with([
+        'product:id,product_code,name,shape_id,watt_id,bodycolor_id,power_id,surge_id,temparature_id,size_id',
+        'product.shape:id,shape_name',
+        'product.watt:id,wattname',
+        'product.bodyColor:id,color_name',
+        'product.powerConnector:id,power_connector_name',
+        'product.surge:id,surge_name',
+        'product.temparature:id,temparature_name',
+        'product.size:id,size_name',
+    ])
+    ->orderByDesc('total_qty')
+    ->limit(10)
+    ->get();
+
+        // $labels     = $data->pluck('product.name')->toArray();
+        $labels = $data->map(function ($row) {
+    return $row->product ? $row->product->full_name : 'N/A';
+})->toArray();
+
         $totals     = $data->pluck('total_qty')->toArray();
         $grandTotal = $data->sum('total_amount');
 
