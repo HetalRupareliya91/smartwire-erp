@@ -350,7 +350,7 @@
                                     <td style="padding: 10px; vertical-align: top;">
                                         <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
                                             <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px;">
-                                            ${product.name}
+                                            ${product.full_name || product.name}
                                         </a>
                                     </td>
                                     <td style="padding: 10px;vertical-align: top; text-align: center;">${orderedQty}</td>

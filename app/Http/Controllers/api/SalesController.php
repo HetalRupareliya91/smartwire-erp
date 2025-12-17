@@ -916,7 +916,7 @@ public function order_sale(Request $request)
             : null;
         // Fetch order items with product & include date
         $orderItems = OrderItem::where('order_id', $id)
-            ->with('product')
+            ->with('product.shape', 'product.watt', 'product.bodyColor', 'product.powerConnector', 'product.surge', 'product.temparature', 'product.size', 'product.quantityType')
             ->get()
             ->map(function ($item) {
                 return [
@@ -1222,7 +1222,9 @@ public function order_sale(Request $request)
 
         $query = OrderItem::with(['product.category', 'product.brand', 'order'])
             ->whereHas('order', function ($q) use ($filter, $month, $year, $customerId, $role, $effectiveBranchId, $userId) {
-                $q->where('payment_status', 'completed')->where('isDeleted', 0);
+                $q->where('payment_status', 'completed')
+                  ->where('isDeleted', 0)
+                  ->where('quotation_status', 'sales');
 
                 // ✅ Role-based filtering
                 if ($role === 'staff') {
@@ -2517,12 +2519,47 @@ public function order_sale(Request $request)
         try {
             // Get all deliveries for this order with product information
             $deliveries = \App\Models\Delivery::where('order_id', $orderId)
-                ->with('product')
+                ->with('product.quantityType', 'product.shape', 'product.bodyColor', 'product.powerConnector', 'product.surge', 'product.temparature', 'product.size')
                 ->get()
                 ->map(function ($delivery) {
+                    // Build product name with all attributes
+                    $productNameWithAttributes = $delivery->product ? $delivery->product->name : 'N/A';
+                    
+                    if ($delivery->product) {
+                        $product = $delivery->product;
+                        
+                        if ($product->quantityType) {
+                            $productNameWithAttributes .= ' ' . $product->quantityType->quantity_type;
+                        }
+                        
+                        if ($product->shape) {
+                            $productNameWithAttributes .= ' ' . $product->shape->shape_name;
+                        }
+                        
+                        if ($product->bodyColor) {
+                            $productNameWithAttributes .= ' ' . $product->bodyColor->color_name;
+                        }
+                        
+                        if ($product->powerConnector) {
+                            $productNameWithAttributes .= ' ' . $product->powerConnector->power_connector_name;
+                        }
+                        
+                        if ($product->surge) {
+                            $productNameWithAttributes .= ' ' . $product->surge->surge_name;
+                        }
+                        
+                        if ($product->temparature) {
+                            $productNameWithAttributes .= ' ' . $product->temparature->temparature_name;
+                        }
+                        
+                        if ($product->size) {
+                            $productNameWithAttributes .= ' ' . $product->size->size_name;
+                        }
+                    }
+                    
                     return [
                         'id' => $delivery->id,
-                        'product_name' => $delivery->product ? $delivery->product->name : 'N/A',
+                        'product_name' => $productNameWithAttributes,
                         'delivered_quantity' => $delivery->delivered_quantity,
                         'ordered_quantity' => $delivery->ordered_quantity,
                         'delivered_by' => $delivery->delivered_by,

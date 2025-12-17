@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
@@ -6,6 +7,7 @@ use App\Models\Order;
 use App\Models\TaxRate;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SalesReturnController extends Controller
 {
@@ -31,6 +33,7 @@ class SalesReturnController extends Controller
         if ($role == 'staff') {
             $invoiceNumbers = Order::where('isDeleted', 0)
                 ->where('created_by', $UserID)
+                ->where('quotation_status', 'sales')
                 ->where('remaining_amount', '>', 0)
                 ->whereDoesntHave('payments')
                 ->whereHas('user', function ($query) {
@@ -40,6 +43,7 @@ class SalesReturnController extends Controller
         } else {
             $invoiceNumbers = Order::where('isDeleted', 0)
                 ->where('branch_id', $branchId)
+                ->where('quotation_status', 'sales')
                 ->where('remaining_amount', '>', 0)
                 ->whereDoesntHave('payments')
                 ->whereHas('user', function ($query) {
@@ -48,7 +52,7 @@ class SalesReturnController extends Controller
                 ->pluck('order_number');
         }
         // dd($branchId);
-        $settings         = \DB::table('settings')->where('branch_id', $branchId)->first();
+        $settings         = DB::table('settings')->where('branch_id', $branchId)->first();
         $currencySymbol   = $settings->currency_symbol ?? '₹';
         $currencyPosition = $settings->currency_position ?? 'left';
 
