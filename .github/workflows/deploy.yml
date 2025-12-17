@@ -8,44 +8,35 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
  
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
  
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
  
-      - name: Build Docker Image
-        run: |
-          docker build -t my-app .
+      - name: Build Docker Image with Cache
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: my-app:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
  
       - name: Extract Build Files from Docker
         run: |
-          docker create --name temp_container my-app
+          docker create --name temp_container my-app:latest
           docker cp temp_container:/var/www/html ./build_output
           docker rm temp_container
  
       - name: Clean unwanted folders from build_output
         run: |
-          rm -rf ./build_output/vendor
-          rm -rf ./build_output/vendor_old
-          rm -rf ./build_output/system
-          rm -rf ./build_output/node_modules
-          rm -rf ./build_output/storage
-          rm -rf ./build_output/public/upload
-          rm -rf ./build_output/public/uploads
-          rm -rf ./build_output/public/storage
-          rm -rf ./build_output/public/assets/img/
-          rm -rf ./build_output/.git
-          rm -f ./build_output/.gitignore
-          rm -f ./build_output/.gitattributes
- 
-      - name: Debug secrets (for troubleshooting only, remove in production)
-        run: |
-          echo "Host: ${{ secrets.FTP_HOST }}"
-          echo "Username: ${{ secrets.FTP_USERNAME }}"
-          echo "Password is set: ${{ secrets.FTP_PASSWORD != '' }}"
+          rm -rf ./build_output/{vendor,vendor_old,system,node_modules,storage,.git} \
+                 ./build_output/public/{upload,uploads,storage,assets/img} \
+                 ./build_output/.gitignore ./build_output/.gitattributes 2>/dev/null || true
  
       - name: Deploy to cPanel via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
@@ -55,9 +46,14 @@ jobs:
           password: 'neFmjwyWde461/Iv'
           server-dir: /public_html/
           local-dir: ./build_output/
-          protocol: ftps
+          protocol: ftp
           port: 21
           passive: true
+          secure: explicit
+          timeout: 30000
+          state-name: .ftp-deploy-sync-state.json
+          log-level: minimal
+          dangerous-clean-slate: false
           exclude: |
             **/.git*
             **/.env
