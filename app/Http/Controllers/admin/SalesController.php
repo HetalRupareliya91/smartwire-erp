@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\PaymentStore;
+use App\Models\ProductInventory;
 use App\Models\TaxRate;
 use App\Models\Order;
 use App\Models\OrderItem;

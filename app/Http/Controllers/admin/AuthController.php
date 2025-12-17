@@ -381,10 +381,20 @@ class AuthController extends Controller
             ->take(10)
             ->get(['id', 'name', 'email', 'profile_image', 'role']);
 
-        // Search products by name, include category_id
+        // Search products by name, include all related attributes for full_name
         $products = Product::where('name', 'LIKE', "%{$query}%")
+            ->with([
+                'shape',
+                'watt',
+                'bodyColor',
+                'powerConnector',
+                'surge',
+                'temparature',
+                'size',
+                'quantityType'
+            ])
             ->take(10)
-            ->get(['id', 'name', 'price', 'images', 'category_id']);
+            ->get(['id', 'name', 'price', 'images', 'category_id', 'product_code', 'quantity']);
 
         // Search orders by order number or customer name
         $orders = Order::with('user:id,name')
@@ -428,11 +438,22 @@ class AuthController extends Controller
                     }
                 }
                 return [
-                    'id'          => $product->id,
-                    'name'        => $product->name,
-                    'price'       => $formatCurrency($product->price), // formatted price
-                    'category_id' => $product->category_id,
-                    'image'       => $imageFileName ? asset(env('ImagePath') . 'storage/' . $imageFileName) : asset(env('ImagePath') . 'admin/assets/img/product/noimage.png'),
+                    'id'                  => $product->id,
+                    'name'                => $product->name,
+                    'product_code'        => $product->product_code,
+                    'full_name'           => $product->full_name, // Include full_name with all attributes
+                    'price'               => $formatCurrency($product->price), // formatted price
+                    'category_id'         => $product->category_id,
+                    'stock'               => $product->quantity, // Include stock information
+                    'quantity_type'       => $product->quantityType ? $product->quantityType->quantity_type : null,
+                    'shape_name'          => $product->shape ? $product->shape->shape_name : null,
+                    'watt_name'           => $product->watt ? $product->watt->wattname : null,
+                    'body_color_name'     => $product->bodyColor ? $product->bodyColor->color_name : null,
+                    'power_connector_name' => $product->powerConnector ? $product->powerConnector->power_connector_name : null,
+                    'surge_name'          => $product->surge ? $product->surge->surge_name : null,
+                    'size_name'           => $product->size ? $product->size->size_name : null,
+                    'temparature_name'    => $product->temparature ? $product->temparature->temparature_name : null,
+                    'image'               => $imageFileName ? asset(env('ImagePath') . 'storage/' . $imageFileName) : asset(env('ImagePath') . 'admin/assets/img/product/noimage.png'),
                 ];
             }),
             'orders'            => $orders->map(function ($order) use ($formatCurrency) {

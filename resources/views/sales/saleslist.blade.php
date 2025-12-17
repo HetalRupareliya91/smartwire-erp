@@ -200,6 +200,7 @@
                                 <th>Order Number</th>
                                 <th>Date</th>
                                 <th>Customer Name</th>
+                                <th>Quote/Sales</th>
                                 <th>Payment Status</th>
                                 <th>Delivery Status</th>
                                 <th>Payment Method</th>
@@ -602,31 +603,6 @@
                 }
             });
 
-
-            // ✅ Handle Online Type (when Payment Method = Online)
-            // $('#onlineTypeSelect').on('change', function() {
-            //     let type = $(this).val();
-            //     let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
-
-            //     $('#upiAmountDiv,#partialPaidFields').addClass('d-none');
-
-            //     if (type === 'online_partially') {
-            //         $('#partialPaidFields').removeClass('d-none');
-            //         $('#partialAmount').val(''); // clear input
-            //         $('#pendingAmount').val(remaining); // show full pending initially
-
-            //         // When user types partial amount → auto update pending
-            //         $('#partialAmount').off('input').on('input', function() {
-            //             let entered = parseFloat($(this).val()) || 0;
-            //             let newPending = Math.max(remaining - entered, 0);
-            //             $('#pendingAmount').val(newPending.toFixed(2));
-            //         });
-
-            //     } else if (type === 'online_fully') {
-            //         $('#upiAmountDiv').removeClass('d-none');
-            //         $('#upiAmountInput').val(remaining.toFixed(2)).prop('readonly', true);
-            //     }
-            // });
             $('#onlineTypeSelect').on('change', function() {
                 let type = $(this).val();
                 let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
@@ -669,53 +645,6 @@
                 }
             });
 
-            // ✅ Handle Cash + Online Type
-            // $('#cashOnlineTypeSelect').on('change', function() {
-            //     let type = $(this).val();
-            //     let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
-
-            //     // Hide both sections initially
-            //     $('#fullyCashOnlineFields, #partialCashOnlineFields').addClass('d-none');
-
-            //     if (type === 'cash_online_fully') {
-            //         // Show fully section
-            //         $('#fullyCashOnlineFields').removeClass('d-none');
-
-            //         // Set initial values
-            //         $('#cashOnlineFullAmount').val('');
-            //         $('#upiOnlineFullAmount').val(remaining.toFixed(2));
-
-            //         // When user types cash → reduce online amount live
-            //         $('#cashOnlineFullAmount').off('input').on('input', function() {
-            //             let cash = parseFloat($(this).val()) || 0;
-            //             let online = Math.max(remaining - cash, 0);
-            //             $('#upiOnlineFullAmount').val(online.toFixed(2));
-            //         });
-
-            //     } else if (type === 'cash_online_partially') {
-            //         // Show partial section
-            //         $('#partialCashOnlineFields').removeClass('d-none');
-
-            //         // Clear inputs
-            //         $('#cashOnlinePartialAmount, #upiOnlinePartialAmount').val('');
-            //         $('#remainingCashOnlineAmount').val(remaining.toFixed(2));
-
-            //         // When user types cash → only update remaining
-            //         $('#cashOnlinePartialAmount').off('input').on('input', function() {
-            //             let cash = parseFloat($(this).val()) || 0;
-            //             let newRemaining = Math.max(remaining - cash, 0);
-            //             $('#remainingCashOnlineAmount').val(newRemaining.toFixed(2));
-            //         });
-
-            //         // Online amount can be typed manually if needed
-            //         $('#upiOnlinePartialAmount').off('input').on('input', function() {
-            //             let online = parseFloat($(this).val()) || 0;
-            //             let cash = parseFloat($('#cashOnlinePartialAmount').val()) || 0;
-            //             let newRemaining = Math.max(remaining - cash - online, 0);
-            //             $('#remainingCashOnlineAmount').val(newRemaining.toFixed(2));
-            //         });
-            //     }
-            // });
             $('#cashOnlineTypeSelect').on('change', function() {
                 let type = $(this).val();
                 let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
@@ -1230,28 +1159,6 @@
 
                         response.data.forEach(order => {
 
-
-                            // let createdAt = "N/A";
-                            // if (order.order_items && order.order_items.length > 0) {
-                            //     // Use created_at of the first order item
-                            //     let date = new Date(order.created_date);
-
-                            //     let day = String(date.getDate()).padStart(2, '0');
-                            //     let monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                            //         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-                            //     ];
-                            //     let month = monthNames[date.getMonth()];
-                            //     let year = date.getFullYear();
-
-                            //     let hours = date.getHours();
-                            //     let minutes = String(date.getMinutes()).padStart(2, '0');
-                            //     let ampm = hours >= 12 ? 'PM' : 'AM';
-                            //     hours = hours % 12 || 12;
-
-                            //     createdAt =
-                            //         `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
-                            // }
-
                             let amount = parseFloat(order.total_amount).toFixed(2);
                             let displayAmount = currencyPosition === 'right' ?
                                 amount + currencySymbol // No space before/after
@@ -1272,9 +1179,11 @@
                                         </svg>
                                     </a>`;
                             }
+                            if (order.quotation_status && order.quotation_status !== 'quotation') {
                             actionBtns += `<button class="btn open-history" data-id="${order.id}" title="Payment History">
                                                 <i class="fas fa-history" style="font-size: 16px;"></i>
                                             </button>`;
+                            }
                             @if (app('hasPermission')(2, 'view'))
                                 actionBtns += `<a class="me-3" href="/sales-details/${order.id}">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1284,6 +1193,7 @@
 
 
                                         </a>`;
+                                        if (order.quotation_status && order.quotation_status !== 'quotation') {
                                 actionBtns += `<a class="me-3" href="/delivery/${order.id}" title="Delivery">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
@@ -1293,7 +1203,7 @@
                                                 <circle cx="17" cy="17" r="2" stroke="#092C4C" stroke-width="2"/>
                                             </svg>
                                         </a>`;
-
+                                        }
 
                                         actionBtns += `
                                             <a class="me-3 delivery-tooltip showDeliveryChallan"
@@ -1379,19 +1289,33 @@
                             } else {
                                 deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
                             }
+                            let PaymentStatusHtml = '';
+                            if (order.payment_status === 'completed') {
+                                PaymentStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`;
+                            } else if (order.payment_status === 'pending') {
+                                PaymentStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Pending</span>`;
+                            } else {
+                                PaymentStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.payment_status || 'pending'}</span>`;
+                            }
+                            let PaymentMethosdHtml = '';
+                            if (order.payment_method === 'pending') {
+                                PaymentMethosdHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">${order.payment_method || ''}</span>`;
+                            } else {
+                                PaymentMethosdHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || 'pending'}</span>`;
+                            }
                             
                             tableBody.push([
                                 `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                                 order.created_date,
                                 order.user?.name || '',
-                                `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`,
+                                order.quotation_status || '',
+                                PaymentStatusHtml,
                                 deliveryStatusHtml,
-                                `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || ''}</span>`,
+                                PaymentMethosdHtml,
                                 displayAmount || '0.00',
                                 order.biller || 'Admin',
                                 actionBtns
                             ]);
-
                         });
 
 
@@ -1456,15 +1380,15 @@
                     filter: 'applied'
                 }).every(function() {
                     const row = this.data();
-                    const amountText = row[6]; // column index of amount (updated due to new delivery status column)
-                    const rawAmount = parseFloat(amountText.replace(/[^0-9.-]+/g, '')) || 0;
+                    const amountText = row[7]; // column index of amount (updated due to new columns)
+                    // Extract numeric value from formatted currency string
+                    const rawAmount = parseFloat(amountText.toString().replace(/[^0-9.-]+/g, '')) || 0;
                     total += rawAmount;
                 });
 
                 const currencySymbol = "₹";
                 $('#filtered-total').text(`${currencySymbol}${total.toFixed(2)}`);
             }
-
             // Apply month/year filter
             $("#filter-month, #filter-year").on("change", function() {
                 const selectedMonth = $("#filter-month").val();
@@ -1632,9 +1556,11 @@
                                 </svg>
                             </a>`;
                 }
+                if (order.quotation_status && order.quotation_status !== 'quotation') {
                 actionBtns += `<button class="btn open-history" data-id="${order.id}" title="Payment History">
                                                 <i class="fas fa-history" style="font-size: 16px;"></i>
                                             </button>`;
+                }
                 @if (app('hasPermission')(2, 'view'))
 
                     actionBtns += `
@@ -1695,26 +1621,41 @@
                                     ` : ''}
     `                // Your existing HTML table rendering here...
                 // Format delivery status with appropriate styling
-                let deliveryStatusHtml = '';
-                if (order.delivery_status === 'delivered') {
-                    deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
-                } else if (order.delivery_status === 'partially_delivered') {
-                    deliveryStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
-                } else {
-                    deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
-                }
-                
-                tableBody.push([
-                    `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
-                    order.created_date || 'N/A',
-                    order.user?.name || 'N/A',
-                    `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`,
-                    deliveryStatusHtml,
-                    `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || ''}</span>`,
-                    displayAmount || '0.00',
-                    order.biller || 'Admin',
-                    actionBtns
-                ]);
+               let deliveryStatusHtml = '';
+                            if (order.delivery_status === 'delivered') {
+                                deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
+                            } else if (order.delivery_status === 'partially_delivered') {
+                                deliveryStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
+                            } else {
+                                deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
+                            }
+                            let PaymentStatusHtml = '';
+                            if (order.payment_status === 'completed') {
+                                PaymentStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`;
+                            } else if (order.payment_status === 'pending') {
+                                PaymentStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Pending</span>`;
+                            } else {
+                                PaymentStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.payment_status || 'pending'}</span>`;
+                            }
+                            let PaymentMethosdHtml = '';
+                            if (order.payment_method === 'pending') {
+                                PaymentMethosdHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">${order.payment_method || ''}</span>`;
+                            } else {
+                                PaymentMethosdHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || 'pending'}</span>`;
+                            }
+                            
+                            tableBody.push([
+                                `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
+                                order.created_date,
+                                order.user?.name || '',
+                                order.quotation_status || '',
+                                PaymentStatusHtml,
+                                deliveryStatusHtml,
+                                PaymentMethosdHtml,
+                                displayAmount || '0.00',
+                                order.biller || 'Admin',
+                                actionBtns
+                            ]);
             });
 
             const table = $('#order-table').DataTable();
@@ -1773,10 +1714,11 @@
                                 </svg>
                             </a>`;
                 }
+                if (order.quotation_status && order.quotation_status !== 'quotation') {
                 actionBtns += `<button class="btn open-history" data-id="${order.id}" title="Payment History">
                                                 <i class="fas fa-history" style="font-size: 16px;"></i>
                                             </button>`;
-
+                }
                 @if (app('hasPermission')(2, 'view'))
                     actionBtns += `<a class="me-3" href="/sales-details/${order.id}">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1835,26 +1777,40 @@
                                     ` : ''}
     `                // Format delivery status with appropriate styling
                 let deliveryStatusHtml = '';
-                if (order.delivery_status === 'delivered') {
-                    deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
-                } else if (order.delivery_status === 'partially_delivered') {
-                    deliveryStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
-                } else {
-                    deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
-                }
-                
-                tableBody.push([
-                    `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
-                    // formattedDate,
-                    order.created_date || 'N/A',
-                    order.user?.name || 'N/A',
-                    `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`,
-                    deliveryStatusHtml,
-                    `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || ''}</span>`,
-                    displayAmount || '0.00',
-                    order.biller || 'Admin',
-                    actionBtns
-                ]);
+                            if (order.delivery_status === 'delivered') {
+                                deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
+                            } else if (order.delivery_status === 'partially_delivered') {
+                                deliveryStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
+                            } else {
+                                deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
+                            }
+                            let PaymentStatusHtml = '';
+                            if (order.payment_status === 'completed') {
+                                PaymentStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`;
+                            } else if (order.payment_status === 'pending') {
+                                PaymentStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Pending</span>`;
+                            } else {
+                                PaymentStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.payment_status || 'pending'}</span>`;
+                            }
+                            let PaymentMethosdHtml = '';
+                            if (order.payment_method === 'pending') {
+                                PaymentMethosdHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">${order.payment_method || ''}</span>`;
+                            } else {
+                                PaymentMethosdHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || 'pending'}</span>`;
+                            }
+                            
+                            tableBody.push([
+                                `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
+                                order.created_date,
+                                order.user?.name || '',
+                                order.quotation_status || '',
+                                PaymentStatusHtml,
+                                deliveryStatusHtml,
+                                PaymentMethosdHtml,
+                                displayAmount || '0.00',
+                                order.biller || 'Admin',
+                                actionBtns
+                            ]);
             });
 
             const table = $('#order-table').DataTable();
@@ -1964,49 +1920,7 @@
                 }
             });
         });
-        // $('#exportPdf').click(function () {
-        //     var authToken = localStorage.getItem("authToken");
-        //     let selectedYear = $('#filter-year').val() || '';
-        //     let selectedMonth = $('#filter-month').val() || '';
-        //     let selectedDate = $('#filter-date').val() || '';
-        //     let selectedCustomerId = $('#filter-customer').val() || '';
-        //     const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
-
-        //     $.ajax({
-        //         url: `/api/pdf-orders`,
-        //         type: 'GET',
-        //         headers: {
-        //             "Authorization": "Bearer " + authToken
-        //         },
-        //         data: {
-        //             year: selectedYear,
-        //             month: selectedMonth,
-        //             date: selectedDate,
-        //             customerId: selectedCustomerId,
-        //             selectedSubAdminId: selectedSubAdminId,
-        //             type: 'pdf'
-        //         },
-        //         xhrFields: {
-        //             responseType: 'blob'
-        //         },
-        //         success: function (data, status, xhr) {
-        //             let disposition = xhr.getResponseHeader('Content-Disposition');
-        //             let matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition);
-        //             let filename = (matches != null && matches[1]) ? matches[1].replace(/['"]/g, '') : 'Export.pdf';
-
-        //             let blob = new Blob([data], { type: 'application/pdf' });
-        //             let link = document.createElement('a');
-        //             link.href = window.URL.createObjectURL(blob);
-        //             link.download = filename;
-        //             document.body.appendChild(link);
-        //             link.click();
-        //             document.body.removeChild(link);
-        //         },
-        //         error: function (xhr) {
-        //             alert("PDF export failed: " + (xhr.responseJSON?.message ?? "Unknown error"));
-        //         }
-        //     });
-        // });
+       
         $('#exportPdf').click(function() {
             var authToken = localStorage.getItem("authToken");
             let selectedYear = $('#filter-year').val() || '';
