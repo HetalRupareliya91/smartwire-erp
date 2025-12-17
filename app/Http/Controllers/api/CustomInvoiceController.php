@@ -1271,6 +1271,8 @@ class CustomInvoiceController extends Controller
             'finalTotal'     => $formatCurrency($finalTotal),
             'paymentStatus'  => $invoiceItems->first()?->payment_status ?? 'unpaid',
             'taxDetails'     => $taxDetails,
+            'invoice_thank_you_message' => $setting->invoice_thank_you_message ?? '',
+            'enable_invoice_thank_you' => $setting->enable_invoice_thank_you ?? 0
         ];
 
         // Generate PDF

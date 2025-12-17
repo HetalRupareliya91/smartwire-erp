@@ -652,6 +652,14 @@
                     </td>
                 </tr>
             </table>
+            
+            <!-- Invoice Thank You Message -->
+            <div style="text-align: center; margin-top: 30px;">
+            <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">Thank You!</h3>
+            @if(isset($enable_invoice_thank_you) && $enable_invoice_thank_you == 1 && !empty($invoice_thank_you_message))
+                <p style="font-size: 12px; color: #555;">{!! str_replace('[name]', $customer['name'] ?? 'Customer', $invoice_thank_you_message) !!}</p>
+                @endif
+            </div>
         </div>
     </div>
 
