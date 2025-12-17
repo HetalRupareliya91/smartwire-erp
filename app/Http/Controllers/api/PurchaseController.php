@@ -207,7 +207,7 @@ class PurchaseController extends Controller
     //         ], 500);
     //     }
     // }
-     public function purchase_order(Request $request)
+    public function purchase_order(Request $request)
     {
         // dd($request->all());
         $user         = Auth::guard('api')->user();
@@ -224,18 +224,19 @@ class PurchaseController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'vendor_id'              => 'required',
-            'status'                 => 'required',
-            'vendor_phone'           => 'nullable|numeric',
-            'discount'               => 'nullable|numeric',
-            'shipping'               => 'required|numeric',
-            'grand_total'            => 'required|numeric',
-            'products'               => 'required|array|min:1',
-            'products.*.id'          => 'required',
-            'products.*.category_id' => 'required',
-            'products.*.price'       => 'required|numeric|min:0',
-            'products.*.quantity'    => 'required|numeric|min:1',
-            'products.*.total'       => 'required|numeric|min:0',
+            'vendor_id'                   => 'required',
+            'status'                      => 'required',
+            'bill_no'                     => 'required|unique:purchase_invoice,bill_no',
+            'vendor_phone'                => 'nullable|numeric',
+            'discount'                    => 'nullable|numeric',
+            'shipping'                    => 'required|numeric',
+            'grand_total'                 => 'required|numeric',
+            'products'                    => 'required|array|min:1',
+            'products.*.id'               => 'required',
+            'products.*.category_id'      => 'required',
+            'products.*.price'            => 'required|numeric|min:0',
+            'products.*.quantity'         => 'required|numeric|min:1',
+            'products.*.total'            => 'required|numeric|min:0',
             'products.*.quantity_type_id' => 'nullable|numeric',
             'products.*.shape_id'         => 'nullable|numeric',
             'products.*.watt_id'          => 'nullable|numeric',
@@ -244,11 +245,11 @@ class PurchaseController extends Controller
             'products.*.surge_id'         => 'nullable|numeric',
             'products.*.temparature_id'   => 'nullable|numeric',
             'products.*.size_id'          => 'nullable|numeric',
-            'taxes'                  => 'nullable|array',
-            'taxes.*.id'             => 'required|numeric',
-            'taxes.*.name'           => 'required|string',
-            'taxes.*.rate'           => 'required|numeric',
-            'taxes.*.amount'         => 'required|numeric',
+            'taxes'                       => 'nullable|array',
+            'taxes.*.id'                  => 'required|numeric',
+            'taxes.*.name'                => 'required|string',
+            'taxes.*.rate'                => 'required|numeric',
+            'taxes.*.amount'              => 'required|numeric',
         ]);
 
         if ($validator->fails()) {
@@ -377,12 +378,10 @@ class PurchaseController extends Controller
 
             } else {
                 // Partial payment → remaining = grand_total - paid_amount
-                $paidAmount = $request->amount 
-                    ?? (($request->cash_amount ?? 0) + ($request->upi_amount ?? 0));
+                $paidAmount = $request->amount ?? (($request->cash_amount ?? 0) + ($request->upi_amount ?? 0));
 
                 $remainingAmount = $request->grand_total - $paidAmount;
             }
-
 
             // ✅ Store purchase invoice
             $purchaseInvoice = PurchaseInvoice::create([
@@ -405,13 +404,12 @@ class PurchaseController extends Controller
             // ✅ Determine overall payment status dynamically
             $paymentStatus = 'unpaid';
 
-            if (!empty($request->payment_mode)) {
+            if (! empty($request->payment_mode)) {
 
                 if (($request->paid_type ?? 'full') === 'full') {
                     $paymentStatus = 'paid';
                 } else {
-                    $paidAmount = $request->amount 
-                        ?? (($request->upi_amount ?? 0) + ($request->cash_amount ?? 0));
+                    $paidAmount = $request->amount ?? (($request->upi_amount ?? 0) + ($request->cash_amount ?? 0));
 
                     if ($paidAmount > 0 && $paidAmount < $request->grand_total) {
                         $paymentStatus = 'partial';
@@ -581,16 +579,18 @@ class PurchaseController extends Controller
                 // ✅ CASE 5: Cheque (Full Payment)
                 elseif ($paymentMode === 'cheque') {
 
+                    $paidAmount = $request->amount ?? ($request->cash_amount ?? 0);
+
                     PaymentStore::create([
                         'user_id'          => $vendor_id,
                         'purchase_id'      => $purchaseInvoice->id,
-                        'payment_amount'   => $grandTotal,     // Full amount
+                        'payment_amount'   => $paidAmount,
                         'payment_date'     => now(),
-                        'payment_method'   => 'Cheque',         // ✅ Cheque
-                        'payment_type'     => 'full',           // ✅ Full payment
+                        'payment_method'   => 'Cheque',
+                        'payment_type'     => $paidType, // full / partial
                         'cash_amount'      => 0,
                         'upi_amount'       => 0,
-                        'remaining_amount' => 0,                // No pending
+                        'remaining_amount' => $pending,
                         'emi_month'        => null,
                         'order_id'         => null,
                         'jobcard_id'       => 0,
@@ -600,40 +600,40 @@ class PurchaseController extends Controller
 
             }
             // ✅ After payment handling and before DB::commit()
-            // if (! empty($request->payment_mode)) {
-            //     $grandTotal = (float) ($request->grand_total ?? 0);
-            //     $cashAmount = (float) ($request->cash_amount ?? 0);
-            //     // $upiAmount   = (float) ($request->upi_amount ?? 0);
-            //     $upiAmount = (float) ($request->upi_amount ?? ($request->amount ?? 0));
-            //     $totalPaid = $cashAmount + $upiAmount;
-            //     $remaining = max(0, $grandTotal - $totalPaid);
-
-            //     // ✅ Update remaining_amount in purchase invoice
-            //     $purchaseInvoice->update([
-            //         'remaining_amount' => $remaining,
-            //     ]);
-            // }
-            // ✅ After payment handling and before DB::commit()
             if (! empty($request->payment_mode)) {
+                $grandTotal = (float) ($request->grand_total ?? 0);
+                $cashAmount = (float) ($request->cash_amount ?? 0);
+                // $upiAmount   = (float) ($request->upi_amount ?? 0);
+                $upiAmount = (float) ($request->upi_amount ?? ($request->amount ?? 0));
+                $totalPaid = $cashAmount + $upiAmount;
+                $remaining = max(0, $grandTotal - $totalPaid);
 
-                if ($paymentMode === 'cheque') {
-                    // ✅ Cheque = FULL payment → remaining MUST be 0
-                    $purchaseInvoice->update([
-                        'remaining_amount' => 0,
-                    ]);
-                } else {
-                    // Normal calculation for other payment modes
-                    $grandTotal = (float) ($request->grand_total ?? 0);
-                    $cashAmount = (float) ($request->cash_amount ?? 0);
-                    $upiAmount  = (float) ($request->upi_amount ?? ($request->amount ?? 0));
-                    $totalPaid  = $cashAmount + $upiAmount;
-                    $remaining  = max(0, $grandTotal - $totalPaid);
-
-                    $purchaseInvoice->update([
-                        'remaining_amount' => $remaining,
-                    ]);
-                }
+                // ✅ Update remaining_amount in purchase invoice
+                $purchaseInvoice->update([
+                    'remaining_amount' => $remaining,
+                ]);
             }
+            // ✅ After payment handling and before DB::commit()
+            // if (! empty($request->payment_mode)) {
+
+            //     if ($paymentMode === 'cheque') {
+            //         // ✅ Cheque = FULL payment → remaining MUST be 0
+            //         $purchaseInvoice->update([
+            //             'remaining_amount' => 0,
+            //         ]);
+            //     } else {
+            //         // Normal calculation for other payment modes
+            //         $grandTotal = (float) ($request->grand_total ?? 0);
+            //         $cashAmount = (float) ($request->cash_amount ?? 0);
+            //         $upiAmount  = (float) ($request->upi_amount ?? ($request->amount ?? 0));
+            //         $totalPaid  = $cashAmount + $upiAmount;
+            //         $remaining  = max(0, $grandTotal - $totalPaid);
+
+            //         $purchaseInvoice->update([
+            //             'remaining_amount' => $remaining,
+            //         ]);
+            //     }
+            // }
 
             DB::commit();
 
@@ -830,6 +830,34 @@ class PurchaseController extends Controller
                     'purchase_invoice.grand_total',
                 )
                 ->first();
+// 1️⃣ Convert product_ids string to array
+            $productIds = array_map('trim', explode(',', $purchase->product_ids));
+
+// 2️⃣ Fetch products with relations (needed for full_name)
+            $products = Product::with([
+                'shape',
+                'watt',
+                'bodyColor',
+                'powerConnector',
+                'surge',
+                'temparature',
+                'size',
+                'quantityType',
+            ])
+                ->whereIn('id', $productIds)
+                ->get()
+                ->keyBy('id');
+
+// 3️⃣ Build full_name list IN SAME ORDER AS product_ids
+            $productNames = [];
+
+            foreach ($productIds as $pid) {
+                $product        = $products->get($pid);
+                $productNames[] = $product ? $product->full_name : 'Unknown Product';
+            }
+
+// 4️⃣ Attach back to purchase object
+            $purchase->product_names = implode(', ', $productNames);
 
             $invoice = PurchaseInvoice::where('id', $id)
                 ->where('branch_id', $branch_id)
@@ -865,7 +893,6 @@ class PurchaseController extends Controller
                     'message' => 'Purchase not found',
                 ], 404);
             }
-            
 
             // ✅ Decode taxes from JSON format
             $taxes    = json_decode($purchase->taxes, true) ?? [];
@@ -879,7 +906,7 @@ class PurchaseController extends Controller
                 'invoice'            => $invoice,
                 'vendor'             => $vendor,
                 'product_image_urls' => array_values($productImageUrls),
-                
+
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -1005,21 +1032,21 @@ class PurchaseController extends Controller
             $userBranchId = $user->id;
         }
         $validator = Validator::make($request->all(), [
-            'vendor_id'              => 'required',
-            'status'                 => 'required',
-            'payment_status'         => 'nullable',
-            'vendor_phone'           => 'nullable|numeric',
-            'discount'               => 'nullable|numeric',
-            'shipping'               => 'required|numeric',
-            'grand_total'            => 'required|numeric',
-            'taxes'                  => 'nullable|array',
-            'taxes.*.id'             => 'nullable',
-            'taxes.*.rate'           => 'nullable|numeric|min:0',
-            'products'               => 'required|array|min:1',
-            'products.*.id'          => 'required',
-            'products.*.category_id' => 'required',
-            'products.*.price'       => 'required|numeric|min:0',
-            'products.*.quantity'    => 'required|numeric|min:1',
+            'vendor_id'                   => 'required',
+            'status'                      => 'required',
+            'payment_status'              => 'nullable',
+            'vendor_phone'                => 'nullable|numeric',
+            'discount'                    => 'nullable|numeric',
+            'shipping'                    => 'required|numeric',
+            'grand_total'                 => 'required|numeric',
+            'taxes'                       => 'nullable|array',
+            'taxes.*.id'                  => 'nullable',
+            'taxes.*.rate'                => 'nullable|numeric|min:0',
+            'products'                    => 'required|array|min:1',
+            'products.*.id'               => 'required',
+            'products.*.category_id'      => 'required',
+            'products.*.price'            => 'required|numeric|min:0',
+            'products.*.quantity'         => 'required|numeric|min:1',
             'products.*.quantity_type_id' => 'nullable|numeric',
             'products.*.shape_id'         => 'nullable|numeric',
             'products.*.watt_id'          => 'nullable|numeric',
@@ -1028,7 +1055,7 @@ class PurchaseController extends Controller
             'products.*.surge_id'         => 'nullable|numeric',
             'products.*.temparature_id'   => 'nullable|numeric',
             'products.*.size_id'          => 'nullable|numeric',
-            'products.*.total'       => 'required|numeric|min:0',
+            'products.*.total'            => 'required|numeric|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -1127,16 +1154,16 @@ class PurchaseController extends Controller
                         'purchase_status' => $request->status,
                         'payment_status'  => $request->payment_status ?? 'unpaid',
                         'branch_id'       => $userBranchId ?? $userId,
-                        'created_by'       => $userBranchId ?? $userId,
+                        'created_by'      => $userBranchId ?? $userId,
                     ]
                 );
 
                 // dd($processedProducts);
                 $processedProducts[] = [
-                    'product_id' => $product_id,
-                    'price'      => $product['price'],
-                    'quantity'   => $product['quantity'],
-                    'total'      => $product['total'],
+                    'product_id'       => $product_id,
+                    'price'            => $product['price'],
+                    'quantity'         => $product['quantity'],
+                    'total'            => $product['total'],
 
                     'quantity_type_id' => $product['quantity_type_id'] ?? null,
                     'shape_id'         => $product['shape_id'] ?? null,
@@ -1698,7 +1725,7 @@ class PurchaseController extends Controller
 
             if ($nonCompletedCount > 0) {
                 return response()->json([
-                    'status' => false,
+                    'status'  => false,
                     'message' => 'Cannot delete. This purchases are not completed.',
                 ], 422);
             }
@@ -1715,13 +1742,13 @@ class PurchaseController extends Controller
             DB::commit(); // Commit transaction
 
             return response()->json([
-                'status' => true,
+                'status'  => true,
                 'message' => 'Purchase order deleted successfully.',
             ]);
         } catch (\Exception $e) {
             DB::rollBack(); // Rollback on error
             return response()->json([
-                'status' => false,
+                'status'  => false,
                 'message' => 'Error: ' . $e->getMessage(),
             ], 500);
         }
@@ -1972,63 +1999,63 @@ class PurchaseController extends Controller
             }
 
             $payments = [];
-if ($request->payment_method === 'cheque') {
+            if ($request->payment_method === 'cheque') {
 
-    if ($request->paid_type === 'cheque_partially') {
-        $type          = 'partially';
-        $paymentAmount = (float) $request->amount;
-    } elseif ($request->paid_type === 'cheque_fully') {
-        $type          = 'fully';
-        $paymentAmount = $currentRemaining;
-    } else {
-        return response()->json([
-            'status'  => 'error',
-            'message' => 'Invalid cheque payment type',
-        ], 422);
-    }
+                if ($request->paid_type === 'cheque_partially') {
+                    $type          = 'partially';
+                    $paymentAmount = (float) $request->amount;
+                } elseif ($request->paid_type === 'cheque_fully') {
+                    $type          = 'fully';
+                    $paymentAmount = $currentRemaining;
+                } else {
+                    return response()->json([
+                        'status'  => 'error',
+                        'message' => 'Invalid cheque payment type',
+                    ], 422);
+                }
 
-    if ($paymentAmount <= 0 || $paymentAmount > $currentRemaining) {
-        return response()->json([
-            'status'  => 'error',
-            'message' => 'Invalid cheque amount',
-        ], 422);
-    }
+                if ($paymentAmount <= 0 || $paymentAmount > $currentRemaining) {
+                    return response()->json([
+                        'status'  => 'error',
+                        'message' => 'Invalid cheque amount',
+                    ], 422);
+                }
 
-    $newRemaining = max(0, $currentRemaining - $paymentAmount);
+                $newRemaining = max(0, $currentRemaining - $paymentAmount);
 
-    $payment = PaymentStore::create([
-        'user_id'          => $user_id,
-        'purchase_id'      => $jobCard->id,
-        'payment_amount'   => $paymentAmount,
-        'remaining_amount' => $newRemaining,
-        'payment_method'   => 'cheque',
-        'payment_date'     => now(),
-        'payment_type'     => $type,
-        'cash_amount'      => 0,
-        'upi_amount'       => 0,
-        'emi_month'        => 1,
-        'isDeleted'        => 0,
-    ]);
+                $payment = PaymentStore::create([
+                    'user_id'          => $user_id,
+                    'purchase_id'      => $jobCard->id,
+                    'payment_amount'   => $paymentAmount,
+                    'remaining_amount' => $newRemaining,
+                    'payment_method'   => 'cheque',
+                    'payment_date'     => now(),
+                    'payment_type'     => $type,
+                    'cash_amount'      => 0,
+                    'upi_amount'       => 0,
+                    'emi_month'        => 1,
+                    'isDeleted'        => 0,
+                ]);
 
-    // ✅ Update remaining & status
-    $jobCard->update(['remaining_amount' => $newRemaining]);
+                // ✅ Update remaining & status
+                $jobCard->update(['remaining_amount' => $newRemaining]);
 
-    $paymentStatus  = $newRemaining == 0 ? 'paid' : 'partial';
-    $purchaseStatus = $newRemaining == 0 ? 'completed' : 'pending';
+                $paymentStatus  = $newRemaining == 0 ? 'paid' : 'partial';
+                $purchaseStatus = $newRemaining == 0 ? 'completed' : 'pending';
 
-    Purchases::where('invoice_id', $jobCard->id)->update([
-        'payment_status'  => $paymentStatus,
-        'purchase_status' => $purchaseStatus,
-        'updated_at'      => now(),
-    ]);
+                Purchases::where('invoice_id', $jobCard->id)->update([
+                    'payment_status'  => $paymentStatus,
+                    'purchase_status' => $purchaseStatus,
+                    'updated_at'      => now(),
+                ]);
 
-    // ✅ STOP HERE (IMPORTANT)
-    return response()->json([
-        'status'  => 'success',
-        'message' => 'Cheque payment submitted successfully.',
-        'data'    => [$payment],
-    ]);
-}
+                // ✅ STOP HERE (IMPORTANT)
+                return response()->json([
+                    'status'  => 'success',
+                    'message' => 'Cheque payment submitted successfully.',
+                    'data'    => [$payment],
+                ]);
+            }
 
             // ✅ Handle cash_online separate entries
             if (in_array($request->cash_online_type, ['cash_online_partially', 'cash_online_fully'])) {
@@ -2178,7 +2205,8 @@ if ($request->payment_method === 'cheque') {
                 'purchases.purchase_status',
                 'purchases.payment_status',
                 'purchase_invoice.created_at as date',
-                DB::raw("GROUP_CONCAT(products.name SEPARATOR ', ') as product_names"),
+                // DB::raw("GROUP_CONCAT(products.name SEPARATOR ', ') as product_names"),
+                DB::raw("GROUP_CONCAT(products.id ORDER BY products.id SEPARATOR ', ') as product_ids"),
                 DB::raw("GROUP_CONCAT(purchases.price SEPARATOR ', ') as product_prices"),
                 DB::raw("GROUP_CONCAT(purchases.quantity SEPARATOR ', ') as product_quantities"),
                 DB::raw("(SELECT COUNT(*) FROM payment_store
@@ -2225,6 +2253,49 @@ if ($request->payment_method === 'cheque') {
             )
             ->orderBy('purchase_invoice.id', 'desc')
             ->get();
+
+        // 1️⃣ Collect all product IDs
+        $allProductIds = [];
+
+        foreach ($purchases as $purchase) {
+            if (! empty($purchase->product_ids)) {
+                $ids           = array_map('trim', explode(',', $purchase->product_ids));
+                $allProductIds = array_merge($allProductIds, $ids);
+            }
+        }
+
+        $allProductIds = array_unique($allProductIds);
+
+// 2️⃣ Fetch products with relations
+        $products = \App\Models\Product::with([
+            'shape',
+            'watt',
+            'bodyColor',
+            'powerConnector',
+            'surge',
+            'temparature',
+            'size',
+            'quantityType',
+        ])
+            ->whereIn('id', $allProductIds)
+            ->get()
+            ->keyBy('id');
+
+// 3️⃣ Attach full_name to each purchase
+        foreach ($purchases as $purchase) {
+            $names = [];
+
+            if (! empty($purchase->product_ids)) {
+                $ids = array_map('trim', explode(',', $purchase->product_ids));
+
+                foreach ($ids as $pid) {
+                    $product = $products->get($pid);
+                    $names[] = $product ? $product->full_name : 'Unknown Product';
+                }
+            }
+
+            $purchase->product_names = implode(', ', $names);
+        }
 
         // ✅ Add pending amount
         foreach ($purchases as $purchase) {
@@ -2353,7 +2424,8 @@ if ($request->payment_method === 'cheque') {
                 'purchases.purchase_status',
                 'purchases.payment_status',
                 'purchase_invoice.created_at as date',
-                DB::raw("GROUP_CONCAT(products.name SEPARATOR ', ') as product_names"),
+                // DB::raw("GROUP_CONCAT(products.name SEPARATOR ', ') as product_names"),
+                DB::raw("GROUP_CONCAT(products.id ORDER BY products.id SEPARATOR ', ') as product_ids"),
                 DB::raw("GROUP_CONCAT(purchases.price SEPARATOR ', ') as product_prices"),
                 DB::raw("GROUP_CONCAT(purchases.quantity SEPARATOR ', ') as product_quantities"),
                 DB::raw("(SELECT COUNT(*) FROM payment_store
@@ -2361,6 +2433,7 @@ if ($request->payment_method === 'cheque') {
                   AND payment_store.isDeleted = 0) as has_payment")
             )
             ->where('purchase_invoice.isDeleted', '=', 0);
+
         // ✅ Date filters
         // if ($request->has('date') && !empty($request->date)) {
         //     try {
@@ -2424,6 +2497,48 @@ if ($request->payment_method === 'cheque') {
             )
             ->orderBy('purchase_invoice.id', 'desc')
             ->get();
+// 1️⃣ Collect all product IDs
+        $allProductIds = [];
+
+        foreach ($purchases as $purchase) {
+            if (! empty($purchase->product_ids)) {
+                $ids           = array_map('trim', explode(',', $purchase->product_ids));
+                $allProductIds = array_merge($allProductIds, $ids);
+            }
+        }
+
+        $allProductIds = array_unique($allProductIds);
+
+// 2️⃣ Fetch products with relations
+        $products = \App\Models\Product::with([
+            'shape',
+            'watt',
+            'bodyColor',
+            'powerConnector',
+            'surge',
+            'temparature',
+            'size',
+            'quantityType',
+        ])
+            ->whereIn('id', $allProductIds)
+            ->get()
+            ->keyBy('id');
+
+// 3️⃣ Attach full_name to each purchase
+        foreach ($purchases as $purchase) {
+            $names = [];
+
+            if (! empty($purchase->product_ids)) {
+                $ids = array_map('trim', explode(',', $purchase->product_ids));
+
+                foreach ($ids as $pid) {
+                    $product = $products->get($pid);
+                    $names[] = $product ? $product->full_name : 'Unknown Product';
+                }
+            }
+
+            $purchase->product_names = implode(', ', $names);
+        }
 
         // Add pending amount and calculate totals
         $totalPending     = 0;

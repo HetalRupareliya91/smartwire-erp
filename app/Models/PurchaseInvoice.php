@@ -13,6 +13,7 @@ class PurchaseInvoice extends Model
         'branch_id',
         'invoice_number',
         'vendor_id',
+        'bill_no',
         'products',
         'total_amount',
         'paid',

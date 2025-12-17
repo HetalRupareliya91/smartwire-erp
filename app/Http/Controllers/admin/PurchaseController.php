@@ -111,13 +111,24 @@ class PurchaseController extends Controller
             ->get();
 
         // $products      = Product::where('isDeleted', 0)->get();
-        $products = Product::where('isDeleted', 0)
+        $products = Product::with([
+            'shape',
+            'watt',
+            'bodyColor',
+            'powerConnector',
+            'surge',
+            'temparature',
+            'size',
+            'quantityType',
+        ])
+            ->where('isDeleted', 0)
             ->where('status', 'active')
             ->get();
+
         $productsArray = $products->map(function ($product) {
             return [
                 'id'               => $product->id,
-                'name'             => $product->name,
+                'name'             => $product->full_name,
                 'category_id'      => $product->category_id,
                 'price'            => $product->price,
                 'bodycolor_id'     => $product->bodycolor_id,
@@ -188,7 +199,22 @@ class PurchaseController extends Controller
 
         if ($userRole === 'sub-admin' && $branchId) {
             $vendorsQuery->where('branch_id', $branchId);
-            $products      = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
+            // $products      = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
+            $products = Product::with([
+                'shape',
+                'watt',
+                'bodyColor',
+                'powerConnector',
+                'surge',
+                'temparature',
+                'size',
+                'quantityType',
+            ])
+                ->where('isDeleted', 0)
+                ->where('status', 'active')
+                ->where('branch_id', $branchId)
+                ->get();
+
             $categories    = Category::where('isDeleted', 0)->where('branch_id', $branchId)->get();
             $settings      = DB::table('settings')->where('branch_id', $branchId)->first();
             $quantityTypes = QuantityType::where('created_by', $branchId)
@@ -218,7 +244,21 @@ class PurchaseController extends Controller
 
         } elseif ($userRole === 'admin' && $selectedSubAdminId) {
             $vendorsQuery->where('branch_id', $selectedSubAdminId);
-            $products      = Product::where('isDeleted', 0)->where('branch_id', $selectedSubAdminId)->get();
+            // $products      = Product::where('isDeleted', 0)->where('branch_id', $selectedSubAdminId)->get();
+            $products = Product::with([
+                'shape',
+                'watt',
+                'bodyColor',
+                'powerConnector',
+                'surge',
+                'temparature',
+                'size',
+                'quantityType',
+            ])
+                ->where('isDeleted', 0)
+                ->where('status', 'active')
+                ->where('branch_id', $selectedSubAdminId)
+                ->get();
             $categories    = Category::where('isDeleted', 0)->where('branch_id', $selectedSubAdminId)->get();
             $settings      = DB::table('settings')->where('branch_id', $selectedSubAdminId)->first();
             $quantityTypes = QuantityType::where('created_by', $selectedSubAdminId)
@@ -247,7 +287,21 @@ class PurchaseController extends Controller
                 ->where('isDeleted', 0)
                 ->get();
         } else {
-            $products      = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
+            // $products      = Product::where('isDeleted', 0)->where('branch_id', $branchId)->get();
+            $products = Product::with([
+                'shape',
+                'watt',
+                'bodyColor',
+                'powerConnector',
+                'surge',
+                'temparature',
+                'size',
+                'quantityType',
+            ])
+                ->where('isDeleted', 0)
+                ->where('status', 'active')
+                ->where('branch_id', $branchId)
+                ->get();
             $categories    = Category::where('isDeleted', 0)->where('branch_id', $branchId)->get();
             $settings      = DB::table('settings')->where('branch_id', $branchId)->first();
             $quantityTypes = QuantityType::where('created_by', $branchId)
@@ -288,7 +342,7 @@ class PurchaseController extends Controller
         $productsArray = $products->map(function ($product) {
             return [
                 'id'               => $product->id,
-                'name'             => $product->name,
+                'name'             => $product->full_name,
                 'category_id'      => $product->category_id,
                 'price'            => $product->price,
                 'bodycolor_id'     => $product->bodycolor_id,
@@ -429,6 +483,7 @@ class PurchaseController extends Controller
             'shape',
             'watt',
             'bodyColor',
+            'powerConnector',
             'powerConnector',
             'surge',
             'temparature',
