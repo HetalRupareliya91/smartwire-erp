@@ -206,7 +206,9 @@
 
             const table = $('#template-table').DataTable({
                 data: data,
-                order: [[0, 'desc']],
+                order: [
+                    [0, 'desc']
+                ],
                 columns: [
                     // {
                     //     data: 'id'
@@ -250,6 +252,16 @@
                         data: 'id',
                         render: function(data, type, row) {
                             let buttons = '';
+
+                            //View button
+                            buttons += `
+                                     <a href="/detail-message-template/${data}" class="me-2" title="View">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                            <path d="M12 5C7 5 2.73 8.11 1 12C2.73 15.89 7 19 12 19C17 19 21.27 15.89 23 12C21.27 8.11 17 5 12 5Z" stroke="#092C4C" stroke-width="2"/>
+                                            <circle cx="12" cy="12" r="3" stroke="#092C4C" stroke-width="2"/>
+                                        </svg>
+                                    </a>
+                                `;
 
                             // Edit button
                             buttons += `
@@ -396,6 +408,36 @@
                         }
                     });
 
+                }
+            });
+        });
+
+        $(document).on('click', '.view-template', function() {
+
+            const templateId = $(this).data('id');
+
+            $.ajax({
+                // url: "/detail-message-template",
+                url: "/detail-message-template/" + templateId,
+                type: "GET",
+                headers: {
+                    "Authorization": "Bearer " + authToken
+                },
+                success: function(response) {
+
+                    if (response.status === true || response.success === true) {
+
+                        const t = response.data;
+
+                        $('#viewTemplateType').text(t.template_type || '-');
+                        $('#viewTemplateTitle').text(t.title || '-');
+                        $('#viewTemplateBody').html(t.message_body || 'No content');
+
+                        $('#viewTemplateModal').modal('show');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error', 'Failed to load template', 'error');
                 }
             });
         });

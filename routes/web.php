@@ -315,6 +315,7 @@ Route::middleware(['auth:web'])->group(function () {
     Route::get('/message-template', [MessageTemplateController::class, 'index'])->name('message_template.template');
     Route::get('/all_message_template', [MessageTemplateController::class, 'showlist'])->name('message_template.all_message_template');
     Route::get('/edit-message-template/{id}', [MessageTemplateController::class, 'showedit'])->name('message_template.edit_message_template');
+    Route::get('/detail-message-template/{id}', [MessageTemplateController::class, 'showdetail'])->name('message_template.view_message_template');
 
     //invoice
     Route::get('/inventory-report', [InvoiceController::class, 'inventory_report'])->name('inventory.report');

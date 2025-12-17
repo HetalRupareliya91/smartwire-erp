@@ -29,4 +29,16 @@ class MessageTemplateController extends Controller
         // dd($template);
         return view('message_template.edit_message_template', compact('template'));
     }
+    public function showdetail($id)
+    {
+        $template = MessageTemplate::find($id);
+        // dd($template);
+
+        if (!$template) {
+            return redirect()
+                ->route('message_template.all_message_template')
+                ->with('error', 'Template not found');
+        }
+        return view('message_template.view_message_template', compact('template'));
+    }
 }
