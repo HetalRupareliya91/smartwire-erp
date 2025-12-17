@@ -240,7 +240,7 @@
                     </table>
 
                     <!-- Half vertical line -->
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #ff9f43;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -286,7 +286,7 @@
                         @endif
                     </table>
 
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #ff9f43;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -330,7 +330,7 @@
         <table class="table-bordered"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 7px 0;">
             <thead>
-                <tr style="background-color:#ff9f43; color:#fff;">
+                <tr style="background-color:#2f198a; color:#fff;">
                     <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
                     <th style="padding: 8px; text-align:left;">Product Name</th>
                     <th style="padding: 8px; text-align:right;">Price</th>
@@ -411,7 +411,7 @@
         <table class="table-bordered"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 7px 0;">
             <thead>
-                <tr style="background-color:#ff9f43; color:#fff;">
+                <tr style="background-color:#2f198a; color:#fff;">
                     <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
                     <th style="padding: 8px; text-align:left;">Labour Item</th>
                     <th style="padding: 8px; text-align:right;">Price</th>
@@ -461,7 +461,7 @@
                 @foreach ($taxDetails1 as $tax)
                     <tr>
                         <td
-                            style="padding: 6px 12px; text-align: left; background-color: #ff9f43; color:#fff; font-weight:bold; border: 1px solid #e0e0e0;">
+                            style="padding: 6px 12px; text-align: left; background-color: #2f198a; color:#fff; font-weight:bold; border: 1px solid #e0e0e0;">
                             {{ $tax['name'] }} ({{ $tax['rate'] }}%)
                         </td>
                         <td style="padding: 6px 12px; text-align: right; border: 1px solid #e0e0e0;">
@@ -625,7 +625,7 @@
                 <tr>
                     <!-- Bank Details -->
                     <td
-                        style="width:40%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width:40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <strong style="display: block; margin-bottom: 1rem; text-transform: uppercase;">Bank
                             Details:</strong>
                         <table style="width:100%; border-collapse: collapse; font-size: 12px; color: inherit;">
@@ -657,7 +657,7 @@
 
                     <!-- QR Code -->
                     <td
-                        style="width: 20%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width: 20%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
                             <tr>
                                 <td style="text-align: center; vertical-align: middle;">
@@ -680,7 +680,7 @@
 
                     <!-- Totals -->
                     <td
-                        style="width: 40%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width: 40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
                             <tr>
                                 <td style="padding:  0 0 5px 0;">Subtotal (Products) :</td>
@@ -759,7 +759,7 @@
                         <strong>{{ $amountInWords }} Only</strong>
                     </td>
                     <td
-                        style="width: 40%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top; background-color:#ff9f43; color:#fff;">
+                        style="width: 40%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top; background-color:#2f198a; color:#fff;">
                         <strong>Grand Total : {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($grandTotal ?? 0), 2) }}</strong>
 
                     </td>
