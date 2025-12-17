@@ -1340,7 +1340,7 @@ public function order_sale(Request $request)
             return [
                 'id'          => $item->id,
                 'product_id'  => $product->id,
-                'name'        => $product->name,
+                'name'        => $product->full_name,
                 'SKU'         => $product->SKU,
                 'category'    => $product->category->name ?? 'N/A',
                 'brand'       => $product->brand->name ?? 'N/A',

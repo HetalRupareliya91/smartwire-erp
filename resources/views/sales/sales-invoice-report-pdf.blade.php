@@ -528,7 +528,7 @@
                             <a href="{{ url('product-view/' . ($sale->product->id ?? '')) }}"
                                 style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;">
                                 <img src="{{ $imagePath }}" alt="Product Image" style="width: 50px; height: 50px;">
-                                <div style="font-weight: 500;">{{ $sale->product->name ?? '-' }}</div>
+                                <div style="font-weight: 500;">{{ $sale->product->full_name ?? '-' }}</div>
                             </a>
                         </td>
                         <td style="padding: 10px; white-space: normal;">

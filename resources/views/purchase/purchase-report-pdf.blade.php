@@ -166,7 +166,7 @@
                             $logoMime = mime_content_type($logoPath);
                         @endphp
                         <img src="data:{{ $logoMime }};base64,{{ $logoData }}" alt="Company Logo"
-                            style="height: 100px; width: auto;"> {{-- adjust height as needed --}}
+                            style="height: 50px; width: auto;"> {{-- adjust height as needed --}}
                     @endif
                 </td>
                 <td style="vertical-align: middle; padding-left: 15px; text-align: right;">
@@ -188,11 +188,11 @@
         <div class="text-center mb-1">
             <!-- <h3 class="mb-3" style="text-transform: uppercase;">Bill of Supply</h3> -->
             <div style="margin-bottom: 10px; width: 100%; text-align: center;">
-                <div style="display: inline-block; width: 49%; text-align: left;">
-                    <strong>INVOICE NO : {{ $sales->order_number ?? '-' }}</strong>
-                </div>
+                {{-- <div style="display: inline-block; width: 49%; text-align: left;">
+                    <strong>INVOICE NO : {{ $sales->order_number ?? ' N/A' }}</strong>
+                </div> --}}
                 <div style="display: inline-block; width: 49%; text-align: right;">
-                    <strong>GST NO : {{ $setting->gst_num ?? ' -- ' }}</strong>
+                    <strong>GST NO : {{ $setting->gst_num ?? ' N/A' }}</strong>
                 </div>
             </div>
         </div>
@@ -277,7 +277,7 @@
                         @endif
                     </table>
 
-                    <div style="position: absolute; right: 0; top: 2%; height: 11%; border-right: 1px solid #ff9f43;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 13%; border-right: 1px solid #ff9f43;">
                     </div>
                 </td>
 
@@ -385,7 +385,7 @@
                             <a href="{{ url('product-view/' . ($purchase->product->id ?? '')) }}"
                                 style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;">
                                 <img src="{{ $imagePath }}" alt="Product Image" style="width: 50px; height: 50px;">
-                                <div style="font-weight: 500;">{{ $purchase->product->name ?? '-' }}</div>
+                                <div style="font-weight: 500;">{{ $purchase->product->full_name ?? '-' }}</div>
                             </a>
                         </td>
 
