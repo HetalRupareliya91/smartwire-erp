@@ -367,7 +367,7 @@
                                         <img src="{{ $base64 }}" alt="img"
                                             style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                     </td>
-                                    <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: nowrap;">
+                                    <td style="padding: 0 0 0 5px; vertical-align: middle;">
                                         {{ $item->product->full_name ?? $item->product->name ?? 'Product' }}
                                     </td>
                                 </tr>
@@ -475,30 +475,55 @@
         </table>
 
         @php
-            // Calculate grand total: After Discount + Shipping Cost (excluding Labour Cost)
-            $grandTotal = 0;
-            
-            // Start with After Discount value
-            if (isset($formattedAfterDiscount)) {
-                // Extract numeric value from formatted currency string
-                $afterDiscountValue = preg_replace('/[^0-9.]/', '', $formattedAfterDiscount);
-                if (is_numeric($afterDiscountValue)) {
-                    $grandTotal += (float)$afterDiscountValue;
+            // ✅ Calculate total amount from order items
+            $totalAmount = 0;
+            if (isset($orderItems) && !empty($orderItems)) {
+                foreach ($orderItems as $item) {
+                    $totalAmount += ($item->total_amount ?? 0);
                 }
             }
             
-            // Add shipping cost if available
-            if (isset($sales->shipping) && is_numeric($sales->shipping) && $sales->shipping > 0) {
-                $grandTotal += $sales->shipping;
+            // ✅ Calculate labor cost
+            $labourCost = 0;
+            if (isset($labourItems) && $labourItems->isNotEmpty()) {
+                foreach ($labourItems as $item) {
+                    $labourCost += ($item->qty ?? 0) * ($item->price ?? 0);
+                }
             }
             
-            // Calculate labour cost for display purposes but don't add to grand total
-            $totalLabourCost = 0;
-            if (isset($labourItems) && $labourItems->isNotEmpty()) {
-                $totalLabourCost = $labourItems->sum(function ($item) {
-                    return ($item->qty ?? 0) * ($item->price ?? 0);
-                });
-            }            
+            // Calculate subtotal including products and labour
+            $subtotal = $totalAmount + $labourCost;
+            $discountPercentage = $sales->discount ?? 0;
+            $discountAmount = ($subtotal * $discountPercentage) / 100;
+
+            // ✅ Apply discount before tax
+            $taxableAmount = $subtotal - $discountAmount;
+
+            $taxDetails = [];
+            $totalTaxAmount = 0;
+
+            // ✅ Add GST only if gst_option is NOT 'without_gst'
+            if (isset($taxDetails1) && !empty($taxDetails1)) {
+                foreach ($taxDetails1 as $tax) {
+                    // Extract numeric value from formatted tax amount
+                    $taxAmountValue = 0;
+                    if (isset($tax['formatted_amount'])) {
+                        $taxAmountValue = preg_replace('/[^0-9.]/', '', $tax['formatted_amount']);
+                        $taxAmountValue = is_numeric($taxAmountValue) ? (float)$taxAmountValue : 0;
+                    }
+                    $totalTaxAmount += $taxAmountValue;
+                }
+            }
+
+            // ✅ Add shipping only if shipping is not 0
+            $shippingCharge = ($sales->shipping ?? 0);
+            if ($shippingCharge != 0) {
+                $taxableAmount += $shippingCharge;
+            }
+
+            // ✅ Final total
+            $grandTotal = $taxableAmount + $totalTaxAmount;
+            
             function convertNumberToWords($number)
             {
                 $hyphen = '-';
@@ -576,13 +601,12 @@
                 }
                 return $string;
             }
-            $numericValue = str_replace(['₹', ',', ' '], '', $grandTotal);
-            // Ensure we have a valid numeric value
-            $numericValue = is_numeric($numericValue) ? $numericValue : 0;
+            
+            // Ensure we have a valid numeric value for amount in words
+            $numericValue = is_numeric($grandTotal) ? $grandTotal : 0;
 
             // Now convert the number to words
             $amountInWords = ucwords(convertNumberToWords((int)$numericValue)) . ' Rupees';
-            /* $amountInWords = ucwords(convertNumberToWords((int) $grandTotal)) . ' Rupees'; */
 
         @endphp
          @php
@@ -659,23 +683,43 @@
                         style="width: 40%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
                             <tr>
-                                <td style="padding:  0 0 5px 0;">Total Amount :</td>
+                                <td style="padding:  0 0 5px 0;">Subtotal (Products) :</td>
                                 <td style="text-align: right; padding: 0 0 5px 0;">
-                                    {{ $subtotal }}
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($totalAmount ?? 0), 2) }}
                                 </td>
                             </tr>
+                            
+                            @if($labourCost > 0)
+                            <tr>
+                                <td style="padding: 0 0 5px 0;">Labour Cost :</td>
+                                <td style="text-align: right; padding: 0 0 5px 0;">
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)$labourCost, 2) }}
+                                </td>
+                            </tr>
+                            @endif
+                            
+                            <tr>
+                                <td style="padding:  0 0 5px 0;">Total Amount :</td>
+                                <td style="text-align: right; padding: 0 0 5px 0;">
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($subtotal ?? 0), 2) }}
+                                </td>
+                            </tr>
+                            
                             <tr>
                                 <td style="padding:  0 0 5px 0;">Discount :</td>
                                 <td style="text-align: right; padding:  0 0 5px 0;">
-                                    {{ $discountPercent }}% ({{ $discountAmount }})
+                                    {{ $discountPercentage }}%
+                                    ({{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($discountAmount ?? 0), 2) }})
                                 </td>
                             </tr>
+                            
                             <tr>
                                 <td style="padding:  0 0 5px 0;">After Discount :</td>
                                 <td style="text-align: right; padding:  0 0 5px 0;">
-                                    {{ $formattedAfterDiscount }}
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($subtotal - $discountAmount ?? 0), 2) }}
                                 </td>
                             </tr>
+                            
                             @if(isset($sales->shipping) && $sales->shipping > 0)
                             <tr>
                                 <td style="padding: 0 0 5px 0;">Shipping Cost :</td>
@@ -685,29 +729,24 @@
                             </tr>
                             @endif
                             
-                            {{-- Labour Cost --}}
-                            @if(isset($labourItems) && $labourItems->isNotEmpty())
-                            @php
-                                $totalLabourCost = $labourItems->sum(function ($item) {
-                                    return ($item->qty ?? 0) * ($item->price ?? 0);
-                                });
-                            @endphp
-                            @if($totalLabourCost > 0)
-                            <tr>
-                                <td style="padding: 0 0 5px 0;">Labour Cost :</td>
-                                <td style="text-align: right; padding: 0 0 5px 0;">
-                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)$totalLabourCost, 2) }}
-                                </td>
-                            </tr>
+                            @if (isset($sales->gst_option) && $sales->gst_option === 'with_gst' && isset($taxDetails1) && !empty($taxDetails1))
+                                @foreach ($taxDetails1 as $tax)
+                                    <tr>
+                                        <td style="padding: 0 0 5px 0;">{{ $tax['name'] }} Tax :</td>
+                                        <td style="text-align: right; padding: 0 0 5px 0;">
+                                            {{ $tax['rate'] }}%
+                                            ({{ $tax['formatted_amount'] }})
+                                        </td>
+                                    </tr>
+                                @endforeach
                             @endif
-                            @endif
-                            <tr>
-                                <td style="padding: 0 0 5px 0;">Grand Total :</td>
-                                <td style="text-align: right; padding: 0 0 5px 0;">
-                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($grandTotal ?? 0), 2) }}
-                                </td>
-                            </tr>
                             
+                            <tr>
+                                <td style="padding: 0 0 5px 0;"><strong>Grand Total :</strong></td>
+                                <td style="text-align: right; padding: 0 0 5px 0;"><strong>
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($grandTotal ?? 0), 2) }}
+                                </strong></td>
+                            </tr>
                         </table>
                     </td>
 

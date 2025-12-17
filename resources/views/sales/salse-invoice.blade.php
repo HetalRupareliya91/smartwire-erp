@@ -76,10 +76,11 @@
                 <a href="{{ route('sales.list') }}" class="btn btn-added mx-1">
                     Back
                 </a>
+                @if (isset($sales) && $sales->payment_status !== 'completed')
                 <a href="{{ route('sales.edit', $view_id) }}" class="btn btn-success mx-1">
-                    <!-- <i class="fa fa-pencil mx-1"></i> -->
                     Edit
                 </a>
+        @endif
                 <a href="{{ route('sales.invoice.pdf', $view_id) }}" class="btn btn-danger mx-1">
                     <!-- <i class="fa fa-print mx-1"></i> -->
                     Print
@@ -110,30 +111,39 @@
                                 </div>
                             </div>
                             @php
-                                $subtotal = $totalAmount;
+                                // ✅ Calculate total amount from order items if not provided
+                                if (!isset($totalAmount)) {
+                                    $totalAmount = 0;
+                                    if (isset($orderItems) && !empty($orderItems)) {
+                                        foreach ($orderItems as $item) {
+                                            $totalAmount += ($item->total_amount ?? 0);
+                                        }
+                                    }
+                                }
                                 
-                                // Add labour cost to subtotal
+                                // ✅ Calculate labor cost
                                 $labourCost = 0;
-                                if (isset($labourItems)) {
+                                if (isset($labourItems) && $labourItems->isNotEmpty()) {
                                     foreach ($labourItems as $item) {
                                         $labourCost += ($item->qty ?? 0) * ($item->price ?? 0);
                                     }
                                 }
-                                $subtotal += $labourCost;
                                 
-                                $discountPercentage = $sales->discount; // e.g., 10 for 10%
+                                // Calculate subtotal including products and labour
+                                $subtotal = $totalAmount + $labourCost;
+                                $discountPercentage = $sales->discount ?? 0;
                                 $discountAmount = ($subtotal * $discountPercentage) / 100;
 
-                                // ✅ Discounted subtotal
-                                $afterDiscount = $subtotal - $discountAmount;
+                                // ✅ Apply discount before tax
+                                $taxableAmount = $subtotal - $discountAmount;
 
                                 $taxDetails = [];
                                 $totalTaxAmount = 0;
 
-                                // ✅ Apply tax on discounted subtotal only if GST is enabled
-                                if (isset($sales->gst_option) && $sales->gst_option !== 'without_gst') {
+                                // ✅ Add GST only if gst_option is NOT 'without_gst'
+                                if (isset($sales->gst_option) && $sales->gst_option !== 'without_gst' && isset($taxes)) {
                                     foreach ($taxes as $tax) {
-                                        $taxAmount = ($afterDiscount * $tax->tax_rate) / 100;
+                                        $taxAmount = ($taxableAmount * $tax->tax_rate) / 100;
                                         $taxDetails[] = [
                                             'name' => $tax->tax_name,
                                             'rate' => $tax->tax_rate,
@@ -143,14 +153,14 @@
                                     }
                                 }
 
-                                // ✅ Final total
-                                $finalTotal = $afterDiscount + $totalTaxAmount;
-                                
-                                // Add shipping cost if available
-                                if (isset($sales->shipping) && $sales->shipping > 0) {
-                                    $finalTotal += $sales->shipping;
+                                // ✅ Add shipping only if shipping is not 0
+                                $shippingCharge = ($sales->shipping ?? 0);
+                                if ($shippingCharge != 0) {
+                                    $taxableAmount += $shippingCharge;
                                 }
-                                $lasttotal = $finalTotal - $labourCost;
+
+                                // ✅ Final total
+                                $finalTotal = $taxableAmount + $totalTaxAmount;
                             @endphp
 
 
@@ -173,6 +183,15 @@
                                             <h5>{{ formatCurrency($totalAmount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                             </h5>
                                         </li>
+                                        
+                                        @if($labourCost > 0)
+                                        <li>
+                                            <h4>Labour Cost</h4>
+                                            <h5>{{ formatCurrency($labourCost, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
+                                            </h5>
+                                        </li>
+                                        @endif
+
                                         <li>
                                             <h4>Total Amount</h4>
                                             <h5>{{ formatCurrency($subtotal, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
@@ -187,12 +206,20 @@
                                         </li>
 
                                         <li>
-                                            <h4>{{ isset($sales->gst_option) && $sales->gst_option !== 'without_gst' ? 'After Discount' : 'Total' }}</h4>
-                                            <h5>{{ formatCurrency($afterDiscount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
+                                            <h4>After Discount</h4>
+                                            <h5>{{ formatCurrency($subtotal - $discountAmount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                             </h5>
                                         </li>
 
-                                        @if(isset($sales->gst_option) && $sales->gst_option !== 'without_gst')
+                                        @if(isset($sales->shipping) && $sales->shipping > 0)
+                                        <li>
+                                            <h4>Shipping Cost</h4>
+                                            <h5>{{ formatCurrency($sales->shipping, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
+                                            </h5>
+                                        </li>
+                                        @endif
+
+                                        @if (isset($sales->gst_option) && $sales->gst_option !== 'without_gst' && isset($taxDetails))
                                             @foreach ($taxDetails as $tax)
                                                 <li>
                                                     <h4>{{ $tax['name'] }} Tax</h4>
@@ -202,17 +229,11 @@
                                                 </li>
                                             @endforeach
                                         @endif
-
-                                        @if(isset($sales->shipping) && $sales->shipping > 0)
-                                            <li>
-                                                <h4>Shipping Cost</h4>
-                                                <h5>{{ formatCurrency($sales->shipping, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
-                                                </h5>
-                                            </li>
-                                        @endif
-
+                                       @php
+                                        $lasttotal = $finalTotal - ($labourCost ?? 0);
+                                        @endphp
                                         <li class="total">
-                                            <h4>Total</h4>
+                                            <h4>Grand Total</h4>
                                             <h5 id="final-total">{{ formatCurrency($lasttotal, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                             </h5>
                                         </li>
@@ -590,6 +611,7 @@
                             $('#thank-you-title').text('Thank You for Your Purchase!');
                             $('#thank-you-message').text(settings.sales_thank_you_message);
                             $('#thank-you-section').show();
+                        }
                         // Calculate and display labour cost in totals
                         if (response.labour_items && response.labour_items.length > 0) {
                             let totalLabourCost = 0;
@@ -604,14 +626,7 @@
                             // Update the total display
                             const formattedLabourCost = formatCurrency(totalLabourCost, company_info.currency_symbol, company_info.currency_position);
                             const formattedNewTotal = formatCurrency(newTotal, company_info.currency_symbol, company_info.currency_position);
-                            
-                            // Add labour cost line if not already present
-                            if ($('#labour-cost-line').length === 0) {
-                                $('.total-order ul').prepend(`<li id="labour-cost-line"><h4>Labour Cost</h4><h5>${formattedLabourCost}</h5></li>`);
-                            } else {
-                                $('#labour-cost-line h5').text(formattedLabourCost);
-                            }
-                            
+                                                        
                             // Update final total
                             $('.total h5').text(formattedNewTotal);
                         }
