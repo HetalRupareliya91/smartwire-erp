@@ -374,13 +374,13 @@
                             <div class="col-lg-12 mb-3">
                                 <div class="select-split">
                                     <div class="select-group w-100">
-                                        <label>Labour Items</label>
+                                        <strong>Labour Items</strong>
                                         <div id="labour-items-container">
                                             <!-- Labour items will be added here dynamically -->
                                         </div>
-                                        <button type="button" class="btn btn-primary mt-2" id="add-labour-item">
+                                        <!-- <button type="button" class="btn btn-primary mt-2" id="add-labour-item">
                                             <i class="fas fa-plus"></i> Add Labour Item
-                                        </button>
+                                        </button> -->
                                     </div>
                                 </div>
                             </div>
@@ -1571,7 +1571,7 @@
                                                 <h6>Qty: ${product.quantity || '0'}</h6>
                                             </div>
                                             <div class="productsetcontent" style="padding: 0.5rem;">
-                                                <h4 style="font-size: 14px; font-weight: 600; margin: 0.5rem 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                                <h4 style="font-size: 14px; font-weight: 600; margin: 0.5rem 0;">
                                                     ${productCodeText}
                                                     ${product.name}${attributesText}
                                                 </h4>
@@ -1669,6 +1669,7 @@
                             // (add user search results here if needed)
 
                             // Products section
+                            console.log(data);
                             if (data.products && data.products.length > 0) {
                                 hasResults = true;
                                 $resultBox.append(
@@ -1707,10 +1708,19 @@
                                                 <button class="btn btn-sm btn-primary add-product"
                                                     data-id="${product.id}"
                                                     data-name="${product.name}"
+                                                    data-full-name="${product.full_name || product.name}"
                                                     data-price="${product.price}"
                                                     data-image="${product.image}"
                                                     data-stock="${product.stock ?? 10}"
-                                                    data-category="${product.category_id ?? 0}">+ Add</button>
+                                                    data-category="${product.category_id ?? 0}"
+                                                    data-quantity-type="${product.quantity_type || ''}"
+                                                    data-shape-name="${product.shape_name || ''}"
+                                                    data-watt-name="${product.watt_name || ''}"
+                                                    data-body-color-name="${product.body_color_name || ''}"
+                                                    data-power-connector-name="${product.power_connector_name || ''}"
+                                                    data-surge-name="${product.surge_name || ''}"
+                                                    data-size-name="${product.size_name || ''}"
+                                                    data-temparature-name="${product.temparature_name || ''}">+ Add</button>
                                             </div>
                                         `);
                                 });
@@ -1737,10 +1747,19 @@
                     const $btn = $(this);
                     const productId = $btn.data("id");
                     const productName = $btn.data("name");
+                    const productFullName = $btn.data("full-name");
                     const productPrice = $btn.data("price");
                     const productImage = $btn.data("image");
                     const productStock = parseInt($btn.data("stock"));
                     const categoryId = $btn.data("category");
+                    const quantityType = $btn.data("quantity-type");
+                    const shapeName = $btn.data("shape-name");
+                    const wattName = $btn.data("watt-name");
+                    const bodyColorName = $btn.data("body-color-name");
+                    const powerConnectorName = $btn.data("power-connector-name");
+                    const surgeName = $btn.data("surge-name");
+                    const sizeName = $btn.data("size-name");
+                    const temparatureName = $btn.data("temparature-name");
 
                     // Check if product is already selected
                     if (!selectedItems.has(productId)) {
@@ -1748,12 +1767,21 @@
                             id: productId,
                             productId: productId,
                             categoryId: categoryId,
-                            name: productName,
+                            name: productFullName || productName, // Use full name if available
                             price: productPrice,
                             image: productImage,
                             code: "PT001", // Default code
                             quantity: 1,
-                            stock: productStock
+                            stock: productStock,
+                            // Include all attributes for potential future use
+                            quantityType: quantityType,
+                            shapeName: shapeName,
+                            wattName: wattName,
+                            bodyColorName: bodyColorName,
+                            powerConnectorName: powerConnectorName,
+                            surgeName: surgeName,
+                            sizeName: sizeName,
+                            temparatureName: temparatureName
                         });
 
                         // Optional: highlight or disable the Add button
@@ -1782,37 +1810,83 @@
 
                 // Labour Items Functionality - only for subAdminId == 1 and userRole == 'admin'
                 if (subAdminId == 1 && userRole == 'admin') {
-                    function addLabourItemRow() {
-                        const labourItemsContainer = $('#labour-items-container');
-                        const labourItemId = 'labour-item-' + Date.now();
-                        
-                        // Create options for labour items dropdown
-                        let optionsHtml = '<option value="">Select</option>';
-                        labourItems.forEach(function(item) {
-                            optionsHtml += `<option value="${item.id}" data-price="${item.price}">${item.name}</option>`;
-                        });
-                        
-                        const labourItemHtml = `
-                            <div class="row mb-2 labour-item-row" id="${labourItemId}">
-                                <div class="col-md-4">
-                                    <select class="form-control labour-item-select">
-                                        ${optionsHtml}
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <input type="number" class="form-control labour-qty" value="1" min="1" placeholder="Qty">
-                                </div>
-                                <div class="col-md-4">
-                                    <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" readonly>
-                                </div>
-                                <div class="col-md-1">
-                                    <button type="button" class="btn btn-danger remove-labour-item">X</button>
-                                </div>
-                            </div>
-                        `;
-                        
-                        labourItemsContainer.append(labourItemHtml);
-                    }
+                   function addLabourItemRow() {
+    const labourItemsContainer = $('#labour-items-container');
+    const labourItemId = 'labour-item-' + Date.now();
+
+    let optionsHtml = '<option value="">Select</option>';
+    labourItems.forEach(function(item) {
+        optionsHtml += `<option value="${item.id}" data-price="${item.price}">${item.name}</option>`;
+    });
+
+    const labourItemHtml = `
+        <div class="row mb-2 labour-item-row align-items-center" id="${labourItemId}">
+            <div class="col-md-4">
+                <select class="form-control labour-item-select select2-labour">
+                    ${optionsHtml}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <input type="number" class="form-control labour-qty" value="1" min="1" placeholder="Qty">
+            </div>
+
+            <div class="col-md-3">
+                <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" readonly>
+            </div>
+
+            <div class="col-md-2 text-end labour-action">
+                <!-- icons injected here -->
+            </div>
+        </div>
+    `;
+
+    labourItemsContainer.append(labourItemHtml);
+
+    // Init select2
+    $('#' + labourItemId + ' .select2-labour').select2({
+        placeholder: "Select Labour Item",
+        allowClear: true
+    });
+
+    updateLabourIcons();
+}
+function updateLabourIcons() {
+    const rows = $('.labour-item-row');
+
+    rows.find('.labour-action').html(''); // clear all icons
+
+    rows.each(function(index) {
+        const isLast = index === rows.length - 1;
+
+        if (isLast) {
+            $(this).find('.labour-action').html(`
+                <button type="button" class="btn btn-success add-labour-item" title="Add">
+                    <i class="fas fa-plus"></i>
+                </button>
+            `);
+        } else {
+            $(this).find('.labour-action').html(`
+                <button type="button" class="btn btn-danger remove-labour-item" title="Remove">
+                    <i class="fas fa-times"></i>
+                </button>
+            `);
+        }
+    });
+}
+// Add row
+$(document).on('click', '.add-labour-item', function () {
+    addLabourItemRow();
+    calculateTotals();
+});
+
+// Remove row
+$(document).on('click', '.remove-labour-item', function () {
+    $(this).closest('.labour-item-row').remove();
+    updateLabourIcons();
+    calculateTotals();
+});
+
 
                     // Add new labour item row
                     $('#add-labour-item').on('click', function() {
@@ -1845,6 +1919,14 @@
 
                     // Initialize with one empty labour item row
                     addLabourItemRow();
+                    
+                    // Initialize Select2 for the first labor item select
+                    setTimeout(function() {
+                        $('.select2-labour').select2({
+                            placeholder: "Select Labour Item",
+                            allowClear: true
+                        });
+                    }, 100);
                 }
 
                 // Ensure calculateTotals is called when page loads

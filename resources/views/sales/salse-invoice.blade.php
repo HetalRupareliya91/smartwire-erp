@@ -65,7 +65,10 @@
     <div class="content">
         <div class="page-header">
             <div class="page-title">
-                <h4>Sale Invoice</h4>
+                <h4>
+                {{ isset($sales) && $sales->quotation_status == 'quotation' ? 'Sale Quotation' : 'Sale Invoice' }}
+</h4>    
+                
 
             </div>
 
@@ -108,6 +111,16 @@
                             </div>
                             @php
                                 $subtotal = $totalAmount;
+                                
+                                // Add labour cost to subtotal
+                                $labourCost = 0;
+                                if (isset($labourItems)) {
+                                    foreach ($labourItems as $item) {
+                                        $labourCost += ($item->qty ?? 0) * ($item->price ?? 0);
+                                    }
+                                }
+                                $subtotal += $labourCost;
+                                
                                 $discountPercentage = $sales->discount; // e.g., 10 for 10%
                                 $discountAmount = ($subtotal * $discountPercentage) / 100;
 
@@ -117,19 +130,27 @@
                                 $taxDetails = [];
                                 $totalTaxAmount = 0;
 
-                                // ✅ Apply tax on discounted subtotal
-                                foreach ($taxes as $tax) {
-                                    $taxAmount = ($afterDiscount * $tax->tax_rate) / 100;
-                                    $taxDetails[] = [
-                                        'name' => $tax->tax_name,
-                                        'rate' => $tax->tax_rate,
-                                        'amount' => $taxAmount,
-                                    ];
-                                    $totalTaxAmount += $taxAmount;
+                                // ✅ Apply tax on discounted subtotal only if GST is enabled
+                                if (isset($sales->gst_option) && $sales->gst_option !== 'without_gst') {
+                                    foreach ($taxes as $tax) {
+                                        $taxAmount = ($afterDiscount * $tax->tax_rate) / 100;
+                                        $taxDetails[] = [
+                                            'name' => $tax->tax_name,
+                                            'rate' => $tax->tax_rate,
+                                            'amount' => $taxAmount,
+                                        ];
+                                        $totalTaxAmount += $taxAmount;
+                                    }
                                 }
 
                                 // ✅ Final total
                                 $finalTotal = $afterDiscount + $totalTaxAmount;
+                                
+                                // Add shipping cost if available
+                                if (isset($sales->shipping) && $sales->shipping > 0) {
+                                    $finalTotal += $sales->shipping;
+                                }
+                                $lasttotal = $finalTotal - $labourCost;
                             @endphp
 
 
@@ -148,7 +169,12 @@
                                         @endphp
 
                                         <li>
-                                            <h4>Subtotal</h4>
+                                            <h4>Subtotal (Products)</h4>
+                                            <h5>{{ formatCurrency($totalAmount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
+                                            </h5>
+                                        </li>
+                                        <li>
+                                            <h4>Total Amount</h4>
                                             <h5>{{ formatCurrency($subtotal, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                             </h5>
                                         </li>
@@ -161,23 +187,33 @@
                                         </li>
 
                                         <li>
-                                            <h4>After Discount</h4>
+                                            <h4>{{ isset($sales->gst_option) && $sales->gst_option !== 'without_gst' ? 'After Discount' : 'Total' }}</h4>
                                             <h5>{{ formatCurrency($afterDiscount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                             </h5>
                                         </li>
 
-                                        @foreach ($taxDetails as $tax)
+                                        @if(isset($sales->gst_option) && $sales->gst_option !== 'without_gst')
+                                            @foreach ($taxDetails as $tax)
+                                                <li>
+                                                    <h4>{{ $tax['name'] }} Tax</h4>
+                                                    <h5>{{ $tax['rate'] }}%
+                                                        ({{ formatCurrency($tax['amount'], $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }})
+                                                    </h5>
+                                                </li>
+                                            @endforeach
+                                        @endif
+
+                                        @if(isset($sales->shipping) && $sales->shipping > 0)
                                             <li>
-                                                <h4>{{ $tax['name'] }} Tax</h4>
-                                                <h5>{{ $tax['rate'] }}%
-                                                    ({{ formatCurrency($tax['amount'], $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }})
+                                                <h4>Shipping Cost</h4>
+                                                <h5>{{ formatCurrency($sales->shipping, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                                 </h5>
                                             </li>
-                                        @endforeach
+                                        @endif
 
                                         <li class="total">
                                             <h4>Total</h4>
-                                            <h5>{{ formatCurrency($finalTotal, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
+                                            <h5 id="final-total">{{ formatCurrency($lasttotal, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                             </h5>
                                         </li>
 
@@ -284,7 +320,7 @@
 
                         const sale = response.sales;
                         const company_info = response.company_info;
-
+                        console.log(response.sales);
                         // Update customer and invoice info
                         $(".customer-name").text(sale.user_name || "walk-in-customer");
                         $(".customer-phone").text(sale.user_phone || "N/A");
@@ -294,6 +330,7 @@
                         $(".order-status").text("Completed"); // or dynamically from status if available
 
                         const items = sale.order_items;
+                        const quotation_status = sale.quotation_status;
                         let productRows = `
                                                 <tr class="top">
                                                     <td colspan="6" style="padding: 5px;vertical-align: top;">
@@ -306,7 +343,7 @@
                                             class="logo_img">
                                                                 </div>
                                                                 <div class="col-6 mt-4" style=" text-align: end; ">
-                                                                    <h1>Invoice</h1>
+                                                                    <h1>${quotation_status === 'quotation' ? 'Quotation' : 'Invoice'}</h1>
                                                                     <h4 class="mt-3">#${sale.order_number}</h4>
                                                                 </div>
                                                             </div>
@@ -468,6 +505,7 @@
 
                         items.forEach((item) => {
                             const product = item.product;
+                            // console.log(product);
                             const taxAmount =
                                 0; // You can calculate tax if required from tax_ids
                             const discount = sale.discount || 0;
@@ -477,7 +515,7 @@
 
                             try {
                                 const images = JSON.parse(product.images);
-                                console.log(images);
+                                // console.log(images);
 
                                 if (images && images.length > 0 && images[0]) {
                                     imagePath = `${imageBasePath}/storage/${images[0]}`;
@@ -508,6 +546,42 @@
                                                     <td style="padding: 10px;vertical-align: top;">${totalAmount}</td>
                                             </tr>`;
                         });
+                        
+                        // Add labour items if they exist
+                        if (response.labour_items && response.labour_items.length > 0) {
+                            productRows += `
+                                <tr class="heading " style="background: #F3F2F7;">
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        Labour Item
+                                    </td>
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        QTY
+                                    </td>
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        Price
+                                    </td>
+                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                        Subtotal
+                                    </td>
+                                </tr>`;
+                            
+                            response.labour_items.forEach((item) => {
+                                const labourItemName = item.labourItem ? item.labourItem.item_name : 'Labour Item';
+                                const unitPrice = formatCurrency(item.price, company_info.currency_symbol, company_info.currency_position);
+                                const totalAmount = formatCurrency(item.qty * item.price, company_info.currency_symbol, company_info.currency_position);
+                                
+                                productRows += `
+                                    <tr class="details" style="border-bottom:1px solid #E9ECEF;">
+                                        <td style="padding: 10px; vertical-align: top;">
+                                            ${labourItemName}
+                                        </td>
+                                        <td style="padding: 10px;vertical-align: top;">${item.qty}</td>
+                                        <td style="padding: 10px;vertical-align: top;">${unitPrice}</td>
+                                        <td style="padding: 10px;vertical-align: top;">${totalAmount}</td>
+                                    </tr>`;
+                            });
+                        }
+                        
                         $("#product-details").html(productRows);
                         
                         // ✅ Display Thank You Message based on settings
@@ -516,6 +590,30 @@
                             $('#thank-you-title').text('Thank You for Your Purchase!');
                             $('#thank-you-message').text(settings.sales_thank_you_message);
                             $('#thank-you-section').show();
+                        // Calculate and display labour cost in totals
+                        if (response.labour_items && response.labour_items.length > 0) {
+                            let totalLabourCost = 0;
+                            response.labour_items.forEach((item) => {
+                                totalLabourCost += item.qty * item.price;
+                            });
+                            
+                            // Add labour cost to the final total
+                            const currentTotal = parseFloat($('#final-total').text().replace(/[^0-9.-]+/g, "")) || 0;
+                            const newTotal = currentTotal + totalLabourCost;
+                            
+                            // Update the total display
+                            const formattedLabourCost = formatCurrency(totalLabourCost, company_info.currency_symbol, company_info.currency_position);
+                            const formattedNewTotal = formatCurrency(newTotal, company_info.currency_symbol, company_info.currency_position);
+                            
+                            // Add labour cost line if not already present
+                            if ($('#labour-cost-line').length === 0) {
+                                $('.total-order ul').prepend(`<li id="labour-cost-line"><h4>Labour Cost</h4><h5>${formattedLabourCost}</h5></li>`);
+                            } else {
+                                $('#labour-cost-line h5').text(formattedLabourCost);
+                            }
+                            
+                            // Update final total
+                            $('.total h5').text(formattedNewTotal);
                         }
                     },
                     error: function(xhr, status, error) {

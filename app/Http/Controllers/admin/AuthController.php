@@ -381,21 +381,46 @@ class AuthController extends Controller
             ->take(10)
             ->get(['id', 'name', 'email', 'profile_image', 'role']);
 
-        // Search products by name, include all related attributes for full_name
+        // Search products by name, product_code, and all attribute names
         $products = Product::where('name', 'LIKE', "%{$query}%")
+            ->orWhere('product_code', 'LIKE', "%{$query}%")
+            ->orWhereHas('quantityType', function ($q) use ($query) {
+                $q->where('quantity_type', 'LIKE', "%{$query}%");
+            })
+            ->orWhereHas('shape', function ($q) use ($query) {
+                $q->where('shape_name', 'LIKE', "%{$query}%");
+            })
+            ->orWhereHas('watt', function ($q) use ($query) {
+                $q->where('wattname', 'LIKE', "%{$query}%");
+            })
+            ->orWhereHas('bodyColor', function ($q) use ($query) {
+                $q->where('color_name', 'LIKE', "%{$query}%");
+            })
+            ->orWhereHas('powerConnector', function ($q) use ($query) {
+                $q->where('power_connector_name', 'LIKE', "%{$query}%");
+            })
+            ->orWhereHas('surge', function ($q) use ($query) {
+                $q->where('surge_name', 'LIKE', "%{$query}%");
+            })
+            ->orWhereHas('temparature', function ($q) use ($query) {
+                $q->where('temparature_name', 'LIKE', "%{$query}%");
+            })
+            ->orWhereHas('size', function ($q) use ($query) {
+                $q->where('size_name', 'LIKE', "%{$query}%");
+            })
             ->with([
-                'shape',
-                'watt',
-                'bodyColor',
-                'powerConnector',
-                'surge',
-                'temparature',
-                'size',
-                'quantityType'
+                'shape:id,shape_name',
+                'watt:id,wattname',
+                'bodyColor:id,color_name',
+                'powerConnector:id,power_connector_name',
+                'surge:id,surge_name',
+                'temparature:id,temparature_name',
+                'size:id,size_name',
+                'quantityType:id,quantity_type'
             ])
             ->take(10)
-            ->get(['id', 'name', 'price', 'images', 'category_id', 'product_code', 'quantity']);
-
+            ->get(['id', 'name', 'price', 'images', 'category_id', 'product_code', 'quantity', 'shape_id', 'watt_id', 'bodycolor_id', 'power_id', 'surge_id', 'temparature_id', 'size_id', 'quantity_type_id']);
+        // dd($products);
         // Search orders by order number or customer name
         $orders = Order::with('user:id,name')
             ->where('order_number', 'LIKE', "%{$query}%")
@@ -437,11 +462,38 @@ class AuthController extends Controller
                         $imageFileName = $imagesArray[0];
                     }
                 }
+                // Debug the relationships
+                \Log::info('Product relationships', [
+                    'product_id' => $product->id,
+                    'shape' => $product->shape,
+                    'watt' => $product->watt,
+                    'bodyColor' => $product->bodyColor,
+                    'powerConnector' => $product->powerConnector,
+                    'surge' => $product->surge,
+                    'temparature' => $product->temparature,
+                    'size' => $product->size,
+                    'quantityType' => $product->quantityType,
+                ]);
+                
+                // Manually construct the full name with attributes
+                $parts = [];
+                if ($product->product_code) $parts[] = $product->product_code;
+                if ($product->name) $parts[] = $product->name;
+                if ($product->quantityType && $product->quantityType->quantity_type) $parts[] = $product->quantityType->quantity_type;
+                if ($product->shape && $product->shape->shape_name) $parts[] = $product->shape->shape_name;
+                if ($product->watt && $product->watt->wattname) $parts[] = $product->watt->wattname;
+                if ($product->bodyColor && $product->bodyColor->color_name) $parts[] = $product->bodyColor->color_name;
+                if ($product->powerConnector && $product->powerConnector->power_connector_name) $parts[] = $product->powerConnector->power_connector_name;
+                if ($product->surge && $product->surge->surge_name) $parts[] = $product->surge->surge_name;
+                if ($product->temparature && $product->temparature->temparature_name) $parts[] = $product->temparature->temparature_name;
+                if ($product->size && $product->size->size_name) $parts[] = $product->size->size_name;
+                $fullName = implode(' ', $parts);
+                
                 return [
                     'id'                  => $product->id,
                     'name'                => $product->name,
                     'product_code'        => $product->product_code,
-                    'full_name'           => $product->full_name, // Include full_name with all attributes
+                    'full_name'           => $fullName, // Manually constructed full_name with all attributes
                     'price'               => $formatCurrency($product->price), // formatted price
                     'category_id'         => $product->category_id,
                     'stock'               => $product->quantity, // Include stock information
