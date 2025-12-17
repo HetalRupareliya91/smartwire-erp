@@ -327,9 +327,9 @@
                             }
                             function buildFullProductName(product) {
                                 let parts = [];
-
-                                if (product.name) parts.push(product.name);
+                                
                                 if (product.product_code) parts.push(product.product_code);
+                                if (product.name) parts.push(product.name);
                                 if (product.shape?.shape_name) parts.push(product.shape.shape_name);
                                 if (product.watt?.wattname) parts.push(product.watt.wattname);
                                 if (product.body_color?.color_name) parts.push(product.body_color.color_name);
@@ -337,8 +337,8 @@
                                 if (product.surge?.surge_name) parts.push(product.surge.surge_name);
                                 if (product.temparature?.temparature_name) parts.push(product.temparature.temparature_name);
                                 if (product.size?.size_name) parts.push(product.size.size_name);
-                                if (product.quantity_type?.quantity_type)
-                                        parts.push(product.quantity_type.quantity_type);
+                                // if (product.quantity_type?.quantity_type)
+                                //         parts.push(product.quantity_type.quantity_type);
                                 return parts.join(' ');
                             }
 
