@@ -268,14 +268,39 @@
 
                                 @foreach ($invoice->products as $product)
                                     <tr class="details" style="border-bottom:1px solid #E9ECEF;">
-                                        <td style="padding: 10px; vertical-align: top;">
+                                        {{-- <td style="padding: 10px; vertical-align: top;">
                                             <a href="{{ url('/product-view/' . $product['product_id']) }}"
                                                 style="display: flex; align-items: center; text-decoration: none; color: inherit;">
                                                 <img src="{{ $product['product_image'] }}" alt="img" class="me-2"
                                                     style="width:40px; height:40px; object-fit: cover; border-radius: 4px;">
                                                 {{ $product['product_name'] }}
                                             </a>
+                                        </td> --}}
+                                        <td style="padding: 10px; vertical-align: top;">
+                                            <a href="{{ url('/product-view/' . $product['product_id']) }}"
+                                                style="
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            text-decoration: none;
+            color: inherit;
+            max-width: 350px;
+       ">
+                                                <img src="{{ $product['product_image'] }}" alt="img"
+                                                    style="width:40px; height:40px; object-fit: cover; border-radius: 4px; flex-shrink:0;">
+
+                                                <span
+                                                    style="
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.4;
+            display: block;
+        ">
+                                                    {{ $product['product_name'] }}
+                                                </span>
+                                            </a>
                                         </td>
+
 
                                         <td>{{ $product['quantity'] }}</td>
 
@@ -288,26 +313,26 @@
                                         </td>
 
                                         <!-- <td>
-                                                @if ($currencyPosition === 'right')
+                                                    @if ($currencyPosition === 'right')
     0.00{{ $currencySymbol }}
 @else
     {{ $currencySymbol }}0.00
     @endif
-                                            </td> -->
+                                                </td> -->
 
                                         <!-- <td>
-                                                @php
-                                                    $taxAmount = 0;
-                                                    foreach ($invoice->taxes as $tax) {
-                                                        $taxAmount += $tax['amount'];
-                                                    }
-                                                @endphp
-                                                @if ($currencyPosition === 'right')
+                                                    @php
+                                                        $taxAmount = 0;
+                                                        foreach ($invoice->taxes as $tax) {
+                                                            $taxAmount += $tax['amount'];
+                                                        }
+                                                    @endphp
+                                                    @if ($currencyPosition === 'right')
     {{ number_format($taxAmount, 2) }}{{ $currencySymbol }}
 @else
     {{ $currencySymbol }}{{ number_format($taxAmount, 2) }}
     @endif
-                                            </td> -->
+                                                </td> -->
 
                                         <td style="padding: 10px;">
                                             @if ($currencyPosition === 'right')
@@ -338,26 +363,26 @@
                                         </h5>
                                     </li>
                                     <!-- <li>
-                                            <h4>Discount</h4>
-                                            <h5>
-                                                @if ($currencyPosition === 'right')
+                                                <h4>Discount</h4>
+                                                <h5>
+                                                    @if ($currencyPosition === 'right')
     {{ number_format($invoice->discount, 2) }}{{ $currencySymbol }}
 @else
     {{ $currencySymbol }}{{ number_format($invoice->discount, 2) }}
     @endif
-                                            </h5>
-                                        </li>
-                                        <li>
-                                            <h4>After Discount</h4>
-                                            <h5>
-                                                @php $afterDiscount = $invoice->total_amount - $invoice->discount; @endphp
-                                                @if ($currencyPosition === 'right')
+                                                </h5>
+                                            </li>
+                                            <li>
+                                                <h4>After Discount</h4>
+                                                <h5>
+                                                    @php $afterDiscount = $invoice->total_amount - $invoice->discount; @endphp
+                                                    @if ($currencyPosition === 'right')
     {{ number_format($afterDiscount, 2) }}{{ $currencySymbol }}
 @else
     {{ $currencySymbol }}{{ number_format($afterDiscount, 2) }}
     @endif
-                                            </h5>
-                                        </li> -->
+                                                </h5>
+                                            </li> -->
                                     @foreach ($invoice->taxes as $tax)
                                         <li>
                                             <h4>{{ $tax['name'] ?? 'Tax' }} ({{ $tax['rate'] ?? '0' }}%)</h4>

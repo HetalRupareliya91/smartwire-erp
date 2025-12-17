@@ -559,10 +559,17 @@
                                         <img src="{{ $base64 }}" alt="img"
                                             style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                     </td>
-                                    <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: nowrap;">
-                                        {{ $item->product->full_name ?? 'Product' }}
+                                    <td style="
+                                            padding: 0 0 0 5px;
+                                            vertical-align: middle;
+                                            white-space: normal;
+                                            word-break: break-word;
+                                            max-width: 320px;
+                                            line-height: 1.4;
+                                        ">
+                                            {{ $item->product->full_name ?? 'Product' }}
+                                        </td>
 
-                                    </td>
                                 </tr>
                             </table>
                         </td>
