@@ -250,16 +250,16 @@
             </tr>
         </table>
 
-        <!-- Previous Deliveries Section -->
+        <!-- Delivered items Section -->
         @if(!empty($deliveries) && $deliveries->count() > 0)
         <div class="text-center">
-            <h4 style="text-transform: uppercase;">Previous Deliveries</h4>
+            <h4 style="text-transform: uppercase;">Delivered Items</h4>
         </div>
 
         <table class="table-bordered"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 20px 0;">
             <thead>
-                <tr style="background-color:#ff9f43; color:#fff;">
+                <tr style="background-color:#2f198a; color:#fff;">
                     <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
                     <th style="padding: 8px; text-align:left;">Product Name</th>
                     <th style="width:15%; padding: 8px; text-align:center;">Delivered Qty</th>
@@ -270,8 +270,8 @@
                 @forelse($deliveries as $delivery)
                     <tr>
                         <td style="text-align:center; padding:8px;">{{ $loop->iteration }}</td>
-                        <td style="padding:8px; text-align:left;">
-                            {{ $delivery->product->name ?? 'Product' }}
+                        <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 200px;">
+                            {{ $delivery->product->full_name ?? 'Product' }}
                         </td>
                         <td style="padding:8px; text-align:center;">
                             {{ $delivery->delivered_quantity }}
@@ -282,7 +282,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" style="text-align:center; padding:8px;">No previous deliveries found</td>
+                        <td colspan="4" style="text-align:center; padding:8px;">No delivered items found</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -290,7 +290,7 @@
         @endif
 
         <div class="text-center">
-            <h4 style="text-transform: uppercase;">Delivery Items</h4>
+            <h4 style="text-transform: uppercase;">Pending Delivery Items</h4>
         </div>
 
         <table class="table-bordered"
@@ -356,7 +356,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align:center; padding:8px;">No delivery items available</td>
+                        <td colspan="5" style="text-align:center; padding:8px;">No Pending Delivery Items available</td>
                     </tr>
                 @endforelse
             </tbody>

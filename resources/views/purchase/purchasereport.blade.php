@@ -40,6 +40,22 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             transition: 0.3s ease;
         }
+
+        /* Wrap long product names */
+        .product-name-cell {
+            white-space: normal;
+            word-wrap: break-word;
+            max-width: 300px;
+            line-height: 1.4;
+        }
+        
+        /* Responsive table adjustments */
+        @media (max-width: 768px) {
+            .product-name-cell {
+                max-width: 200px;
+                font-size: 0.9em;
+            }
+        }
     </style>
 
 
@@ -305,8 +321,12 @@
                                     },
                                     tooltip: {
                                         callbacks: {
+                                            title: function(context) {
+                                                // Return the full label as the tooltip title
+                                                return context[0].label;
+                                            },
                                             label: (context) =>
-                                                `${context.label}: ${context.formattedValue}`
+                                                `Quantity: ${context.formattedValue}`
                                         }
                                     }
                                 },
@@ -315,19 +335,11 @@
                                         ticks: {
                                             callback: function(value) {
                                                 const label = this.getLabelForValue(value);
-                                                const words = label.split(' ');
-                                                const lines = [];
-                                                let line = '';
-                                                words.forEach(w => {
-                                                    if ((line + w).length < 12)
-                                                        line += w + ' ';
-                                                    else {
-                                                        lines.push(line.trim());
-                                                        line = w + ' ';
-                                                    }
-                                                });
-                                                lines.push(line.trim());
-                                                return lines;
+                                                // Truncate long labels for better display
+                                                if (label.length > 20) {
+                                                    return label.substring(0, 20) + '...';
+                                                }
+                                                return label;
                                             }
                                         },
                                         grid: {
@@ -435,7 +447,7 @@
                         const data = response.data.map(purchase => ({
                             checkbox: `<input type="checkbox" name="purchase_ids[]" value="${purchase.id}">`,
                             // product: purchase.product ? purchase.product.name : 'N/A',
-                            product: purchase.product ? purchase.product.full_name : 'N/A',
+                            product: `<span class="product-name-cell">${purchase.product ? purchase.product.full_name : 'N/A'}</span>`,
                             vendor: purchase.vendor ? purchase.vendor.name : 'N/A',
                             amount: `₹${parseFloat(purchase.amount_total).toFixed(2)}`,
                             quantity: purchase.quantity

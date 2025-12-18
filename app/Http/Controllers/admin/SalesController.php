@@ -1891,5 +1891,170 @@ public function show_sales_report_page(Request $request)
         }
     }
 
+    /**
+     * Generate sales report data with full product names
+     */
+    public function orderReport(Request $request)
+    {
+        try {
+            $user = Auth::guard('api')->user();
+            
+            if (!$user) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Unauthenticated access',
+                ], 401);
+            }
 
+            $role = $user->role;
+            $userId = $user->id;
+            $userBranchId = $user->branch_id;
+
+            // Determine effective branch/sub-admin
+            if ($role === 'staff') {
+                $effectiveBranchId = $userBranchId; // staff belongs to branch_id
+            } else {
+                $effectiveBranchId = $request->input('selectedSubAdminId') ?? $userId;
+            }
+
+            // Fetch branch-specific settings
+            $settings = DB::table('settings')
+                ->where('branch_id', $effectiveBranchId)
+                ->first();
+
+            $currencySymbol = $settings->currency_symbol ?? '₹';
+            $currencyPosition = $settings->currency_position ?? 'left';
+
+            $filter = $request->query('filter');
+            $month = $request->query('month');
+            $year = $request->query('year');
+            $customerId = $request->query('customer_id');
+            $categoryId = $request->query('category_id');
+
+            // Main Query for order items with product details
+            $query = OrderItem::with(['product.category', 'product.brand', 'order.user', 'order'])
+                ->whereHas('order', function ($query) use ($role, $effectiveBranchId, $userId, $filter, $month, $year, $customerId, $categoryId) {
+                    $query->where('payment_status', 'completed')
+                        ->where('isDeleted', 0);
+
+                    // Role-based filtering
+                    if ($role === 'staff') {
+                        $query->where('created_by', $userId);
+                    } else {
+                        $query->where('branch_id', $effectiveBranchId);
+                    }
+
+                    // Customer filter
+                    if (!empty($customerId)) {
+                        $query->where('user_id', $customerId);
+                    }
+
+                    // Category filter
+                    if (!empty($categoryId)) {
+                        $query->whereHas('product', function ($q) use ($categoryId) {
+                            $q->where('category_id', $categoryId);
+                        });
+                    }
+
+                    // Date range filters
+                    if ($filter) {
+                        $today = Carbon::today();
+                        switch ($filter) {
+                            case 'this_week':
+                                $query->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]);
+                                break;
+                            case 'this_month':
+                                $query->whereMonth('created_at', $today->month)
+                                    ->whereYear('created_at', $today->year);
+                                break;
+                            case 'last_6_months':
+                                $query->whereBetween('created_at', [Carbon::now()->subMonths(6), Carbon::now()]);
+                                break;
+                            case 'this_year':
+                                $query->whereYear('created_at', $today->year);
+                                break;
+                            case 'previous_year':
+                                $query->whereYear('created_at', Carbon::now()->subYear()->year);
+                                break;
+                        }
+                    }
+
+                    // Month filter
+                    if (!empty($month)) {
+                        $query->whereMonth('created_at', $month);
+                    }
+
+                    // Year filter
+                    if (!empty($year)) {
+                        $query->whereYear('created_at', $year);
+                    }
+                });
+
+            $orderItems = $query->get();
+
+            // Group items by product and calculate totals
+            $productSales = [];
+
+            foreach ($orderItems as $orderItem) {
+                $product = $orderItem->product;
+                
+                if (!$product) continue;
+
+                $productId = $product->id;
+                
+                // Initialize product data if not exists
+                if (!isset($productSales[$productId])) {
+                    $imageList = json_decode($product->images);
+                    $imagePath = $imageList[0] ?? null;
+                    $imageUrl = $imagePath ? 'storage/' . $imagePath : 'admin/assets/img/product/noimage.png';
+
+                    $productSales[$productId] = [
+                        'id' => $orderItem->id,
+                        'product_id' => $product->id,
+                        'name' => $product->full_name, // Using full_name instead of name
+                        'SKU' => $product->SKU,
+                        'category' => $product->category->name ?? 'N/A',
+                        'brand' => $product->brand->name ?? 'N/D',
+                        'sold_amount' => 0,
+                        'sold_qty' => 0,
+                        'instock_qty' => $product->quantity,
+                        'image' => $imageUrl,
+                    ];
+                }
+
+                // Accumulate sales data
+                $soldQty = $orderItem->quantity;
+                $soldAmount = $orderItem->price * $soldQty;
+
+                $productSales[$productId]['sold_qty'] += $soldQty;
+                $productSales[$productId]['sold_amount'] += $soldAmount;
+            }
+
+            // Format amounts with currency
+            $formattedSales = array_map(function ($item) use ($currencySymbol, $currencyPosition) {
+                $formattedAmount = number_format($item['sold_amount'], 2);
+                $item['sold_amount'] = $currencyPosition === 'left'
+                    ? $currencySymbol . $formattedAmount
+                    : $formattedAmount . $currencySymbol;
+                return $item;
+            }, $productSales);
+
+            // Convert to indexed array
+            $result = array_values($formattedSales);
+
+            return response()->json([
+                'status' => true,
+                'data' => $result,
+                'currencySymbol' => $currencySymbol,
+                'currencyPosition' => $currencyPosition,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Error generating sales report: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 }
+
+

@@ -18,6 +18,22 @@
             align-items: center;
         }
 
+        /* Wrap long product names */
+        .product-name-cell {
+            white-space: normal;
+            word-wrap: break-word;
+            max-width: 300px;
+            line-height: 1.4;
+        }
+        
+        /* Responsive table adjustments */
+        @media (max-width: 768px) {
+            .product-name-cell {
+                max-width: 200px;
+                font-size: 0.9em;
+            }
+        }
+
         #DataTables_Table_0_info {
             float: left;
         }
@@ -294,7 +310,7 @@
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <a href="/product-view/${item.product_id}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
                                         <img src="${ImagePath}${item.image}" alt="${item.name}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px;">
-                                        <span style="margin-left: 10px;">${item.name}</span>
+                                        <span style="margin-left: 10px;" class="product-name-cell">${item.name}</span>
                                     </a>
                                 </div>
                             </td>
@@ -400,7 +416,7 @@
                                                 color: #6b7280;
                                                 font-size: 16px;
                                                 text-align: center;
-                                                margin-left: -1212px
+                                                margin-left: 0
                                             ">
                                     No sales found.
                                 </div>
@@ -424,7 +440,13 @@
                             .sort((a, b) => b[1] - a[1])
                             .slice(0, 15);
 
-                        const labels = sortedEntries.map(entry => entry[0]);
+                        // Truncate long product names for chart labels
+                        const truncateLabel = (str, maxLength = 20) => {
+                            if (str.length <= maxLength) return str;
+                            return str.substring(0, maxLength) + '...';
+                        };
+
+                        const labels = sortedEntries.map(entry => truncateLabel(entry[0]));
                         const values = sortedEntries.map(entry => entry[1]);
 
                         if (window.salesChart) window.salesChart.destroy();
@@ -458,10 +480,22 @@
                                     tooltip: {
                                         callbacks: {
                                             label: function(context) {
-                                                const label = context.label;
+                                                // Find the original full name for the truncated label
+                                                const truncatedLabel = context.label;
+                                                let fullName = truncatedLabel;
+                                                
+                                                // Look up the full name from our data
+                                                for (let i = 0; i < sortedEntries.length; i++) {
+                                                    const [originalName, qty] = sortedEntries[i];
+                                                    if (truncateLabel(originalName) === truncatedLabel) {
+                                                        fullName = originalName;
+                                                        break;
+                                                    }
+                                                }
+                                                
                                                 const qty = context.formattedValue;
-                                                const amt = productAmounts[label] || 0;
-                                                return `${label}: ${qty} pcs | ₹${amt.toFixed(2)}`;
+                                                const amt = productAmounts[fullName] || 0;
+                                                return `${fullName}: ${qty} pcs | ₹${amt.toFixed(2)}`;
                                             }
                                         }
                                     }

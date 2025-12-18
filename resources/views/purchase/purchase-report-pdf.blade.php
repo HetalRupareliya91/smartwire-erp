@@ -66,6 +66,13 @@
             border: 1px solid #dee2e6;
             padding: 4px 8px;
         }
+        
+        /* Wrap long product names in PDF */
+        .product-name-pdf {
+            white-space: normal;
+            word-wrap: break-word;
+            max-width: 150px;
+        }
 
         .table-bordered thead tr {
             background-color: #e9ecf0ff;
@@ -385,7 +392,7 @@
                             <a href="{{ url('product-view/' . ($purchase->product->id ?? '')) }}"
                                 style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;">
                                 <img src="{{ $imagePath }}" alt="Product Image" style="width: 50px; height: 50px;">
-                                <div style="font-weight: 500;">{{ $purchase->product->full_name ?? '-' }}</div>
+                                <div class="product-name-pdf" style="font-weight: 500;">{{ $purchase->product->full_name ?? '-' }}</div>
                             </a>
                         </td>
 

@@ -791,11 +791,12 @@ public function order_sale(Request $request)
         // print_r();die;
         // dd($selectedSubAdminID);
         // ✅ Build the query
-        $query = Order::with([
-            'user:id,name,phone',
-            'orderItems:id,order_id', // Only fetch id and order_id from orderItems (no created_at)
-            'creator:id,name,role',
-        ])
+        $query = Order::select('orders.*') // 👈 ensure created_by is included
+            ->with([
+                'user:id,name,phone',
+                'orderItems:id,order_id',
+                'creator:id,name,role',
+            ])
             ->where('isDeleted', 0)
         // ✅ Add subquery to check if payments exist
             ->withCount([
@@ -831,6 +832,21 @@ public function order_sale(Request $request)
         // ✅ Now get the results
         $get_orders = $query->get();
 
+        foreach ($get_orders as $order) {
+
+            if ($order->created_by == 1) {
+                // Super Admin case
+                $order->biller = 'Admin';
+            } else {
+                // Creator exists
+                $order->biller = $order->creator->name ?? 'N/A';
+            }
+        }
+
+
+
+
+
         // ✅ Add created_date (formatted date from orders.created_at)
         $get_orders->transform(function ($order) {
             $order->created_date = $order->created_at ? $order->created_at->format('Y-m-d H:i:s') : null;
@@ -859,6 +875,9 @@ public function order_sale(Request $request)
             $order->invoice_pdf_url = url("/sales/invoice/pdf/" . $order->id);
             return $order;
         });
+
+
+        
 
         return response()->json([
             'status'            => true,
