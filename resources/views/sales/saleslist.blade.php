@@ -594,8 +594,10 @@
                         ? (!canAdminSeeLimitedActions) // Admin: show all unless it's staff-created and pending/rejected
                         : (canStaffSeeAllActions); // Staff: show all only when approved
 
-                    // Add Convert to Sales button for quotations (admin only) - only show if approved
-                    if (order.quotation_status === 'quotation' && userRole === 'admin' && isApproved) {
+                    // Add Convert to Sales button for quotations (admin only) - only show if approved and created by admin
+                    // Check if created by admin (not staff) - only show button if created by admin/sub-admin
+                    const isCreatedByAdmin = order.creator && (order.creator.role === 'admin' || order.creator.role === 'sub-admin');
+                    if (order.quotation_status === 'quotation' && userRole === 'admin' && isApproved && isCreatedByAdmin) {
                         actionBtns += `
                             <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
                                 <span class="badge bg-success" style="font-size: 12px;">Convert to Sales</span>
@@ -1052,16 +1054,395 @@
                 }
             });
 
-            // ... Rest of your payment modal handlers remain the same
-            // (paidTypeSelect, onlineTypeSelect, cashOnlineTypeSelect, chequeTypeSelect handlers)
+            // Paid Type Handler (Cash)
+            $('#paidTypeSelect').on('change', function() {
+                let type = $(this).val();
+                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                $('#partialPaidFields, #fullyPaidFields').addClass('d-none');
+                $('#partialPaidFields input, #fullyPaidFields input').prop('disabled', true);
+
+                if (type === 'cash_partially') {
+                    $('#partialPaidFields').removeClass('d-none');
+                    $('#partialPaidFields input').prop('disabled', false);
+                    $('#partialAmount').val('');
+                    $('#pendingAmount').val(remaining.toFixed(2));
+                    $('#cashAmount').val('').prop('readonly', false).prop('disabled', true);
+
+                    $('#partialAmount').off('input').on('input', function() {
+                        let entered = parseFloat($(this).val()) || 0;
+                        let newPending = Math.max(remaining - entered, 0);
+                        $('#pendingAmount').val(newPending.toFixed(2));
+                    });
+                } else if (type === 'cash_fully') {
+                    $('#fullyPaidFields').removeClass('d-none');
+                    $('#fullyPaidFields input').prop('disabled', false);
+                    $('#cashAmount').val(remaining.toFixed(2)).prop('readonly', true);
+                    $('#partialAmount, #pendingAmount').val('');
+                    $('#partialPaidFields input').prop('disabled', true);
+                }
+            });
+
+            // Online Type Handler
+            $('#onlineTypeSelect').on('change', function() {
+                let type = $(this).val();
+                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                $('#upiAmountDiv, #partialPaidFields').addClass('d-none');
+                $('#upiAmountDiv input, #partialPaidFields input').prop('disabled', true);
+
+                if (type === 'online_partially') {
+                    $('#partialPaidFields').removeClass('d-none');
+                    $('#partialPaidFields input').prop('disabled', false);
+                    $('#partialAmount').val('');
+                    $('#pendingAmount').val(remaining.toFixed(2));
+                    $('#upiAmountInput').val('').prop('readonly', false).prop('disabled', true);
+
+                    $('#partialAmount').off('input').on('input', function() {
+                        let entered = parseFloat($(this).val()) || 0;
+                        let newPending = Math.max(remaining - entered, 0);
+                        $('#pendingAmount').val(newPending.toFixed(2));
+                    });
+                } else if (type === 'online_fully') {
+                    $('#upiAmountDiv').removeClass('d-none');
+                    $('#upiAmountDiv input').prop('disabled', false);
+                    $('#upiAmountInput').val(remaining.toFixed(2)).prop('readonly', true);
+                    $('#partialAmount, #pendingAmount').val('');
+                    $('#partialPaidFields input').prop('disabled', true);
+                }
+            });
+
+            // Cash + Online Type Handler
+            $('#cashOnlineTypeSelect').on('change', function() {
+                let type = $(this).val();
+                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                $('#fullyCashOnlineFields, #partialCashOnlineFields').addClass('d-none');
+                $('#fullyCashOnlineFields input, #partialCashOnlineFields input').prop('disabled', true);
+
+                if (type === 'cash_online_fully') {
+                    $('#fullyCashOnlineFields').removeClass('d-none');
+                    $('#fullyCashOnlineFields input').prop('disabled', false);
+                    $('#cashOnlineFullAmount').val('');
+                    $('#upiOnlineFullAmount').val(remaining.toFixed(2));
+
+                    $('#cashOnlineFullAmount').off('input').on('input', function() {
+                        let cash = parseFloat($(this).val()) || 0;
+                        let online = Math.max(remaining - cash, 0);
+                        $('#upiOnlineFullAmount').val(online.toFixed(2));
+                    });
+
+                    $('#partialCashOnlineFields input').prop('disabled', true);
+                } else if (type === 'cash_online_partially') {
+                    $('#partialCashOnlineFields').removeClass('d-none');
+                    $('#partialCashOnlineFields input').prop('disabled', false);
+                    $('#cashOnlinePartialAmount, #upiOnlinePartialAmount').val('');
+                    $('#remainingCashOnlineAmount').val(remaining.toFixed(2));
+
+                    $('#cashOnlinePartialAmount').off('input').on('input', function() {
+                        let cash = parseFloat($(this).val()) || 0;
+                        let newRemaining = Math.max(remaining - cash, 0);
+                        $('#remainingCashOnlineAmount').val(newRemaining.toFixed(2));
+                    });
+
+                    $('#upiOnlinePartialAmount').off('input').on('input', function() {
+                        let online = parseFloat($(this).val()) || 0;
+                        let cash = parseFloat($('#cashOnlinePartialAmount').val()) || 0;
+                        let newRemaining = Math.max(remaining - cash - online, 0);
+                        $('#remainingCashOnlineAmount').val(newRemaining.toFixed(2));
+                    });
+
+                    $('#fullyCashOnlineFields input').prop('disabled', true);
+                }
+            });
+
+            // Cheque Type Handler
+            $('#chequeTypeSelect').on('change', function() {
+                let type = $(this).val();
+                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                $('#fullyChequeFields, #partialChequeFields').addClass('d-none');
+                $('#fullyChequeFields input, #partialChequeFields input').prop('disabled', true);
+
+                if (type === 'cheque_fully') {
+                    $('#fullyChequeFields').removeClass('d-none');
+                    $('#fullyChequeFields input').prop('disabled', false);
+                    $('#chequeFullAmount').val(remaining.toFixed(2)).prop('readonly', true);
+                    $('#chequePartialAmount, #chequePendingAmount').val('');
+                    $('#partialChequeFields input').prop('disabled', true);
+                } else if (type === 'cheque_partially') {
+                    $('#partialChequeFields').removeClass('d-none');
+                    $('#partialChequeFields input').prop('disabled', false);
+                    $('#chequePartialAmount').val('');
+                    $('#chequePendingAmount').val(remaining.toFixed(2));
+                    $('#chequeFullAmount').val('').prop('readonly', false).prop('disabled', true);
+
+                    $('#chequePartialAmount').off('input').on('input', function() {
+                        let entered = parseFloat($(this).val()) || 0;
+                        let newPending = Math.max(remaining - entered, 0);
+                        $('#chequePendingAmount').val(newPending.toFixed(2));
+                    });
+                }
+            });
 
             // ============================
             // 9. PAYMENT FORM SUBMIT
             // ============================
             $('#makePaymentForm').on('submit', function(e) {
                 e.preventDefault();
-                // Your existing payment form submission logic...
-                // (Keep all your existing validation and AJAX code here)
+
+                let isValid = true;
+                $('.text-danger').text('');
+
+                let paymentMethod = $('#paymentMethodSelect').val();
+                let paidType = $('#paidTypeSelect').val();
+                let onlineType = $('#onlineTypeSelect').val();
+                let cashOnlineType = $('#cashOnlineTypeSelect').val();
+                let chequeType = $('#chequeTypeSelect').val();
+
+                if (!paymentMethod) {
+                    isValid = false;
+                    $('#paymentMethodError').text("Please select a payment method.");
+                    return false;
+                }
+
+                // Cash Payment Validation
+                if (paymentMethod === 'cash') {
+                    if (!paidType) {
+                        isValid = false;
+                        $('#paidTypeError').text("Please select paid type.");
+                        return false;
+                    }
+
+                    if (paidType === 'cash_partially') {
+                        let partialAmount = parseFloat($('#partialAmount').val()) || 0;
+                        let remainingAmount = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                        if (!partialAmount || isNaN(partialAmount) || partialAmount <= 0) {
+                            isValid = false;
+                            $('#partialAmountError').text("Enter a valid positive partial cash amount.");
+                            return false;
+                        }
+
+                        if (partialAmount > remainingAmount) {
+                            isValid = false;
+                            $('#partialAmountError').text("Partial cash amount cannot exceed remaining amount (" + remainingAmount.toFixed(2) + ").");
+                            return false;
+                        }
+
+                        if (partialAmount < 0) {
+                            isValid = false;
+                            $('#partialAmountError').text("Amount cannot be negative.");
+                            return false;
+                        }
+                    } else {
+                        let cashAmount = $('#cashAmount').val();
+                        if (!cashAmount || parseFloat(cashAmount) <= 0) {
+                            isValid = false;
+                            $('#cashAmountError').text("Enter a valid cash amount.");
+                            return false;
+                        }
+                    }
+                }
+
+                // Online Payment Validation
+                if (paymentMethod === 'online') {
+                    if (!onlineType) {
+                        isValid = false;
+                        $('#onlineTypeError').text("Please select online type.");
+                        return false;
+                    }
+
+                    let onlineAmount = parseFloat($('#partialAmount').val()) || parseFloat($('#upiAmountInput').val()) || 0;
+                    let remainingAmount = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                    if (!onlineAmount || isNaN(onlineAmount) || onlineAmount <= 0) {
+                        isValid = false;
+                        if (onlineType === 'online_partially') {
+                            $('#partialAmountError').text("Enter a valid positive online partial amount.");
+                        } else {
+                            $('#upiAmountError').text("Enter a valid positive online amount.");
+                        }
+                        return false;
+                    }
+
+                    if (onlineType === 'online_partially' && onlineAmount > remainingAmount) {
+                        isValid = false;
+                        $('#partialAmountError').text("Partial online amount cannot exceed remaining amount (" + remainingAmount.toFixed(2) + ").");
+                        return false;
+                    }
+
+                    if (onlineAmount < 0) {
+                        isValid = false;
+                        $('#partialAmountError').text("Amount cannot be negative.");
+                        return false;
+                    }
+                }
+
+                // Cash + Online Validation
+                if (paymentMethod === 'cash_online') {
+                    if (!cashOnlineType) {
+                        isValid = false;
+                        $('#cashOnlineTypeError').text("Please select Cash + Online type.");
+                        return false;
+                    }
+
+                    if (cashOnlineType === 'cash_online_fully') {
+                        let cashAmt = $('#cashOnlineFullAmount').val();
+                        let onlineAmt = $('#upiOnlineFullAmount').val();
+
+                        if (!cashAmt || parseFloat(cashAmt) <= 0 || !onlineAmt || parseFloat(onlineAmt) <= 0) {
+                            isValid = false;
+                            $('#cashOnlineFullAmountError').text("Enter a valid cash amount.");
+                            $('#upiOnlineFullAmountError').text("Enter a valid online amount.");
+                            return false;
+                        }
+                    }
+
+                    if (cashOnlineType === 'cash_online_partially') {
+                        let cashAmt = parseFloat($('#cashOnlinePartialAmount').val()) || 0;
+                        let onlineAmt = parseFloat($('#upiOnlinePartialAmount').val()) || 0;
+                        let rawPending = $('#remainingCashOnlineAmount').val() || "0";
+                        rawPending = rawPending.replace(/[₹,]/g, '').trim();
+                        let pendingAmt = parseFloat(rawPending) || 0;
+
+                        if ((cashAmt <= 0 && onlineAmt <= 0)) {
+                            isValid = false;
+                            $('#cashOnlinePartialAmountError').text("Enter at least one valid amount.");
+                            $('#upiOnlinePartialAmountError').text("Enter at least one valid amount.");
+                            return false;
+                        }
+
+                        if (cashAmt < 0 || onlineAmt < 0) {
+                            isValid = false;
+                            $('#cashOnlinePartialAmountError').text("Negative amount not allowed.");
+                            $('#upiOnlinePartialAmountError').text("Negative amount not allowed.");
+                            return false;
+                        }
+
+                        let total = cashAmt + onlineAmt;
+                        if (total > pendingAmt) {
+                            isValid = false;
+                            $('#cashOnlinePartialAmountError').text("Total payment cannot exceed pending amount (" + pendingAmt + ").");
+                            $('#upiOnlinePartialAmountError').text("Total payment cannot exceed pending amount (" + pendingAmt + ").");
+                            return false;
+                        }
+                    }
+                }
+
+                // Cheque Payment Validation
+                if (paymentMethod === 'cheque') {
+                    if (!chequeType) {
+                        isValid = false;
+                        $('#chequeTypeError').text("Please select cheque type.");
+                        return false;
+                    }
+
+                    if (chequeType === 'cheque_fully') {
+                        let chequeAmount = parseFloat($('#chequeFullAmount').val()) || 0;
+                        let remainingAmount = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                        if (!chequeAmount || isNaN(chequeAmount) || chequeAmount <= 0) {
+                            isValid = false;
+                            $('#chequeFullAmountError').text("Enter a valid cheque amount.");
+                            return false;
+                        }
+                    } else if (chequeType === 'cheque_partially') {
+                        let chequePartialAmount = parseFloat($('#chequePartialAmount').val()) || 0;
+                        let remainingAmount = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+                        if (!chequePartialAmount || isNaN(chequePartialAmount) || chequePartialAmount <= 0) {
+                            isValid = false;
+                            $('#chequePartialAmountError').text("Enter a valid positive cheque partial amount.");
+                            return false;
+                        }
+
+                        if (chequePartialAmount > remainingAmount) {
+                            isValid = false;
+                            $('#chequePartialAmountError').text("Cheque partial amount cannot exceed remaining amount (" + remainingAmount.toFixed(2) + ").");
+                            return false;
+                        }
+
+                        if (chequePartialAmount < 0) {
+                            isValid = false;
+                            $('#chequePartialAmountError').text("Amount cannot be negative.");
+                            return false;
+                        }
+                    }
+                }
+
+                if (!isValid) {
+                    return false;
+                }
+
+                // Set payment_type based on payment method
+                let selectedPaymentType = '';
+                if (paymentMethod === 'cash') {
+                    selectedPaymentType = paidType;
+                } else if (paymentMethod === 'online') {
+                    selectedPaymentType = onlineType;
+                } else if (paymentMethod === 'cash_online') {
+                    selectedPaymentType = cashOnlineType;
+                } else if (paymentMethod === 'cheque') {
+                    selectedPaymentType = chequeType;
+                } else if (paymentMethod === 'emi') {
+                    selectedPaymentType = 'emi';
+                } else {
+                    selectedPaymentType = $('#paymentType').val();
+                }
+
+                $('#paymentMethodHidden').val(selectedPaymentType);
+
+                let formElement = $(this)[0];
+                let formData = new FormData(formElement);
+                let submitButton = $(this).find('button[type="submit"]');
+                submitButton.prop('disabled', true).text('Processing...');
+
+                $.ajax({
+                    url: "/api/sales/make-payment",
+                    type: "POST",
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-CSRF-TOKEN': "{{ csrf_token() }}",
+                        "Authorization": "Bearer " + authToken
+                    },
+                    success: function(response) {
+                        $('#makePaymentModal').modal('hide');
+                        submitButton.prop('disabled', false).text('Submit Payment');
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: 'Payment submitted successfully.',
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr) {
+                        submitButton.prop('disabled', false).text('Submit Payment');
+
+                        if (xhr.status === 422) {
+                            let errors = xhr.responseJSON.errors;
+                            let errorMsg = '';
+                            $.each(errors, function(key, value) {
+                                errorMsg += value + '\n';
+                            });
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Validation Error',
+                                text: errorMsg
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Something went wrong. Please try again.'
+                            });
+                        }
+                    }
+                });
             });
 
             // ============================

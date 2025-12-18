@@ -20,10 +20,18 @@ class Product extends Model
         'surge_id',
         'temparature_id',
         'size_id',
+        'reflector_color_id',
+        'load_id',
+        'voltage_id',
+        'lense_id',
+        'connectivity_id',
+        'amp_id',
         'brand_id',
         'branch_id',
         'name',
         'SKU',
+        'hsn_code',
+        'no_of_leds',
         'barcode',
         'description',
         'price',
@@ -94,6 +102,36 @@ class Product extends Model
         return $this->belongsTo(Size::class);
     }
 
+    public function reflectorColor()
+    {
+        return $this->belongsTo(ReflectorColor::class, 'reflector_color_id');
+    }
+
+    public function loadMaster()
+    {
+        return $this->belongsTo(Load::class, 'load_id');
+    }
+
+    public function voltage()
+    {
+        return $this->belongsTo(Voltage::class, 'voltage_id');
+    }
+
+    public function lense()
+    {
+        return $this->belongsTo(Lense::class, 'lense_id');
+    }
+
+    public function connectivity()
+    {
+        return $this->belongsTo(Connectivity::class, 'connectivity_id');
+    }
+
+    public function amp()
+    {
+        return $this->belongsTo(Amp::class, 'amp_id');
+    }
+
     // protected static function booted()
     // {
     //     static::creating(function ($product) {
@@ -117,6 +155,12 @@ class Product extends Model
         if ($this->surge?->surge_name) $parts[] = $this->surge->surge_name;
         if ($this->temparature?->temparature_name) $parts[] = $this->temparature->temparature_name;
         if ($this->size?->size_name) $parts[] = $this->size->size_name;
+        if ($this->reflectorColor?->reflector_color_name) $parts[] = $this->reflectorColor->reflector_color_name;
+        if ($this->loadMaster?->load_name) $parts[] = $this->loadMaster->load_name;
+        if ($this->voltage?->voltage_name) $parts[] = $this->voltage->voltage_name;
+        if ($this->lense?->lense_name) $parts[] = $this->lense->lense_name;
+        if ($this->connectivity?->connectivity_name) $parts[] = $this->connectivity->connectivity_name;
+        if ($this->amp?->amp_name) $parts[] = $this->amp->amp_name;
         // if ($this->quantityType?->quantity_type) $parts[] = $this->quantityType->quantity_type;
 
         return implode(' ', $parts);

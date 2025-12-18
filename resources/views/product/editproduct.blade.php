@@ -31,7 +31,7 @@
                     <input type="hidden" name="product_id" id="product_id">
                     <div class="row">
                          @if ($subAdminId == 1  &&  $role == 'admin')
-                        
+
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Product Code</label>
@@ -80,10 +80,18 @@
 
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
-                                <label>HSN Code</label>
+                                <label>SKU Code</label>
                                 <input type="number" name="SKU" id="SKU" class="form-control" step="1"
                                     min="0">
                                 <span class="error_SKU text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>HSN Code</label>
+                                <input type="text" name="hsn_code" id="hsn_code" class="form-control" placeholder="Enter HSN Code">
+                                <span class="error_hsn_code text-danger"></span>
                             </div>
                         </div>
 
@@ -102,6 +110,14 @@
                                 <input type="number" name="price" id="price" class="form-control" step="0.01"
                                     min="0">
                                 <span class="error_price text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
+                                <label>No of LEDs</label>
+                                <input type="number" name="no_of_leds" id="no_of_leds" class="form-control" min="0"
+                                    step="1" placeholder="Enter number of LEDs">
+                                <span class="error_no_of_leds text-danger"></span>
                             </div>
                         </div>
                         @if ($subAdminId == 1 && $role == 'admin')
@@ -210,6 +226,78 @@
                                     </select>
 
                                     <span class="error_size_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Reflector Color</label>
+                                    <select class="select" name="reflector_color_id" id="reflector_color_id">
+                                        <option value="">Choose Reflector Color</option>
+                                        @foreach ($reflectorColors as $reflectorColor)
+                                            <option value="{{ $reflectorColor->id }}">{{ $reflectorColor->reflector_color_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_reflector_color_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Load</label>
+                                    <select class="select" name="load_id" id="load_id">
+                                        <option value="">Choose Load</option>
+                                        @foreach ($loads as $load)
+                                            <option value="{{ $load->id }}">{{ $load->load_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_load_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Voltage</label>
+                                    <select class="select" name="voltage_id" id="voltage_id">
+                                        <option value="">Choose Voltage</option>
+                                        @foreach ($voltages as $voltage)
+                                            <option value="{{ $voltage->id }}">{{ $voltage->voltage_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_voltage_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Lense</label>
+                                    <select class="select" name="lense_id" id="lense_id">
+                                        <option value="">Choose Lense</option>
+                                        @foreach ($lenses as $lense)
+                                            <option value="{{ $lense->id }}">{{ $lense->lense_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_lense_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Connectivity</label>
+                                    <select class="select" name="connectivity_id" id="connectivity_id">
+                                        <option value="">Choose Connectivity</option>
+                                        @foreach ($connectivities as $connectivity)
+                                            <option value="{{ $connectivity->id }}">{{ $connectivity->connectivity_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_connectivity_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>AMP</label>
+                                    <select class="select" name="amp_id" id="amp_id">
+                                        <option value="">Choose AMP</option>
+                                        @foreach ($amps as $amp)
+                                            <option value="{{ $amp->id }}">{{ $amp->amp_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_amp_id text-danger"></span>
                                 </div>
                             </div>
                         @endif
@@ -462,7 +550,7 @@
                     var authToken = localStorage.getItem("authToken");
                     let formData = new FormData($('#productForm')[0]);
 
-                    $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_quantity, .error_price, .error_status, .error_barcode, .error_description, .error_availablility')
+                    $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_hsn_code, .error_no_of_leds, .error_quantity, .error_price, .error_status, .error_barcode, .error_description, .error_availablility')
                         .text('');
 
                     $.ajax({
@@ -483,7 +571,7 @@
                                     text: "Product updated successfully!",
                                     icon: "success",
                                     confirmButtonText: "OK",
-                                    confirmButtonColor: "#ff9f43" // your custom color
+                                    confirmButtonColor: "#2f198a" // your custom color
                                 }).then((result) => {
                                     if (result.isConfirmed) {
                                         window.location.href =
@@ -643,6 +731,8 @@
                         $('#expiry_date').val(product.expiry_date);
                         $('#name').val(product.name);
                         $('#SKU').val(product.SKU);
+                        $('#hsn_code').val(product.hsn_code);
+                        $('#no_of_leds').val(product.no_of_leds);
                         $('#quantity').val(product.quantity);
                         $('#price').val(product.price);
                         $('#barcode').val(product.barcode);
@@ -656,6 +746,12 @@
                         $('#surge_id').val(product.surge_id).trigger('change');
                         $('#temparature_id').val(product.temparature_id).trigger('change');
                         $('#size_id').val(product.size_id).trigger('change');
+                        $('#reflector_color_id').val(product.reflector_color_id).trigger('change');
+                        $('#load_id').val(product.load_id).trigger('change');
+                        $('#voltage_id').val(product.voltage_id).trigger('change');
+                        $('#lense_id').val(product.lense_id).trigger('change');
+                        $('#connectivity_id').val(product.connectivity_id).trigger('change');
+                        $('#amp_id').val(product.amp_id).trigger('change');
 
                         $('#availablility').val(product.availablility).trigger('change');
                         $('#status').val(product.status).trigger('change');

@@ -474,7 +474,7 @@ class AuthController extends Controller
                     'size' => $product->size,
                     'quantityType' => $product->quantityType,
                 ]);
-                
+
                 // Manually construct the full name with attributes
                 $parts = [];
                 if ($product->product_code) $parts[] = $product->product_code;
@@ -488,7 +488,7 @@ class AuthController extends Controller
                 if ($product->temparature && $product->temparature->temparature_name) $parts[] = $product->temparature->temparature_name;
                 if ($product->size && $product->size->size_name) $parts[] = $product->size->size_name;
                 $fullName = implode(' ', $parts);
-                
+
                 return [
                     'id'                  => $product->id,
                     'name'                => $product->name,

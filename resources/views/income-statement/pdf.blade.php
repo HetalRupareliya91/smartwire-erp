@@ -57,7 +57,7 @@
         }
 
         .section-header {
-            background-color: #ff9f43;
+            background-color: #2f198a;
             color: white;
             font-weight: bold;
         }
