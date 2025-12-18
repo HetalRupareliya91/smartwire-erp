@@ -296,7 +296,7 @@
         <table class="table-bordered"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 7px 0;">
             <thead>
-                <tr style="background-color:#ff9f43; color:#fff;">
+                <tr style="background-color:#2f198a; color:#fff;">
                     <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
                     <th style="padding: 8px; text-align:left;">Product Name</th>
                     <th style="width:15%; padding: 8px; text-align:center;">Ordered Qty</th>
@@ -377,7 +377,7 @@
             <table style="width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 12px; color: #000;">
                 <tr>
                     <td
-                        style="width:100%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width:100%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <strong style="display: block; margin-bottom: 1rem; text-transform: uppercase;">Delivery
                             Summary:</strong>
                         <table style="width:100%; border-collapse: collapse; font-size: 12px; color: inherit;">

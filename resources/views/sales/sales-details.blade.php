@@ -21,30 +21,6 @@
             white-space: nowrap;
         }
 
-        /* Product Name Column - Allow Wrapping */
-        .invoice-box table tbody tr.details td:first-child,
-        .invoice-box table tbody tr.details td:nth-child(1) {
-            white-space: normal !important;
-            word-wrap: break-word;
-            word-break: break-word;
-            max-width: 300px;
-            min-width: 200px;
-        }
-
-        .invoice-box table tbody tr.details td:first-child a,
-        .invoice-box table tbody tr.details td:nth-child(1) a {
-            word-wrap: break-word;
-            word-break: break-word;
-            white-space: normal;
-            max-width: 100%;
-        }
-
-        /* Ensure Product Name header column has proper width */
-        .invoice-box table tr.heading td:first-child {
-            min-width: 200px;
-            max-width: 300px;
-        }
-
         /* Adjust columns for mobile, keep same layout */
         @media (max-width: 767px) {
             .row {
@@ -257,7 +233,7 @@
                                     $labourCost += ($item->qty ?? 0) * ($item->price ?? 0);
                                 }
                             }
-                            
+
                             $subtotal = $totalAmount + $labourCost;
                             $discountPercentage = $sales->discount ?? 0;
                             $discountAmount = ($subtotal * $discountPercentage) / 100;
@@ -306,7 +282,7 @@
                                             @endif
                                         </h5>
                                     </li>
-                                    
+
                                     @if($labourCost > 0)
                                     <li>
                                         <h4>Labour Cost</h4>
@@ -632,10 +608,10 @@
                             // Generate product row with conditional tax display
                             let productRow = `
                                 <tr class="details" style="border-bottom:1px solid #E9ECEF;">
-                                   <td style="padding: 10px; vertical-align: top; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 300px;">
-                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
-                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0;">
-                                            <span style="word-wrap: break-word; word-break: break-word; white-space: normal;">${product.full_name || product.name}</span>
+                                   <td style="padding: 10px; vertical-align: top;">
+                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
+                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px;">
+                                            ${product.full_name || product.name}
                                         </a>
                                     </td>
                                     <td style="padding: 10px;vertical-align: top;">${item.quantity}</td>
@@ -658,7 +634,7 @@
 
                             productRows += productRow;
                         });
-                        
+
                         // Add labour items if they exist
                         if (response.labour_items && response.labour_items.length > 0) {
                             productRows += `
@@ -672,7 +648,7 @@
                                     <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
                                         Price
                                     </td>`;
-                            
+
                             // Check if GST should be applied
                             if (showTaxes) {
                                 productRows += `
@@ -683,18 +659,18 @@
                                         TAX
                                     </td>`;
                             }
-                            
+
                             productRows += `
                                     <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
                                         Subtotal
                                     </td>
                                 </tr>`;
-                            
+
                             response.labour_items.forEach((item) => {
                                 const labourItemName = item.labourItem ? item.labourItem.item_name : 'Labour Item';
                                 const unitPrice = formatCurrency(item.price, response.currency_symbol, response.currency_position);
                                 const totalAmount = formatCurrency(item.qty * item.price, response.currency_symbol, response.currency_position);
-                                
+
                                 let labourRow = `
                                     <tr class="details" style="border-bottom:1px solid #E9ECEF;">
                                         <td style="padding: 10px; vertical-align: top;">
@@ -702,26 +678,26 @@
                                         </td>
                                         <td style="padding: 10px;vertical-align: top;">${item.qty}</td>
                                         <td style="padding: 10px;vertical-align: top;">${unitPrice}</td>`;
-                                
+
                                 // Add tax and subtotal columns if GST is enabled
                                 if (showTaxes) {
                                     // Calculate discount and tax for this item
                                     const itemDiscount = 0; // You might need to adjust this based on your discount logic
                                     const itemTax = 0; // You might need to adjust this based on your tax logic
-                                    
+
                                     labourRow += `
                                         <td style="padding: 10px;vertical-align: top;">${itemDiscount}%</td>
                                         <td style="padding: 10px;vertical-align: top;">${itemTax}%</td>`;
                                 }
-                                
+
                                 labourRow += `
                                         <td style="padding: 10px;vertical-align: top;">${totalAmount}</td>
                                     </tr>`;
-                                
+
                                 productRows += labourRow;
                             });
                         }
-                        
+
                         $("#product-details").html(productRows);
                     },
                     error: function(xhr, status, error) {

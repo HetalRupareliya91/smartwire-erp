@@ -24,7 +24,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class SalesController extends Controller
 {
-   
+
     public function getHistory($order_id)
     {
         // $history = PaymentStore::where('order_id', $job_card_id)
@@ -110,7 +110,7 @@ class SalesController extends Controller
             // Calculate remaining amount
             $currentRemaining = $invoice->remaining_amount ?? 0;
             $newRemaining     = max(0, $currentRemaining - $paymentAmount);
-            
+
             if ($request->cash_online_type === 'cash_online_partially' || $request->cash_online_type === 'cash_online_fully') {
                 $payments = [];
 
@@ -657,7 +657,11 @@ public function order_sale(Request $request)
         if ($userRole === 'staff' && !$isQuotation) {
             $approvedStatus = 'pending'; // Staff-created sales start as pending
         }
-
+        if($userRole === 'admin' || $userRole === 'sub-admin'){
+            $approvedStatus = 'approved';
+        }else{
+            $approvedStatus = 'pending';
+        }
         // Create Order
         $order = Order::create([
             'order_number'      => $orderNumber,
