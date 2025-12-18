@@ -357,7 +357,7 @@
                         </div>
                     </div>
                     <div id="deliveryFormActions" class="text-end mt-3">
-                        <button type="submit" class="btn btn-submit text-white" style="background-color: #ff9f43;" id="submitDeliveryBtn">
+                        <button type="submit" class="btn btn-submit text-white" style="background-color: #2f198a;" id="submitDeliveryBtn">
                             <span id="buttonText">Submit Delivery</span>
                             <span id="buttonLoader" style="display: none;">
                                 <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>

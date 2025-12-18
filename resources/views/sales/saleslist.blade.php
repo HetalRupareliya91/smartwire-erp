@@ -434,7 +434,7 @@
 
                         <div class="text-end">
                             <button type="submit" class="btn btn-submit text-white"
-                                style="background-color: #ff9f43;">Submit Payment</button>
+                                style="background-color: #2f198a;">Submit Payment</button>
                             <button type="button" class="btn btn-secondary btn-cancel"
                                 data-bs-dismiss="modal">Cancel</button>
                         </div>
@@ -873,7 +873,7 @@
                     filter: 'applied'
                 }).every(function() {
                     const row = this.data();
-                    const amountText = row[7]; // column index of amount (Total column)
+                    const amountText = row[8]; // column index of amount (Total column)
                     const rawAmount = parseFloat(amountText.toString().replace(/[^0-9.-]+/g, '')) || 0;
                     total += rawAmount;
                 });
@@ -1076,7 +1076,7 @@
                     text: "You won't be able to revert this!",
                     icon: "warning",
                     showCancelButton: true,
-                    confirmButtonColor: "#ff9f43",
+                    confirmButtonColor: "#2f198a",
                     cancelButtonColor: "#6c757d",
                     confirmButtonText: "Yes, delete it!"
                 }).then((result) => {
