@@ -58,15 +58,31 @@ public function quotation($id)
 
     // If converting quotation → sale, reduce stock
     if ($isQuotation) {
+        // Check if order was created by staff
+        $orderCreator = User::find($order->created_by);
+        $isStaffCreated = $orderCreator && ($orderCreator->role === 'staff');
 
+        // Only deduct stock if:
+        // 1. Order was created by admin/sub-admin (deduct immediately), OR
+        // 2. Order was created by staff AND approved_status is 'approved'
+        $shouldDeductStock = !$isStaffCreated || ($order->approved_status === 'approved');
+
+        if ($shouldDeductStock) {
         $orderItems = OrderItem::where('order_id', $order->id)->get();
 
         foreach ($orderItems as $item) {
-
             $product = Product::find($item->product_id);
             if (!$product) {
                 continue;
             }
+
+                // Check stock availability
+                if ($product->quantity < $item->quantity) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => "Insufficient stock for product ID {$item->product_id}. Available: {$product->quantity}, Required: {$item->quantity}",
+                    ], 400);
+                }
 
             // ✅ Reduce product stock
             $product->quantity -= $item->quantity;
@@ -87,6 +103,7 @@ public function quotation($id)
                 'type'          => 'Sale',
                 'date'          => now(),
             ]);
+            }
         }
     }
 
@@ -187,7 +204,7 @@ public function quotation($id)
 
     // public function sales_details($id)
     // {
-        
+
     //     $setting = Setting::first();
 
     //     $currencySymbol = $setting->currency_symbol ?? '₹';
@@ -280,7 +297,7 @@ public function quotation($id)
 
         // 🔹 Get taxes (safely handle null/empty tax_id)
         $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
-        $taxes = !empty($taxIds) 
+        $taxes = !empty($taxIds)
             ? TaxRate::where('branch_id', $branchIdToUse)
                 ->whereIn('id', $taxIds)
                 ->where('isDeleted', 0)
@@ -290,7 +307,7 @@ public function quotation($id)
         // 🔹 Order items & totals
         $orderItems = OrderItem::where('order_id', $id)->get();
         $totalAmount = $orderItems->sum('total_amount');
-        
+
         // 🔹 Labour items
         $labourItems = $sales->labour_items;
 
@@ -363,7 +380,7 @@ public function quotation($id)
 
         // 🔹 Get taxes (safely handle null/empty tax_id)
         $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
-        $taxes = !empty($taxIds) 
+        $taxes = !empty($taxIds)
             ? TaxRate::where('branch_id', $branchIdToUse)
                 ->whereIn('id', $taxIds)
                 ->where('isDeleted', 0)
@@ -443,7 +460,7 @@ public function quotation($id)
 
         // 🔹 Get taxes (safely handle null/empty tax_id)
         $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
-        $taxes = !empty($taxIds) 
+        $taxes = !empty($taxIds)
             ? TaxRate::where('branch_id', $branchIdToUse)
                 ->whereIn('id', $taxIds)
                 ->where('isDeleted', 0)
@@ -543,7 +560,7 @@ public function quotation($id)
 
         // 🔹 Get taxes (safely handle null/empty tax_id)
         $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
-        $taxes = !empty($taxIds) 
+        $taxes = !empty($taxIds)
             ? TaxRate::where('branch_id', $branchIdToUse)
                 ->whereIn('id', $taxIds)
                 ->where('isDeleted', 0)
@@ -618,7 +635,7 @@ public function quotation($id)
         // Generate PDF using the new dynamic view
         $pdf = Pdf::loadView('sales.delivery-challan-pdf', $pdfData);
         $pdf->setPaper('A4');
-        
+
         // Return the PDF as a download
         return $pdf->stream("delivery_challan_{$id}.pdf");
     }
@@ -648,7 +665,7 @@ public function quotation($id)
         $taxes = TaxRate::where('branch_id',$branchIdToUse)->whereIn('id', $taxIds)->where('isDeleted', 0)->get();
         $orderItems = OrderItem::where('order_id', $view_id)->get();
         $totalAmount = $orderItems->sum('total_amount');
-        
+
         // ✅ Labour items
         $labourItems = Sales_Labour_Items::where('order_id', $view_id)
             ->with('labourItem')
@@ -758,7 +775,7 @@ public function quotation($id)
         $view_id = $id;
         $sales = Order::find($view_id);
         $user = Auth::user();
-        $subAdminId = session('selectedSubAdminId');
+        $subAdminId = session('selectedSubAdminId') ?? $user->id;
 
         // 🔹 Decide branch_id based on role
         if ($user->role === 'staff' && $user->branch_id) {
@@ -780,7 +797,7 @@ public function quotation($id)
         // Helper function for currency formatting
         $formatCurrency = function ($amount) use ($setting) {
             $amount = number_format($amount, 2);
-            return $setting->currency_position === 'right' 
+            return $setting->currency_position === 'right'
                 ? $amount . $setting->currency_symbol
                 : $setting->currency_symbol . $amount;
         };
@@ -788,7 +805,7 @@ public function quotation($id)
         // ✅ Subtotal (includes both products and labour items)
         $orderItems = OrderItem::where('order_id', $view_id)->get();
         $subtotal = $orderItems->sum('total_amount');
-        
+
         // ✅ Labour items
         $labourItems = Sales_Labour_Items::where('order_id', $view_id)
             ->with('labourItem')
@@ -858,7 +875,7 @@ public function quotation($id)
             ],
             'user' => $user ? $user->toArray() : null,
             'subtotal' => $formattedSubtotal,
-            'discountPercent' => $discountPercent,   
+            'discountPercent' => $discountPercent,
             'discountAmount' => $formattedDiscountAmount,
             'afterDiscount' => (float) $afterDiscount,              // numeric
             'formattedAfterDiscount' => $formattedAfterDiscount,    // formatted
@@ -873,7 +890,7 @@ public function quotation($id)
         return $pdf->stream('invoice_' . $view_id . '.pdf');
     }
 
-    
+
 
 
 
@@ -933,6 +950,7 @@ public function quotation($id)
     {
         $user = auth()->user();
         $userRole = $user->role ?? '';
+        $role = $userRole; // For blade template
         $userId = $user->id ?? null;
         $branchId = $user->branch_id ?? null;
         $subAdminId = session('selectedSubAdminId');
@@ -999,7 +1017,9 @@ public function quotation($id)
             'labourItems',
             'currency_symbol',
             'currency_position',
-            'setting'
+            'setting',
+            'role',
+            'subAdminId'
         ));
     }
     // public function sale_report($ids)
@@ -1745,23 +1765,23 @@ public function show_sales_report_page(Request $request)
             // Get the authenticated user
             $user = auth()->user();
             $deliveredBy = $user ? $user->name : 'System';
-            
+
             // Flag to track if any deliveries were processed
             $deliveriesProcessed = false;
-            
+
             // Process delivery for each selected product
             foreach ($selectedProducts as $orderItemId) {
                 if (isset($deliveryQuantities[$orderItemId])) {
                     $deliveryQty = $deliveryQuantities[$orderItemId];
-                    
+
                     // Skip if delivery quantity is 0
                     if ($deliveryQty <= 0) {
                         continue;
                     }
-                    
+
                     // Get the order item
                     $orderItem = OrderItem::findOrFail($orderItemId);
-                    
+
                     // Create a delivery record
                     $delivery = new \App\Models\Delivery();
                     $delivery->order_id = $orderId;
@@ -1773,14 +1793,14 @@ public function show_sales_report_page(Request $request)
                     $delivery->delivered_at = now();
                     $delivery->status = 'delivered';
                     $delivery->save();
-                    
+
                     // Update the delivered quantity in the order item
                     $orderItem->delivered_quantity = $orderItem->delivered_quantity + $deliveryQty;
                     $orderItem->save();
-                    
+
                     // Mark that we processed at least one delivery
                     $deliveriesProcessed = true;
-                    
+
                     // Update product inventory
                     $product = $orderItem->product;
                     if ($product) {
@@ -1789,33 +1809,33 @@ public function show_sales_report_page(Request $request)
                         // Optionally log inventory change
                         \Log::info("Inventory reduced for product {$product->id} by {$deliveryQty} units. New quantity: " . ($product->quantity - $deliveryQty));
                     }
-                    
+
                     // Log the delivery
                     \Log::info("Delivered {$deliveryQty} units of product {$orderItem->product_id} for order {$orderId}");
                 }
             }
-            
+
             // Update order delivery status based on delivered quantities
             if ($deliveriesProcessed) {
                 // Get all order items for this order
                 $orderItems = OrderItem::where('order_id', $orderId)->get();
-                
+
                 // Check if all items are fully delivered
                 $allItemsDelivered = true;
                 $anyItemDelivered = false;
-                
+
                 foreach ($orderItems as $item) {
                     // Check if item has been delivered (even partially)
                     if ($item->delivered_quantity > 0) {
                         $anyItemDelivered = true;
                     }
-                    
+
                     // Check if item is fully delivered
                     if ($item->delivered_quantity < $item->quantity) {
                         $allItemsDelivered = false;
                     }
                 }
-                
+
                 // Set appropriate delivery status
                 if ($allItemsDelivered) {
                     $order->delivery_status = 'delivered';
@@ -1824,10 +1844,10 @@ public function show_sales_report_page(Request $request)
                 } else {
                     $order->delivery_status = 'pending';
                 }
-                
+
                 $order->save();
             }
-            
+
             return response()->json([
                 'status' => true,
                 'message' => 'Delivery processed successfully.'

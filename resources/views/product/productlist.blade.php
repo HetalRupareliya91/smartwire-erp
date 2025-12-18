@@ -4,6 +4,22 @@
 
 @section('content')
     <style>
+        /* Product Name Wrapping */
+        table.datanew tbody td:first-child {
+            max-width: 300px;
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+        }
+
+        table.datanew tbody td:first-child a {
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            display: inline-block;
+            max-width: 100%;
+        }
+
         .sorting_1 {
             display: flex !important;
             align-items: center !important;
@@ -327,7 +343,7 @@
                             }
                             function buildFullProductName(product) {
                                 let parts = [];
-                                
+
                                 if (product.product_code) parts.push(product.product_code);
                                 if (product.name) parts.push(product.name);
                                 if (product.shape?.shape_name) parts.push(product.shape.shape_name);
@@ -407,16 +423,16 @@
 
                                 tableBody.push([
                                     `<div style="display: flex; align-items: center;">
-                                    
+
                                     <a href="/product-view/${product.id}" class="product-img mb-1">
                                         <img src="${productImage}" alt="product" style="max-width: 60px;">
                                     </a>
-                                    <a href="/product-view/${product.id}" style="color: #1b2850; font-weight: 500; text-align: center; margin-left: 8px;">
+                                    <a href="/product-view/${product.id}" style="color: #1b2850; font-weight: 500; text-align: left; margin-left: 8px; word-wrap: break-word; word-break: break-word; white-space: normal; max-width: 250px; display: inline-block;">
                                         ${productFullName}
                                     </a>
-                                  
+
                                 </div>
-                                
+
                                   <!-- Collapsible Details (visible only on mobile) -->
     <div class="collapse mt-2 d-md-none" id="details-${product.id}">
         <div class="card card-body p-2 bg-light border">
@@ -426,12 +442,12 @@
             <p class="mb-1"><strong>Price:</strong> ${formattedPrice}</p>
             <p class="mb-1"><strong>Quantity:</strong> ${quantityDisplay}</p>
             <div class="mt-2">
-                ${`@if (app('hasPermission')(1, 'view')) 
+                ${`@if (app('hasPermission')(1, 'view'))
                                                                      <a class="me-3 btn btn-sm btn-primary" style="color:white; font-size: 13px;" href="/inventory-View/${product.id}">
-                                                                        History    
+                                                                        History
                                                                     </a>
                                                                     @endif
-                                                                    @if (app('hasPermission')(1, 'view')) 
+                                                                    @if (app('hasPermission')(1, 'view'))
                                                                     <a class="me-3" href="/product-view/${product.id}">
                                                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M12 9C11.206 9.00524 10.4459 9.32299 9.88447 9.88447C9.32299 10.4459 9.00524 11.206 9 12C9 13.642 10.358 15 12 15C13.641 15 15 13.642 15 12C15 10.359 13.641 9 12 9Z" fill="#092C4C"/>
@@ -465,12 +481,12 @@
                                     quantityDisplay,
                                     // createdAt,
                                     `
-                                                @if (app('hasPermission')(1, 'view')) 
+                                                @if (app('hasPermission')(1, 'view'))
                                                  <a class="me-3 btn btn-sm btn-primary" style="color:white; font-size: 13px;" href="/inventory-View/${product.id}">
-                                                    History    
+                                                    History
                                                 </a>
                                                 @endif
-                                                @if (app('hasPermission')(1, 'view')) 
+                                                @if (app('hasPermission')(1, 'view'))
                                                 <a class="me-3" href="/product-view/${product.id}">
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 9C11.206 9.00524 10.4459 9.32299 9.88447 9.88447C9.32299 10.4459 9.00524 11.206 9 12C9 13.642 10.358 15 12 15C13.641 15 15 13.642 15 12C15 10.359 13.641 9 12 9Z" fill="#092C4C"/>

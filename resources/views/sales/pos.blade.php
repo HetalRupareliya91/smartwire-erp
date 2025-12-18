@@ -50,7 +50,7 @@
             list-style: none;
             scrollbar-width: thin;
             width: auto;
-            scrollbar-color: #ff9f43 #f1f1f1;
+            scrollbar-color: #2f198a #f1f1f1;
         }
 
         .tabs_wrapper ul.tabs::-webkit-scrollbar {
@@ -99,7 +99,7 @@
         }
 
         .tabs_wrapper ul.tabs li.active .product-details h6 {
-            color: #ff9f43;
+            color: #2f198a;
         }
 
         .payment_panel {
@@ -210,17 +210,17 @@
 
         <div class="row">
             <div class="col-lg-7 col-sm-12 tabs_wrapper">
- 
+
                 @php
                     $hasProducts = false; // start as false
                 @endphp
- 
+
                 <ul class="tabs border-0 mb-4">
                     @foreach ($categories as $cat)
                         @php
                             $availableProducts = $cat->products->where('quantity', '>', 0);
                         @endphp
- 
+
                         @if ($availableProducts->count() > 0)
                             @php
                                 $hasProducts = true; // at least one product exists
@@ -233,7 +233,7 @@
                         @endif
                     @endforeach
                 </ul>
-               
+
                  @if (!$hasProducts)
                     <div class="product-details text-center">
                         <h6>No data available</h6>
@@ -243,7 +243,7 @@
                     </div>
                 @endif
                 <div class="tabs_container">
- 
+
                 </div>
             </div>
             <div class="col-lg-5 col-sm-12 ">
@@ -255,18 +255,21 @@
                         @endphp
                         @php
                             $subAdminId = session('selectedSubAdminId');
-                            $role = Auth::user()->role;
+                            // Ensure $role is set - use from controller if available, otherwise get from auth
+                            if (empty($role ?? '')) {
+                                $role = Auth::user()->role ?? '';
+                            }
                         @endphp
-                        
-                       @if ($subAdminId == 1  &&  $role == 'admin')
+
+                       @if (($subAdminId == 1 && $role == 'admin') || $role == 'staff')
                             <div class="form-check ms-3 position-absolute">
                                     <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
                                     <label class="form-check-label" for="quotationToggle">Quotation</label>
-                            </div>  
+                            </div>
                         @endif
                         <div class="gst-header mb-2"
                             style="display: flex; align-items: center; justify-content: end;">
-                           
+
                             <div class="d-flex align-items-center">
                                 <label class="custom-radio-label" style="margin-right: 1rem;">
                                     <input type="radio" name="gst_option" id="without_gst" value="without" checked />
@@ -278,7 +281,7 @@
                                     With GST
                                 </label>
 
-                               
+
                             </div>
                         </div>
                         <div class="row">
@@ -343,7 +346,7 @@
                                 document.getElementById('customer_phone').value = phone || '';
                             });
                         </script>
-                        
+
                         <!-- Labour Items Data -->
                         <script>
                             var labourItems = [
@@ -351,13 +354,14 @@
                                     { id: {{ $item->id }}, name: "{{ $item->item_name }}", price: {{ $item->price }} },
                                 @endforeach
                             ];
-                            
+
                             // Pass PHP variables to JavaScript
                             var subAdminId = {{ $subAdminId ?? 0 }};
                             var userRole = "{{ $role ?? '' }}";
+                            console.log('Global userRole initialized at line 357:', userRole);
                         </script>
                         <!-- End Labour Items Data -->
-                        
+
                         <div class="split-card">
 
                         </div>
@@ -373,7 +377,8 @@
                         <div class="split-card">
                         </div>
                         <div class="card-body pt-0 pb-2 body_space_two">
-                            @if ($subAdminId == 1  &&  $role == 'admin')
+                            {{-- @dd($subAdminId) --}}
+                            @if ($subAdminId == 1)
                             <!-- Labour Items Section -->
                             <div class="col-lg-12 mb-3">
                                 <div class="select-split">
@@ -537,8 +542,8 @@
                                                     </a>
                                                 </li>
                                             </div>
-                                        
-                                    
+
+
                                             <div class="col-md-4 mb-2">
                                                 <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
@@ -568,7 +573,7 @@
                                                     </a>
                                                 </li>
                                             </div>
-                                    
+
                                             <div class="col-md-4 mb-2">
                                                 <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
@@ -847,7 +852,7 @@
                     });
 
                     // Add labour items to subtotal - only for subAdminId == 1 and userRole == 'admin'
-                    if (subAdminId == 1 && userRole == 'admin') {
+                    if (subAdminId == 1) {
                         const labourItemsContainer = $('#labour-items-container');
                         let labourItemCount = 0;
                         let labourTotal = 0;
@@ -874,7 +879,7 @@
 
                     // Calculate labour items subtotal - only for subAdminId == 1 and userRole == 'admin'
                     let labourSubtotal = 0;
-                    if (subAdminId == 1 && userRole == 'admin') {
+                    if (subAdminId == 1) {
                         const labourItemsContainer = $('#labour-items-container');
                         labourItemsContainer.find('.labour-item-row').each(function() {
                             const qty = parseInt($(this).find('.labour-qty').val()) || 0;
@@ -931,11 +936,11 @@
                         // ✅ Final total (price after discount + tax + shipping)
                         const shipping = parseFloat($("#shipping").val()) || 0;
                         const total = priceAfterDiscount + totalTax + shipping;
-                        
+
                         // Update shipping cost display
                         $(".shipping-amount").text(shipping.toFixed(2));
                         $("input[name='shipping_display']").val(shipping.toFixed(2));
-                        
+
                         $("#cashAmount").on("input", function(){
                             let cash = parseFloat($(this).val()) || 0;
                             let remaining = total - cash;
@@ -1215,7 +1220,7 @@
 
                     // Check if quotationToggle checkbox is unchecked, then set quotation_status to 'sales'
                     const quotationStatus = $("#quotationToggle").is(':checked') ? 'quotation' : 'sales';
-                    
+
                     if (quotationStatus === 'sales' && !selectedPayment) {
                         $(".error_peymentmethod").text("Please select a payment method").css("color", "red");
                         isValid = false;
@@ -1296,16 +1301,17 @@
 
                     let cash = parseFloat($("#cashAmount").val()) || 0;
                     let online = parseFloat($("#onlineAmount").val()) || 0;
-
+                    var userRole = "{{ $role ?? '' }}";
+                    console.log('userRole',userRole);
                     // Prepare labour items data - only for subAdminId == 1 and userRole == 'admin'
                     let labourItemsData = [];
-                    if (subAdminId == 1 && userRole == 'admin') {
+                    if (subAdminId == 1) {
                         const labourItemsContainer = $('#labour-items-container');
                         labourItemsContainer.find('.labour-item-row').each(function() {
                             const labourItemId = $(this).find('.labour-item-select').val();
                             const qty = parseInt($(this).find('.labour-qty').val()) || 0;
                             const price = parseFloat($(this).find('.labour-price').val()) || 0;
-                            
+
                             if (labourItemId && qty > 0 && price > 0) {
                                 labourItemsData.push({
                                     labour_item_id: labourItemId,
@@ -1364,12 +1370,16 @@
                                     text: response.message,
                                     icon: "success",
                                     confirmButtonText: "OK",
-                                    confirmButtonColor: "#ff9f43" // Set custom button color
+                                    confirmButtonColor: "#2f198a" // Set custom button color
                                 }).then((result) => {
                                     if (result.isConfirmed) {
+                                        if(userRole == 'admin'){
                                         window.open("/sales/invoice/pdf/" + orderId,
                                             "_blank");
                                         window.location.href = "/sales-invoice/" + orderId;
+                                        }else{
+                                            window.location.href = "/sales";
+                                        }
                                     }
                                 });
                                 // Reset form
@@ -1565,7 +1575,7 @@
                                 renderIfNotEmpty(product.size_name),
                                 renderIfNotEmpty(product.temparature_name)
                             ].filter(attr => attr !== null);
-                            
+
                             let attributesText = attributes.length > 0 ? ' ' + attributes.join(' ') : '';
                             let productCodeText = renderIfNotEmpty(product.product_code) ? renderIfNotEmpty(product.product_code) + ' ' : '';
                             productsHtml += `
@@ -1585,7 +1595,7 @@
                                                 <h5 style="text-transform: capitalize;">${product.category_name || 'Uncategorized'}</h5>
                                                 <h6>${displayPrice}</h6>
                                             </div>
-                                        
+
                                             <div class="productsetbtn">
                                                 <button class="btn btn-added" ${addButtonDisabled}>+ Add</button>
                                             </div>
@@ -1692,16 +1702,16 @@
                                         renderIfNotEmpty(product.size_name),
                                         renderIfNotEmpty(product.temparature_name)
                                     ].filter(attr => attr !== null);
-                                    
+
                                     // Use full_name if available, otherwise construct with attributes
                                     let displayName = product.full_name || (product.name ?? 'N/A');
-                                    
+
                                     // If full_name is not available, construct it with attributes like in the main product listing
                                     if (!product.full_name) {
                                         let attributesText = attributes.length > 0 ? ' ' + attributes.join(' ') : '';
                                         displayName = (product.name ?? 'N/A') + attributesText;
                                     }
-                                    
+
                                     $resultBox.append(`
                                             <div class="list-group-item d-flex align-items-center justify-content-between">
                                                 <div class="d-flex align-items-center">
@@ -1815,7 +1825,7 @@
                 });
 
                 // Labour Items Functionality - only for subAdminId == 1 and userRole == 'admin'
-                if (subAdminId == 1 && userRole == 'admin') {
+                if (subAdminId == 1) {
                    function addLabourItemRow() {
     const labourItemsContainer = $('#labour-items-container');
     const labourItemId = 'labour-item-' + Date.now();
@@ -1925,7 +1935,7 @@ $(document).on('click', '.remove-labour-item', function () {
 
                     // Initialize with one empty labour item row
                     addLabourItemRow();
-                    
+
                     // Initialize Select2 for the first labor item select
                     setTimeout(function() {
                         $('.select2-labour').select2({

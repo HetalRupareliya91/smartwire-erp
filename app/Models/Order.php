@@ -27,6 +27,7 @@ class Order extends Model
         'payment_method',
         'order_invoice',
         'quotation_status',
+        'approved_status',
         'remarks',
         'isDeleted',
         'created_at',

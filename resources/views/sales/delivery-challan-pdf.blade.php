@@ -296,8 +296,8 @@
                                                 style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                         @endif
                                     </td>
-                                    <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: nowrap;">
-                                        {{ $item->product->name ?? 'Product' }}
+                                    <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 200px;">
+                                        {{ $item->product->full_name ?? $item->product->name ?? 'Product' }}
                                     </td>
                                 </tr>
                             </table>
@@ -326,14 +326,14 @@
         @php
             $totalDeliveries = count($deliveries);
         @endphp
-       
+
         @if($totalDeliveries > 5 && $totalDeliveries <= 15)
             <div style="page-break-before: always;"></div>
         @endif
         @if($totalDeliveries > 15)
             <div style="page-break-before: auto;"></div>
         @endif
-        
+
         <div class="footer-section">
             <table style="width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 12px; color: #000;">
                 <tr>
@@ -379,7 +379,7 @@
                     </td>
                 </tr>
             </table>
-            
+
             <!-- Delivery Thank You Message -->
             <div style="text-align: center; margin-top: 30px;">
             @if(isset($enable_delivery_thank_you) && $enable_delivery_thank_you == 1 && !empty($delivery_thank_you_message))
