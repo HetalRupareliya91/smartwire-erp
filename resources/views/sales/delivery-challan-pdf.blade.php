@@ -382,10 +382,12 @@
             
             <!-- Delivery Thank You Message -->
             <div style="text-align: center; margin-top: 30px;">
-            <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">Thank You!</h3>
-                @if(isset($enable_delivery_thank_you) && $enable_delivery_thank_you == 1 && !empty($delivery_thank_you_message))
+            @if(isset($enable_delivery_thank_you) && $enable_delivery_thank_you == 1 && !empty($delivery_thank_you_message))
+                <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">Thank You for Your Purchase!</h3>
                 <p style="font-size: 12px; color: #555;">{!! str_replace('[name]', $sales->customer_name ?? 'Customer', $delivery_thank_you_message) !!}</p>
-                @endif
+            @else
+                <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">Thank You for Your Purchase!</h3>
+            @endif
             </div>
         </div>
     </div>

@@ -607,10 +607,20 @@
                         
                         // ✅ Display Thank You Message based on settings
                         const settings = response.settings;
-                        if (settings && settings.enable_sales_thank_you == 1 && settings.sales_thank_you_message) {
-                            $('#thank-you-title').text('Thank You for Your Purchase!');
-                            $('#thank-you-message').text(settings.sales_thank_you_message);
-                            $('#thank-you-section').show();
+                        const isQuotation = sale.quotation_status === 'quotation';
+
+                        let enableThankYou = 0;
+                        let thankYouMessage = '';
+                        let title = '';
+
+                        if (isQuotation) {
+                            enableThankYou = settings?.enable_quotation_thank_you ?? 0;
+                            thankYouMessage = settings?.quotation_thank_you_message ?? '';
+                            title = 'Thank You for Your Interest!';
+                        } else {
+                            enableThankYou = settings?.enable_sales_thank_you ?? 0;
+                            thankYouMessage = settings?.sales_thank_you_message ?? '';
+                            title = 'Thank You for Your Purchase!';
                         }
                         // Calculate and display labour cost in totals
                         if (response.labour_items && response.labour_items.length > 0) {
@@ -630,6 +640,21 @@
                             // Update final total
                             $('.total h5').text(formattedNewTotal);
                         }
+
+                        if (settings && enableThankYou == 1 && thankYouMessage) {
+                            $('#thank-you-title').text(title);
+
+                            // Replace [name] placeholder
+                            const customerName = sale.user_name || 'Customer';
+                            const finalMessage = thankYouMessage.replace(/\[name\]/g, customerName);
+
+                            $('#thank-you-message').text(finalMessage);
+                            $('#thank-you-section').show();
+                        } else {
+                            $('#thank-you-section').hide();
+                        }
+
+
                     },
                     error: function(xhr, status, error) {
                         console.error("Error fetching sales details:", error);
