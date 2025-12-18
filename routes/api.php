@@ -38,6 +38,12 @@ use App\Http\Controllers\api\QuantityTypeController;
 use App\Http\Controllers\api\ShapeController;
 use App\Http\Controllers\api\WattController;
 use App\Http\Controllers\api\BodyColourController;
+use App\Http\Controllers\api\ReflectorColorController;
+use App\Http\Controllers\api\LoadController;
+use App\Http\Controllers\api\VoltageController;
+use App\Http\Controllers\api\LenseController;
+use App\Http\Controllers\api\ConnectivityController;
+use App\Http\Controllers\api\AmpController;
 use App\Http\Controllers\api\LabourItemController;
 use App\Http\Controllers\api\MessageTemplateController;
 use App\Http\Controllers\api\PowerConnectorController;
@@ -304,6 +310,42 @@ Route::middleware(['auth.api'])->group(function () {
     Route::post('/add-shape', [ShapeController::class, 'storeShape']);
     Route::post('/update-shape/{id}', [ShapeController::class, 'updateShape']);
     Route::post('/delete-shape/{id}', [ShapeController::class, 'destroyShape']);
+
+    //Reflector Color
+    Route::get('/get-all-reflector-color', [ReflectorColorController::class, 'getAllReflectorColor']);
+    Route::post('/add-reflector-color', [ReflectorColorController::class, 'storeReflectorColor']);
+    Route::post('/update-reflector-color/{id}', [ReflectorColorController::class, 'updateReflectorColor']);
+    Route::post('/delete-reflector-color/{id}', [ReflectorColorController::class, 'destroyReflectorColor']);
+
+    //Load
+    Route::get('/get-all-load', [LoadController::class, 'getAllLoad']);
+    Route::post('/add-load', [LoadController::class, 'storeLoad']);
+    Route::post('/update-load/{id}', [LoadController::class, 'updateLoad']);
+    Route::post('/delete-load/{id}', [LoadController::class, 'destroyLoad']);
+
+    //Voltage
+    Route::get('/get-all-voltage', [VoltageController::class, 'getAllVoltage']);
+    Route::post('/add-voltage', [VoltageController::class, 'storeVoltage']);
+    Route::post('/update-voltage/{id}', [VoltageController::class, 'updateVoltage']);
+    Route::post('/delete-voltage/{id}', [VoltageController::class, 'destroyVoltage']);
+
+    //Lense
+    Route::get('/get-all-lense', [LenseController::class, 'getAllLense']);
+    Route::post('/add-lense', [LenseController::class, 'storeLense']);
+    Route::post('/update-lense/{id}', [LenseController::class, 'updateLense']);
+    Route::post('/delete-lense/{id}', [LenseController::class, 'destroyLense']);
+
+    //Connectivity
+    Route::get('/get-all-connectivity', [ConnectivityController::class, 'getAllConnectivity']);
+    Route::post('/add-connectivity', [ConnectivityController::class, 'storeConnectivity']);
+    Route::post('/update-connectivity/{id}', [ConnectivityController::class, 'updateConnectivity']);
+    Route::post('/delete-connectivity/{id}', [ConnectivityController::class, 'destroyConnectivity']);
+
+    //AMP
+    Route::get('/get-all-amp', [AmpController::class, 'getAllAmp']);
+    Route::post('/add-amp', [AmpController::class, 'storeAmp']);
+    Route::post('/update-amp/{id}', [AmpController::class, 'updateAmp']);
+    Route::post('/delete-amp/{id}', [AmpController::class, 'destroyAmp']);
 
     //Watt
     Route::get('/get-all-watt', [WattController::class, 'getAllWatt']);

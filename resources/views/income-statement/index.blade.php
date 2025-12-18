@@ -43,7 +43,7 @@
 
                         <!-- Download PDF Button -->
                         <div class="col-md-2 col-sm-6 d-grid">
-                            <a href="{{ route('income-statement.pdf', request()->only(['start_date', 'end_date'])) }}" 
+                            <a href="{{ route('income-statement.pdf', request()->only(['start_date', 'end_date'])) }}"
                             class="btn btn-danger w-100">
                                 <i class="fas fa-file-pdf me-1"></i> PDF
                             </a>
@@ -79,7 +79,7 @@
                                 </thead>
                                 <tbody>
                                     <!-- Revenue Section -->
-                                    <tr class="table" style="background: #ff9f43 !important; color:white;">
+                                    <tr class="table" style="background: #2f198a !important; color:white;">
                                         <td colspan="2"><strong style="color:white;">Revenue</strong></td>
                                     </tr>
                                     <tr>

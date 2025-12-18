@@ -1210,7 +1210,7 @@
                             } else {
                                 deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
                             }
-                            
+
                             tableBody.push([
                                 `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                                 order.created_date,
@@ -1500,7 +1500,7 @@
                 <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
             </svg>
         </a>
-                                       
+
                 @endif
                                         ${!['sales-manager', 'purchase-manager', 'inventory-manager'].includes(userRole) ? `
                                         @if (app('hasPermission')(2, 'delete'))
@@ -1511,7 +1511,7 @@
                                             </svg>
                                         </a>
                                         @endif
-                                        
+
                                     ` : ''}
     `
                 // Your existing HTML table rendering here...
@@ -1524,7 +1524,7 @@
                 } else {
                     deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
                 }
-                
+
                 tableBody.push([
                     `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                     order.created_date || 'N/A',
@@ -1654,7 +1654,7 @@
                 } else {
                     deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
                 }
-                
+
                 tableBody.push([
                     `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
                     // formattedDate,

@@ -55,6 +55,12 @@ use App\Http\Controllers\admin\SizeController;
 use App\Http\Controllers\admin\SurgeController;
 use App\Http\Controllers\admin\TemperatureController;
 use App\Http\Controllers\admin\WattController;
+use App\Http\Controllers\admin\ReflectorColorController;
+use App\Http\Controllers\admin\LoadController;
+use App\Http\Controllers\admin\VoltageController;
+use App\Http\Controllers\admin\LenseController;
+use App\Http\Controllers\admin\ConnectivityController;
+use App\Http\Controllers\admin\AmpController;
 
 /*
 |--------------------------------------------------------------------------
@@ -162,8 +168,8 @@ Route::middleware(['auth:web'])->group(function () {
     Route::get('/sales-invoice/{num}', [SalesController::class, 'salse_invoice'])->name('sales.invoice');
     Route::get('/add-sales', [SalesController::class, 'pos'])->name('sales.add');
     Route::get('/sales/invoice/pdf/{id}', [SalesController::class, 'salse_invoice_pdf'])->name('sales.invoice.pdf');
-    
-    
+
+
     // Vendor
     Route::get('/vendors', [VendorController::class, 'vendor_list'])->name('vendor.list');
     Route::get('/add-vendor', [VendorController::class, 'add_vendor'])->name('vendor.add');
@@ -290,6 +296,24 @@ Route::middleware(['auth:web'])->group(function () {
     //Shape
     Route::get('/shape', [ShapeController::class, 'index'])->name('shape.all_shape');
 
+    //Reflector Color
+    Route::get('/reflector-color', [ReflectorColorController::class, 'index'])->name('reflector_color.all_reflector_color');
+
+    //Load
+    Route::get('/load', [LoadController::class, 'index'])->name('load.all_load');
+
+    //Voltage
+    Route::get('/voltage', [VoltageController::class, 'index'])->name('voltage.all_voltage');
+
+    //Lense
+    Route::get('/lense', [LenseController::class, 'index'])->name('lense.all_lense');
+
+    //Connectivity
+    Route::get('/connectivity', [ConnectivityController::class, 'index'])->name('connectivity.all_connectivity');
+
+    //AMP
+    Route::get('/amp', [AmpController::class, 'index'])->name('amp.all_amp');
+
     //Watt
     Route::get('/watt', [WattController::class, 'index'])->name('watt.all_watt');
 
@@ -311,7 +335,7 @@ Route::middleware(['auth:web'])->group(function () {
     //Labour Item
     Route::get('/labour-item', [LabourItemController::class, 'index'])->name('labour_item.all_labour_item');
 
-    //Message Template 
+    //Message Template
     Route::get('/message-template', [MessageTemplateController::class, 'index'])->name('message_template.template');
     Route::get('/all_message_template', [MessageTemplateController::class, 'showlist'])->name('message_template.all_message_template');
     Route::get('/edit-message-template/{id}', [MessageTemplateController::class, 'showedit'])->name('message_template.edit_message_template');

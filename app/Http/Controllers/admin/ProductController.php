@@ -15,6 +15,12 @@ use App\Models\QuantityType;
 use App\Models\PowerConnector;
 use App\Models\BodyColor;
 use App\Models\Watt;
+use App\Models\ReflectorColor;
+use App\Models\Load;
+use App\Models\Voltage;
+use App\Models\Lense;
+use App\Models\Connectivity;
+use App\Models\Amp;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -73,6 +79,12 @@ class ProductController extends Controller
         $temps        = Temparature::where('isDeleted', 0)->where('created_by', $ownerId)->get();
         $sizes        = Size::where('isDeleted', 0)->where('created_by', $ownerId)->get();
         $quantityTypes = QuantityType::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $reflectorColors = ReflectorColor::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $loads        = Load::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $voltages     = Voltage::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $lenses       = Lense::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $connectivities = Connectivity::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $amps         = Amp::where('isDeleted', 0)->where('created_by', $ownerId)->get();
 
         return view('product.addproduct', compact(
             'brands',
@@ -84,7 +96,13 @@ class ProductController extends Controller
             'surges',
             'temps',
             'sizes',
-            'quantityTypes'
+            'quantityTypes',
+            'reflectorColors',
+            'loads',
+            'voltages',
+            'lenses',
+            'connectivities',
+            'amps'
         ));
     }
 
@@ -141,6 +159,12 @@ class ProductController extends Controller
         $temps        = Temparature::where('isDeleted', 0)->where('created_by', $ownerId)->get();
         $sizes        = Size::where('isDeleted', 0)->where('created_by', $ownerId)->get();
         $quantityTypes = QuantityType::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $reflectorColors = ReflectorColor::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $loads        = Load::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $voltages     = Voltage::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $lenses       = Lense::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $connectivities = Connectivity::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $amps         = Amp::where('isDeleted', 0)->where('created_by', $ownerId)->get();
 
         return view('product.editproduct', compact(
             'brands',
@@ -153,6 +177,12 @@ class ProductController extends Controller
             'temps',
             'sizes',
             'quantityTypes',
+            'reflectorColors',
+            'loads',
+            'voltages',
+            'lenses',
+            'connectivities',
+            'amps',
             'product',
         ));
     }
