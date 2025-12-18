@@ -610,9 +610,11 @@ public function quotation($id)
             'currencySymbol' => $currencySymbol,
             'currencyPosition' => $currencyPosition,
             'deliveries' => $deliveries,
-            'deliverySummary' => $deliverySummary
+            'deliverySummary' => $deliverySummary,
+            // Pass thank you message settings
+            'enable_delivery_thank_you' => $setting->enable_delivery_thank_you ?? 0,
+            'delivery_thank_you_message' => $setting->delivery_thank_you_message ?? ''
         ];
-
         // Generate PDF using the new dynamic view
         $pdf = Pdf::loadView('sales.delivery-challan-pdf', $pdfData);
         $pdf->setPaper('A4');
@@ -756,14 +758,18 @@ public function quotation($id)
         $view_id = $id;
         $sales = Order::find($view_id);
         $user = Auth::user();
-        $subAdminId = session('selectedSubAdminId') ?? $user->id;   
+        $subAdminId = session('selectedSubAdminId');
 
+        // 🔹 Decide branch_id based on role
         if ($user->role === 'staff' && $user->branch_id) {
-            $setting = Setting::where('branch_id', $user->branch_id)->first();
+            $branchIdToUse = $user->branch_id;
+        } elseif ($user->role === 'admin' && !empty($subAdminId)) {
+            $branchIdToUse = $subAdminId;
         } else {
-            $setting = Setting::where('branch_id', $subAdminId)->first();
+            $branchIdToUse = $user->id;
         }
 
+        $setting = Setting::where('branch_id', $branchIdToUse)->first();
         if (!$sales) {
             return redirect()->route('sales.list')->with('error', 'Order not found.');
         }
@@ -826,13 +832,15 @@ public function quotation($id)
         $formattedAfterDiscount = $formatCurrency($afterDiscount);
         $formattedFinalTotal = $formatCurrency($finalTotal);
 
-        // ✅ Retrieve customer data
-        $customer = $sales->customer ? $sales->customer->toArray() : [
-            'name' => 'walk-in-customer',
-            'email' => '',
-            'phone' => '',
-            'address' => optional($user->userDetail)->address ?? '',
-        ];
+        // ✅ Decide thank-you message based on quotation_status
+        if ($sales->quotation_status === 'quotation') {
+            $enableThankYou = $setting->enable_quotation_thank_you ?? 0;
+            $thankYouMessage = $setting->quotation_thank_you_message ?? '';
+        } else {
+            $enableThankYou = $setting->enable_sales_thank_you ?? 0;
+            $thankYouMessage = $setting->sales_thank_you_message ?? '';
+        }
+
 
         // ✅ Prepare data for view
         $pdfData = [
@@ -856,11 +864,10 @@ public function quotation($id)
             'formattedAfterDiscount' => $formattedAfterDiscount,    // formatted
             'finalTotal' => $formattedFinalTotal,
             'taxDetails1' => $taxDetails,
-            'invoice_thank_you_message' => $setting->invoice_thank_you_message ?? '',
-            'enable_invoice_thank_you' => $setting->enable_invoice_thank_you ?? 0
-        ];
+            'invoice_thank_you_message' => $thankYouMessage,
+            'enable_invoice_thank_you' => $enableThankYou
 
-        // ✅ Load and render PDF
+        ];        // ✅ Load and render PDF
         $pdf = PDF::loadView('sales.salse-invoice-pdf', $pdfData);
 
         return $pdf->stream('invoice_' . $view_id . '.pdf');

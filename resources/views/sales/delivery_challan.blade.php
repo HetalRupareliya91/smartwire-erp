@@ -400,7 +400,11 @@
                         const settings = response.settings;
                         if (settings && settings.enable_delivery_thank_you == 1 && settings.delivery_thank_you_message) {
                             $('#thank-you-title').text('Delivery Challan');
-                            $('#thank-you-message').text(settings.delivery_thank_you_message);
+                            // Replace [name] placeholder with actual customer name
+                            let thankYouMessage = settings.delivery_thank_you_message;
+                            const customerName = sale.customer_name || 'Customer';
+                            thankYouMessage = thankYouMessage.replace(/\[name\]/g, customerName);
+                            $('#thank-you-message').text(thankYouMessage);
                             $('#thank-you-section').show();
                         }
                     },

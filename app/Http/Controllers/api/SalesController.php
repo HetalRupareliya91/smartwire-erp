@@ -927,7 +927,19 @@ public function order_sale(Request $request)
                         : null,
                 ];
             });
-            // dd($orderItems);
+
+        // ✅ Decide thank-you message based on quotation_status
+        if ($sales->quotation_status === 'quotation') {
+            $enableThankYou = $companyInfo->enable_quotation_thank_you ?? 0;
+            $thankYouMessage = $companyInfo->quotation_thank_you_message ?? '';
+            $thankYouType = 'quotation';
+        } else {
+            $enableThankYou = $companyInfo->enable_sales_thank_you ?? 0;
+            $thankYouMessage = $companyInfo->sales_thank_you_message ?? '';
+            $thankYouType = 'sales';
+        }
+
+
         return response()->json([
             'status'            => true,
             'sales'             => [
@@ -946,6 +958,12 @@ public function order_sale(Request $request)
             'settings'          => $companyInfo, // Include settings for thank you message
             'currency_symbol'   => $companyInfo->currency_symbol ?? '₹',
             'currency_position' => $companyInfo->currency_position ?? 'left',
+            // Thank you message data
+            'thank_you_type' => $thankYouType, // sales | quotation
+            'invoice_thank_you_message' => $thankYouMessage,
+            'enable_invoice_thank_you' => $enableThankYou,
+
+            'customer_name' => $sales->user->name ?? 'Customer'
         ], 200);
     }
 
@@ -1965,7 +1983,9 @@ public function order_sale(Request $request)
             'currencySymbol' => $setting->currency_symbol ?? '₹',
             'currencyPosition' => $setting->currency_position ?? 'left',
             'deliveries' => $deliveries,
-            'deliverySummary' => $deliverySummary
+            'deliverySummary' => $deliverySummary,
+            'delivery_thank_you_message' => $setting->delivery_thank_you_message ?? '',
+            'enable_delivery_thank_you' => $setting->enable_delivery_thank_you ?? 0
         ];
 
         // Generate PDF using the new dynamic view
