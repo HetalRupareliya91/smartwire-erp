@@ -21,6 +21,21 @@
             white-space: nowrap;
         }
 
+        /* Product Name Column - Allow Wrapping */
+        .invoice-box table tbody tr.details td:nth-child(2) {
+            white-space: normal !important;
+            word-wrap: break-word;
+            word-break: break-word;
+            max-width: 300px;
+        }
+
+        .invoice-box table tbody tr.details td:nth-child(2) a {
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            max-width: 100%;
+        }
+
         /* Adjust columns for mobile, keep same layout */
         @media (max-width: 767px) {
             .row {
@@ -56,7 +71,7 @@
         <div class="page-header">
             <div class="page-title">
                 <h4>Delivery</h4>
-                
+
             </div>
             <div class="page-btn">
                 <div class="row">
@@ -403,17 +418,17 @@
             function updateSubtotal() {
                 let subtotal = 0;
                 let totalItems = 0;
-                
+
                 // Get currency settings from the page
                 let currencySymbol = '₹';
                 let currencyPosition = 'left';
-                
+
                 // Try to get currency settings from data attributes (more reliable)
                 const subtotalContainer = $('.total-order').first();
                 if (subtotalContainer.length > 0) {
                     const symbol = subtotalContainer.data('currency-symbol');
                     const position = subtotalContainer.data('currency-position');
-                    
+
                     if (symbol) currencySymbol = symbol;
                     if (position) currencyPosition = position;
                 } else {
@@ -430,7 +445,7 @@
                         }
                     }
                 }
-                
+
                 // Calculate subtotal based on delivery quantities
                 $('input[name^="deliver_qty"]').each(function() {
                     const nameAttr = $(this).attr('name');
@@ -438,21 +453,21 @@
                     if (match) {
                         const productId = match[1];
                         const deliveryQty = parseFloat($(this).val()) || 0;
-                        
+
                         // Extract price from data attribute
                         const price = parseFloat($(this).data('product-price')) || 0;
-                        
+
                         // Calculate product subtotal
                         const productSubtotal = deliveryQty * price;
                         const formattedProductSubtotal = formatCurrency(productSubtotal, currencySymbol, currencyPosition);
-                        
+
                         // Update individual product subtotal
                         $(`.product-subtotal-${productId}`).text(formattedProductSubtotal);
-                        
+
                         // Only include in total subtotal if checkbox is checked and not disabled
                         const checkbox = $(`input[name="selected_products[]"][value="${productId}"]`);
                         const isDisabled = $(this).is(':disabled');
-                        
+
                         // Include in total if checkbox is checked and not disabled
                         if (checkbox.is(':checked') && !isDisabled) {
                             subtotal += productSubtotal;
@@ -464,18 +479,18 @@
                         }
                     }
                 });
-                
+
                 // Update the total subtotal display
                 $('.total-items').text(totalItems);
                 $('.subtotal-amount').text(formatCurrency(subtotal, currencySymbol, currencyPosition));
-                
+
                 // Get discount percentage from the page
                 let discountPercentage = 0;
                 const discountElement = $('.discount-amount').first();
                 if (discountElement.length > 0) {
                     // Get discount percentage from data attribute (more reliable)
                     discountPercentage = parseFloat(discountElement.data('discount-percentage')) || 0;
-                    
+
                     // Fallback to parsing from text if data attribute is not available
                     if (discountPercentage === 0) {
                         const discountText = discountElement.text();
@@ -485,27 +500,27 @@
                         }
                     }
                 }
-                
+
                 // Calculate discount amount
                 const discountAmount = subtotal * (discountPercentage / 100);
-                
+
                 // Calculate after discount amount
                 const afterDiscount = subtotal - discountAmount;
-                
+
                 // Update discount display
                 const formattedDiscountAmount = formatCurrency(discountAmount, currencySymbol, currencyPosition);
                 $('.discount-amount').html(`${discountPercentage}%<br>(${formattedDiscountAmount})`);
-                
+
                 // Update after discount display
                 const formattedAfterDiscount = formatCurrency(afterDiscount, currencySymbol, currencyPosition);
                 $('.after-discount-amount').text(formattedAfterDiscount);
-                
+
                 // Get tax information from the page
                 let totalTax = 0;
                 $('.tax-amount').each(function() {
                     // Get tax rate from data attribute (more reliable)
                     let taxRate = parseFloat($(this).data('tax-rate')) || 0;
-                    
+
                     // Fallback to parsing from text if data attribute is not available
                     if (taxRate === 0) {
                         const taxText = $(this).text();
@@ -514,18 +529,18 @@
                             taxRate = parseFloat(taxMatch[1]) || 0;
                         }
                     }
-                    
+
                     const taxAmount = afterDiscount * (taxRate / 100);
                     const formattedTaxAmount = formatCurrency(taxAmount, currencySymbol, currencyPosition);
-                    
+
                     // Update tax display
                     $(this).html(`${taxRate}%<br>(${formattedTaxAmount})`);
                     totalTax += taxAmount;
                 });
-                
+
                 // Calculate final total
                 const finalTotal = afterDiscount + totalTax;
-                
+
                 // Update final total display
                 const formattedFinalTotal = formatCurrency(finalTotal, currencySymbol, currencyPosition);
                 $('.total-amount').text(formattedFinalTotal);
@@ -535,20 +550,20 @@
                 // Count total products and delivered products
                 let totalProducts = 0;
                 let deliveredProducts = 0;
-                
+
                 // Loop through all product rows
                 $('input[name^="deliver_qty"]').each(function() {
                     const isDisabled = $(this).is(':disabled');
                     totalProducts++;
-                    
+
                     if (isDisabled) {
                         deliveredProducts++;
                     }
                 });
-                
+
                 // Update the delivery status indicator with simplified format
                 const statusIndicator = $('#deliveryStatusIndicator');
-                
+
                 if (totalProducts === 0) {
                     statusIndicator.html('<span style="color: black;">Status:</span> <span style="color: #6c757d;">No products found</span>');
                 } else if (deliveredProducts === totalProducts) {
@@ -718,27 +733,27 @@
                                             Item Subtotal
                                         </td>
                                     </tr>`;
-                        
+
                         // Track if all products are fully delivered
                         let allProductsDelivered = true;
                         let displayedProducts = 0;
-                        
+
                         items.forEach((item, index) => {
                             const product = item.product;
                             const taxAmount =
                                 0; // You can calculate tax if required from tax_ids
                             const discount = sale.discount || 0;
-                            
+
                             // Check if product is fully delivered
                             const orderedQuantity = parseFloat(item.quantity);
                             const deliveredQuantity = parseFloat(item.delivered_quantity || 0);
                             const isFullyDelivered = deliveredQuantity >= orderedQuantity;
-                            
+
                             // If not fully delivered, we still have products to deliver
                             if (!isFullyDelivered) {
                                 allProductsDelivered = false;
                             }
-                            
+
                             // Always display products, even fully delivered ones
                             displayedProducts++;
 
@@ -769,10 +784,10 @@
                             const initialDeliveryQty = isFullyDelivered ? 0 : (item.quantity - deliveredQuantity);
                             const productSubtotal = initialDeliveryQty * item.price;
                             const formattedProductSubtotal = formatCurrency(productSubtotal, response.currency_symbol, response.currency_position);
-                            
+
                             // Use the full_name attribute from the Product model
                             let productNameDisplay = product.full_name || product.name || 'N/A';
-                            
+
                             productRows += `
                                 <tr class="details" style="border-bottom:1px solid #E9ECEF; ${isFullyDelivered ? 'background-color: #f0f8ff;' : ''}">
                                     <td style="padding: 10px; vertical-align: top;">
@@ -780,10 +795,10 @@
                                         <input type="hidden" name="product_ids[]" value="${item.id}" />
                                         ${isFullyDelivered ? '<span style="color: blue; font-weight: bold;">✓</span>' : ''}
                                     </td>
-                                   <td style="padding: 10px; vertical-align: top;">
-                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
-                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px;">
-                                            ${productNameDisplay}
+                                   <td style="padding: 10px; vertical-align: top; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 300px;">
+                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
+                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0;">
+                                            <span style="word-wrap: break-word; word-break: break-word; white-space: normal;">${productNameDisplay}</span>
                                         </a>
                                     </td>
                                     <td style="padding: 10px;vertical-align: top;">${item.quantity}</td>
@@ -803,7 +818,7 @@
                                     <td style="padding: 10px;vertical-align: top;" class="product-subtotal-${item.id}">${formattedProductSubtotal}</td>
                                 </tr>`;
                         });
-                        
+
                         // If all products are delivered, hide the form
                         if (allProductsDelivered && displayedProducts > 0) {
                             $('#deliveryFormActions').hide();
@@ -816,7 +831,7 @@
                         } else {
                             $('#deliveryFormActions').show();
                         }
-                        
+
                         // Add existing deliveries section
                         productRows += `
                             <tr>
@@ -825,7 +840,7 @@
                                     <div id="previous-deliveries" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 0; border-radius: 4px; background-color: #f9f9f9;">Loading previous deliveries...</div>
                                 </td>
                             </tr>`;
-                        
+
                         $("#product-details").html(productRows);
 
                         // Load previous deliveries
@@ -839,7 +854,7 @@
                             $('input[name="selected_products[]"]:not(:disabled)').prop('checked', this.checked);
                             updateSubtotal(); // Update subtotal when selecting all
                         });
-                        
+
                         // Update delivery status indicator
                         updateDeliveryStatusIndicator();
                     },
@@ -861,7 +876,7 @@
                             let deliveryHtml = '<table style="width: 100%; border-collapse: collapse; margin-bottom: 0;">';
                             deliveryHtml += '<thead style="background-color: #f3f2f7;"><tr><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Product</th><th style="padding: 10px; text-align: right; border-bottom: 1px solid #ddd;">Delivered Qty</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Date</th></tr></thead>';
                             deliveryHtml += '<tbody>';
-                            
+
                             response.deliveries.forEach((delivery, index) => {
                                 // Alternate row colors for better readability
                                 const rowStyle = index % 2 === 0 ? 'background-color: #fff;' : 'background-color: #f8f9fa;';
@@ -874,17 +889,17 @@
                                         <td style="padding: 8px; vertical-align: top;">${delivery.delivered_at}</td>
                                     </tr>`;
                             });
-                            
+
                             deliveryHtml += '</tbody></table>';
                             $('#previous-deliveries').html(deliveryHtml);
-                            
+
                             // Scroll to the bottom of the previous deliveries container
                             const container = $('#previous-deliveries');
                             container.scrollTop(container[0].scrollHeight);
                         } else {
                             $('#previous-deliveries').html('<p style="margin: 0; padding: 10px; text-align: center; color: #666;">No previous deliveries found for this order.</p>');
                         }
-                        
+
                         // Update delivery status indicator
                         updateDeliveryStatusIndicator();
                     },
@@ -900,12 +915,12 @@
             // Form submission
             $('#deliveryForm').on('submit', function(e) {
                 e.preventDefault();
-                
+
                 // Show button loader
                 $('#buttonText').hide();
                 $('#buttonLoader').show();
                 $('#submitDeliveryBtn').prop('disabled', true);
-                
+
                 // Get selected products (excluding disabled ones)
                 let selectedProducts = [];
                 $('input[name="selected_products[]"]:checked:not(:disabled)').each(function() {
@@ -917,7 +932,7 @@
                     $('#buttonText').show();
                     $('#buttonLoader').hide();
                     $('#submitDeliveryBtn').prop('disabled', false);
-                    
+
                     // Show SweetAlert error message
                     Swal.fire({
                         icon: 'warning',
@@ -954,7 +969,7 @@
                             $('#buttonText').show();
                             $('#buttonLoader').hide();
                             $('#submitDeliveryBtn').prop('disabled', false);
-                            
+
                             // Show SweetAlert success message
                             Swal.fire({
                                 icon: 'success',
@@ -971,7 +986,7 @@
                             $('#buttonText').show();
                             $('#buttonLoader').hide();
                             $('#submitDeliveryBtn').prop('disabled', false);
-                            
+
                             // Show SweetAlert error message
                             Swal.fire({
                                 icon: 'error',
@@ -986,7 +1001,7 @@
                         $('#buttonText').show();
                         $('#buttonLoader').hide();
                         $('#submitDeliveryBtn').prop('disabled', false);
-                        
+
                         // Show SweetAlert error message
                         Swal.fire({
                             icon: 'error',
@@ -997,7 +1012,7 @@
                     }
                 });
             });
-            
+
             // Handle Show Delivery Challan button click
             $('#showDeliveryChallan').on('click', function(e) {
                 e.preventDefault();

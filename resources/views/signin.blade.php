@@ -152,24 +152,52 @@ console.log(selectedSubAdminId);
                     console.log("Response:", response);
 
                     // ⚠️ Show warning popup if already checked in/out
-                    if (response.warning && response.status === true && !forceLogin) {
-                        Swal.fire({
-                            title: "Warning",
-                            text: response.message,
-                            icon: "warning",
-                            showCancelButton: true,
-                            confirmButtonText: "Yes, log me in",
-                            cancelButtonText: "Cancel"
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                performLogin(true);
-                            }
-                        });
-                        return;
-                    }
+                    // if (response.warning && response.status === true && !forceLogin) {
+                    //     Swal.fire({
+                    //         title: "Warning",
+                    //         text: response.message,
+                    //         icon: "warning",
+                    //         showCancelButton: true,
+                    //         confirmButtonText: "Yes, log me in",
+                    //         cancelButtonText: "Cancel"
+                    //     }).then((result) => {
+                    //         if (result.isConfirmed) {
+                    //             performLogin(true);
+                    //         }
+                    //     });
+                    //     return;
+                    // }
 
                     // ✅ Successful login
                     if (response.status && response.token) {
+                        if(response.user.branch_id != null){
+                        var selectedId = response.user.branch_id;
+                        }else{
+                            var selectedId = response.user.id;
+                        }
+                        if (selectedId) {
+                                console.log(selectedId);
+
+                                localStorage.setItem('selectedSubAdminId', selectedId);
+                                $.post('/set-subadmin-session', {
+                                    _token: $('meta[name="csrf-token"]').attr('content'),
+                                    subAdminId: selectedId
+                                }, function() {
+                                    console.log('Session set');
+
+                                    // Redirect to dashboard after session is set
+                                    // window.location.href = "{{ route('auth.dashboard') }}";
+                                });
+
+                        } else if (selectedText === "Main Branch") {
+                            $.post('/clear-subadmin-session', {
+                                _token: $('meta[name="csrf-token"]').attr('content')
+                            }, function() {
+                                console.log('Session cleared');
+                                localStorage.removeItem('selectedSubAdminId');
+                                // window.location.href = '/dashboard';
+                            });
+                        }
                         localStorage.setItem("authToken", response.token);
                         localStorage.setItem("selectedSubAdminId", response.user.id);
                         window.location.href = response.redirect;

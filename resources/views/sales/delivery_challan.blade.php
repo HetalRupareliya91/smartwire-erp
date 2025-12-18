@@ -18,6 +18,24 @@
             white-space: nowrap;
         }
 
+        /* Product Name Column - Allow Wrapping */
+        .invoice-box table tbody tr.details td:first-child,
+        .invoice-box table tbody tr.details td:nth-child(1) {
+            white-space: normal !important;
+            word-wrap: break-word;
+            word-break: break-word;
+            max-width: 300px;
+            min-width: 200px;
+        }
+
+        .invoice-box table tbody tr.details td:first-child a,
+        .invoice-box table tbody tr.details td:nth-child(1) a {
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            max-width: 100%;
+        }
+
         /* Adjust columns for mobile, keep same layout */
         @media (max-width: 767px) {
             .invoice-box {
@@ -61,24 +79,24 @@
                 line-height: 22px !important;
             }
         }
-        
+
         .status-badge {
             padding: 4px 8px;
             border-radius: 4px;
             font-size: 12px;
             font-weight: bold;
         }
-        
+
         .fully-delivered {
             background-color: #d4edda;
             color: #155724;
         }
-        
+
         .partially-delivered {
             background-color: #fff3cd;
             color: #856404;
         }
-        
+
         .not-delivered {
             background-color: #f8d7da;
             color: #721c24;
@@ -118,7 +136,7 @@
                                     <!-- Delivery summary will be populated by JavaScript -->
                                 </div>
                             </div>
-                            
+
                             <div class="col-lg-6">
                                 <div class="total-order w-100 max-widthauto m-auto mb-4">
                                     <ul id="delivery-summary">
@@ -128,7 +146,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Thank You Message Section -->
                     <div id="thank-you-section" style="text-align: center; margin-top: 50px; display: none;">
                         <h2 id="thank-you-title" style="color: #7367F0; font-size: 24px; margin-bottom: 10px;"></h2>
@@ -167,7 +185,7 @@
                             console.error(response.error);
                             return;
                         }
-                        
+
                         const sale = response.sales;
                         const company_info = response.company_info;
                         const items = response.order_items;
@@ -313,7 +331,7 @@
                             const orderedQty = parseInt(item.quantity) || 0;
                             const deliveredQty = parseInt(item.delivered_quantity) || 0;
                             const pendingQty = orderedQty - deliveredQty;
-                            
+
                             totalOrdered += orderedQty;
                             totalDelivered += deliveredQty;
                             totalPending += pendingQty;
@@ -348,10 +366,10 @@
 
                             deliveryRows += `
                                 <tr class="details" style="border-bottom:1px solid #E9ECEF;">
-                                    <td style="padding: 10px; vertical-align: top;">
-                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
-                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px;">
-                                            ${product.full_name || product.name}
+                                    <td style="padding: 10px; vertical-align: top; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 300px;">
+                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
+                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0;">
+                                            <span style="word-wrap: break-word; word-break: break-word; white-space: normal;">${product.full_name || product.name}</span>
                                         </a>
                                     </td>
                                     <td style="padding: 10px;vertical-align: top; text-align: center;">${orderedQty}</td>
@@ -395,7 +413,7 @@
                             </li>`;
 
                         $("#delivery-summary").html(summaryHtml);
-                        
+
                         // ✅ Display Thank You Message based on settings
                         const settings = response.settings;
                         if (settings && settings.enable_delivery_thank_you == 1 && settings.delivery_thank_you_message) {

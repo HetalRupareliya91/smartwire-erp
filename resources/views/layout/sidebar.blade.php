@@ -199,11 +199,11 @@
                     @if ($canViewAttendance)
                         @if ($canViewAttendance)
                             {{-- ✅ Only Attendance permission → show directly --}}
-                            <li>
+                            {{-- <li>
                                 <a href="{{ route('attendance.list') }}">
                                     <i class="fa fa-clock"></i><span> Attendance</span>
                                 </a>
-                            </li>
+                            </li> --}}
                         @endif
                     @endif
                 @endif
@@ -325,7 +325,7 @@
                         </ul>
                     </li>
                 @endif
-             
+
                 {{-- Settings --}}
                 @if (app('hasPermission')(14, 'view') || app('hasPermission')(15, 'view'))
                     <li class="submenu">

@@ -21,6 +21,30 @@
             white-space: nowrap;
         }
 
+        /* Product Name Column - Allow Wrapping */
+        .invoice-box table tbody tr.details td:first-child,
+        .invoice-box table tbody tr.details td:nth-child(1) {
+            white-space: normal !important;
+            word-wrap: break-word;
+            word-break: break-word;
+            max-width: 300px;
+            min-width: 200px;
+        }
+
+        .invoice-box table tbody tr.details td:first-child a,
+        .invoice-box table tbody tr.details td:nth-child(1) a {
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            max-width: 100%;
+        }
+
+        /* Ensure Product Name header column has proper width */
+        .invoice-box table tr.heading td:first-child {
+            min-width: 200px;
+            max-width: 300px;
+        }
+
         /* Adjust columns for mobile, keep same layout */
         @media (max-width: 767px) {
             .row {
@@ -608,10 +632,10 @@
                             // Generate product row with conditional tax display
                             let productRow = `
                                 <tr class="details" style="border-bottom:1px solid #E9ECEF;">
-                                   <td style="padding: 10px; vertical-align: top;">
-                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
-                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px;">
-                                            ${product.full_name || product.name}
+                                   <td style="padding: 10px; vertical-align: top; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 300px;">
+                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
+                                            <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0;">
+                                            <span style="word-wrap: break-word; word-break: break-word; white-space: normal;">${product.full_name || product.name}</span>
                                         </a>
                                     </td>
                                     <td style="padding: 10px;vertical-align: top;">${item.quantity}</td>
@@ -622,7 +646,7 @@
                                 // Calculate discount and tax for this item
                                 const itemDiscount = 0; // You might need to adjust this based on your discount logic
                                 const itemTax = 0; // You might need to adjust this based on your tax logic
-                                
+
                                 productRow += `
                                     <td style="padding: 10px;vertical-align: top;">${itemDiscount}%</td>
                                     <td style="padding: 10px;vertical-align: top;">${itemTax}%</td>`;
