@@ -250,6 +250,45 @@
             </tr>
         </table>
 
+        <!-- Previous Deliveries Section -->
+        @if(!empty($deliveries) && $deliveries->count() > 0)
+        <div class="text-center">
+            <h4 style="text-transform: uppercase;">Previous Deliveries</h4>
+        </div>
+
+        <table class="table-bordered"
+            style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 20px 0;">
+            <thead>
+                <tr style="background-color:#ff9f43; color:#fff;">
+                    <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
+                    <th style="padding: 8px; text-align:left;">Product Name</th>
+                    <th style="width:15%; padding: 8px; text-align:center;">Delivered Qty</th>
+                    <th style="width:20%; padding: 8px; text-align:center;">Delivery Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($deliveries as $delivery)
+                    <tr>
+                        <td style="text-align:center; padding:8px;">{{ $loop->iteration }}</td>
+                        <td style="padding:8px; text-align:left;">
+                            {{ $delivery->product->name ?? 'Product' }}
+                        </td>
+                        <td style="padding:8px; text-align:center;">
+                            {{ $delivery->delivered_quantity }}
+                        </td>
+                        <td style="padding:8px; text-align:center;">
+                            {{ !empty($delivery->created_at) ? date('d M Y, h:i a', strtotime($delivery->created_at)) : '-' }}
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding:8px;">No previous deliveries found</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+        @endif
+
         <div class="text-center">
             <h4 style="text-transform: uppercase;">Delivery Items</h4>
         </div>
