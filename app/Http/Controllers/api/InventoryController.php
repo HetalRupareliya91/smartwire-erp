@@ -30,7 +30,7 @@ class InventoryController extends Controller
         $brandId = $request->query('brand_id');
         $subBranchId = $request->sub_branch_id ?? $userId;
 
-        $query = Product::with(['category', 'brand', 'product_inventory'])
+        $query = Product::with(['category', 'brand', 'product_inventory', 'shape', 'watt', 'bodyColor', 'powerConnector', 'surge', 'temparature', 'size'])
             ->where('isDeleted', 0)
             ->orderBy('id', 'desc');
 
@@ -73,7 +73,7 @@ class InventoryController extends Controller
 
             $data[] = [
                 'id' => $product->id,
-                'product_name' => $product->name,
+                'product_name' => $product->full_name,
                 'sku' => $product->SKU,
                 'initial_stock' => $initialStock,
                 'current_stock' => $product->quantity,
@@ -101,7 +101,7 @@ class InventoryController extends Controller
         $startDate    = $request->query('start_date');
         $endDate      = $request->query('end_date');
 
-        $query = Product::with(['category', 'brand', 'product_inventory'])
+        $query = Product::with(['category', 'brand', 'product_inventory', 'shape', 'watt', 'bodyColor', 'powerConnector', 'surge', 'temparature', 'size'])
             ->where('isDeleted', 0)
             ->orderBy('id', 'desc');
 
@@ -151,7 +151,7 @@ class InventoryController extends Controller
 
             $data[] = [
                 'id'            => $product->id,
-                'product_name'  => $product->name,
+                'product_name'  => $product->full_name, // Changed from $product->name to $product->full_name
                 'sku'           => $product->SKU,
                 'initial_stock' => $initialStock,
                 'current_stock' => $product->quantity, // from products table
@@ -168,7 +168,7 @@ class InventoryController extends Controller
     public function products_edit_inventroy(Request $request, $id)
     {
 
-        $product = Product::with('product_inventory')->find($id);
+        $product = Product::with(['product_inventory', 'shape', 'watt', 'bodyColor', 'powerConnector', 'surge', 'temparature', 'size'])->find($id);
 
         if (!$product) {
             return response()->json([
@@ -181,7 +181,7 @@ class InventoryController extends Controller
             'status' => true,
             'product' => [
                 'id' => $product->id,
-                'product_name' => $product->name,
+                'product_name' => $product->full_name, // Changed from $product->name to $product->full_name
                 'sku' => $product->SKU,
                 'price' => $product->price,
                 'initial_stock' => $product->product_inventory->initial_stock ?? 0,
