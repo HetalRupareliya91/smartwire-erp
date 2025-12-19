@@ -98,7 +98,7 @@ class CustomerController extends Controller
 
         $validator = Validator::make($request->all(), [
             'customer_name' => 'required|string|max:255',
-            'email'         => 'required|email|unique:users,email',
+            'email'         => 'nullable|email|unique:users,email',
             'phone'         => 'required|numeric|unique:users,phone',
             'gst_number'    => 'nullable|string|max:15',
             'pan_number'    => 'nullable|string|max:15',

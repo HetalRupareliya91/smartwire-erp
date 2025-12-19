@@ -257,7 +257,7 @@
                             <label>Payment Mode</label>
                             <select name="payment_mode" id="payment_mode" class="form-control">
                                 <option value="">Select Payment Mode</option>
-                                <option value="">Pending</option>
+                                <option value="pending">Pending</option>
                                 <option value="cash">Cash</option>
                                 <option value="online">Online</option>
                                 <option value="cashonline">Cash + Online</option>
@@ -466,6 +466,9 @@
                 $("#cash_amount_input").val("");
                 $("#upi_amount_input").val("");
                 $("#pending_amount").val("");
+                $("#amount_error").text("");
+                $("#cash_amount_error").text("");
+                $("#upi_amount_error").text("");
 
                 if (selectedMode === "cash" || selectedMode === "online" || selectedMode === "cashonline" ||
                     selectedMode === "cheque" ||
@@ -494,7 +497,7 @@
 
                 // Clear all fields and errors
                 $("#amount_input, #cash_amount_input, #upi_amount_input, #pending_amount").val("");
-                $("#cash_amount_error, #upi_amount_error").text("");
+                $("#cash_amount_error, #upi_amount_error, #amount_error").text("");
 
                 // Hide all input containers first
                 $("#amount_input_container, #pending_amount_container, #cash_amount_input_container, #upi_amount_input_container")
@@ -507,14 +510,14 @@
                 if (type === "full") {
                     invalid1 = false;
                     if (selectedMode === "cash") {
-                        // $("#amount_input_container").removeClass("d-none");
-                        // $("#amount_input").prop("required", true);
+                        $("#amount_input_container").removeClass("d-none");
+                        $("#amount_input").prop("required", true);
 
                     } else if (selectedMode === "online") {
-                        // $("#amount_input_container").removeClass("d-none");
-                        // $("#amount_input").prop("required", true);
+                        $("#amount_input_container").removeClass("d-none");
+                        $("#amount_input").prop("required", true);
                     } else if (selectedMode === "cheque") {
-
+                        // For cheque, no additional fields needed
                     } else if (selectedMode === "cashonline") {
                         // Show both if cash + online
                         $("#cash_amount_input_container").removeClass("d-none");
@@ -939,14 +942,144 @@
                     isValid = false;
                 }
 
+                // Validate Payment Mode when grand total > 0
+                let grandTotal = parseFloat($('#grand-total').text()) || 0;
+                if (grandTotal > 0) {
+                    if ($('#payment_mode').val() === "") {
+                        $('.error-payment_mode').text('Payment mode is required.');
+                        isValid = false;
+                    } else {
+                        $('.error-payment_mode').text('');
+                        
+                        // Validate Paid Type
+                        if ($('#paid_type').val() === "") {
+                            $('.error-paid_type').text('Paid type is required.');
+                            isValid = false;
+                        } else {
+                            $('.error-paid_type').text('');
+                            
+                            let paymentMode = $('#payment_mode').val();
+                            let paidType = $('#paid_type').val();
+                            
+                            // Validate amounts based on payment mode and paid type
+                            if (paidType === 'full') {
+                                if (paymentMode === 'cash') {
+                                    // For cash full payment, validate amount field
+                                    let amount = parseFloat($('#amount_input').val()) || 0;
+                                    if (amount <= 0) {
+                                        $('#amount_error').text('Amount is required for full payment.');
+                                        isValid = false;
+                                    } else if (amount !== grandTotal) {
+                                        $('#amount_error').text('Amount must equal the grand total for full payment.');
+                                        isValid = false;
+                                    } else {
+                                        $('#amount_error').text('');
+                                    }
+                                } else if (paymentMode === 'online') {
+                                    // For online full payment, validate amount field
+                                    let amount = parseFloat($('#amount_input').val()) || 0;
+                                    if (amount <= 0) {
+                                        $('#amount_error').text('Amount is required for full payment.');
+                                        isValid = false;
+                                    } else if (amount !== grandTotal) {
+                                        $('#amount_error').text('Amount must equal the grand total for full payment.');
+                                        isValid = false;
+                                    } else {
+                                        $('#amount_error').text('');
+                                    }
+                                } else if (paymentMode === 'cashonline') {
+                                    // For cash + online full payment, validate both fields
+                                    let cashAmount = parseFloat($('#cash_amount_input').val()) || 0;
+                                    let upiAmount = parseFloat($('#upi_amount_input').val()) || 0;
+                                    let totalAmount = cashAmount + upiAmount;
+                                    
+                                    if (cashAmount <= 0) {
+                                        $('#cash_amount_error').text('Cash amount is required for full payment.');
+                                        isValid = false;
+                                    } else if (upiAmount <= 0) {
+                                        $('#upi_amount_error').text('Online amount is required for full payment.');
+                                        isValid = false;
+                                    } else if (totalAmount !== grandTotal) {
+                                        $('#cash_amount_error').text('Cash + Online amount must equal the grand total for full payment.');
+                                        $('#upi_amount_error').text('Cash + Online amount must equal the grand total for full payment.');
+                                        isValid = false;
+                                    } else {
+                                        $('#cash_amount_error').text('');
+                                        $('#upi_amount_error').text('');
+                                    }
+                                } else if (paymentMode === 'cheque') {
+                                    // For cheque payment, no additional validation needed for full payment
+                                }
+                            } else if (paidType === 'partial') {
+                                if (paymentMode === 'cash' || paymentMode === 'online' || paymentMode === 'cheque') {
+                                    // For partial cash/online/cheque payment, validate amount field
+                                    let amount = parseFloat($('#amount_input').val()) || 0;
+                                    if (amount <= 0) {
+                                        $('#amount_error').text('Amount is required for partial payment.');
+                                        isValid = false;
+                                    } else if (amount >= grandTotal) {
+                                        $('#amount_error').text('Amount must be less than the grand total for partial payment.');
+                                        isValid = false;
+                                    } else {
+                                        $('#amount_error').text('');
+                                    }
+                                } else if (paymentMode === 'cashonline') {
+                                    // For partial cash + online payment, validate both fields
+                                    let cashAmount = parseFloat($('#cash_amount_input').val()) || 0;
+                                    let upiAmount = parseFloat($('#upi_amount_input').val()) || 0;
+                                    let totalAmount = cashAmount + upiAmount;
+                                    
+                                    if (cashAmount <= 0 && upiAmount <= 0) {
+                                        $('#cash_amount_error').text('Either cash or online amount is required for partial payment.');
+                                        $('#upi_amount_error').text('Either cash or online amount is required for partial payment.');
+                                        isValid = false;
+                                    } else if (totalAmount >= grandTotal) {
+                                        $('#cash_amount_error').text('Total amount must be less than the grand total for partial payment.');
+                                        $('#upi_amount_error').text('Total amount must be less than the grand total for partial payment.');
+                                        isValid = false;
+                                    } else {
+                                        $('#cash_amount_error').text('');
+                                        $('#upi_amount_error').text('');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 return isValid;
             }
 
             // Submit Form via AJAX
             $(".btn-submit").click(function(e) {
                 e.preventDefault();
+                
+                // First validate the form
+                if (!validateForm()) {
+                    return;
+                }
+                
+                // Show confirmation dialog after validation passes
+                Swal.fire({
+                    title: 'Confirm Purchase Submission',
+                    text: 'Are you sure you want to submit this purchase?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#2f198a',
+                    cancelButtonColor: '#ff9f43',
+                    confirmButtonText: 'Yes, Submit!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Proceed with the original submission logic
+                        submitPurchase();
+                    }
+                });
+            });
 
-                let $btn = $(this);
+            // Extract the original submission logic into a separate function
+            function submitPurchase() {
+                let $btn = $(".btn-submit");
                 let originalContent = $btn.html();
 
                 // Show spinner and disable button
@@ -954,28 +1087,12 @@
                     '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...'
                 ).css("pointer-events", "none");
 
-                if (!validateForm()) {
-                    $btn.html(originalContent).css("pointer-events", "auto");
-                    return;
-                }
-
                 let formData = calculateTotal();
                 formData.vendor_id = $("#vendor_name").val();
                 formData.vendor_phone = $("#vendor_phone").val();
                 formData.status = $("select[name='status']").val();
 
                 // Collect tax details
-                // let taxes = [];
-                // $(".tax-amount").each(function() {
-                //     let taxItem = {
-                //         id: $(this).data("id"), // Tax ID
-                //         name: $(this).closest("li").find("h4").text(), // Tax Name
-                //         rate: $(this).data("rate"), // Tax Rate
-                //         amount: parseFloat($(this).text()) // Tax Amount
-                //     };
-                //     taxes.push(taxItem);
-                // });
-
                 let taxes = [];
                 let gstOption = $("input[name='gst_option']:checked").val();
 
@@ -1050,7 +1167,7 @@
                                 text: response.message,
                                 icon: "success",
                                 confirmButtonText: "OK",
-                                confirmButtonColor: "#ff9f43" // Set custom button color
+                                confirmButtonColor: "#2f198a" // Set custom button color
                             }).then((result) => {
                                 if (result.isConfirmed) {
                                     // Open the PDF in a new tab
@@ -1066,30 +1183,6 @@
                             alert("Error: " + response.message);
                         }
                     },
-                    // error: function(xhr, status, error) {
-                    //     $btn.html(originalContent).css("pointer-events", "auto");
-                    //     $(".error").text(""); // Clear previous
-
-                    //     if (xhr.responseJSON && xhr.responseJSON.message) {
-                    //         let message = xhr.responseJSON.message;
-
-                    //         if (message.includes("phone number")) {
-                    //             $("#vendor_phone").closest(".form-group").find(".error").text(
-                    //                 message);
-                    //         } else {
-                    //             Swal.fire({
-                    //                 title: "Error",
-                    //                 text: message,
-                    //                 icon: "error",
-                    //                 confirmButtonText: "OK"
-                    //             });
-                    //         }
-                    //     } else {
-                    //         alert("Something went wrong!");
-                    //     }
-
-                    //     console.error(xhr.responseText); // For debugging
-                    // }
                     error: function(xhr) {
                         $btn.html(originalContent).css("pointer-events", "auto");
 
@@ -1127,17 +1220,62 @@
                             return;
                         }
 
-                        // Fallback error popup
-                        Swal.fire({
-                            title: "Error",
-                            text: xhr.responseJSON?.message || "Something went wrong",
-                            icon: "error"
-                        });
+                        // Handle validation errors
+                        if (xhr.status === 422 && xhr.responseJSON.errors) {
+                            let errors = xhr.responseJSON.errors;
+                                                
+                            // Clear previous errors
+                            $(".error").text("");
+                            $(".error-payment_mode").text("");
+                            $(".error-paid_type").text("");
+                            $("#amount_error").text("");
+                            $("#cash_amount_error").text("");
+                            $("#upi_amount_error").text("");
+                                                
+                            // Display validation errors
+                            if (errors.payment_mode) {
+                                $(".error-payment_mode").text(errors.payment_mode[0]);
+                            }
+                                                
+                            if (errors.paid_type) {
+                                $(".error-paid_type").text(errors.paid_type[0]);
+                            }
+                                                
+                            if (errors.amount) {
+                                $("#amount_error").text(errors.amount[0]);
+                            }
+                                                
+                            if (errors.cash_amount) {
+                                $("#cash_amount_error").text(errors.cash_amount[0]);
+                            }
+                                                
+                            if (errors.upi_amount) {
+                                $("#upi_amount_error").text(errors.upi_amount[0]);
+                            }
+                                                
+                            // Also show other field errors
+                            if (errors.bill_no) {
+                                $("#bill_no").closest(".form-group").find(".error").text(errors.bill_no[0]);
+                            }
+                                                
+                            if (errors.vendor_id) {
+                                $("#vendor_name").closest(".form-group").find(".error").text(errors.vendor_id[0]);
+                            }
+                                                
+                            if (errors.status) {
+                                $("select[name='status']").closest(".form-group").find(".error").text(errors.status[0]);
+                            }
+                        } else {
+                            // Fallback error popup
+                            Swal.fire({
+                                title: "Error",
+                                text: xhr.responseJSON?.message || "Something went wrong",
+                                icon: "error"
+                            });
+                        }
                     }
-
-
                 });
-            });
+            }
         });
     </script>
 @endpush

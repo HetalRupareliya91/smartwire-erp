@@ -250,8 +250,78 @@ class PurchaseController extends Controller
             'taxes.*.name'                => 'required|string',
             'taxes.*.rate'                => 'required|numeric',
             'taxes.*.amount'              => 'required|numeric',
+            
+            // Payment validation rules
+            'payment_mode'                => 'nullable|string|in:cash,online,cashonline,cheque,pending',
+            'paid_type'                   => 'nullable|string|in:full,partial',
+            'cash_amount'                 => 'nullable|numeric|min:0',
+            'upi_amount'                  => 'nullable|numeric|min:0',
+            'amount'                      => 'nullable|numeric|min:0',
+            'remaining_amount'             => 'nullable|numeric|min:0',
         ]);
 
+        // Conditional validation after initial validation
+        $validator->sometimes('paid_type', 'required|string|in:full,partial', function ($input) {
+            return !empty($input->payment_mode);
+        });
+        
+        $validator->sometimes('amount', 'required|numeric|min:0', function ($input) {
+            return !empty($input->payment_mode) && 
+                   in_array($input->payment_mode, ['cash', 'online', 'cheque']) && 
+                   !empty($input->paid_type);
+        });
+        
+        $validator->sometimes('cash_amount', 'required|numeric|min:0', function ($input) {
+            return !empty($input->payment_mode) && 
+                   $input->payment_mode === 'cashonline' && 
+                   !empty($input->paid_type);
+        });
+        
+        $validator->sometimes('upi_amount', 'required|numeric|min:0', function ($input) {
+            return !empty($input->payment_mode) && 
+                   $input->payment_mode === 'cashonline' && 
+                   !empty($input->paid_type);
+        });
+        
+        // Custom validation for payment amounts
+        if (!empty($request->payment_mode) && !empty($request->paid_type)) {
+            $grandTotal = (float) $request->grand_total;
+            
+            if ($request->paid_type === 'full') {
+                if (in_array($request->payment_mode, ['cash', 'online', 'cheque'])) {
+                    $amount = (float) ($request->amount ?? 0);
+                    if ($amount != $grandTotal) {
+                        $validator->errors()->add('amount', 'Amount must equal the grand total for full payment.');
+                    }
+                } elseif ($request->payment_mode === 'cashonline') {
+                    $cashAmount = (float) ($request->cash_amount ?? 0);
+                    $upiAmount = (float) ($request->upi_amount ?? 0);
+                    $totalAmount = $cashAmount + $upiAmount;
+                    
+                    if ($totalAmount != $grandTotal) {
+                        $validator->errors()->add('cash_amount', 'Cash + Online amount must equal the grand total for full payment.');
+                        $validator->errors()->add('upi_amount', 'Cash + Online amount must equal the grand total for full payment.');
+                    }
+                }
+            } elseif ($request->paid_type === 'partial') {
+                if (in_array($request->payment_mode, ['cash', 'online', 'cheque'])) {
+                    $amount = (float) ($request->amount ?? 0);
+                    if ($amount >= $grandTotal) {
+                        $validator->errors()->add('amount', 'Amount must be less than the grand total for partial payment.');
+                    }
+                } elseif ($request->payment_mode === 'cashonline') {
+                    $cashAmount = (float) ($request->cash_amount ?? 0);
+                    $upiAmount = (float) ($request->upi_amount ?? 0);
+                    $totalAmount = $cashAmount + $upiAmount;
+                    
+                    if ($totalAmount >= $grandTotal) {
+                        $validator->errors()->add('cash_amount', 'Total amount must be less than the grand total for partial payment.');
+                        $validator->errors()->add('upi_amount', 'Total amount must be less than the grand total for partial payment.');
+                    }
+                }
+            }
+        }
+        
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,

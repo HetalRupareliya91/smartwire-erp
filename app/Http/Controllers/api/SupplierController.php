@@ -94,7 +94,7 @@ class SupplierController extends Controller
 
         $validator = Validator::make($request->all(), [
             'name'       => 'required|string|max:255',
-            'email'      => 'required|email|unique:users,email',
+            'email'      => 'nullable|email|unique:users,email',
             'phone'      => 'required|numeric|unique:users,phone',
             'country'    => 'nullable|string|max:100',
             'city'       => 'nullable|string|max:100',

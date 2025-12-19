@@ -7,7 +7,7 @@
     <style>
         @page {
             size: A4;
-            margin: 1mm 1mm;
+            margin: 15mm 10mm 35mm 10mm;
         }
 
         body {
@@ -24,13 +24,10 @@
 
         .card-body {
             width: 95%;
-            min-height: 95%;
             padding: 3mm;
             margin: auto;
             box-sizing: border-box;
             background: white;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            border: 1px solid black;
             font-size: 12px;
         }
 
@@ -136,23 +133,59 @@
             text-align: right;
         }
 
-        @php
-            $totalDeliveries = count($deliveries);
-            $footerBottom = ($totalDeliveries > 5) ? 60 : 45;
-        @endphp
-
         .footer-section {
             width: 95%;
-            position: fixed;
-            bottom: {{ $footerBottom }}px;
-            left: 20px;
-            right: 0;
+            margin-top: auto;
+            page-break-inside: avoid;
+        }
+        
+        /* Page counter */
+        .page-number:before {
+            content: "Page " counter(page);
+        }
+        
+        @page {
+            counter-increment: page;
+            margin-bottom: 25mm;
+        }
+        
+        /* Ensure consistent spacing */
+        body {
+            margin-bottom: 35mm;
+        }
+        
+        .page-break {
+            page-break-after: always;
+        }
+        
+        .auto-page-break {
+            page-break-inside: auto;
+        }
+        
+        /* Ensure table rows don't break across pages */
+        tr {
+            page-break-inside: avoid;
+        }
+        
+        /* Allow tables to break across pages when needed */
+        table {
+            page-break-inside: auto;
+        }
+        
+        table.auto-page-break tbody tr {
+            page-break-inside: avoid;
+        }
+        
+        .content-section {
+            page-break-inside: avoid;
         }
     </style>
 </head>
 
 <body>
     <div class="card-body">
+        <div class="content-wrapper">
+            <div class="content-section">
         <table style="width:100%; margin-bottom: 10px; border-collapse: collapse;">
             <tr>
                 <td style="width: 50px; vertical-align: top;">
@@ -256,27 +289,27 @@
             <h4 style="text-transform: uppercase;">Delivered Items</h4>
         </div>
 
-        <table class="table-bordered"
+        <table class="table-bordered auto-page-break"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 20px 0;">
             <thead>
                 <tr style="background-color:#2f198a; color:#fff;">
-                    <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
-                    <th style="padding: 8px; text-align:left;">Product Name</th>
-                    <th style="width:15%; padding: 8px; text-align:center;">Delivered Qty</th>
-                    <th style="width:20%; padding: 8px; text-align:center;">Delivery Date</th>
+                    <th style="width:10%; padding: 5px; text-align:center;">Sr No</th>
+                    <th style="padding: 5px; text-align:left;">Product Name</th>
+                    <th style="width:15%; padding: 5px; text-align:center;">Delivered Qty</th>
+                    <th style="width:20%; padding: 5px; text-align:center;">Delivery Date</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($deliveries as $delivery)
                     <tr>
-                        <td style="text-align:center; padding:8px;">{{ $loop->iteration }}</td>
+                        <td style="text-align:center; padding:5px;">{{ $loop->iteration }}</td>
                         <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 200px;">
                             {{ $delivery->product->full_name ?? 'Product' }}
                         </td>
-                        <td style="padding:8px; text-align:center;">
+                        <td style="padding:5px; text-align:center;">
                             {{ $delivery->delivered_quantity }}
                         </td>
-                        <td style="padding:8px; text-align:center;">
+                        <td style="padding:5px; text-align:center;">
                             {{ !empty($delivery->created_at) ? date('d M Y, h:i a', strtotime($delivery->created_at)) : '-' }}
                         </td>
                     </tr>
@@ -293,22 +326,22 @@
             <h4 style="text-transform: uppercase;">Pending Delivery Items</h4>
         </div>
 
-        <table class="table-bordered"
+        <table class="table-bordered auto-page-break"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 7px 0;">
             <thead>
                 <tr style="background-color:#2f198a; color:#fff;">
-                    <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
-                    <th style="padding: 8px; text-align:left;">Product Name</th>
-                    <th style="width:15%; padding: 8px; text-align:center;">Ordered Qty</th>
-                    <th style="width:15%; padding: 8px; text-align:center;">Delivered Qty</th>
-                    <th style="width:15%; padding: 8px; text-align:center;">Pending Qty</th>
+                    <th style="width:10%; padding: 5px; text-align:center;">Sr No</th>
+                    <th style="padding: 5px; text-align:left;">Product Name</th>
+                    <th style="width:15%; padding: 5px; text-align:center;">Ordered Qty</th>
+                    <th style="width:15%; padding: 5px; text-align:center;">Delivered Qty</th>
+                    <th style="width:15%; padding: 5px; text-align:center;">Pending Qty</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($orderItems as $item)
                     <tr>
-                        <td style="text-align:center; padding:8px;">{{ $loop->iteration }}</td>
-                        <td style="padding:8px; text-align:left;">
+                        <td style="text-align:center; padding:5px;">{{ $loop->iteration }}</td>
+                        <td style="padding:5px; text-align:left;">
                             @php
                                 $images = json_decode($item->product->images ?? '[]');
                                 $firstImage = !empty($images) ? $images[0] : null;
@@ -332,7 +365,7 @@
                                     <td style="padding: 0; vertical-align: middle;">
                                         @if($base64)
                                             <img src="{{ $base64 }}" alt="img"
-                                                style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
+                                                style="width: 30px; height: 30px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                         @endif
                                     </td>
                                     <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 200px;">
@@ -342,15 +375,15 @@
                             </table>
                         </td>
 
-                        <td style="padding:8px; text-align:center;">
+                        <td style="padding:5px; text-align:center;">
                             {{ $item->quantity }}
                         </td>
 
-                        <td style="padding:8px; text-align:center;">
+                        <td style="padding:5px; text-align:center;">
                             {{ $item->delivered_quantity ?? 0 }}
                         </td>
 
-                        <td style="padding:8px; text-align:center;">
+                        <td style="padding:5px; text-align:center;">
                             {{ ($item->quantity - ($item->delivered_quantity ?? 0)) }}
                         </td>
                     </tr>
@@ -362,15 +395,11 @@
             </tbody>
         </table>
 
-        @php
-            $totalDeliveries = count($deliveries);
-        @endphp
-
-        @if($totalDeliveries > 5 && $totalDeliveries <= 15)
+        <!-- Dynamic page break for large datasets -->
+        @if(count($deliveries) > 8)
             <div style="page-break-before: always;"></div>
-        @endif
-        @if($totalDeliveries > 15)
-            <div style="page-break-before: auto;"></div>
+        @elseif(count($orderItems) > 12)
+            <div style="page-break-before: always;"></div>
         @endif
 
         <div class="footer-section">
@@ -412,7 +441,7 @@
                     </td>
                     <td
                         style="width: 50%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top;">
-                        <p style="margin: 0;">For, {{ $setting->name ?? ' Auto Care' }}</p>
+                        <p style="margin: 0;">For, {{ $sales->customer_name ?? 'Customer' }}</p>
                         <br><br><br>
                         <p style="margin: 0;">(Authorized Signatory)</p>
                     </td>
@@ -428,8 +457,15 @@
                 <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">Thank You for Your Purchase!</h3>
             @endif
             </div>
+            
+            <!-- Page Number -->
+            <div style="text-align: center; margin-top: 20px; font-size: 10px; color: #666;">
+                <span class="page-number"></span>
+            </div>
         </div>
     </div>
+    </div>
+</div>
 </body>
 
 </html>

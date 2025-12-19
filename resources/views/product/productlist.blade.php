@@ -54,10 +54,7 @@
                 font-size: 12px !important;
             }
 
-            select#filterBrand {
-                font-size: 12px !important;
-                width: 146px !important;
-            }
+
 
             .table-responsive {
                 overflow-x: auto;
@@ -66,7 +63,7 @@
 
             .form-control-sm {
                 min-height: calc(1.5em + .5rem + 2px);
-                padding: .25rem .5rem;
+                padding: 8px !important;
                 font-size: 13px !important;
                 border-radius: .2rem;
             }
@@ -183,7 +180,7 @@
                         <!-- Category Filter -->
                         <div class="form-group mb-0">
                             <label for="filterCategory" class="form-label mb-1">Category</label>
-                            <select id="filterCategory" class="form-control form-control-sm">
+                            <select id="filterCategory" class="form-control form-control-sm" style="padding: 8px !important;">
                                 <option value="">All Categories</option>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -191,15 +188,10 @@
                             </select>
                         </div>
 
-                        <!-- Brand Filter -->
+                        <!-- Code Filter -->
                         <div class="form-group mb-0">
-                            <label for="filterBrand" class="form-label mb-1">Brand</label>
-                            <select id="filterBrand" class="form-control form-control-sm">
-                                <option value="">All Brands</option>
-                                @foreach ($brands as $brand)
-                                    <option value="{{ $brand->id }}">{{ $brand->name }}</option>
-                                @endforeach
-                            </select>
+                            <label for="filterCode" class="form-label mb-1">Product Code</label>
+                            <input type="text" id="filterCode" class="form-control form-control-sm" placeholder="Enter code">
                         </div>
                     </div>
 
@@ -309,7 +301,7 @@
             // Define the function FIRST
             function fetchProducts() {
                 var categoryId = $('#filterCategory').val();
-                var brandId = $('#filterBrand').val();
+                var productCode = $('#filterCode').val();
                 // var subBranchId = $('#filterSubBranch').val();
                 const subBranchId = localStorage.getItem('selectedSubAdminId');
                 $.ajax({
@@ -321,7 +313,7 @@
                     },
                     data: {
                         category_id: categoryId,
-                        brand_id: brandId,
+                        product_code: productCode,
                         sub_branch_id: subBranchId
                     },
                     success: function(response) {
@@ -581,7 +573,7 @@
             fetchProducts();
 
             // Filters: bind change events AFTER function is defined
-            $('#filterCategory, #filterBrand, #filterSubBranch').on('change', function() {
+            $('#filterCategory, #filterCode, #filterSubBranch').on('keyup change', function() {
                 fetchProducts();
             });
         })
@@ -653,11 +645,11 @@
 
       $('#exportAllChallan').click(function () {
     let selectedCategory = $('#filterCategory').val() || '';
-    let selectedBrand = $('#filterBrand').val() || '';
+    let selectedCode = $('#filterCode').val() || '';
     const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
     let authToken = localStorage.getItem("authToken");
 
-    let url = `/api/export-product?category_id=${selectedCategory}&brand_id=${selectedBrand}&selectedSubAdminId=${selectedSubAdminId}`;
+    let url = `/api/export-product?category_id=${selectedCategory}&product_code=${selectedCode}&selectedSubAdminId=${selectedSubAdminId}`;
 
     $.ajax({
         url: url,
@@ -718,12 +710,12 @@
 
         $('#exportPdf').click(function() {
             let selectedCategory = $('#filterCategory').val() || '';
-            let selectedBrand = $('#filterBrand').val() || '';
+            let selectedCode = $('#filterCode').val() || '';
             const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
             let authToken = localStorage.getItem("authToken");
 
             let url =
-                `/api/export-product-pdf?category_id=${selectedCategory}&brand_id=${selectedBrand}&selectedSubAdminId=${selectedSubAdminId}`;
+                `/api/export-product-pdf?category_id=${selectedCategory}&product_code=${selectedCode}&selectedSubAdminId=${selectedSubAdminId}`;
 
             $.ajax({
                 url: url,
