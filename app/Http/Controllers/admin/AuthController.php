@@ -408,18 +408,28 @@ class AuthController extends Controller
             ->orWhereHas('size', function ($q) use ($query) {
                 $q->where('size_name', 'LIKE', "%{$query}%");
             })
+            ->orWhereHas('brand', function ($q) use ($query) {
+                $q->where('name', 'LIKE', "%{$query}%");
+            })
             ->with([
-                'shape:id,shape_name',
-                'watt:id,wattname',
-                'bodyColor:id,color_name',
-                'powerConnector:id,power_connector_name',
-                'surge:id,surge_name',
-                'temparature:id,temparature_name',
-                'size:id,size_name',
-                'quantityType:id,quantity_type'
+                'brand',
+                'shape',
+                'watt',
+                'bodyColor',
+                'powerConnector',
+                'surge',
+                'temparature',
+                'size',
+                'quantityType',
+                'reflectorColor',
+                'loadMaster',
+                'voltage',
+                'lense',
+                'connectivity',
+                'amp'
             ])
             ->take(10)
-            ->get(['id', 'name', 'price', 'images', 'category_id', 'product_code', 'quantity', 'shape_id', 'watt_id', 'bodycolor_id', 'power_id', 'surge_id', 'temparature_id', 'size_id', 'quantity_type_id']);
+            ->get();
         // dd($products);
         // Search orders by order number or customer name
         $orders = Order::with('user:id,name')
@@ -462,38 +472,11 @@ class AuthController extends Controller
                         $imageFileName = $imagesArray[0];
                     }
                 }
-                // Debug the relationships
-                \Log::info('Product relationships', [
-                    'product_id' => $product->id,
-                    'shape' => $product->shape,
-                    'watt' => $product->watt,
-                    'bodyColor' => $product->bodyColor,
-                    'powerConnector' => $product->powerConnector,
-                    'surge' => $product->surge,
-                    'temparature' => $product->temparature,
-                    'size' => $product->size,
-                    'quantityType' => $product->quantityType,
-                ]);
-
-                // Manually construct the full name with attributes
-                $parts = [];
-                if ($product->product_code) $parts[] = $product->product_code;
-                if ($product->name) $parts[] = $product->name;
-                if ($product->quantityType && $product->quantityType->quantity_type) $parts[] = $product->quantityType->quantity_type;
-                if ($product->shape && $product->shape->shape_name) $parts[] = $product->shape->shape_name;
-                if ($product->watt && $product->watt->wattname) $parts[] = $product->watt->wattname;
-                if ($product->bodyColor && $product->bodyColor->color_name) $parts[] = $product->bodyColor->color_name;
-                if ($product->powerConnector && $product->powerConnector->power_connector_name) $parts[] = $product->powerConnector->power_connector_name;
-                if ($product->surge && $product->surge->surge_name) $parts[] = $product->surge->surge_name;
-                if ($product->temparature && $product->temparature->temparature_name) $parts[] = $product->temparature->temparature_name;
-                if ($product->size && $product->size->size_name) $parts[] = $product->size->size_name;
-                $fullName = implode(' ', $parts);
-
                 return [
                     'id'                  => $product->id,
                     'name'                => $product->name,
                     'product_code'        => $product->product_code,
-                    'full_name'           => $fullName, // Manually constructed full_name with all attributes
+                    'full_name'           => $product->full_name, // Use model's full_name attribute
                     'price'               => $formatCurrency($product->price), // formatted price
                     'category_id'         => $product->category_id,
                     'stock'               => $product->quantity, // Include stock information

@@ -62,34 +62,6 @@
                             </div>
                         </div>
 
-
-                        <div class="col-lg-3 col-sm-6 col-6">
-                            <div class="form-group">
-                                <label>Brand</label>
-                                <select class="select" name="brand_id" id="brand_id">
-                                    <option value="">Choose Brand</option>
-
-                                </select>
-                                <span class="error_brand_id text-danger"></span>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-3 col-sm-6 col-6">
-                            <div class="form-group">
-                                <label>SKU Code</label>
-                                <input type="number" class="form-control" name="SKU" id="SKU">
-                                <span class="error_SKU text-danger"></span>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-3 col-sm-6 col-6">
-                            <div class="form-group">
-                                <label>HSN Code</label>
-                                <input type="text" class="form-control" name="hsn_code" id="hsn_code" placeholder="Enter HSN Code">
-                                <span class="error_hsn_code text-danger"></span>
-                            </div>
-                        </div>
-
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Quantity</label>
@@ -106,15 +78,39 @@
                                 <span class="error_price text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-lg-3 col-sm-6 col-6">
-                            <div class="form-group">
-                                <label>No of LEDs</label>
-                                <input type="number" name="no_of_leds" id="no_of_leds" class="form-control" min="0"
-                                    step="1" placeholder="Enter number of LEDs">
-                                <span class="error_no_of_leds text-danger"></span>
-                            </div>
-                        </div>
                         @if ($subAdminId == 1  &&  $role == 'admin')
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Brand</label>
+                                    <select class="select" name="brand_id" id="brand_id">
+                                        <option value="">Choose Brand</option>
+
+                                    </select>
+                                    <span class="error_brand_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>SKU Code</label>
+                                    <input type="number" class="form-control" name="SKU" id="SKU">
+                                    <span class="error_SKU text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>HSN Code</label>
+                                    <input type="text" class="form-control" name="hsn_code" id="hsn_code" placeholder="Enter HSN Code">
+                                    <span class="error_hsn_code text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>No of LEDs</label>
+                                    <input type="number" name="no_of_leds" id="no_of_leds" class="form-control" min="0"
+                                        step="1" placeholder="Enter number of LEDs">
+                                    <span class="error_no_of_leds text-danger"></span>
+                                </div>
+                            </div>
                             <div class="col-lg-3 col-sm-6 col-6">
                                 <div class="form-group">
                                     <label>Quantity Type</label>
@@ -197,9 +193,9 @@
                             </div>
                             <div class="col-lg-3 col-sm-6 col-6">
                                 <div class="form-group">
-                                    <label>Temparature</label>
+                                    <label>CCT</label>
                                     <select class="select" name="temparature_id" id="temparature_id">
-                                        <option value="">Choose Temperature</option>
+                                        <option value="">Choose CCT</option>
                                         @foreach ($temps as $temp)
                                             <option value="{{ $temp->id }}">{{ $temp->temparature_name }}</option>
                                         @endforeach
@@ -291,6 +287,57 @@
                                         @endforeach
                                     </select>
                                     <span class="error_amp_id text-danger"></span>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Product Type</label>
+                                    <select class="select" name="product_type_id" id="product_type_id">
+                                        <option value="">Choose Product Type</option>
+                                        @foreach ($productTypes as $productType)
+                                            <option value="{{ $productType->id }}">{{ $productType->product_type_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_product_type_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Material</label>
+                                    <select class="select" name="material_id" id="material_id">
+                                        <option value="">Choose Material</option>
+                                        @foreach ($materials as $material)
+                                            <option value="{{ $material->id }}">{{ $material->material_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_material_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Color</label>
+                                    <select class="select" name="color_id" id="color_id">
+                                        <option value="">Choose Color</option>
+                                        @foreach ($colors as $color)
+                                            <option value="{{ $color->id }}">{{ $color->color_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_color_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Size</label>
+                                    <select class="select" name="size_id_subadmin" id="size_id_subadmin">
+                                        <option value="">Choose Size</option>
+                                        @foreach ($sizesSubadmin as $size)
+                                            <option value="{{ $size->id }}">{{ $size->size_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_size_id_subadmin text-danger"></span>
                                 </div>
                             </div>
                         @endif

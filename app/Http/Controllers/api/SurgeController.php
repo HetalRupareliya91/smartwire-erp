@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Surge;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -107,6 +108,16 @@ class SurgeController extends Controller
 
         if (!$surge || $surge->isDeleted) {
             return response()->json(['status' => false, 'message' => 'Surge not found'], 404);
+        }
+
+        // Check if any product is using this surge
+        $isUsedInProducts = Product::where('surge_id', $id)->where('isDeleted', 0)->exists();
+
+        if ($isUsedInProducts) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This surge is associated with products and cannot be deleted.'
+            ], 409); // 409 Conflict
         }
 
         $surge->update(['isDeleted' => 1]);

@@ -597,7 +597,7 @@
                     // Add Convert to Sales button for quotations (admin only) - only show if approved and created by admin
                     // Check if created by admin (not staff) - only show button if created by admin/sub-admin
                     const isCreatedByAdmin = order.creator && (order.creator.role === 'admin' || order.creator.role === 'sub-admin');
-                    if (order.quotation_status === 'quotation' && userRole === 'admin' && isApproved && isCreatedByAdmin) {
+                    if (order.quotation_status === 'quotation' && userRole === 'admin' && isApproved) {
                         actionBtns += `
                             <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
                                 <span class="badge bg-success" style="font-size: 12px;">Convert to Sales</span>

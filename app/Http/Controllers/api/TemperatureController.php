@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Temparature;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ class TemperatureController extends Controller
             'isDeleted' => 0,
         ]);
 
-        return response()->json(['status' => true, 'message' => 'Temperature added successfully.', 'data' => $temp]);
+        return response()->json(['status' => true, 'message' => 'CCT added successfully.', 'data' => $temp]);
     }
 
     public function getAllTemperature(Request $request)
@@ -80,12 +81,12 @@ class TemperatureController extends Controller
         $temp = Temparature::find($id);
 
         if (!$temp || $temp->isDeleted) {
-            return response()->json(['status' => false, 'message' => 'Temperature not found'], 404);
+            return response()->json(['status' => false, 'message' => 'CCT not found'], 404);
         }
 
         $temp->update(['temparature_name' => $request->temparature_name]);
 
-        return response()->json(['status' => true, 'message' => 'Temperature updated successfully.']);
+        return response()->json(['status' => true, 'message' => 'CCT updated successfully.']);
     }
 
     public function destroyTemperature($id)
@@ -96,8 +97,18 @@ class TemperatureController extends Controller
             return response()->json(['status' => false, 'message' => 'Temperature not found'], 404);
         }
 
+        // Check if any product is using this temperature
+        $isUsedInProducts = Product::where('temparature_id', $id)->where('isDeleted', 0)->exists();
+
+        if ($isUsedInProducts) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This CCT is associated with products and cannot be deleted.'
+            ], 409); // 409 Conflict
+        }
+
         $temp->update(['isDeleted' => 1]);
 
-        return response()->json(['status' => true, 'message' => 'Temperature deleted successfully.']);
+        return response()->json(['status' => true, 'message' => 'CCT deleted successfully.']);
     }
 }

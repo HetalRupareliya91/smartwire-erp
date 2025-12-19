@@ -4,6 +4,7 @@ namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
 use App\Models\PowerConnector;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -108,6 +109,16 @@ class PowerConnectorController extends Controller
 
         if (!$connector || $connector->isDeleted) {
             return response()->json(['status' => false, 'message' => 'Power Connector not found'], 404);
+        }
+
+        // Check if any product is using this power connector
+        $isUsedInProducts = Product::where('power_id', $id)->where('isDeleted', 0)->exists();
+
+        if ($isUsedInProducts) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This power connector is associated with products and cannot be deleted.'
+            ], 409); // 409 Conflict
         }
 
         $connector->update(['isDeleted' => 1]);

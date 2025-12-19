@@ -210,40 +210,25 @@
 
         <div class="row">
             <div class="col-lg-7 col-sm-12 tabs_wrapper">
+                <!-- Product Search Section -->
+                <div class="mb-4">
+                    <div class="header-search d-flex align-items-center position-relative">
+                        <!-- Search Icon -->
+                        <img src="{{ env('ImagePath') . '/admin/assets/img/icons/search.svg' }}" alt="Search"
+                            style="position: absolute; left: 12px; width: 18px; height: 18px; z-index: 10; opacity: 0.6;">
 
-                @php
-                    $hasProducts = false; // start as false
-                @endphp
-
-                <ul class="tabs border-0 mb-4">
-                    @foreach ($categories as $cat)
-                        @php
-                            $availableProducts = $cat->products->where('quantity', '>', 0);
-                        @endphp
-
-                        @if ($availableProducts->count() > 0)
-                            @php
-                                $hasProducts = true; // at least one product exists
-                            @endphp
-                            <li id="{{ $cat->id }}">
-                                <div class="product-details">
-                                    <h6 style="text-transform: capitalize;">{{ $cat->name }}</h6>
-                                </div>
-                            </li>
-                        @endif
-                    @endforeach
-                </ul>
-
-                 @if (!$hasProducts)
-                    <div class="product-details text-center">
-                        <h6>No data available</h6>
-                        <a href="{{ url('add-product') }}" class="btn btn-primary mt-2">
-                            + Add Product
-                        </a>
+                        <!-- Search Input -->
+                        <input type="text" id="productSearch"
+                            class="form-control form-control-lg rounded px-3 ps-5"
+                            placeholder="Search by product name, product code, category name, or brand name..."
+                            autocomplete="off"
+                            style="height: 45px; font-size: 14px;">
                     </div>
-                @endif
-                <div class="tabs_container">
+                </div>
 
+                <!-- Products Container -->
+                <div class="tabs_container" id="productsContainer">
+                    <!-- Products will be loaded here -->
                 </div>
             </div>
             <div class="col-lg-5 col-sm-12 ">
@@ -288,7 +273,7 @@
 
                             <div class="col-lg-12">
                                 <div
-                                    class="header-search d-flex align-items-center position-relative me-3 mb-3 search_custom_product">
+                                    class="header-search d-flex align-items-center position-relative me-3 mb-3 search_custom_product d-none">
                                     <!-- Search Icon -->
                                     <img src="{{ env('ImagePath') . '/admin/assets/img/icons/search.svg' }}" alt="Search"
                                         style="position: absolute; left: 12px; width: 18px; height: 18px; z-index: 10; opacity: 0.6;">
@@ -1226,17 +1211,43 @@
                         isValid = false;
                     }
 
-                    // if (subtotal <= 0) {
-                    //     $(".total-value").append("<span class='error_total' style='color:red; display:block;'>Please select at least one product</span>");
-                    //     isValid = false;
-                    // }
-                    if (subtotal <= 0) {
+                    // Check if at least products OR labour items are selected
+                    const hasProducts = selectedItems.size > 0;
+                    let hasLabourItems = false;
+
+                    // Check labour items if subAdminId == 1
+                    if (subAdminId == 1) {
+                        const labourItemsContainer = $('#labour-items-container');
+                        labourItemsContainer.find('.labour-item-row').each(function() {
+                            const labourItemId = $(this).find('.labour-item-select').val();
+                            const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                            const price = parseFloat($(this).find('.labour-price').val()) || 0;
+
+                            if (labourItemId && qty > 0 && price > 0) {
+                                hasLabourItems = true;
+                                return false; // break loop
+                            }
+                        });
+                    }
+
+                    // Validate: At least one of products OR labour items must be selected
+                    if (!hasProducts && !hasLabourItems) {
                         $(".error_total")
-                            .text("Please select at least one product")
+                            .text("Please select at least one product or labour item")
                             .show();
                         isValid = false;
                     } else {
                         $(".error_total").hide().text("");
+                    }
+
+                    // Also validate subtotal if both are selected (should be > 0)
+                    if (hasProducts || hasLabourItems) {
+                        if (subtotal <= 0) {
+                            $(".error_total")
+                                .text("Subtotal must be greater than 0")
+                                .show();
+                            isValid = false;
+                        }
                     }
 
 
@@ -1246,9 +1257,31 @@
                         return;
                     }
 
+                    // Check if quotationToggle checkbox is checked (already declared above, reuse it)
+                    const confirmationMessage = quotationStatus === 'quotation'
+                        ? 'Are you sure create Quotation?'
+                        : 'Are you sure create order?';
 
-                    // Prepare order items data
-                    let orderItems = [];
+                    // Show confirmation dialog
+                    Swal.fire({
+                        title: 'Confirm',
+                        text: confirmationMessage,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#2f198a',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes',
+                        cancelButtonText: 'No'
+                    }).then((result) => {
+                        if (!result.isConfirmed) {
+                            // User cancelled, restore button
+                            $btn.html(originalText).prop('disabled', false);
+                            return;
+                        }
+
+                        // User confirmed, proceed with order submission
+                        // Prepare order items data
+                        let orderItems = [];
                     selectedItems.forEach(function(item) {
 
 
@@ -1421,6 +1454,7 @@
                             }
                         }
                     });
+                    }); // Close Swal.then() callback
                 });
 
                 $(".owl-carousel").owlCarousel({
@@ -1431,42 +1465,89 @@
                     margin: 10
                 });
 
-                // Handle category click
-                $(".tabs li").click(function() {
-                    var categoryId = $(this).attr('id');
+                // Function to load default products (12 products in descending order)
+                function loadDefaultProducts() {
+                    const selectedSubAdminId = localStorage.getItem("selectedSubAdminId") || '';
 
+                    $.ajax({
+                        url: "/api/searchProducts",
+                        type: "GET",
+                        dataType: "json",
+                        data: {
+                            query: '', // Empty query to get default products
+                            sub_branch_id: selectedSubAdminId
+                        },
+                        headers: {
+                            "Authorization": "Bearer " + authToken,
+                        },
+                        success: function(response) {
+                            const currencySymbol = response.currency_symbol || '₹';
+                            const currencyPosition = response.currency_position || 'left';
 
-                    // Remove active class from all tabs and tab contents
-                    $(".tabs li").removeClass('active');
-                    $(".tab_content").removeClass('active');
-
-                    // Add active class to clicked tab
-                    $(this).addClass('active');
-
-                    // Find the corresponding tab content
-                    var tabContentSelector = '.tab_content[data-tab="' + categoryId + '"]';
-                    var $tabContent = $(tabContentSelector);
-
-                    if ($tabContent.length) {
-                        $tabContent.addClass('active');
-
-
-                        // Check if content already loaded
-                        if ($tabContent.find('.productset').length === 0) {
-                            loadProductsByCategory(categoryId);
+                            if (response.status && response.data && response.data.length > 0) {
+                                renderProducts(response.data, 'default', currencySymbol, currencyPosition);
+                            } else {
+                                $("#productsContainer").html('<div class="col-12 text-center p-4"><p class="text-muted">No products available.</p></div>');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Load products error:', error);
+                            $("#productsContainer").html('<div class="col-12 text-center p-4"><p class="text-muted">Error loading products.</p></div>');
                         }
-                    } else {
+                    });
+                }
 
-                        // Create new tab content if not found
-                        $('.tabs_container').append('<div class="tab_content active" data-tab="' + categoryId +
-                            '"></div>');
-                        loadProductsByCategory(categoryId);
-                    }
+                // Product Search Handler
+                let searchTimeout;
+                $("#productSearch").on('input', function() {
+                    const query = $(this).val().trim();
+                    clearTimeout(searchTimeout);
+
+                    // Debounce search - wait 300ms after user stops typing
+                    searchTimeout = setTimeout(function() {
+                        if (query.length >= 1) {
+                            searchProducts(query);
+                        } else {
+                            // If search is empty, load default products
+                            loadDefaultProducts();
+                        }
+                    }, 300);
                 });
 
-                // Function to load products by category
-                function loadProductsByCategory(categoryId) {
+                // Function to search products
+                function searchProducts(query) {
+                    const selectedSubAdminId = localStorage.getItem("selectedSubAdminId") || '';
 
+                    $.ajax({
+                        url: "/api/searchProducts",
+                        type: "GET",
+                        dataType: "json",
+                        data: {
+                            query: query,
+                            sub_branch_id: selectedSubAdminId
+                        },
+                        headers: {
+                            "Authorization": "Bearer " + authToken,
+                        },
+                        success: function(response) {
+                            const currencySymbol = response.currency_symbol || '₹';
+                            const currencyPosition = response.currency_position || 'left';
+
+                            if (response.status && response.data && response.data.length > 0) {
+                                renderProducts(response.data, 'search', currencySymbol, currencyPosition);
+                            } else {
+                                renderProducts([], 'search', currencySymbol, currencyPosition);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Search error:', error);
+                            renderProducts([], 'search');
+                        }
+                    });
+                }
+
+                // Function to load products by category (kept for backward compatibility if needed)
+                function loadProductsByCategory(categoryId) {
                     $.ajax({
                         url: "/api/getProductsByCategory/" + categoryId,
                         type: "GET",
@@ -1475,9 +1556,8 @@
                             "Authorization": "Bearer " + authToken,
                         },
                         success: function(response) {
-                            const currencySymbol = response.currency_symbol || 'Ã¢â€šÂ¹';
+                            const currencySymbol = response.currency_symbol || '₹';
                             const currencyPosition = response.currency_position || 'left';
-
 
                             if (response.status) {
                                 renderProducts(response.data, categoryId, currencySymbol, currencyPosition);
@@ -1486,7 +1566,6 @@
                             }
                         },
                         error: function(xhr, status, error) {
-
                             renderProducts([], categoryId);
                         }
                     });
@@ -1502,16 +1581,14 @@
 
                 // Function to render products
                 function renderProducts(products, categoryId, currencySymbol, currencyPosition) {
-
                     var productsHtml = '';
 
                     if (products.length === 0) {
-                        productsHtml = '<div class="col-12"><p>No products found in this category</p></div>';
+                        productsHtml = '<div class="col-12 text-center p-4"><p class="text-muted">No products found. Try a different search term.</p></div>';
                     } else {
                         products.forEach(function(product) {
                             // Default image
-                            let productImage =
-                            '{{ env('ImagePath') . '/admin/assets/img/product/noimage.png' }}';
+                            let productImage = '{{ env('ImagePath') . '/admin/assets/img/product/noimage.png' }}';
 
                             // Handle different image formats
                             if (product.image) {
@@ -1520,8 +1597,7 @@
                                     let cleanImageString = product.image.replace(/\\/g, '');
                                     cleanImageString = cleanImageString.replace(/^"(.*)"$/, '$1');
 
-                                    let imageBasePath =
-                                    '{{ env('ImagePath') }}'; // or config('app.url') if you prefer
+                                    let imageBasePath = '{{ env('ImagePath') }}';
 
                                     if (cleanImageString.startsWith('[')) {
                                         let imagesArray = JSON.parse(cleanImageString);
@@ -1532,14 +1608,13 @@
                                         productImage = `${imageBasePath}/storage/${cleanImageString}`;
                                     }
                                 } catch (e) {
-
+                                    // Use default image if parsing fails
                                 }
                             }
 
                             // Format price
                             let price = parseFloat(product.price || 0).toFixed(2);
-                            let displayPrice = currencyPosition === 'right' ? `${price}${currencySymbol}` :
-                                `${currencySymbol}${price}`;
+                            let displayPrice = currencyPosition === 'right' ? `${price}${currencySymbol}` : `${currencySymbol}${price}`;
 
                             // Check if product is out of stock
                             let outOfStockBadge = '';
@@ -1548,97 +1623,59 @@
 
                             if (Number(product.quantity) === 0) {
                                 outOfStockBadge = `<div style="
-                                position: absolute;
-                                top: 10px;
-                                left: 10px;
-                                background: rgba(255,0,0,0.85);
-                                color: white;
-                                font-weight: 700;
-                                padding: 2px 8px;
-                                border-radius: 4px;
-                                font-size: 12px;
-                                z-index: 10;
+                                    position: absolute;
+                                    top: 10px;
+                                    left: 10px;
+                                    background: rgba(255,0,0,0.85);
+                                    color: white;
+                                    font-weight: 700;
+                                    padding: 2px 8px;
+                                    border-radius: 4px;
+                                    font-size: 12px;
+                                    z-index: 10;
                                 ">Out of Stock</div>`;
 
-                                disabledClass = 'disabled-product'; // optional styling class
-                                addButtonDisabled = 'disabled'; // disable button
+                                disabledClass = 'disabled-product';
+                                addButtonDisabled = 'disabled';
                             }
 
-                            // Build attributes array and join with pipe
-                            let attributes = [
-                                renderIfNotEmpty(product.quantity_type),
-                                renderIfNotEmpty(product.shape_name),
-                                renderIfNotEmpty(product.watt_name),
-                                renderIfNotEmpty(product.body_color_name),
-                                renderIfNotEmpty(product.power_connector_name),
-                                renderIfNotEmpty(product.surge_name),
-                                renderIfNotEmpty(product.size_name),
-                                renderIfNotEmpty(product.temparature_name)
-                            ].filter(attr => attr !== null);
+                            // Use full_name if available, otherwise fallback to manual construction
+                            let productDisplayName = product.full_name || product.name;
 
-                            let attributesText = attributes.length > 0 ? ' ' + attributes.join(' ') : '';
-                            let productCodeText = renderIfNotEmpty(product.product_code) ? renderIfNotEmpty(product.product_code) + ' ' : '';
                             productsHtml += `
-                                    <div class="col-lg-3 col-sm-6 d-flex position-relative">
-                                        <div class="productset flex-fill text-center ${disabledClass}" data-id="${product.id}" data-stock="${product.quantity}" style="position: relative;">
-                                            ${outOfStockBadge}
-                                            <div class="productsetimg">
-                                                <img src="${productImage}" alt="${product.name}" class="productsetimgin">
-                                                <h6>Qty: ${product.quantity || '0'}</h6>
-                                            </div>
-                                            <div class="productsetcontent" style="padding: 0.5rem;">
-                                                <h4 style="font-size: 14px; font-weight: 600; margin: 0.5rem 0;">
-                                                    ${productCodeText}
-                                                    ${product.name}${attributesText}
-                                                </h4>
-                                                <h1 class="d-none">${product.categoryId || 'Uncategorized'}</h5>
-                                                <h5 style="text-transform: capitalize;">${product.category_name || 'Uncategorized'}</h5>
-                                                <h6>${displayPrice}</h6>
-                                            </div>
-
-                                            <div class="productsetbtn">
-                                                <button class="btn btn-added" ${addButtonDisabled}>+ Add</button>
-                                            </div>
+                                <div class="col-lg-3 col-sm-6 d-flex position-relative mb-3">
+                                    <div class="productset flex-fill text-center ${disabledClass}" data-id="${product.id}" data-stock="${product.quantity}" style="position: relative; border: 1px solid #e0e0e0; border-radius: 8px; padding: 10px; background: white;">
+                                        ${outOfStockBadge}
+                                        <div class="productsetimg">
+                                            <img src="${productImage}" alt="${product.name}" class="productsetimgin">
+                                            <h6>Qty: ${product.quantity || '0'}</h6>
+                                        </div>
+                                        <div class="productsetcontent" style="padding: 0.5rem;">
+                                            <h4 style="font-size: 14px; font-weight: 600; margin: 0.5rem 0; min-height: 40px;">
+                                                ${productDisplayName}
+                                            </h4>
+                                            <h1 class="d-none">${product.categoryId || 'Uncategorized'}</h1>
+                                            <h5 style="text-transform: capitalize; font-size: 12px; color: #666;">${product.category_name || 'Uncategorized'}</h5>
+                                            <h6 style="font-size: 16px; font-weight: 700; color: #2f198a; margin-top: 0.5rem;">${displayPrice}</h6>
+                                        </div>
+                                        <div class="productsetbtn">
+                                            <button class="btn btn-added" ${addButtonDisabled}>+ Add</button>
                                         </div>
                                     </div>
-                                `;
+                                </div>
+                            `;
                         });
                     }
 
-                    // Update the tab content
-                    var $tabContent = $('.tab_content[data-tab="' + categoryId + '"]');
-                    if ($tabContent.length) {
-                        $tabContent.html('<div class="row">' + productsHtml + '</div>');
-
-                    } else {
-
-                    }
+                    // Update the products container
+                    $("#productsContainer").html('<div class="row">' + productsHtml + '</div>');
                 }
-
-
-
-                // Load products for the first category by default
-                var firstCategory = $(".tabs li:first");
-                if (firstCategory.length) {
-                    var firstCategoryId = firstCategory.attr('id');
-                    firstCategory.addClass('active');
-                    var firstTabContent = $('.tab_content[data-tab="' + firstCategoryId + '"]');
-
-                    if (firstTabContent.length) {
-                        firstTabContent.addClass('active');
-                    } else {
-                        // Create tab content if it doesn't exist
-                        $('.tabs_container').append('<div class="tab_content active" data-tab="' + firstCategoryId +
-                            '"></div>');
-                    }
-
-                    // Load data for first category
-                    loadProductsByCategory(firstCategoryId);
-                }
-
 
                 // Initialize with empty state
                 updateTotalItems();
+
+                // Load default products (12 products in descending order) on page load
+                loadDefaultProducts();
             });
             $(".select2").select2({
                 tags: true,

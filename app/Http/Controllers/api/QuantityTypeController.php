@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\QuantityType;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -204,6 +205,16 @@ class QuantityTypeController extends Controller
                     'status'  => false,
                     'message' => 'Quantity Type not found.'
                 ], 404);
+            }
+
+            // Check if any product is using this quantity type
+            $isUsedInProducts = Product::where('quantity_type_id', $id)->where('isDeleted', 0)->exists();
+
+            if ($isUsedInProducts) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This quantity type is associated with products and cannot be deleted.'
+                ], 409); // 409 Conflict
             }
 
             $quantityType->update(['isDeleted' => 1]);

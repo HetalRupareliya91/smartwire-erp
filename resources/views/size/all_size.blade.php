@@ -10,7 +10,7 @@
         </div>
         <div class="page-btn">
             <button class="btn btn-sm btn-added" id="addSizeBtn">
-                <img src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" class="me-1">
+                <img src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" class="me-1" alt="img">
                 New Size
             </button>
         </div>
@@ -18,38 +18,44 @@
 
     <div class="card">
         <div class="card-body">
-            <table class="table datanew">
-                <thead>
-                    <tr>
-                        <th>Size Name</th>
-                        <th>Created At</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table datanew">
+                    <thead>
+                        <tr>
+                            <th>Size Name</th>
+                            <th>Created At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Modal -->
-<div class="modal fade" id="sizeModal">
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="sizeModal" tabindex="-1">
     <div class="modal-dialog">
-        <form id="sizeForm" class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Add Size</h5>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="size_id">
-                <label>Size Name</label>
-                <input type="text" id="size_name" name="size_name" class="form-control">
-                <span class="text-danger" id="size_name_error"></span>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary btn-sm">Save</button>
-            </div>
-        </form>
+        <div class="modal-content">
+            <form id="sizeForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sizeModalLabel">Add Size</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="size_id">
+                    <div class="form-group mb-3">
+                        <label>Size Name</label>
+                        <input type="text" name="size_name" id="size_name" class="form-control" placeholder="Enter size name">
+                        <span class="text-danger small" id="size_name_error"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 @endsection
@@ -59,39 +65,38 @@
 $(document).ready(function () {
 
     var authToken = localStorage.getItem("authToken");
-    const selectedSubAdminId = localStorage.getItem('selectedSubAdminId');
-
+    const savedId = localStorage.getItem('selectedSubAdminId');
     var table = $('.datanew').DataTable();
-
-    let url = "/api/get-all-sizes";
-    if (selectedSubAdminId) url += `?selectedSubAdminId=${selectedSubAdminId}`;
 
     fetchSizes();
 
+    // Fetch Sizes
     function fetchSizes() {
         $.ajax({
-            url: url,
+            url: "/api/get-all-sizes",
             type: "GET",
-            headers: { "Authorization": "Bearer " + authToken },
+            data: {
+                selectedSubAdminId: savedId
+            },
+            headers: {
+                "Authorization": "Bearer " + authToken
+            },
             success: function (response) {
                 if (response.status) {
                     let rows = [];
-                    response.data.forEach(item => {
-                        let createdAt = item.created_at
-                            ? item.created_at.split('T')[0]
-                            : 'N/A';
+                    response.data.forEach(size => {
+                        let createdAt = size.created_at ? size.created_at.split("T")[0] : 'N/A';
 
                         rows.push([
-                            `<span>${item.size_name}</span>`,
+                            `<span>${size.size_name}</span>`,
                             createdAt,
                             `
                             <a href="javascript:void(0)" class="me-2 edit-size"
-                                data-id="${item.id}"
-                                data-name="${item.size_name}">
+                                data-id="${size.id}"
+                                data-name="${size.size_name}">
                                 <img src="{{ env('ImagePath') . 'admin/assets/img/icons/edit.svg' }}">
                             </a>
-                            <a href="javascript:void(0)" class="delete-size"
-                               data-id="${item.id}">
+                            <a href="javascript:void(0)" class="delete-size" data-id="${size.id}">
                                 <img src="{{ env('ImagePath') . 'admin/assets/img/icons/delete.svg' }}">
                             </a>
                             `
@@ -101,6 +106,16 @@ $(document).ready(function () {
                     table.clear().rows.add(rows).draw();
                 } else {
                     table.clear().draw();
+                    if (response.message) {
+                        Swal.fire("Info", response.message, "info");
+                    }
+                }
+            },
+            error: function (xhr) {
+                if (xhr.status === 403) {
+                    Swal.fire("Unauthorized", "Only sub-admin can access Size.", "error");
+                } else {
+                    Swal.fire("Error", "Failed to load Sizes", "error");
                 }
             }
         });
@@ -129,16 +144,16 @@ $(document).ready(function () {
         e.preventDefault();
 
         $('#size_name_error').text('');
-        let id = $('#size_id').val();
+        let sizeId = $('#size_id').val();
 
         let formData = new FormData(this);
-        if (selectedSubAdminId) {
-            formData.append("sub_admin_id", selectedSubAdminId);
+        
+        // Add selectedSubAdminId to formData if it exists
+        if (savedId) {
+            formData.append('selectedSubAdminId', savedId);
         }
 
-        let apiUrl = id
-            ? `/api/update-size/${id}`
-            : `/api/add-size`;
+        let apiUrl = sizeId ? `/api/update-size/${sizeId}` : `/api/add-size`;
 
         $.ajax({
             url: apiUrl,
@@ -146,20 +161,28 @@ $(document).ready(function () {
             data: formData,
             processData: false,
             contentType: false,
-            headers: { "Authorization": "Bearer " + authToken },
+            headers: {
+                "Authorization": "Bearer " + authToken
+            },
             success: function (response) {
                 if (response.status) {
                     Swal.fire("Success!", response.message, "success");
                     $('#sizeModal').modal('hide');
                     fetchSizes();
+                } else {
+                    Swal.fire("Error!", response.message, "error");
                 }
             },
             error: function (xhr) {
-                if (xhr.status === 422) {
+                if (xhr.status === 403) {
+                    Swal.fire("Unauthorized", xhr.responseJSON.message || "Only sub-admin can perform this action.", "error");
+                } else if (xhr.status === 422) {
                     let errors = xhr.responseJSON.errors;
                     if (errors.size_name) {
                         $('#size_name_error').text(errors.size_name[0]);
                     }
+                } else {
+                    Swal.fire("Error!", "Something went wrong", "error");
                 }
             }
         });
@@ -174,17 +197,33 @@ $(document).ready(function () {
             text: "This will permanently delete the size!",
             icon: "warning",
             showCancelButton: true,
+            confirmButtonColor: "#ff9f43",
             confirmButtonText: "Yes, delete it!",
-            confirmButtonColor: "#ff9f43"
         }).then(result => {
             if (result.isConfirmed) {
                 $.ajax({
                     url: `/api/delete-size/${id}`,
                     type: "POST",
-                    headers: { "Authorization": "Bearer " + authToken },
+                    headers: {
+                        "Authorization": "Bearer " + authToken
+                    },
+                    data: {
+                        selectedSubAdminId: savedId
+                    },
                     success: function (response) {
-                        Swal.fire("Deleted!", response.message, "success");
-                        fetchSizes();
+                        if (response.status) {
+                            Swal.fire("Deleted!", response.message, "success");
+                            fetchSizes();
+                        } else {
+                            Swal.fire("Error!", response.message, "error");
+                        }
+                    },
+                    error: function (xhr) {
+                        if (xhr.status === 403) {
+                            Swal.fire("Unauthorized", xhr.responseJSON.message || "Only sub-admin can delete Size.", "error");
+                        } else {
+                            Swal.fire("Error!", "Something went wrong", "error");
+                        }
                     }
                 });
             }

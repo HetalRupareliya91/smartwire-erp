@@ -4,6 +4,7 @@
 @php
     $subAdminId = session('selectedSubAdminId');
     $role = Auth::user()->role;
+    // dd($role);
 @endphp
 
 
@@ -54,10 +55,8 @@
                                 <!-- <li><a href="{{ route('category.add') }}">New Power Connector</a></li> -->
                                 <li><a href="{{ route('surge.all_surge') }}">All Surge</a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New Surge</a></li> -->
-                                <li><a href="{{ route('temperature.all_temperature') }}">All Temparature</a></li>
+                                <li><a href="{{ route('temperature.all_temperature') }}">All CCT    </a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New Temparature</a></li> -->
-                                <li><a href="{{ route('size.all_size') }}">All Size</a></li>
-                                <!-- <li><a href="{{ route('category.add') }}">New Size</a></li> -->
                                 <li><a href="{{ route('reflector_color.all_reflector_color') }}">All Reflector Color</a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New Reflector Color</a></li> -->
                                 <li><a href="{{ route('load.all_load') }}">All Load</a></li>
@@ -73,6 +72,18 @@
                                 <li><a href="{{ route('labour_item.all_labour_item') }}">All Labour Items</a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New Labour Items</a></li> -->
                                 <li><a href="{{ route('product.import') }}">Import Products</a></li>
+                            @endif
+                            @endif
+                            @if (($role == 'sub-admin') || ($role == 'admin' && $subAdminId && $subAdminId != 1))
+                            @if (app('hasPermission')(8, 'view'))
+                                <li><a href="{{ route('size.all_size') }}">All Size</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Size</a></li> -->
+                                <li><a href="{{ route('color.all_color') }}">All Color</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Color</a></li> -->
+                                <li><a href="{{ route('material.all_material') }}">All Material</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Material</a></li> -->
+                                <li><a href="{{ route('product_type.all_product_type') }}">All Product Type</a></li>
+                                <!-- <li><a href="{{ route('category.add') }}">New Product Type</a></li> -->
                             @endif
                             @endif
                         </ul>

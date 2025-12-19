@@ -323,6 +323,8 @@
         </table>
 
 
+        {{-- Product Table -- Only show if products exist --}}
+        @if(isset($orderItems) && $orderItems->isNotEmpty())
         <div class="text-center">
             <h4 style="text-transform: uppercase;">Product</h4>
         </div>
@@ -339,7 +341,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($orderItems as $item)
+                @foreach($orderItems as $item)
                     <tr>
                         <td style="text-align:center; padding:8px;">{{ $loop->iteration }}</td>
                         <td style="padding:8px; text-align:left;">
@@ -394,13 +396,10 @@
                             @endif
                         </td>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" style="text-align:center; padding:8px;">No product data available</td>
-                    </tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
+        @endif
 
         {{-- Labour Items Table --}}
         @if(isset($labourItems) && $labourItems->isNotEmpty())

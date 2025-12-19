@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Watt;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -148,6 +149,16 @@ class WattController extends Controller
                     'status'  => false,
                     'message' => 'Watt not found.'
                 ], 404);
+            }
+
+            // Check if any product is using this watt
+            $isUsedInProducts = Product::where('watt_id', $id)->where('isDeleted', 0)->exists();
+
+            if ($isUsedInProducts) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This watt is associated with products and cannot be deleted.'
+                ], 409); // 409 Conflict
             }
 
             $watt->update(['isDeleted' => 1]);

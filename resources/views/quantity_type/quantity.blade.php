@@ -198,11 +198,34 @@ $(document).ready(function() {
                         "Authorization": "Bearer " + authToken
                     },
                     success: function(response) {
-                        Swal.fire("Deleted!", response.message, "success");
-                        fetchQuantityTypes();
+                        if (response.status) {
+                            Swal.fire({
+                                title: "Deleted!",
+                                text: response.message,
+                                icon: "success",
+                                confirmButtonColor: "#ff9f43"
+                            });
+                            fetchQuantityTypes();
+                        } else {
+                            Swal.fire({
+                                title: "Error!",
+                                text: response.message,
+                                icon: "error",
+                                confirmButtonColor: "#ff9f43"
+                            });
+                        }
                     },
-                    error: function() {
-                        Swal.fire("Error!", "Unable to delete!", "error");
+                    error: function(xhr) {
+                        let message = "Something went wrong!";
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            message = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            title: "Error!",
+                            text: message,
+                            icon: "error",
+                            confirmButtonColor: "#ff9f43"
+                        });
                     }
                 });
             }

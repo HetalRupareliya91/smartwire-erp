@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Shape;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -148,6 +149,16 @@ class ShapeController extends Controller
                     'status'  => false,
                     'message' => 'Shape not found.'
                 ], 404);
+            }
+
+            // Check if any product is using this shape
+            $isUsedInProducts = Product::where('shape_id', $id)->where('isDeleted', 0)->exists();
+
+            if ($isUsedInProducts) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This shape is associated with products and cannot be deleted.'
+                ], 409); // 409 Conflict
             }
 
             $shape->update(['isDeleted' => 1]);
