@@ -28,7 +28,7 @@ class ProductController extends Controller
         $lowStockThreshold = DB::table('settings')->value('low_stock');
 
         $categoryId   = $request->query('category_id');
-        $brandId      = $request->query('brand_id');
+        $productCode  = $request->query('product_code');
         $subBranchId  = $request->sub_branch_id ?? $userId;
         $userRole     = $user->role;
         $userBranchId = $user->branch_id;
@@ -60,13 +60,13 @@ class ProductController extends Controller
             $query->where('branch_id', $userBranchId);
 
         }
-        // Apply category and brand filters
+        // Apply category and product code filters
         if (! empty($categoryId)) {
             $query->where('category_id', $categoryId);
         }
 
-        if (! empty($brandId)) {
-            $query->where('brand_id', $brandId);
+        if (! empty($productCode)) {
+            $query->where('product_code', 'LIKE', "%{$productCode}%");
         }
 
         $products = $query->get();
@@ -141,8 +141,8 @@ class ProductController extends Controller
         if ($request->has('category_id') && ! empty($request->category_id)) {
             $query->where('products.category_id', $request->category_id);
         }
-        if ($request->has('brand_id') && ! empty($request->brand_id)) {
-            $query->where('products.brand_id', $request->brand_id);
+        if ($request->has('product_code') && ! empty($request->product_code)) {
+            $query->where('products.product_code', 'LIKE', "%{$request->product_code}%");
         }
 
         $products = $query->orderBy('products.id', 'desc')->get();
@@ -283,8 +283,8 @@ class ProductController extends Controller
         if ($request->has('category_id') && ! empty($request->category_id)) {
             $query->where('products.category_id', $request->category_id);
         }
-        if ($request->has('brand_id') && ! empty($request->brand_id)) {
-            $query->where('products.brand_id', $request->brand_id);
+        if ($request->has('product_code') && ! empty($request->product_code)) {
+            $query->where('products.product_code', 'LIKE', "%{$request->product_code}%");
         }
 
         $products = $query->orderBy('products.id', 'desc')->get();

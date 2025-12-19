@@ -1137,18 +1137,38 @@
             $(".btn-submit").click(function(e) {
                 e.preventDefault();
 
-                let $btn = $(this);
+                // First validate the form
+                if (!validateForm()) {
+                    return;
+                }
+                
+                // Show confirmation dialog after validation
+                Swal.fire({
+                    title: 'Confirm Invoice Submission',
+                    text: 'Are you sure you want to submit this invoice?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#2f198a',
+                    cancelButtonColor: '#ff9f43',
+                    confirmButtonText: 'Yes, Submit!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Proceed with the original submission logic
+                        submitInvoice();
+                    }
+                });
+            });
+
+            // Extract the original submission logic into a separate function
+            function submitInvoice() {
+                let $btn = $(".btn-submit");
                 let originalContent = $btn.html();
 
                 $btn.html(
                         '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...'
                     )
                     .css("pointer-events", "none");
-
-                if (!validateForm()) {
-                    $btn.html(originalContent).css("pointer-events", "auto");
-                    return;
-                }
 
                 let formData = calculateTotal();
                 formData.status = $("select[name='status']").val();
@@ -1164,17 +1184,6 @@
                     formData.vendor_id = null; // optional, explicitly set to null
                 }
 
-                // Collect tax details
-                // let taxes = [];
-                // $(".tax-amount").each(function() {
-                //     let taxItem = {
-                //         id: $(this).data("id"),
-                //         name: $(this).closest("li").find("h4").text(),
-                //         rate: $(this).data("rate"),
-                //         amount: parseFloat($(this).text()) 
-                //     };
-                //     taxes.push(taxItem);
-                // });
                 // Collect tax details only if GST option is "with"
                 let taxes = [];
                 let gstOption = $("input[name='gst_option']:checked").val();
@@ -1270,7 +1279,7 @@
                         console.error(xhr.responseText);
                     }
                 });
-            });
+            }
 
         });
     </script>
