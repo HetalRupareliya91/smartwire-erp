@@ -20,6 +20,14 @@
         .img-flag {
             vertical-align: middle;
         }
+        
+        /* Product name wrapping */
+        .product-name-cell {
+            white-space: normal;
+            word-wrap: break-word;
+            max-width: 200px;
+        }
+        
         @media screen and (max-width: 768px) {
             .form-group {
                 margin-bottom: 15px !important
@@ -304,7 +312,7 @@
                                                     width="40"
                                                     height="40"
                                                     style="object-fit: cover; border-radius: 4px; margin-right: 10px; flex-shrink: 0;">
-                                                    <span style="flex: 1;">${item.product_name || 'N/A'}</span>
+                                                    <span class="product-name-cell" style="flex: 1;">${item.product_name || 'N/A'}</span>
                                                 </a>
                                             </td>
 
