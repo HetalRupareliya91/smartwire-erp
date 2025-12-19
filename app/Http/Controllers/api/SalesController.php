@@ -1484,7 +1484,9 @@ public function order_sale(Request $request)
                 }
             }
 
-            $grandTotal = $taxableAmount + $totalTax;
+            // Add shipping cost to grand total
+            $shippingCost = $request->shipping ?? 0;
+            $grandTotal = $taxableAmount + $totalTax + $shippingCost;
 
             // If you track payments, subtract paid_amount; if not, just set = grandTotal
             $remainingAmount = $grandTotal;
@@ -1493,7 +1495,8 @@ public function order_sale(Request $request)
             $order->update([
                 'user_name'        => $request->customer_id,
                 'user_phone'       => $request->customer_phone,
-                'payment_method'   => 'pending',
+                'payment_method'   => $request->payment_method ?? 'pending',
+                'shipping'         => $shippingCost,
                 'discount'         => $request->discount,
                 'discount_amount'  => $discountAmount,
                 'gst_option'       => $request->gst_option === 'with_gst' ? 'with_gst' : 'without_gst',
@@ -1502,7 +1505,7 @@ public function order_sale(Request $request)
                 'subtotal'         => $subtotal,
                 'total_amount'     => $grandTotal,
                 'remaining_amount' => $remainingAmount,
-                'payment_status'   => 'pending',
+                'payment_status'   => $request->status ?? 'pending',
                 'quotation_status' => $request->quotation_status ?? 'sales',  // Add quotation_status
                 'remarks'          => $request->remarks,  // Add remarks field
             ]);

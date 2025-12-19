@@ -22,10 +22,23 @@ class StaffController extends Controller
     public function getAllStaff(Request $request)
     {
         $user = Auth::guard('api')->user();
-        $userBranchId = $user->id ?? null;
+        $role = $user->role;
+        $userId = $user->id;
 
-        if (!empty($request->selectedSubAdminId)) {
+        // Determine branch_id based on role
+        $userBranchId = null;
+        if ($role === 'sub-admin') {
+            // Sub-admin: use their own id as branch_id
+            $userBranchId = $userId;
+        } elseif ($role === 'admin' && !empty($request->selectedSubAdminId)) {
+            // Admin: use selectedSubAdminId if provided
             $userBranchId = $request->selectedSubAdminId;
+        } elseif ($role === 'staff' && $user->branch_id) {
+            // Staff: use their branch_id
+            $userBranchId = $user->branch_id;
+        } else {
+            // Default: use user id
+            $userBranchId = $userId;
         }
 
         $customers = User::select('id', 'name', 'email', 'phone', 'profile_image', 'role', 'gst_number', 'pan_number')

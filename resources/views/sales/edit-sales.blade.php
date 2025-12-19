@@ -7,7 +7,9 @@
         .d-none {
             display: none !important;
         }
-
+        .table tbody tr td {
+            white-space: normal !important;
+            |}
         .select2-container--default .select2-selection--single {
             height: 38px;
             padding-top: 4px;
@@ -24,21 +26,21 @@
         .select2-container--default .select2-selection--single .select2-selection__rendered {
             line-height: 29px !important;
         }
-        
+
         /* Ensure Select2 dropdown is visible */
         .select2-dropdown {
             z-index: 9999 !important;
         }
-        
+
         .select2-container {
             width: 100% !important;
         }
-        
+
         hr {
             border: none;
             border-top: 1px solid #e0e0e0;
         }
-        
+
         /* Product name wrapping */
         .product-name-cell {
             white-space: normal;
@@ -51,8 +53,8 @@
             <div class="page-title">
                 <h4>Edit Sales</h4>
                 <!-- <h6>Edit your sale details</h6> -->
-                 
-            </div> 
+
+            </div>
                         @php
                             $user = auth()->user();
                         @endphp
@@ -64,7 +66,7 @@
                             <div class="form-check ms-3">
                                     <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
                                     <label class="form-check-label" for="quotationToggle">Quotation</label>
-                            </div>  
+                            </div>
                         @endif
             <div class="gst-header mb-2" style="display: flex; align-items: center; justify-content: space-between;">
                 <div class="d-flex">
@@ -238,7 +240,7 @@
                         <div class="form-group">
                             <label>Discount(%)</label>
                             <input type="number" class="form-control" name="discount" id="discount-input"
-                                value="{{ number_format($sales->discount, 2) }}" min="0">
+                                value="{{ $sales->discount ?? 0 }}" min="0" step="0.01">
                             <div id="discount-error" class="text-danger mt-1" style="display:none;"></div>
                         </div>
                     </div>
@@ -246,7 +248,7 @@
                         <div class="form-group">
                             <label>Shipping</label>
                             <input type="number" class="form-control" name="shipping" id="shipping-input"
-                                value="{{ number_format($sales->shipping, 2) }}" min="0">
+                                value="{{ $sales->shipping ?? 0 }}" min="0" step="0.01">
                             <div id="shipping-error" class="text-danger mt-1" style="display:none;"></div>
                         </div>
                     </div>
@@ -276,7 +278,7 @@
                                 <option value="failed" {{ $sales->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
                             </select>
                         </div>
-                    </div>                    
+                    </div>
                     <div class="row ">
                         <div class="col-lg-6 mb-3">
                         <div class="form-group">
@@ -420,7 +422,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="col-lg-12">
                         <button type="submit" class="btn btn-submit me-2">Update Order</button>
                         <a href="{{ route('sales.list') }}" class="btn btn-cancel">Cancel</a>
@@ -437,35 +439,35 @@
                 { id: {{ $item->id }}, name: "{{ $item->item_name }}", price: {{ $item->price }} },
             @endforeach
         ];
-        
+
         // Debug: Log labour items data
         console.log('Labour Items Data:', labourItems);
-        
+
         // Pass PHP variables to JavaScript
         var subAdminId = {{ $subAdminId ?? 0 }};
         var userRole = "{{ $role ?? '' }}";
-        
+
         // Debug: Log user permissions
         console.log('Sub Admin ID:', subAdminId);
         console.log('User Role:', userRole);
         <!-- End Labour Items Data -->
-        
+
         // Labour Items Functionality - only for subAdminId == 1 and userRole == 'admin'
         console.log('Checking labour items conditions:', subAdminId == 1, userRole == 'admin');
         if (subAdminId == 1 && userRole == 'admin') {
             console.log('Labour items functionality enabled');
-            
+
             function addLabourItemRow(labourItemId = null, qty = 1, price = 0) {
                 const labourItemsContainer = $('#labour-items-container');
                 const rowId = 'labour-item-' + Date.now();
-                
+
                 // Create options for labour items dropdown
                 let optionsHtml = '<option value="">Select</option>';
                 labourItems.forEach(function(item) {
                     const selected = labourItemId && labourItemId == item.id ? 'selected' : '';
                     optionsHtml += `<option value="${item.id}" data-price="${item.price}" ${selected}>${item.name}</option>`;
                 });
-                
+
                 const labourItemHtml = `
                     <div class="row mb-2 labour-item-row align-items-center" id="${rowId}">
                         <div class="col-md-4">
@@ -484,9 +486,9 @@
                         </div>
                     </div>
                 `;
-                
+
                 labourItemsContainer.append(labourItemHtml);
-                
+
                 // Initialize Select2 for the new select element
                 setTimeout(function() {
                     try {
@@ -495,7 +497,7 @@
                             placeholder: 'Select Labour Item',
                             allowClear: true
                         });
-                        
+
                         // Set the selected value after Select2 initialization if labourItemId is provided
                         if (labourItemId) {
                             console.log('Setting selected labour item:', labourItemId);
@@ -505,9 +507,9 @@
                         console.log('Select2 initialization error:', e);
                     }
                 }, 50);
-                
+
                 updateLabourIcons();
-                
+
                 // If this is an existing labour item, don't trigger the change event
                 if (!labourItemId) {
                     setTimeout(function() {
@@ -515,15 +517,15 @@
                     }, 100);
                 }
             }
-            
+
             function updateLabourIcons() {
                 const rows = $('.labour-item-row');
-                
+
                 rows.find('.labour-action').html(''); // clear all icons
-                
+
                 rows.each(function(index) {
                     const isLast = index === rows.length - 1;
-                    
+
                     if (isLast) {
                         $(this).find('.labour-action').html(`
                             <button type="button" class="btn btn-success add-labour-item" title="Add">
@@ -539,13 +541,13 @@
                     }
                 });
             }
-            
+
             // Add row
             $(document).on('click', '.add-labour-item', function () {
                 addLabourItemRow();
                 calculateAllTotals();
             });
-            
+
             // Remove row
             $(document).on('click', '.remove-labour-item', function () {
                 $(this).closest('.labour-item-row').remove();
@@ -572,12 +574,12 @@
                     addLabourItemRow({{ $labourItem->labour_item_id }}, {{ $labourItem->qty }}, {{ $labourItem->price }});
                 @endforeach
             @endif
-            
+
             // If no existing labour items, add one empty row
             @if(!isset($sales) || !$sales->labour_items || $sales->labour_items->isEmpty())
                 addLabourItemRow();
             @endif
-            
+
             // Initialize Select2 for existing labour item selects with a slight delay
             setTimeout(function() {
                 try {
@@ -585,12 +587,12 @@
                         const selectElement = $(this);
                         // Store the current value before initializing Select2
                         const currentValue = selectElement.val();
-                        
+
                         selectElement.select2({
                             placeholder: 'Select Labour Item',
                             allowClear: true
                         });
-                        
+
                         // Restore the value after Select2 initialization
                         if (currentValue) {
                             console.log('Restoring selected value for existing select:', currentValue);
@@ -602,7 +604,7 @@
                     console.log('Select2 initialization error for existing selects:', e);
                 }
             }, 100);
-            
+
             // Initialize Select2 for the first labor item select
             setTimeout(function() {
                 $('.select2-labour').select2({
@@ -610,7 +612,7 @@
                     allowClear: true
                 });
             }, 100);
-            
+
             // Ensure calculateAllTotals is called when page loads
             setTimeout(function() {
                 calculateAllTotals();
@@ -623,7 +625,7 @@
                 }, 500);
             });
         }
-        
+
         $(document).on("input", "#discount-input", function () {
             let value = parseFloat($(this).val());
             let errorDiv = $("#discount-error");
@@ -740,7 +742,7 @@
                     const quantity = parseFloat($row.find('.quantity-input').val()) || 0;
                     const price = parseFloat($row.find('.quantity-input').data('price')) || 0;
                     const rowTotal = quantity * price;
-                    
+
                     // Update row total display
                     $row.find('.total-amount').text(rowTotal.toFixed(2));
                     productsSubtotal += rowTotal;
@@ -768,13 +770,13 @@
                     // Get currency symbol and position from existing elements
                     const currencyText = $('#subtotal-display').siblings().first().text();
                     let currencySymbol = '₹'; // default
-                    
+
                     // Extract currency symbol from the text
                     if (currencyText.includes('₹')) currencySymbol = '₹';
                     else if (currencyText.includes('$')) currencySymbol = '$';
                     else if (currencyText.includes('€')) currencySymbol = '€';
                     else if (currencyText.includes('£')) currencySymbol = '£';
-                    
+
                     subtotalDisplay = `${subtotal.toFixed(2)} <small style="color: green;">(Products: ${currencySymbol}${productsSubtotal.toFixed(2)}, Labour: ${currencySymbol}${labourSubtotal.toFixed(2)})</small>`;
                 }
                 $('#subtotal-display').html(subtotalDisplay);
@@ -881,7 +883,7 @@
             const paymentMethodField = $('select[name="payment_method"]').closest('.col-lg-4.col-sm-6.col-6');
             const paymentStatusField = $('select[name="status"]').closest('.col-lg-4.col-sm-6.col-12');
             const submitButton = $('.btn-submit');
-            
+
             // Recalculate totals when discount changes
             $('#discount-input').on('input', function() {
                 calculateAllTotals();
@@ -896,7 +898,7 @@
             $('input[name="gst_option"]').on('change', function() {
                 calculateAllTotals();
             });
-            
+
             // Function to toggle payment fields based on quotation status
             const togglePaymentFields = () => {
                 if (quotationCheckbox && quotationCheckbox.checked) {
@@ -911,15 +913,15 @@
                     submitButton.text('Update Order');
                 }
             };
-            
+
             // Set initial state based on existing quotation status
             @if(isset($sales) && $sales->quotation_status === 'quotation')
                 $('#quotationToggle').prop('checked', true);
             @endif
-            
+
             // Apply initial toggle state
             togglePaymentFields();
-            
+
             // Add event listener for quotation toggle
             $('#quotationToggle').on('change', function() {
                 togglePaymentFields();
@@ -959,7 +961,7 @@
                         const labourItemId = $(this).find('.labour-item-select').val();
                         const qty = parseInt($(this).find('.labour-qty').val()) || 0;
                         const price = parseFloat($(this).find('.labour-price').val()) || 0;
-                        
+
                         if (labourItemId && qty > 0 && price > 0) {
                             labourItemsData.push({
                                 labour_item_id: labourItemId,
