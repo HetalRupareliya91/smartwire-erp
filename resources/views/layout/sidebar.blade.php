@@ -60,6 +60,7 @@
                                 <li><a href="{{ route('reflector_color.all_reflector_color') }}">All Reflector Color</a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New Reflector Color</a></li> -->
                                 <li><a href="{{ route('load.all_load') }}">All Load</a></li>
+                                <li><a href="{{ route('size.all_size') }}">All Size</a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New Load</a></li> -->
                                 <li><a href="{{ route('voltage.all_voltage') }}">All Voltage</a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New Voltage</a></li> -->

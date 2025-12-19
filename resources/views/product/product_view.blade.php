@@ -233,7 +233,7 @@
                     <span class="h4 text-success fw-semibold me-3">${formattedPrice}</span>
                     <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>${formatAvailability(product.availablility ?? 'N/A')}</span>
                     <span class="badge bg-primary ms-2"><i class="bi bi-lightning-fill me-1"></i>${capitalizeWords(product.status)}</span>
-                    
+
                 </div>
                 <div class="d-flex flex-wrap">
                     <!-- Left Column -->
@@ -255,15 +255,22 @@
 
                         <p><i class="bi bi-arrow-repeat me-1"></i><strong>Stock:</strong>  ${formatAvailability(product.availablility ?? 'N/A')}</p>
                         <hr>
+                        @if ($subAdminId == 1 && $role == 'admin')
                         <p><i class="bi bi-building me-1"></i><strong>Brand:</strong> ${capitalizeWords(product.brand?.name)}</p>
                         <hr>
-                                                @if ($subAdminId == 1 && $role == 'admin')
-
                         <p><i class="bi bi-thermometer-half me-1"></i><strong>Temperature:</strong> ${capitalizeWords(product.temparature?.temparature_name ?? 'N/A')}</p>
                         <hr>
-                                                @endif
+                        @endif
+                        @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
+                        <div class="mb-2"><i class="bi bi-tags me-1"></i><strong>Product Type:</strong> ${capitalizeWords(product.product_type?.product_type_name ?? 'N/A')}</div>
+                        <hr>
+                        <div class="mb-2"><i class="bi bi-box-seam me-1"></i><strong>Material:</strong> ${capitalizeWords(product.material?.material_name ?? 'N/A')}</div>
+                        <hr>
+                        <div class="mb-2"><i class="bi bi-palette me-1"></i><strong>Color:</strong> ${capitalizeWords(product.color?.color_name ?? 'N/A')}</div>
+                        <hr>
+                        @endif
 
-                 
+
                     </div>
 
                     <!-- Right Column -->
@@ -273,7 +280,7 @@
                                                     <hr>
                         <div class="mb-2"><i class="bi bi-lightning-charge-fill  me-1"></i><strong>Watt:</strong> ${capitalizeWords(product.watt?.wattname ?? 'N/A')}</div>
                         <hr>
-                                           
+
 
                         <div class="mb-2"><i class="bi bi-palette-fill me-1"></i><strong>Body Color:</strong> ${capitalizeWords(product.body_color?.color_name ?? 'N/A')}</div>
                         <hr>
@@ -284,6 +291,10 @@
                         <div class="mb-2"><i class="bi bi-arrows-fullscreen me-1"></i><strong>Size:</strong> ${capitalizeWords(product.size?.size_name ?? 'N/A')}</div>
                         <hr>
                              @endif
+                        @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
+                        <div class="mb-2"><i class="bi bi-arrows-fullscreen me-1"></i><strong>Size:</strong> ${capitalizeWords(product.sizeSubadmin?.size_name ?? 'N/A')}</div>
+                        <hr>
+                        @endif
                         <p><i class="bi bi-truck me-1"></i><strong>Status:</strong> ${capitalizeWords(product.status ?? 'N/A')}</p>
                         <hr>
                     </div>

@@ -14,9 +14,6 @@
             border-collapse: collapse;
         }
 
-        .invoice-box table td {
-            white-space: nowrap;
-        }
 
         /* Product Name Column - Allow Wrapping */
         .invoice-box table tbody tr.details td:first-child,

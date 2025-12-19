@@ -972,6 +972,10 @@ class ProductController extends Controller
             'temparature',
             'size',
             'quantityType',
+            'productType',
+            'material',
+            'color',
+            'sizeSubadmin',
         ])->findOrFail($id);
 
         $settings         = DB::table('settings')->first();

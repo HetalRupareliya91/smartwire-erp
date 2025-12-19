@@ -102,7 +102,7 @@
                 <a href="{{ route('sales.edit', $view_id) }}" class="btn btn-success mx-1">
                     Edit
                 </a>
-                @endif
+        @endif
                 <a href="{{ route('sales.details', $view_id) }}" class="btn btn-primary me-2">
                     <i class="fa fa-file"></i> Details
                 </a>
@@ -558,7 +558,7 @@
                                                     <td style="padding: 8px;"></td>
                                                 </tr>`;
 
-                            items.forEach((item) => {
+                        items.forEach((item) => {
                             const product = item.product;
                             // console.log(product);
                             const taxAmount =
@@ -601,7 +601,7 @@
                                                 <td style="padding: 10px;"></td>
                                                 <td style="padding: 10px;"></td>
                                             </tr>`;
-                            });
+                        });
                         }
 
                         // Add labour items if they exist

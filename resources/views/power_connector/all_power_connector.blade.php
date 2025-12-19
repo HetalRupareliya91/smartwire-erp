@@ -187,7 +187,7 @@ $(document).ready(function () {
                                 icon: "success",
                                 confirmButtonColor: "#ff9f43"
                             });
-                            fetchPowerConnectors();
+                        fetchPowerConnectors();
                         } else {
                             Swal.fire({
                                 title: "Error!",

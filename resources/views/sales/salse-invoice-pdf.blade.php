@@ -143,17 +143,15 @@
             text-align: right;
         }
 
-        @php
-            $totalthing = count($orderItems);
-            $footerBottom = ($totalthing > 5) ? 60 : 45;
-        @endphp
-
         .footer-section {
-            width: 95%;
-            position: fixed;
-             bottom: {{ $footerBottom }}px;
-            left: 20px;
-            right: 0;
+            width: 100%;
+            margin-top: 30px;
+            page-break-inside: avoid;
+        }
+
+        /* Prevent page breaks after footer */
+        .footer-section + * {
+            page-break-after: avoid;
         }
     </style>
 </head>
@@ -608,23 +606,13 @@
             $amountInWords = ucwords(convertNumberToWords((int)$numericValue)) . ' Rupees';
 
         @endphp
-         @php
-            $totalthing = count($orderItems);
-        @endphp
-
-        @if($totalthing > 5 && $totalthing <= 15)
-            <div style="page-break-before: always;"></div>
-        @endif
-        @if($totalthing > 15)
-            <div style="page-break-before: auto;"></div>
-        @endif
-        <div class="footer-section">
+         <div class="footer-section">
             <!-- Bank Details + Totals: table layout -->
-            <table style="width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 12px; color: #000;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #000;">
                 <tr>
                     <!-- Bank Details -->
                     <td
-                        style="width:40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width:50%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <strong style="display: block; margin-bottom: 1rem; text-transform: uppercase;">Bank
                             Details:</strong>
                         <table style="width:100%; border-collapse: collapse; font-size: 12px; color: inherit;">
@@ -653,33 +641,9 @@
                         </table>
                     </td>
 
-
-                    <!-- QR Code -->
-                    <td
-                        style="width: 20%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
-                        <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
-                            <tr>
-                                <td style="text-align: center; vertical-align: middle;">
-                                    @if (isset($setting->qr_code) && file_exists(storage_path('app/public/' . $setting->qr_code)))
-                                        @php
-                                            $imageData = base64_encode(
-                                                file_get_contents(storage_path('app/public/' . $setting->qr_code)),
-                                            );
-                                            $mimeType = mime_content_type(
-                                                storage_path('app/public/' . $setting->qr_code),
-                                            );
-                                        @endphp
-                                        <img src="data:{{ $mimeType }};base64,{{ $imageData }}"
-                                            style="width:80px; height:80px;">
-                                    @endif
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-
                     <!-- Totals -->
                     <td
-                        style="width: 40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width: 50%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
                             <tr>
                                 <td style="padding:  0 0 5px 0;">Subtotal (Products) :</td>
@@ -785,23 +749,20 @@
             <!-- Invoice Thank You Message -->
             <div style="text-align: center; margin-top: 30px;">
             @if(isset($enable_invoice_thank_you) && $enable_invoice_thank_you == 1 && !empty($invoice_thank_you_message))
-                <div style="text-align: center; margin-top: 30px;">
+            <div style="text-align: center; margin-top: 30px;">
+                {{-- ✅ Dynamic Title --}}
+                <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">
+                    {{ ($sales->quotation_status === 'quotation')
+                        ? 'Thank You for Your Interest!'
+                        : 'Thank You for Your Purchase!' }}
+                </h3>
 
-                    {{-- ✅ Dynamic Title --}}
-                    <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">
-                        {{ ($sales->quotation_status === 'quotation')
-                            ? 'Thank You for Your Interest!'
-                            : 'Thank You for Your Purchase!' }}
-                    </h3>
-
-                    {{-- ✅ Message with [name] replacement --}}
-                    <p style="font-size: 12px; color: #555;">
-                        {!! str_replace('[name]', $customer['name'] ?? 'Customer', $invoice_thank_you_message) !!}
-                    </p>
-
-                </div>
-            @endif
+                {{-- ✅ Message with [name] replacement --}}
+                <p style="font-size: 12px; color: #555;">
+                    {!! str_replace('[name]', $customer['name'] ?? 'Customer', $invoice_thank_you_message) !!}
+                </p>
             </div>
+            @endif
     </div>
 
 </body>

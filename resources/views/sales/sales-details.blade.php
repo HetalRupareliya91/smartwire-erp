@@ -12,14 +12,21 @@
             overflow-x: auto;
         }
 
+        .customer-name {
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            max-width: 100%;
+        }
+
         .invoice-box table {
             width: 100%;
             border-collapse: collapse;
         }
 
-        .invoice-box table td {
+        /* .invoice-box table td {
             white-space: nowrap;
-        }
+        } */
 
         /* Adjust columns for mobile, keep same layout */
         @media (max-width: 767px) {
@@ -100,7 +107,7 @@
                                                     </font><br>
                                                     <font style="vertical-align: inherit;">
                                                         <font
-                                                            style="vertical-align: inherit;font-size: 14px;font-weight: 400;"
+                                                            style="vertical-align: inherit;font-size: 14px;font-weight: 400;word-wrap: break-word;word-break: break-word;white-space: normal;max-width: 100%;"
                                                             class="customer-name"> walk-in-customer</font>
                                                     </font><br>
                                                     <font style="vertical-align: inherit;">
@@ -443,7 +450,7 @@
                                                                 <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">Customer Info</font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
-                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="customer-name">${sale.user_name || "walk-in-customer"}</font>
+                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;word-wrap: break-word;word-break: break-word;white-space: normal;max-width: 100%;" class="customer-name">${sale.user_name || "walk-in-customer"}</font>
                                                             </font><br>
 
                                                             <font style="vertical-align: inherit;">

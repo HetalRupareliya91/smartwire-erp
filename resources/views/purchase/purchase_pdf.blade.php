@@ -197,17 +197,17 @@
                 <table class="table-bordered">
                     <thead>
                         <tr>
-                            <th style="width:5%; background-color:#ff9f43; color:#fff;">Sr No</th>
-                            <th style="width:15%; background-color:#ff9f43; color:#fff;">Invoice #</th>
-                            <th style="width:15%; background-color:#ff9f43; color:#fff;">Vendor</th>
-                            <th style="width:10%; background-color:#ff9f43; color:#fff;">Date</th>
-                            <th style="width:20%; background-color:#ff9f43; color:#fff;">Products</th>
-                            <th style="width:10%; background-color:#ff9f43; color:#fff;">Quantities</th>
-                            <th style="width:10%; background-color:#ff9f43; color:#fff;">Prices</th>
-                            <th style="width:10%; background-color:#ff9f43; color:#fff;">Grand Total</th>
-                            <th style="width:10%; background-color:#ff9f43; color:#fff;">Status</th>
-                            <th style="width:10%; background-color:#ff9f43; color:#fff;">Payment</th>
-                            <th style="width:10%; background-color:#ff9f43; color:#fff;">Pending</th>
+                            <th style="width:5%; background-color:#2f198a; color:#fff;">Sr No</th>
+                            <th style="width:15%; background-color:#2f198a; color:#fff;">Invoice #</th>
+                            <th style="width:15%; background-color:#2f198a; color:#fff;">Vendor</th>
+                            <th style="width:10%; background-color:#2f198a; color:#fff;">Date</th>
+                            <th style="width:20%; background-color:#2f198a; color:#fff;">Products</th>
+                            <th style="width:10%; background-color:#2f198a; color:#fff;">Quantities</th>
+                            <th style="width:10%; background-color:#2f198a; color:#fff;">Prices</th>
+                            <th style="width:10%; background-color:#2f198a; color:#fff;">Grand Total</th>
+                            <th style="width:10%; background-color:#2f198a; color:#fff;">Status</th>
+                            <th style="width:10%; background-color:#2f198a; color:#fff;">Payment</th>
+                            <th style="width:10%; background-color:#2f198a; color:#fff;">Pending</th>
                         </tr>
                     </thead>
                     <tbody>
