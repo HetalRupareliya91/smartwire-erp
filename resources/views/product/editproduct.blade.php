@@ -67,6 +67,7 @@
                             </div>
                         </div>
 
+                        @if ($subAdminId == 1 && $role == 'admin')
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Brand</label>
@@ -94,6 +95,7 @@
                                 <span class="error_hsn_code text-danger"></span>
                             </div>
                         </div>
+                        @endif
 
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
@@ -112,6 +114,7 @@
                                 <span class="error_price text-danger"></span>
                             </div>
                         </div>
+                        @if ($subAdminId == 1 && $role == 'admin')
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>No of LEDs</label>
@@ -120,7 +123,6 @@
                                 <span class="error_no_of_leds text-danger"></span>
                             </div>
                         </div>
-                        @if ($subAdminId == 1 && $role == 'admin')
                             <div class="col-lg-3 col-sm-6 col-6">
                                 <div class="form-group">
                                     <label>Quantity Type</label>
@@ -301,9 +303,61 @@
                                 </div>
                             </div>
                         @endif
+
+                        @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Product Type</label>
+                                    <select class="select" name="product_type_id" id="product_type_id">
+                                        <option value="">Choose Product Type</option>
+                                        @foreach ($productTypes as $productType)
+                                            <option value="{{ $productType->id }}">{{ $productType->product_type_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_product_type_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Material</label>
+                                    <select class="select" name="material_id" id="material_id">
+                                        <option value="">Choose Material</option>
+                                        @foreach ($materials as $material)
+                                            <option value="{{ $material->id }}">{{ $material->material_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_material_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Color</label>
+                                    <select class="select" name="color_id" id="color_id">
+                                        <option value="">Choose Color</option>
+                                        @foreach ($colors as $color)
+                                            <option value="{{ $color->id }}">{{ $color->color_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_color_id text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Size</label>
+                                    <select class="select" name="size_id_subadmin" id="size_id_subadmin">
+                                        <option value="">Choose Size</option>
+                                        @foreach ($sizesSubadmin as $size)
+                                            <option value="{{ $size->id }}">{{ $size->size_name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="error_size_id_subadmin text-danger"></span>
+                                </div>
+                            </div>
+                        @endif
+
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
-                                <label>Status</label>
+                                <label> Status</label>
                                 <select class="select" name="status" id="status">
                                     <option value="active">Active</option>
                                     <option value="inactive">DeActive</option>
@@ -353,7 +407,7 @@
                         <div class="col-lg-3 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Description</label>
-                                <textarea class="form-control" name="description" id="description"></textarea>
+                                <textarea class="form-control" name="description" id="description" rows="1"></textarea>
                                 <span class="error_description text-danger"></span>
                             </div>
                         </div>
@@ -547,10 +601,14 @@
                     ).prop('disabled', true);
 
 
+                    const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
                     var authToken = localStorage.getItem("authToken");
                     let formData = new FormData($('#productForm')[0]);
+                    if (selectedSubAdminId) {
+                        formData.append("sub_admin_id", selectedSubAdminId);
+                    }
 
-                    $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_hsn_code, .error_no_of_leds, .error_quantity, .error_price, .error_status, .error_barcode, .error_description, .error_availablility')
+                    $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_hsn_code, .error_no_of_leds, .error_quantity, .error_price, .error_status, .error_barcode, .error_description, .error_availablility, .error_images')
                         .text('');
 
                     $.ajax({
@@ -585,8 +643,13 @@
 
                             if (xhr.status === 422) {
                                 let errors = xhr.responseJSON.errors;
+                                $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_hsn_code, .error_no_of_leds, .error_quantity, .error_price, .error_status, .error_description, .error_availablility, .error_images')
+                                    .text('');
+
                                 $.each(errors, function(key, value) {
-                                    $('.error_' + key).text(value[0]);
+                                    let errorKey = key.split('.')[0];
+                                    let errorMsg = value.join(' ');
+                                    $('.error_' + errorKey).text(errorMsg);
                                 });
                             } else {
                                 Swal.fire("Error", "Something went wrong.", "error");
@@ -752,6 +815,10 @@
                         $('#lense_id').val(product.lense_id).trigger('change');
                         $('#connectivity_id').val(product.connectivity_id).trigger('change');
                         $('#amp_id').val(product.amp_id).trigger('change');
+                        $('#product_type_id').val(product.product_type_id).trigger('change');
+                        $('#material_id').val(product.material_id).trigger('change');
+                        $('#color_id').val(product.color_id).trigger('change');
+                        $('#size_id_subadmin').val(product.size_id_subadmin).trigger('change');
 
                         $('#availablility').val(product.availablility).trigger('change');
                         $('#status').val(product.status).trigger('change');
@@ -859,10 +926,10 @@
                     };
 
                     if (currentType === "brand") {
-                        url = "/api/addBrand";
+                        url = "api/addBrand";
                         targetDropdown = "#brand_id";
                     } else if (currentType === "category") {
-                        url = "/api/addcategory";
+                        url = "api/addcategory";
                         targetDropdown = "#category_id";
                     }
                     // else if (currentType === "product_type") {
@@ -883,17 +950,31 @@
                             "Authorization": "Bearer " + authToken
                         },
                         success: function(response) {
-                            let id, text;
+                            console.log(response);
 
-                            if (currentType === "brand") {
-                                id = response.brand.id;
-                                text = response.brand.name;
-                            } else if (currentType === "category") {
+                            let id = null;
+                            let text = null;
+                            let brandData = response.brand ?? response.data ?? null;
+                            // ✅ Brand Response
+                            if (currentType === "brand" && brandData) {
+                                id = brandData.id;
+                                text = brandData.name;
+                            }
+                            // ✅ Category Response
+                            else if (currentType === "category" && response.category) {
                                 id = response.category.id;
                                 text = response.category.name;
-                            } else if (currentType === "product_type") {
+                            }
+                            // ✅ Product Type Response
+                            else if (currentType === "product_type" && response.data) {
                                 id = response.data.id;
                                 text = response.data.name;
+                            }
+
+                            if (!id) {
+                                $(".error_model").text("Invalid response format");
+                                btn.prop("disabled", false).text("Save");
+                                return;
                             }
 
                             // remove temp option
@@ -929,10 +1010,21 @@
                         },
                         error: function(xhr) {
                             let msg = "Error while saving " + currentType;
-                            if (xhr.responseJSON && xhr.responseJSON.message) {
-                                msg = xhr.responseJSON.message;
+
+                            // ✅ Handle Laravel validation errors
+                            if (xhr.responseJSON) {
+                                if (xhr.responseJSON.errors) {
+                                    // Take the first validation error from the object
+                                    let firstKey = Object.keys(xhr.responseJSON.errors)[0];
+                                    msg = xhr.responseJSON.errors[firstKey][0];
+                                } else if (xhr.responseJSON.message) {
+                                    msg = xhr.responseJSON.message;
+                                }
                             }
+
                             $(".error_model").text(msg);
+
+                            // reset loader
                             btn.prop("disabled", false).text("Save");
                             console.error(xhr.responseText);
                         }

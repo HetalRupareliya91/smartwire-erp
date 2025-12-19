@@ -179,6 +179,12 @@ class ProductController extends Controller
         $connectivities = Connectivity::where('isDeleted', 0)->where('created_by', $ownerId)->get();
         $amps         = Amp::where('isDeleted', 0)->where('created_by', $ownerId)->get();
 
+        // For sub-admin branch (second branch)
+        $productTypes = ProductType::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $materials    = Material::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $colors       = Color::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $sizesSubadmin = Size::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+
         return view('product.editproduct', compact(
             'brands',
             'categories',
@@ -196,6 +202,10 @@ class ProductController extends Controller
             'lenses',
             'connectivities',
             'amps',
+            'productTypes',
+            'materials',
+            'colors',
+            'sizesSubadmin',
             'product',
         ));
     }

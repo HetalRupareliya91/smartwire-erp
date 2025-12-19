@@ -965,7 +965,7 @@ public function quotation($id)
         } else {
             $branchIdToUse = $userId;
         }
-
+        // dd($branchIdToUse);
         // 🔹 Get settings
         $setting = Setting::where('branch_id', $branchIdToUse)->first();
         $currency_symbol = $setting->currency_symbol ?? '₹';
@@ -995,7 +995,7 @@ public function quotation($id)
                 ->where('isDeleted', 0);
 
             if (strtolower($userRole) === 'staff') {
-                $customersQuery->where('created_by', $userId);
+                $customersQuery->where('branch_id', $branchIdToUse);
             }
 
             $customers = $customersQuery->get();
@@ -1898,7 +1898,7 @@ public function show_sales_report_page(Request $request)
     {
         try {
             $user = Auth::guard('api')->user();
-            
+
             if (!$user) {
                 return response()->json([
                     'status' => false,
@@ -1997,11 +1997,11 @@ public function show_sales_report_page(Request $request)
 
             foreach ($orderItems as $orderItem) {
                 $product = $orderItem->product;
-                
+
                 if (!$product) continue;
 
                 $productId = $product->id;
-                
+
                 // Initialize product data if not exists
                 if (!isset($productSales[$productId])) {
                     $imageList = json_decode($product->images);

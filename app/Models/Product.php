@@ -28,6 +28,10 @@ class Product extends Model
         'amp_id',
         'brand_id',
         'branch_id',
+        'product_type_id',
+        'color_id',
+        'material_id',
+        'size_id_subadmin',
         'name',
         'SKU',
         'hsn_code',
@@ -130,6 +134,21 @@ class Product extends Model
     public function amp()
     {
         return $this->belongsTo(Amp::class, 'amp_id');
+    }
+
+    public function productType()
+    {
+        return $this->belongsTo(ProductType::class, 'product_type_id');
+    }
+
+    public function color()
+    {
+        return $this->belongsTo(Color::class, 'color_id');
+    }
+
+    public function material()
+    {
+        return $this->belongsTo(Material::class, 'material_id');
     }
 
     // protected static function booted()

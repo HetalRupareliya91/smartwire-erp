@@ -453,11 +453,14 @@ class ProductController extends Controller
         // Get user role to determine SKU validation
         $user = User::find($request->sub_admin_id);
         $userRole = $user->role ?? '';
-        // dd($userRole);
-        // SKU validation: required for admin/staff, nullable for sub-admin
-        $skuValidation = ($userRole === 'sub-admin')
-            ? 'nullable|string|max:255|unique:products,SKU'
-            : 'required|string|max:255|unique:products,SKU';
+        $subAdminId = $request->sub_admin_id ?? session('selectedSubAdminId', 1);
+
+        // SKU validation: required only for first branch (subAdminId == 1 && admin role)
+        // For second branch or sub-admin, SKU is nullable
+        $isFirstBranch = ($subAdminId == 1 && $userRole == 'admin');
+        $skuValidation = $isFirstBranch
+            ? 'required|string|max:255|unique:products,SKU'
+            : 'nullable|string|max:255|unique:products,SKU';
 
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
@@ -478,6 +481,10 @@ class ProductController extends Controller
             'amp_id'           => 'nullable|numeric',
             'quantity_type_id' => 'nullable|numeric',
             'brand_id'         => 'nullable|numeric',
+            'product_type_id'  => 'nullable|numeric',
+            'color_id'         => 'nullable|numeric',
+            'material_id'      => 'nullable|numeric',
+            'size_id_subadmin' => 'nullable|numeric',
             'name'             => 'required|string|max:255',
             'description'      => 'nullable|string',
             'price'            => 'required|numeric',
@@ -563,6 +570,10 @@ class ProductController extends Controller
             'connectivity_id'   => $request->connectivity_id,
             'amp_id'           => $request->amp_id,
             'quantity_type_id' => $request->quantity_type_id,
+            'product_type_id'  => $request->product_type_id,
+            'color_id'         => $request->color_id,
+            'material_id'      => $request->material_id,
+            'size_id_subadmin' => $request->size_id_subadmin,
             'branch_id'        => $branchId,
             'name'             => $request->name,
             'description'      => $request->description,
@@ -603,11 +614,19 @@ class ProductController extends Controller
         // Get user role to determine SKU validation
         $user = auth()->user();
         $userRole = $user->role ?? '';
+        $subAdminId = $request->sub_admin_id ?? session('selectedSubAdminId', 1);
 
-        // SKU validation: required for admin/staff, nullable for sub-admin
-        $skuValidation = ($userRole === 'sub-admin')
-            ? 'nullable|numeric|unique:products,SKU,' . $request->product_id . ',id'
-            : 'required|numeric|unique:products,SKU,' . $request->product_id . ',id';
+        // Find the product to check its branch_id as fallback
+        $product = Product::find($request->product_id);
+        $productBranchId = $product ? $product->branch_id : null;
+
+        // SKU validation: required only for first branch (subAdminId == 1 && admin role)
+        // For second branch or sub-admin, SKU is nullable
+        // Check both subAdminId from request and product's branch_id
+        $isFirstBranch = (($subAdminId == 1 || $productBranchId == 1) && $userRole == 'admin');
+        $skuValidation = $isFirstBranch
+            ? 'required|numeric|unique:products,SKU,' . $request->product_id . ',id'
+            : 'nullable|numeric|unique:products,SKU,' . $request->product_id . ',id';
 
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
@@ -629,6 +648,10 @@ class ProductController extends Controller
             'amp_id'           => 'nullable|numeric',
             'quantity_type_id' => 'nullable|numeric',
             'brand_id'         => 'nullable|numeric',
+            'product_type_id'  => 'nullable|numeric',
+            'color_id'         => 'nullable|numeric',
+            'material_id'      => 'nullable|numeric',
+            'size_id_subadmin' => 'nullable|numeric',
             'name'             => 'required|string|max:255',
             'description'      => 'nullable|string',
             'price'            => 'required|numeric',
@@ -660,8 +683,7 @@ class ProductController extends Controller
             return response()->json(['status' => false, 'errors' => $validator->errors()], 422);
         }
 
-        // Find the product
-        $product = Product::find($request->product_id);
+        // Product already found above for branch check, verify it exists
         if (! $product) {
             return response()->json(['status' => false, 'message' => 'Product not found'], 404);
         }
@@ -709,6 +731,10 @@ class ProductController extends Controller
             'connectivity_id'   => $request->connectivity_id,
             'amp_id'           => $request->amp_id,
             'quantity_type_id' => $request->quantity_type_id,
+            'product_type_id'  => $request->product_type_id,
+            'color_id'         => $request->color_id,
+            'material_id'      => $request->material_id,
+            'size_id_subadmin' => $request->size_id_subadmin,
             'brand_id'         => $request->brand_id,
             'branch_id'        => $branchId,
             'name'             => $request->name,
