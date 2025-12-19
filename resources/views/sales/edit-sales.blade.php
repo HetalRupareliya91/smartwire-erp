@@ -38,6 +38,13 @@
             border: none;
             border-top: 1px solid #e0e0e0;
         }
+        
+        /* Product name wrapping */
+        .product-name-cell {
+            white-space: normal;
+            word-wrap: break-word;
+            max-width: 200px;
+        }
     </style>
     <div class="content">
         <div class="page-header">
@@ -177,7 +184,7 @@
                                 @forelse ($sales->order_items as $index => $item)
                                     <tr data-product-id="{{ $item->product_id }}">
                                         <td>{{ $index + 1 }}</td>
-                                        <td class="">
+                                        <td class="product-name-cell">
                                             @php
                                                 $images = json_decode($item->product->images ?? '', true);
                                             @endphp
@@ -664,7 +671,7 @@
                 const newRow = `
             <tr data-product-id="${productId}">
                 <td>${rowCount}</td>
-                <td class="">
+                <td class="product-name-cell">
                     <a class="product-img">
                         <img src="${productImage}" alt="product" width="40">
                     </a>
@@ -987,7 +994,7 @@
                                 text: "Order updated successfully!",
                                 icon: "success",
                                 confirmButtonText: "OK",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             }).then((result) => {
                                 if (result.isConfirmed) {
                                     window.location.href = "{{ route('sales.list') }}";
@@ -1000,7 +1007,7 @@
                                 text: response.message,
                                 icon: "error",
                                 confirmButtonText: "OK",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                         }
                     },
@@ -1020,7 +1027,7 @@
                             text: message,
                             icon: "error",
                             confirmButtonText: "OK",
-                            confirmButtonColor: "#ff9f43"
+                            confirmButtonColor: "#2f198a"
                         });
                     }
                 });
