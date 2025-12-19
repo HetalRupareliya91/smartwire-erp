@@ -69,9 +69,22 @@
         <div class="card">
             <div class="card-body">
 
-                <!-- Top Search and Date Filter Row -->
 
-                <div class="table-top mb-3">
+                <div class="table-top mb-3 d-block">
+                    <div class="row w-100 justify-content-end">
+                        <!-- Top Search and Date Filter Row -->
+                        <div class="col-md-2 col-6">
+                            <!-- Total (only for admin/sub-admin) -->
+                            @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                                <div class="mb-1"
+                                    style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;font-weight: bold;">
+                                    Total: <span style="color: #ff9f43" id="filtered-total">₹0.00</span>
+                                </div>
+                            @endif
+
+                        </div>
+
+                        </div>
                     <div class="row w-100 align-items-center">
                         <!-- Search -->
                         <div class="col-md-2 col-12 d-flex align-items-center mb-1 mb-md-0">
@@ -87,16 +100,7 @@
                         </div>
 
                         <!-- Month Filter -->
-                        <div class="col-md-2 col-6">
-                            <!-- Total (only for admin/sub-admin) -->
-                            @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                                <div class="mb-1"
-                                    style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;font-weight: bold;">
-                                    Total: <span style="color: #ff9f43" id="filtered-total">₹0.00</span>
-                                </div>
-                            @endif
 
-                        </div>
 
 
                         <!-- Month Filter -->
@@ -143,6 +147,17 @@
                                 class="datetimepicker form-control form-control-sm">
                             <!-- </div> -->
                         </div>
+
+                        <!-- Staff Filter -->
+                        @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                        <div class="col-md-2 col-6">
+                            <div class="mb-1">
+                                <select id="filter-staff" class="form-control form-control-sm">
+                                    <option value="">All Staff</option>
+                                </select>
+                            </div>
+                        </div>
+                        @endif
 
                         <!-- Export Buttons -->
                         <div class="col-md-2 col-12 d-flex justify-content-md-end gap-2 mb-1">
@@ -512,8 +527,19 @@
             // Global variables
             let currencySymbol = '₹';
             let currencyPosition = 'left';
+            let allOrdersData = []; // Store all orders for client-side filtering
 
             // Initialize
+            // Ensure DOM is ready before fetching staff list
+            setTimeout(function() {
+                @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                if ($('#filter-staff').length > 0) {
+                    fetchStaffList();
+                } else {
+                    console.error("Staff filter dropdown not found in DOM");
+                }
+                @endif
+            }, 100);
             fetchOrders();
 
             // ============================
@@ -540,6 +566,9 @@
                             currencySymbol = response.currency_symbol || '₹';
                             currencyPosition = response.currency_position || 'left';
 
+                            // Store all orders for filtering
+                            allOrdersData = response.data;
+
                             // Render orders
                             renderOrders(response.data);
                             calculateFilteredTotal();
@@ -561,7 +590,89 @@
             }
 
             // ============================
-            // 2. RENDER ORDERS FUNCTION
+            // 2. FETCH STAFF LIST FUNCTION
+            // ============================
+            function fetchStaffList() {
+                @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                // Check if dropdown exists
+                if ($('#filter-staff').length === 0) {
+                    console.error("Staff filter dropdown (#filter-staff) not found in DOM");
+                    return;
+                }
+
+                const requestData = {};
+                if (selectedSubAdminId) {
+                    requestData.selectedSubAdminId = selectedSubAdminId;
+                }
+
+                console.log("Fetching staff list...");
+                console.log("Request data:", requestData);
+                console.log("Auth token present:", authToken ? "Yes" : "No");
+
+                $.ajax({
+                    url: "/api/getAllStaff",
+                    method: "GET",
+                    data: requestData,
+                    headers: {
+                        "Authorization": "Bearer " + authToken,
+                    },
+                    success: function(response) {
+                        console.log("Staff list response:", response);
+                        console.log("Selected SubAdmin ID:", selectedSubAdminId);
+                        if (response.status && response.data) {
+                            const staffSelect = $('#filter-staff');
+                            staffSelect.empty();
+                            staffSelect.append('<option value="">All Staff</option>');
+
+                            if (response.data && response.data.length > 0) {
+                                console.log("Found " + response.data.length + " staff members");
+                                response.data.forEach(function(staff) {
+                                    staffSelect.append(`<option value="${staff.id}">${staff.name}</option>`);
+                                });
+                            } else {
+                                console.log("No staff found for this branch");
+                                staffSelect.append('<option value="" disabled>No staff found</option>');
+                            }
+                        } else {
+                            console.error("Invalid response format:", response);
+                            const staffSelect = $('#filter-staff');
+                            staffSelect.empty();
+                            staffSelect.append('<option value="">All Staff</option>');
+                            staffSelect.append('<option value="" disabled>Error loading staff</option>');
+                        }
+                    },
+                    error: function(xhr) {
+                        console.error("Failed to load staff list:", xhr);
+                        console.error("Status:", xhr.status);
+                        console.error("Response:", xhr.responseText);
+                        const staffSelect = $('#filter-staff');
+                        staffSelect.empty();
+                        staffSelect.append('<option value="">All Staff</option>');
+                        if (xhr.status === 401) {
+                            staffSelect.append('<option value="" disabled>Authentication required</option>');
+                        } else {
+                            staffSelect.append('<option value="" disabled>Failed to load staff</option>');
+                        }
+                    }
+                });
+                @endif
+            }
+
+            // Refresh staff list when orders are fetched (in case branch changed)
+            // This ensures staff list is always in sync with current branch
+            const originalFetchOrders = fetchOrders;
+            fetchOrders = function() {
+                originalFetchOrders();
+                // Refresh staff list after orders are loaded to ensure it uses the same branch context
+                setTimeout(function() {
+                    @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                    fetchStaffList();
+                    @endif
+                }, 500);
+            };
+
+            // ============================
+            // 3. RENDER ORDERS FUNCTION
             // ============================
             function renderOrders(orders) {
                 console.log("Rendering orders:", orders.length);
@@ -831,7 +942,7 @@
             }
 
             // ============================
-            // 3. HANDLE NO ORDERS
+            // 4. HANDLE NO ORDERS
             // ============================
             function handleNoOrders() {
                 table.clear().draw();
@@ -841,7 +952,7 @@
             }
 
             // ============================
-            // 4. SETUP TABLE SCROLL
+            // 5. SETUP TABLE SCROLL
             // ============================
             function setupTableScroll() {
                 const topScroll = document.querySelector('.table-scroll-top');
@@ -866,7 +977,7 @@
             }
 
             // ============================
-            // 5. CALCULATE FILTERED TOTAL
+            // 6. CALCULATE FILTERED TOTAL
             // ============================
             function calculateFilteredTotal() {
                 let total = 0;
@@ -884,7 +995,26 @@
             }
 
             // ============================
-            // 6. MONTH/YEAR FILTER
+            // 7. STAFF FILTER
+            // ============================
+            $('#filter-staff').on('change', function() {
+                const selectedStaffId = $(this).val();
+
+                if (selectedStaffId === '') {
+                    // Show all orders
+                    renderOrders(allOrdersData);
+                } else {
+                    // Filter orders by staff
+                    const filteredOrders = allOrdersData.filter(function(order) {
+                        return order.creator && order.creator.id == selectedStaffId;
+                    });
+                    renderOrders(filteredOrders);
+                }
+                calculateFilteredTotal();
+            });
+
+            // ============================
+            // 8. MONTH/YEAR FILTER
             // ============================
             const monthNames = {
                 "01": "Jan",
@@ -904,13 +1034,37 @@
             $("#filter-month, #filter-year").on("change", function() {
                 const selectedMonth = $("#filter-month").val();
                 const selectedYear = $("#filter-year").val();
+                const selectedStaffId = $('#filter-staff').val();
 
-                let regex = "";
-                if (selectedMonth && selectedYear) regex = `${monthNames[selectedMonth]}.*${selectedYear}`;
-                else if (selectedMonth) regex = `${monthNames[selectedMonth]}`;
-                else if (selectedYear) regex = `${selectedYear}`;
+                // Apply staff filter first if selected
+                let ordersToFilter = allOrdersData;
+                if (selectedStaffId) {
+                    ordersToFilter = allOrdersData.filter(function(order) {
+                        return order.creator && order.creator.id == selectedStaffId;
+                    });
+                }
 
-                table.column(1).search(regex, true, false).draw();
+                // Then apply date filters
+                let filteredOrders = ordersToFilter;
+                if (selectedMonth || selectedYear) {
+                    filteredOrders = ordersToFilter.filter(function(order) {
+                        const orderDate = new Date(order.created_at);
+                        const orderMonth = String(orderDate.getMonth() + 1).padStart(2, '0');
+                        const orderYear = String(orderDate.getFullYear());
+
+                        if (selectedMonth && selectedYear) {
+                            return orderMonth === selectedMonth && orderYear === selectedYear;
+                        } else if (selectedMonth) {
+                            return orderMonth === selectedMonth;
+                        } else if (selectedYear) {
+                            return orderYear === selectedYear;
+                        }
+                        return true;
+                    });
+                }
+
+                renderOrders(filteredOrders);
+                calculateFilteredTotal();
             });
 
             // Recalculate total after table redraw
@@ -919,7 +1073,7 @@
             });
 
             // ============================
-            // 7. DATE FILTER
+            // 9. DATE FILTER
             // ============================
             $('#filter-date').on('dp.change', function() {
                 let selectedDate = $(this).val().trim();
@@ -929,7 +1083,17 @@
                 $('#filter-year').val('');
 
                 if (selectedDate === '') {
-                    fetchAllOrders();
+                    const selectedStaffId = $('#filter-staff').val();
+                    // Apply staff filter if selected
+                    if (selectedStaffId) {
+                        const filteredOrders = allOrdersData.filter(function(order) {
+                            return order.creator && order.creator.id == selectedStaffId;
+                        });
+                        renderOrders(filteredOrders);
+                    } else {
+                        renderOrders(allOrdersData);
+                    }
+                    calculateFilteredTotal();
                     return;
                 }
 
@@ -953,7 +1117,17 @@
                     },
                     success: function(response) {
                         if (response.status) {
-                            renderOrdersByDate(response.data, selectedDate);
+                            let filteredData = response.data;
+                            const selectedStaffId = $('#filter-staff').val();
+
+                            // Apply staff filter if selected
+                            if (selectedStaffId) {
+                                filteredData = response.data.filter(function(order) {
+                                    return order.creator && order.creator.id == selectedStaffId;
+                                });
+                            }
+
+                            renderOrders(filteredData);
                             calculateFilteredTotal();
                         }
                     }
@@ -965,7 +1139,7 @@
             }
 
             // ============================
-            // 8. PAYMENT MODAL HANDLERS
+            // 10. PAYMENT MODAL HANDLERS
             // ============================
             $(document).on('click', '.make-payment-btn', function() {
                 let jobCardId = $(this).data('id');
@@ -1186,7 +1360,7 @@
             });
 
             // ============================
-            // 9. PAYMENT FORM SUBMIT
+            // 11. PAYMENT FORM SUBMIT
             // ============================
             $('#makePaymentForm').on('submit', function(e) {
                 e.preventDefault();
@@ -1446,7 +1620,7 @@
             });
 
             // ============================
-            // 10. DELETE ORDER HANDLER
+            // 12. DELETE ORDER HANDLER
             // ============================
             $(document).on('click', '.delete-order', function() {
                 var orderId = $(this).data('id');
@@ -1510,7 +1684,7 @@
             });
 
             // ============================
-            // 11. EXPORT HANDLERS
+            // 13. EXPORT HANDLERS
             // ============================
             $('#exportPdf').click(function() {
                 var authToken = localStorage.getItem("authToken");
@@ -1588,7 +1762,7 @@
             });
 
             // ============================
-            // 12. APPROVAL STATUS HANDLERS
+            // 14. APPROVAL STATUS HANDLERS
             // ============================
             $(document).on('click', '.approved-status-clickable', function() {
                 if (userRole !== 'admin') return;
@@ -1658,7 +1832,7 @@
             });
 
             // ============================
-            // 13. QUOTATION TO SALES CONVERSION
+            // 15. QUOTATION TO SALES CONVERSION
             // ============================
             $(document).on('click', '.quotation', function () {
                 let orderId = $(this).data('quotation-id');
@@ -1701,7 +1875,7 @@
             });
 
             // ============================
-            // 14. DELIVERY CHALLAN
+            // 16. DELIVERY CHALLAN
             // ============================
             $(document).on('click', '.showDeliveryChallan', function (e) {
                 e.preventDefault();
@@ -1710,7 +1884,7 @@
             });
 
             // ============================
-            // 15. PAYMENT HISTORY MODAL
+            // 17. PAYMENT HISTORY MODAL
             // ============================
             $(document).on('click', '.open-history', function() {
                 var authToken = localStorage.getItem("authToken");
