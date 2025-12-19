@@ -194,7 +194,7 @@ class SupplierController extends Controller
         // Validate input data
         $validator = Validator::make($request->all(), [
             'customer_name' => 'required|string|max:255',
-            'email'         => "required|email|unique:users,email,$id",                        // Unique but ignores current user
+            'email'         => "nullable|email|unique:users,email,$id",                        // Unique but ignores current user
             'phone'         => "required|numeric|digits_between:10,15|unique:users,phone,$id", // Unique & min 10, max 15 digits
             'country'       => 'nullable|string|max:100',
             'city'          => 'nullable|string|max:100',
