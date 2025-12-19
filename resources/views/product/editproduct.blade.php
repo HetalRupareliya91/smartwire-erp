@@ -305,8 +305,8 @@
                         @endif
 
                         @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
-                            <div class="col-lg-3 col-sm-6 col-6">
-                                <div class="form-group">
+                        <div class="col-lg-3 col-sm-6 col-6">
+                            <div class="form-group">
                                     <label>Product Type</label>
                                     <select class="select" name="product_type_id" id="product_type_id">
                                         <option value="">Choose Product Type</option>
@@ -351,6 +351,13 @@
                                         @endforeach
                                     </select>
                                     <span class="error_size_id_subadmin text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>SKU Code</label>
+                                    <input type="number" class="form-control" name="SKU" id="SKU">
+                                    <span class="error_SKU text-danger"></span>
                                 </div>
                             </div>
                         @endif
@@ -1018,8 +1025,8 @@
                                     let firstKey = Object.keys(xhr.responseJSON.errors)[0];
                                     msg = xhr.responseJSON.errors[firstKey][0];
                                 } else if (xhr.responseJSON.message) {
-                                    msg = xhr.responseJSON.message;
-                                }
+                                msg = xhr.responseJSON.message;
+                            }
                             }
 
                             $(".error_model").text(msg);

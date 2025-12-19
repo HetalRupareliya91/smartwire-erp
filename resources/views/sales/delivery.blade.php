@@ -17,9 +17,6 @@
             border-collapse: collapse;
         }
 
-        .invoice-box table td {
-            white-space: nowrap;
-        }
 
         /* Product Name Column - Allow Wrapping */
         .invoice-box table tbody tr.details td:nth-child(2) {
@@ -380,7 +377,7 @@ $(document).ready(function() {
     const authToken = localStorage.getItem("authToken");
     const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
     const sales_id = $("#selse_id").val();
-    
+
     // DOM Elements cache
     const $document = $(document);
     const $deliveryForm = $('#deliveryForm');
@@ -427,7 +424,7 @@ $(document).ready(function() {
     }
 
     function formatCurrency(amount, symbol = '₹', position = 'left') {
-        return position === 'left' 
+        return position === 'left'
             ? `${symbol}${parseFloat(amount).toFixed(2)}`
             : `${parseFloat(amount).toFixed(2)}${symbol}`;
     }
@@ -435,12 +432,12 @@ $(document).ready(function() {
     function updateSubtotal() {
         let subtotal = 0;
         let totalItems = 0;
-        
+
         // Get currency settings
         const $subtotalContainer = $('.total-order').first();
         let currencySymbol = '₹';
         let currencyPosition = 'left';
-        
+
         if ($subtotalContainer.length) {
             currencySymbol = $subtotalContainer.data('currency-symbol') || currencySymbol;
             currencyPosition = $subtotalContainer.data('currency-position') || currencyPosition;
@@ -458,13 +455,13 @@ $(document).ready(function() {
             const $input = $(this);
             const nameAttr = $input.attr('name');
             const match = nameAttr.match(/\[(\d+)\]/);
-            
+
             if (match) {
                 const productId = match[1];
                 const deliveryQty = parseFloat($input.val()) || 0;
                 const price = parseFloat($input.data('product-price')) || 0;
                 const productSubtotal = deliveryQty * price;
-                
+
                 // Update product subtotal
                 $(`.product-subtotal-${productId}`).text(
                     formatCurrency(productSubtotal, currencySymbol, currencyPosition)
@@ -486,15 +483,15 @@ $(document).ready(function() {
         // Calculate discount
         const $discountElement = $('.discount-amount').first();
         let discountPercentage = $discountElement.data('discount-percentage') || 0;
-        
+
         if (!discountPercentage) {
             const discountMatch = $discountElement.text().match(/([0-9.]+)%/);
             discountPercentage = discountMatch ? parseFloat(discountMatch[1]) : 0;
         }
-        
+
         const discountAmount = subtotal * (discountPercentage / 100);
         const afterDiscount = subtotal - discountAmount;
-        
+
         $('.discount-amount').html(
             `${discountPercentage}%<br>(${formatCurrency(discountAmount, currencySymbol, currencyPosition)})`
         );
@@ -505,15 +502,15 @@ $(document).ready(function() {
         $('.tax-amount').each(function() {
             const $taxElement = $(this);
             let taxRate = $taxElement.data('tax-rate') || 0;
-            
+
             if (!taxRate) {
                 const taxMatch = $taxElement.text().match(/([0-9.]+)%/);
                 taxRate = taxMatch ? parseFloat(taxMatch[1]) : 0;
             }
-            
+
             const taxAmount = afterDiscount * (taxRate / 100);
             totalTax += taxAmount;
-            
+
             $taxElement.html(
                 `${taxRate}%<br>(${formatCurrency(taxAmount, currencySymbol, currencyPosition)})`
             );
@@ -534,7 +531,7 @@ $(document).ready(function() {
         });
 
         let statusHtml = '<span style="color: black;">Status:</span> ';
-        
+
         if (totalProducts === 0) {
             statusHtml += '<span style="color: #6c757d;">No products found</span>';
         } else if (deliveredProducts === totalProducts) {
@@ -544,11 +541,11 @@ $(document).ready(function() {
         } else {
             statusHtml += '<span style="color: #dc3545;">Pending</span>';
         }
-        
+
         $deliveryStatusIndicator.html(statusHtml);
     }
 
-    function fetchSalesDetails(salesId) 
+    function fetchSalesDetails(salesId)
     {
         // Fetching sales details for ID: salesId
         $.ajax({
@@ -563,26 +560,26 @@ $(document).ready(function() {
                     console.error('No sales data in response');
                     return;
                 }
-                
+
                 const sale = response.sales;
                 const companyInfo = response.company_info;
                 const items = sale.order_items;
-                
+
                 // Update customer info
                 updateCustomerInfo(sale, companyInfo);
-                
+
                 // Build product table
                 const productRows = buildProductRows(sale, items, response);
                 $productDetails.html(productRows);
-                
+
                 // Sales details loaded successfully
                 // Load previous deliveries
                 loadPreviousDeliveries(salesId);
-                
+
                 // Initialize UI
                 updateSubtotal();
                 updateDeliveryStatusIndicator();
-                
+
                 // Re-bind selectAllHeader since it's newly created
                 $('#selectAllHeader').off('change').on('change', handleSelectAll);
             },
@@ -598,13 +595,13 @@ $(document).ready(function() {
         const customerName = sale.user_name || "walk-in-customer";
         const customerPhone = sale.user_phone || "N/A";
         const paymentStatus = sale.payment_status.charAt(0).toUpperCase() + sale.payment_status.slice(1);
-        
+
         $(".customer-name").text(customerName);
         $(".customer-phone").text(customerPhone);
         $(".invoice-id").text(sale.order_number);
         $(".payment-status").text(paymentStatus);
         $(".order-status").text("Completed");
-        
+
         // Update GST/PAN if available
         if (sale.user && sale.user.gst_number) {
             $('.gst-no').html(`<strong>GST No:</strong> ${sale.user.gst_number}`);
@@ -617,17 +614,17 @@ $(document).ready(function() {
     function buildProductRows(sale, items, response) {
         let productRows = createCustomerAndOrderRows(sale, response.company_info);
         let allProductsDelivered = true;
-        
+
         items.forEach((item) => {
             const orderedQty = parseFloat(item.quantity);
             const deliveredQty = parseFloat(item.delivered_quantity || 0);
             const isFullyDelivered = deliveredQty >= orderedQty;
-            
+
             if (!isFullyDelivered) allProductsDelivered = false;
-            
+
             productRows += createProductRow(item, sale, response, isFullyDelivered);
         });
-        
+
         // Add delivery status row
         if (allProductsDelivered && items.length > 0) {
             $('#deliveryFormActions').hide();
@@ -640,7 +637,7 @@ $(document).ready(function() {
         } else {
             $('#deliveryFormActions').show();
         }
-        
+
         // Add previous deliveries section
         productRows += `
             <tr>
@@ -651,13 +648,13 @@ $(document).ready(function() {
                     </div>
                 </td>
             </tr>`;
-        
+
         return productRows;
     }
 
     function createCustomerAndOrderRows(sale, companyInfo) {
         const paymentStatus = sale.payment_status.charAt(0).toUpperCase() + sale.payment_status.slice(1);
-        
+
         return `
             <tr class="top">
                 <td colspan="7" style="padding: 5px;vertical-align: top;">
@@ -772,12 +769,12 @@ $(document).ready(function() {
         const deliveredQty = parseFloat(item.delivered_quantity || 0);
         const initialDeliveryQty = isFullyDelivered ? 0 : (orderedQty - deliveredQty);
         const productSubtotal = initialDeliveryQty * item.price;
-        
+
         const unitPrice = formatCurrency(item.price, response.currency_symbol, response.currency_position);
         const formattedProductSubtotal = formatCurrency(productSubtotal, response.currency_symbol, response.currency_position);
         const productNameDisplay = product.full_name || product.name || 'N/A';
         const imagePath = getProductImage(product);
-        
+
         return `
             <tr class="details" style="border-bottom:1px solid #E9ECEF; ${isFullyDelivered ? 'background-color: #f0f8ff;' : ''}">
                 <td style="padding: 10px; vertical-align: top;">
@@ -812,7 +809,7 @@ $(document).ready(function() {
     function getProductImage(product) {
         const imageBasePath = '{{ env('ImagePath') }}';
         let imagePath = `${imageBasePath}/admin/assets/img/product/noimage.png`;
-        
+
         try {
             const images = JSON.parse(product.images);
             if (Array.isArray(images) && images.length > 0 && images[0]) {
@@ -821,11 +818,11 @@ $(document).ready(function() {
         } catch (e) {
             // Use default image
         }
-        
+
         return imagePath;
     }
 
-    function loadPreviousDeliveries(orderId) 
+    function loadPreviousDeliveries(orderId)
     {
         // Loading previous deliveries
         // Loading previous deliveries for order: orderId
@@ -836,16 +833,16 @@ $(document).ready(function() {
             success: function(response) {
                 // Previous deliveries response handling
                 const $container = $('#previous-deliveries');
-                
+
                 if (response.status && response.deliveries && response.deliveries.length > 0) {
                     let deliveryHtml = '<table style="width: 100%; border-collapse: collapse; margin-bottom: 0;">';
                     deliveryHtml += '<thead style="background-color: #f3f2f7;"><tr><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Product</th><th style="padding: 10px; text-align: right; border-bottom: 1px solid #ddd;">Delivered Qty</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Date</th></tr></thead>';
                     deliveryHtml += '<tbody>';
-                    
+
                     response.deliveries.forEach((delivery, index) => {
                         const rowStyle = index % 2 === 0 ? 'background-color: #fff;' : 'background-color: #f8f9fa;';
                         const productNameDisplay = delivery.product_full_name || delivery.product_name || 'N/A';
-                        
+
                         deliveryHtml += `
                             <tr style="${rowStyle}">
                                 <td style="padding: 8px; vertical-align: top;">${productNameDisplay}</td>
@@ -853,14 +850,14 @@ $(document).ready(function() {
                                 <td style="padding: 8px; vertical-align: top;">${delivery.delivered_at}</td>
                             </tr>`;
                     });
-                    
+
                     deliveryHtml += '</tbody></table>';
                     $container.html(deliveryHtml);
                     $container.scrollTop($container[0].scrollHeight);
                 } else {
                     $container.html('<p style="margin: 0; padding: 10px; text-align: center; color: #666;">No previous deliveries found for this order.</p>');
                 }
-                
+
                 updateDeliveryStatusIndicator();
             },
             error: function(xhr, status, error) {
@@ -875,14 +872,14 @@ $(document).ready(function() {
 
     function handleFormSubmit(e) {
         e.preventDefault();
-        
+
         const selectedProducts = getSelectedProducts();
-        
+
         if (selectedProducts.length === 0) {
             showAlert('warning', 'No Products Selected', 'Please select at least one product to deliver.');
             return;
         }
-        
+
         showConfirmationDialog();
     }
 
@@ -916,21 +913,21 @@ $(document).ready(function() {
         $buttonText.hide();
         $buttonLoader.show();
         $submitDeliveryBtn.prop('disabled', true);
-        
+
         const selectedProducts = getSelectedProducts();
-        
+
         if (selectedProducts.length === 0) {
             resetButtonState();
             showAlert('warning', 'No Products Selected', 'Please select at least one product to deliver.');
             return;
         }
-        
+
         // Prepare delivery data
         const deliveryData = {};
         selectedProducts.forEach(function(productId) {
             deliveryData[productId] = $(`input[name="deliver_qty[${productId}]"]`).val();
         });
-        
+
         // Submit data
         $.ajax({
             url: '/api/delivery',
@@ -944,7 +941,7 @@ $(document).ready(function() {
             headers: { "Authorization": "Bearer " + authToken },
             success: function(response) {
                 resetButtonState();
-                
+
                 if (response.status) {
                     showAlert('success', 'Success!', 'Delivery recorded successfully!', true, true);
                 } else {

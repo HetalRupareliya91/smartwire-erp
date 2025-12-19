@@ -188,7 +188,7 @@ $(document).ready(function () {
                                 icon: "success",
                                 confirmButtonColor: "#ff9f43"
                             });
-                            fetchSurges();
+                        fetchSurges();
                         } else {
                             Swal.fire({
                                 title: "Error!",

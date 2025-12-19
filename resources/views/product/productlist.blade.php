@@ -3,6 +3,10 @@
 @section('title', 'Product List')
 
 @section('content')
+    @php
+        $subAdminId = session('selectedSubAdminId');
+        $role = Auth::user()->role;
+    @endphp
     <style>
         /* Product Name Wrapping */
         table.datanew tbody td:first-child {
@@ -189,10 +193,14 @@
                         </div>
 
                         <!-- Code Filter -->
+                        @if ($subAdminId == 1 && $role == 'admin')
                         <div class="form-group mb-0">
                             <label for="filterCode" class="form-label mb-1">Product Code</label>
-                            <input type="text" id="filterCode" class="form-control form-control-sm" placeholder="Enter code">
+                            <select id="filterCode" class="form-control form-control-sm select2-product-code" style="width: 100%;">
+                                <option value="">All Product Codes</option>
+                            </select>
                         </div>
+                        @endif
                     </div>
 
 
@@ -223,9 +231,11 @@
                                                                                                         </th> -->
                                 <th>Product Name</th>
                                 <th class="details-column">Details</th>
-                                <th>HSN Code</th>
+                                <th>SKU Code</th>
                                 <th>Category </th>
+                                @if ($subAdminId == 1 && $role == 'admin')
                                 <th>Brand</th>
+                                @endif
                                 <th>Price</th>
                                 <th>Quantity</th>
                                 <!-- <th>Product Type</th> -->
@@ -247,9 +257,69 @@
 @push('js')
     <script>
         $(document).ready(function() {
+            // Pass PHP variables to JavaScript
+            var subAdminId = {{ $subAdminId ?? 0 }};
+            var userRole = "{{ $role ?? '' }}";
+            var isFirstBranch = (subAdminId == 1 && userRole == 'admin');
 
             var authToken = localStorage.getItem("authToken");
             var table = $('.datanew').DataTable(); // Initialize DataTable
+
+            // Initialize Select2 for Product Code filter (only for first branch)
+            if (isFirstBranch) {
+                $('#filterCode').select2({
+                    placeholder: "Search Product Code",
+                    allowClear: true,
+                    width: '100%',
+                    ajax: {
+                        url: "/api/getAllProduct",
+                        type: "GET",
+                        dataType: "json",
+                        delay: 250,
+                        headers: {
+                            "Authorization": "Bearer " + authToken
+                        },
+                        data: function(params) {
+                            const subBranchId = localStorage.getItem('selectedSubAdminId');
+                            return {
+                                product_code: params.term || '', // search term for product code
+                                sub_branch_id: subBranchId
+                            };
+                        },
+                        processResults: function(data, params) {
+                            if (data.status && data.data) {
+                                // Extract unique product codes
+                                const productCodes = [];
+                                const seenCodes = new Set();
+                                const searchTerm = (params.term || '').toLowerCase();
+
+                                data.data.forEach(function(product) {
+                                    if (product.product_code && !seenCodes.has(product.product_code)) {
+                                        const code = product.product_code;
+                                        // Filter by search term if provided
+                                        if (!searchTerm || code.toLowerCase().includes(searchTerm)) {
+                                            seenCodes.add(code);
+                                            productCodes.push({
+                                                id: code,
+                                                text: code
+                                            });
+                                        }
+                                    }
+                                });
+
+                                return {
+                                    results: productCodes
+                                };
+                            }
+                            return {
+                                results: []
+                            };
+                        },
+                        cache: true
+                    },
+                    minimumInputLength: 0 // Allow showing all options on focus
+                });
+            }
 
             // Fetch sub-admins for admin users
             $.ajax({
@@ -301,7 +371,7 @@
             // Define the function FIRST
             function fetchProducts() {
                 var categoryId = $('#filterCategory').val();
-                var productCode = $('#filterCode').val();
+                var productCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
                 // var subBranchId = $('#filterSubBranch').val();
                 const subBranchId = localStorage.getItem('selectedSubAdminId');
                 $.ajax({
@@ -413,7 +483,8 @@
                                         ` <span class="badge bg-danger ms-1">Low Stock</span>`;
                                 }
 
-                                tableBody.push([
+                                // Build table row array conditionally based on branch
+                                let rowData = [
                                     `<div style="display: flex; align-items: center;">
 
                                     <a href="/product-view/${product.id}" class="product-img mb-1">
@@ -430,7 +501,7 @@
         <div class="card card-body p-2 bg-light border">
             <p class="mb-1"><strong>SKU:</strong> ${sku}</p>
             <p class="mb-1"><strong>Category:</strong> ${categoryName}</p>
-            <p class="mb-1"><strong>Brand:</strong> ${brandName}</p>
+            ${isFirstBranch ? `<p class="mb-1"><strong>Brand:</strong> ${brandName}</p>` : ''}
             <p class="mb-1"><strong>Price:</strong> ${formattedPrice}</p>
             <p class="mb-1"><strong>Quantity:</strong> ${quantityDisplay}</p>
             <div class="mt-2">
@@ -467,11 +538,18 @@
     </div>`,
                                     detailsToggle,
                                     sku,
-                                    categoryName,
-                                    brandName,
+                                    categoryName
+                                ];
+
+                                // Add brandName only for first branch
+                                if (isFirstBranch) {
+                                    rowData.push(brandName);
+                                }
+
+                                // Add remaining columns
+                                rowData.push(
                                     formattedPrice,
                                     quantityDisplay,
-                                    // createdAt,
                                     `
                                                 @if (app('hasPermission')(1, 'view'))
                                                  <a class="me-3 btn btn-sm btn-primary" style="color:white; font-size: 13px;" href="/inventory-View/${product.id}">
@@ -502,7 +580,9 @@
                                                 </a>
                                                 @endif
                                                 `
-                                ]);
+                                );
+
+                                tableBody.push(rowData);
                             });
                             table.clear().rows.add(tableBody).draw();
 
@@ -573,9 +653,16 @@
             fetchProducts();
 
             // Filters: bind change events AFTER function is defined
-            $('#filterCategory, #filterCode, #filterSubBranch').on('keyup change', function() {
+            $('#filterCategory, #filterSubBranch').on('keyup change', function() {
                 fetchProducts();
             });
+
+            // Product Code filter change event (Select2)
+            if (isFirstBranch) {
+                $('#filterCode').on('select2:select select2:clear', function() {
+                    fetchProducts();
+                });
+            }
         })
 
 
@@ -645,7 +732,7 @@
 
       $('#exportAllChallan').click(function () {
     let selectedCategory = $('#filterCategory').val() || '';
-    let selectedCode = $('#filterCode').val() || '';
+    let selectedCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
     const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
     let authToken = localStorage.getItem("authToken");
 
@@ -710,7 +797,7 @@
 
         $('#exportPdf').click(function() {
             let selectedCategory = $('#filterCategory').val() || '';
-            let selectedCode = $('#filterCode').val() || '';
+            let selectedCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
             const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
             let authToken = localStorage.getItem("authToken");
 

@@ -151,6 +151,11 @@ class Product extends Model
         return $this->belongsTo(Material::class, 'material_id');
     }
 
+    public function sizeSubadmin()
+    {
+        return $this->belongsTo(Size::class, 'size_id_subadmin');
+    }
+
     // protected static function booted()
     // {
     //     static::creating(function ($product) {

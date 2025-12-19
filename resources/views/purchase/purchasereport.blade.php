@@ -48,7 +48,7 @@
             max-width: 300px;
             line-height: 1.4;
         }
-        
+
         /* Responsive table adjustments */
         @media (max-width: 768px) {
             .product-name-cell {
@@ -250,7 +250,7 @@
 
                         // ✅ Update total
                         $('#total-expense-amount').html(
-                            `Total: <span style="color:#ff9f43;">₹${grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>`
+                            `Total: <span style="color:#2f198a;">₹${grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>`
                         );
 
                         // ✅ Update filter summary
@@ -532,7 +532,7 @@
             //             icon: 'warning',
             //             title: 'No Selection',
             //             text: 'Please select at least one product to generate the PDF.',
-            //             confirmButtonColor: '#ff9f43',
+            //             confirmButtonColor: '#2f198a',
             //             confirmButtonText: 'OK'
             //         });
             //         return;
@@ -548,7 +548,7 @@
                         icon: 'warning',
                         title: 'No Selection',
                         text: 'Please select at least one product to generate the PDF.',
-                        confirmButtonColor: '#ff9f43',
+                        confirmButtonColor: '#2f198a',
                         confirmButtonText: 'OK'
                     });
                     return;

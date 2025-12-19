@@ -31,7 +31,7 @@
         <tr>
             <!-- Logo -->
             <td style="width:50%; text-align:left; vertical-align:top;">
-                <img src="{{ $setting->logo ? storage_path('app/public/' . $setting->logo) : public_path('/admin/assets/img/weblogo.jpeg') }}" 
+                <img src="{{ $setting->logo ? storage_path('app/public/' . $setting->logo) : public_path('/admin/assets/img/weblogo.jpeg') }}"
                      style="height:60px; max-width:120px;">
             </td>
 
@@ -75,7 +75,7 @@
                 Name : {{ $vendor->name ?? 'N/A' }}<br>
                 Email : {{ $vendor->email ?? 'N/A' }}<br>
                 Phone No : {{ $vendor->phone ?? 'N/A' }}<br>
-                
+
                 GST No : {{ $vendor['gst_number'] }}<br>
                 PAN No : {{ $vendor['pan_number'] }}
             </td>
@@ -341,12 +341,12 @@
             text-align: right;
         }
 
-       
+
         @php
             $totalthing = count($purchaseItems);
             $footerBottom = ($totalthing > 5) ? 60 : 45;
         @endphp
- 
+
         .footer-section {
             width: 95%;
             position: fixed;
@@ -435,7 +435,7 @@
                     </table>
 
                     <!-- Half vertical line -->
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #ff9f43;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -481,7 +481,7 @@
                         @endif
                     </table>
 
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #ff9f43;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -522,7 +522,7 @@
         <table class="table-bordered"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 7px 0;">
             <thead>
-                <tr style="background-color:#ff9f43; color:#fff;">
+                <tr style="background-color:#2f198a; color:#fff;">
                     <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
                     <th style="padding: 8px; text-align:left;">Product Name</th>
                     <th style="padding: 8px; text-align:right;">Price</th>
@@ -638,17 +638,17 @@
                         // Final total = subtotal + tax (only if with GST)
                         $finalTotal = $grandTotal;
                     @endphp
-                   
+
 
                     <table
                         style="width: 300px; margin-left: auto; border-collapse: collapse; font-size: 12px; color: #333;">
-                   
+
                         {{-- Show tax only if GST option is "with" --}}
                         {{-- @if ($sales->gst_option == 'with_gst' && !empty($taxDetails)) --}}
                             @foreach ($taxDetails as $index => $tax)
                                 <tr>
                                     <td
-                                        style="padding: 6px 12px; text-align: left; color:#fff; background-color: #ff9f43; border: 1px solid #e0e0e0; font-weight:bold;">
+                                        style="padding: 6px 12px; text-align: left; color:#fff; background-color: #2f198a; border: 1px solid #e0e0e0; font-weight:bold;">
                                         @php
                                             // Fallback order if name is missing
                                             $fallbackNames = ['CGST', 'SGST'];
@@ -662,7 +662,7 @@
                                 </tr>
                             @endforeach
                         {{-- @endif --}}
-                       
+
                     </table>
 
 
@@ -758,7 +758,7 @@
          @php
             $totalthing = count($purchaseItems);
         @endphp
-       
+
         @if($totalthing > 5 && $totalthing <= 15)
             <div style="page-break-before: always;"></div>
         @endif
@@ -771,7 +771,7 @@
                 <tr>
                     <!-- Bank Details -->
                     <td
-                        style="width:40%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width:40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <strong style="display: block; margin-bottom: 1rem; text-transform: uppercase;">Bank
                             Details:</strong>
                         <table style="width:100%; border-collapse: collapse; font-size: 12px; color: inherit;">
@@ -803,7 +803,7 @@
 
                     <!-- QR Code -->
                     <td
-                        style="width: 20%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width: 20%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
                             <tr>
                                 <td style="text-align: center; vertical-align: middle;">
@@ -826,7 +826,7 @@
 
                     <!-- Totals -->
                     <td
-                        style="width: 40%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width: 40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
                             <tr>
                                 <td style="padding: 0 0 8px 0;">Total Amount :</td>
@@ -859,7 +859,7 @@
                         <strong>{{ $amountInWords }} Only</strong>
                     </td>
                     <td
-                        style="width: 40%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top; background-color:#ff9f43; color:#fff;">
+                        style="width: 40%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top; background-color:#2f198a; color:#fff;">
                         @php
                             $grandTotal = $finalTotal;
                         @endphp
