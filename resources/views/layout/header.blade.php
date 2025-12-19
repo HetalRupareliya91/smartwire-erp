@@ -255,7 +255,7 @@ $user = auth()->user();
                                         </div>
                                         <div>
                                             <small>Customer: ${order.user_name ?? 'N/A'}</small><br>
-                                            <small>Total: ${order.total_amount ?? 'N/A'}</small> | 
+                                            <small>Total: ${order.total_amount ?? 'N/A'}</small> |
                                             <small>Status: ${order.payment_status ?? 'N/A'}</small>
                                         </div>
                                     </a>
@@ -377,7 +377,7 @@ $user = auth()->user();
                         </div>
                         <div>
                             <small>Customer Name: ${order.user_name ?? 'N/A'}</small><br>
-                            <small>Total Amount: ${order.total_amount ?? 'N/A'}</small> | 
+                            <small>Total Amount: ${order.total_amount ?? 'N/A'}</small> |
                             <small>Status: ${order.payment_status ?? 'N/A'}</small>
                         </div>
                     </a>
@@ -473,72 +473,111 @@ $user = auth()->user();
         }
     })();
 
-    fetch('/api/get_subadmin', {
-            headers: {
-                "Authorization": "Bearer " + localStorage.getItem("authToken")
-            }
-        })
-        .then(res => res.json())
-        .then(response => {
-            if (!response) { console.warn('No response from /api/get_subadmin'); return; }
-            if (response.status === false) { console.warn('API status false', response); }
-
+    // Wait for DOM and jQuery to be ready before loading sub-admin list
+    (function() {
+        function loadSubAdminList() {
             const select = document.getElementById("subBrandSelect");
-            const role = response.role;
+            const container = document.getElementById('subBranchContainer');
 
-            // Reset options to avoid duplicates
-            select.innerHTML = "";
-
-            // Always show container and add Main Branch option
-            document.getElementById('subBranchContainer').style.display = 'block';
-            const mainOption = document.createElement("option");
-            mainOption.value = "";
-            mainOption.textContent = "Main Branch";
-            select.appendChild(mainOption);
-
-            // Append options
-            (response.data || []).forEach(function(item) {
-                const option = document.createElement("option");
-                option.value = item.id;
-                option.textContent = item.name;
-                select.appendChild(option);
-            });
-
-            // Initialize Select2 with placeholder
-            $('#subBrandSelect').select2({
-                placeholder: 'Select a branch',
-                allowClear: true
-            });
-
-            // Restore saved selection
-            const savedId = localStorage.getItem('selectedSubAdminId');
-            if (savedId) {
-                const exists = (response.data || []).some(function(item) {
-                    return String(item.id) === String(savedId);
-                });
-                if (exists) {
-                    $('#subBrandSelect').val(savedId).trigger('change.select2');
-                    setTimeout(function() {
-                        if (typeof loadFilteredDashboardData === 'function') {
-                            loadFilteredDashboardData(savedId);
-                        }
-                    }, 300);
-                } else {
-                    $.post('/clear-subadmin-session', {
-                        _token: $('meta[name="csrf-token"]').attr('content')
-                    }, function() {
-                        console.log('Session cleared');
-                        localStorage.removeItem('selectedSubAdminId');
-                    });
-                }
-            } else {
-                // Default to Main Branch if nothing saved
-                $('#subBrandSelect').val("").trigger('change.select2');
+            // Check if elements exist
+            if (!select || !container) {
+                console.warn('Sub-admin select elements not found');
+                return;
             }
-        })
-        .catch(function() {
-            console.error('Failed to load sub-admin list');
-        });
+
+            fetch('/api/get_subadmin', {
+                    headers: {
+                        "Authorization": "Bearer " + localStorage.getItem("authToken")
+                    }
+                })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return res.json();
+                })
+                .then(response => {
+                    if (!response) {
+                        console.warn('No response from /api/get_subadmin');
+                        return;
+                    }
+                    if (response.status === false) {
+                        console.warn('API status false', response);
+                        return;
+                    }
+
+                    const role = response.role;
+
+                    // Reset options to avoid duplicates
+                    select.innerHTML = "";
+
+                    // Always show container and add Main Branch option
+                    container.style.display = 'block';
+                    const mainOption = document.createElement("option");
+                    mainOption.value = "";
+                    mainOption.textContent = "Main Branch";
+                    select.appendChild(mainOption);
+
+                    // Append options
+                    (response.data || []).forEach(function(item) {
+                        const option = document.createElement("option");
+                        option.value = item.id;
+                        option.textContent = item.name;
+                        select.appendChild(option);
+                    });
+
+                    // Initialize Select2 with placeholder - wait for jQuery
+                    if (typeof $ !== 'undefined' && $.fn && $.fn.select2) {
+                        $('#subBrandSelect').select2({
+                            placeholder: 'Select a branch',
+                            allowClear: true
+                        });
+
+                        // Restore saved selection
+                        const savedId = localStorage.getItem('selectedSubAdminId');
+                        if (savedId) {
+                            const exists = (response.data || []).some(function(item) {
+                                return String(item.id) === String(savedId);
+                            });
+                            if (exists) {
+                                $('#subBrandSelect').val(savedId).trigger('change.select2');
+                                setTimeout(function() {
+                                    if (typeof loadFilteredDashboardData === 'function') {
+                                        loadFilteredDashboardData(savedId);
+                                    }
+                                }, 300);
+                            } else {
+                                if (typeof $ !== 'undefined' && $.post) {
+                                    $.post('/clear-subadmin-session', {
+                                        _token: $('meta[name="csrf-token"]').attr('content')
+                                    }, function() {
+                                        console.log('Session cleared');
+                                        localStorage.removeItem('selectedSubAdminId');
+                                    });
+                                }
+                            }
+                        } else {
+                            // Default to Main Branch if nothing saved
+                            $('#subBrandSelect').val("").trigger('change.select2');
+                        }
+                    } else {
+                        // jQuery not ready yet, try again after a delay
+                        setTimeout(loadSubAdminList, 100);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Failed to load sub-admin list:', error);
+                });
+        }
+
+        // Try to load immediately if DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadSubAdminList);
+        } else {
+            // DOM is already ready, but wait a bit for jQuery
+            setTimeout(loadSubAdminList, 100);
+        }
+    })();
 
 
     $('#subBrandSelect').on('change', function() {

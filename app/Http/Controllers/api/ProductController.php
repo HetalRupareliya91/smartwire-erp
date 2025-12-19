@@ -959,9 +959,37 @@ class ProductController extends Controller
         ]);
     }
 
-    public function getProductDetails($id)
+    public function getProductDetails(Request $request, $id)
     {
-        $product = Product::with([
+        $user = Auth::guard('api')->user();
+        $userId = $user->id;
+        $userRole = $user->role;
+        $userBranchId = $user->branch_id;
+
+        // Get selectedSubAdminId from request (query parameter)
+        $selectedSubAdminId = $request->query('selectedSubAdminId');
+
+        // Determine branch_id for filtering (same logic as getAllProduct)
+        $branchId = null;
+        if ($userRole === 'admin') {
+            // Admin: use selectedSubAdminId if provided, otherwise use userId (Main Branch)
+            if (!empty($selectedSubAdminId)) {
+                $branchId = $selectedSubAdminId;
+            } else {
+                // Main Branch: use admin's own id
+                $branchId = $userId;
+            }
+        } elseif ($userRole === 'sub-admin') {
+            // Sub-admin: use their own id as branch_id
+            $branchId = $userId;
+        } elseif ($userRole === 'staff') {
+            // Staff: use their branch_id
+            $branchId = $userBranchId;
+        } else {
+            $branchId = $userId;
+        }
+
+        $query = Product::with([
             'category',
             'brand',
             'shape',
@@ -976,7 +1004,22 @@ class ProductController extends Controller
             'material',
             'color',
             'sizeSubadmin',
-        ])->findOrFail($id);
+        ])->where('id', $id)
+          ->where('isDeleted', 0);
+
+        // Apply branch filter - always filter by branch_id
+        if ($branchId) {
+            $query->where('branch_id', $branchId);
+        }
+
+        $product = $query->first();
+
+        if (!$product) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Product not found or does not belong to the selected branch.'
+            ], 404);
+        }
 
         $settings         = DB::table('settings')->first();
         $currencySymbol   = $settings->currency_symbol ?? '₹';

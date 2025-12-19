@@ -80,6 +80,26 @@
                 <a href="{{ route('sales.invoice.pdf', $view_id) }}" target="_blank" class="btn btn-danger me-2">
                     <i class="fa fa-file-pdf"></i> Print
                 </a>
+                @if (isset($sales) && $sales->quotation_status && $sales->quotation_status !== 'quotation')
+                <a href="{{ route('sales.delivery', $view_id) }}" class="btn btn-info me-2" title="Delivery" style="display: inline-flex; align-items: center; gap: 5px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 5H15V15H3V5Z" stroke="currentColor" stroke-width="2"/>
+                        <path d="M15 8H19L22 11V15H15V8Z" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="7" cy="17" r="2" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="17" cy="17" r="2" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    Delivery
+                </a>
+                <a href="#" class="btn btn-success me-2 showDeliveryChallan" data-order-id="{{ $view_id }}" title="Delivery Challan" style="display: inline-flex; align-items: center; gap: 5px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 2H14L18 6V22H6V2Z" stroke="currentColor" stroke-width="2"/>
+                        <path d="M14 2V6H18" stroke="currentColor" stroke-width="2"/>
+                        <path d="M12 10V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M9 13L12 16L15 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Delivery Challan
+                </a>
+                @endif
                 <a href="{{ route('sales.list') }}" class="btn btn-added">
                     Back
                 </a>
@@ -695,12 +715,38 @@
                         }
 
                         $("#product-details").html(productRows);
+
+                        // Update delivery buttons visibility based on quotation_status
+                        updateDeliveryButtons(sale.quotation_status);
                     },
                     error: function(xhr, status, error) {
                         console.error("Error fetching sales details:", error);
                     }
                 });
             }
+
+            // Function to update delivery buttons visibility
+            function updateDeliveryButtons(quotationStatus) {
+                const deliveryBtn = $('.page-btn').find('a[href*="/delivery/"]').not('.showDeliveryChallan');
+                const deliveryChallanBtn = $('.page-btn').find('.showDeliveryChallan');
+
+                if (quotationStatus && quotationStatus !== 'quotation') {
+                    deliveryBtn.show();
+                    deliveryChallanBtn.show();
+                } else {
+                    deliveryBtn.hide();
+                    deliveryChallanBtn.hide();
+                }
+            }
+
+            // Delivery Challan button click handler
+            $(document).on('click', '.showDeliveryChallan', function(e) {
+                e.preventDefault();
+                const orderId = $(this).data('order-id') || $("#selse_id").val();
+                if (orderId) {
+                    window.open(`/sales/delivery/challan/pdf/${orderId}`, '_blank');
+                }
+            });
         });
     </script>
 @endpush
