@@ -197,16 +197,16 @@
             <table class="table-bordered">
                 <thead>
                     <tr>
-                        <th style="width:5%; background-color:#ff9f43; color:#fff;">Sr No</th>
-                        <th style="width:15%; background-color:#ff9f43; color:#fff;">Invoice Number</th>
-                        <th style="width:15%; background-color:#ff9f43; color:#fff;">Vendor Name</th>
-                        <th style="width:15%; background-color:#ff9f43; color:#fff;">Customer Name</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Total Amount</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Paid Amount</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Shipping</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Grand Total</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Remaining Amount</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Date</th>
+                        <th style="width:5%; background-color:#2f198a; color:#fff;">Sr No</th>
+                        <th style="width:15%; background-color:#2f198a; color:#fff;">Invoice Number</th>
+                        <th style="width:15%; background-color:#2f198a; color:#fff;">Vendor Name</th>
+                        <th style="width:15%; background-color:#2f198a; color:#fff;">Customer Name</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Total Amount</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Paid Amount</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Shipping</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Grand Total</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Remaining Amount</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Date</th>
                     </tr>
                 </thead>
                 <tbody>

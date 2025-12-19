@@ -105,7 +105,7 @@
                             @if (in_array(auth()->user()->role, ['admin', 'sub-admin']))
                                 <div class="me-2"
                                     style="color: #1b2850;border: 3px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;     font-weight: bold;">
-                                    Total: <span style="color: #ff9f43" id="filtered-total">₹0.00</span>
+                                    Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
                                 </div>
                             @endif
 
@@ -373,7 +373,7 @@
 
                         <div class="text-end">
                             <button type="submit" class="btn btn-submit text-white"
-                                style="background-color: #ff9f43;">Submit Payment</button>
+                                style="background-color: #2f198a;">Submit Payment</button>
                             <button type="button" class="btn btn-secondary btn-cancel"
                                 data-bs-dismiss="modal">Cancel</button>
                         </div>
@@ -1392,7 +1392,7 @@
                                         text: "You won't be able to revert this!",
                                         icon: "warning",
                                         showCancelButton: true,
-                                        confirmButtonColor: "#ff9f43", // Orange confirm button
+                                        confirmButtonColor: "#2f198a", // Orange confirm button
                                         cancelButtonColor: "#6c757d",
                                         confirmButtonText: "Yes, delete it!"
                                     }).then((result) => {
@@ -1414,7 +1414,7 @@
                                                             text: response
                                                                 .message,
                                                             icon: "success",
-                                                            confirmButtonColor: "#ff9f43"
+                                                            confirmButtonColor: "#2f198a"
                                                         }).then(() => {
                                                             location
                                                                 .reload(); // ✅ Reload page after user clicks OK
@@ -1426,7 +1426,7 @@
                                                             text: response
                                                                 .message,
                                                             icon: "error",
-                                                            confirmButtonColor: "#ff9f43"
+                                                            confirmButtonColor: "#2f198a"
                                                         });
                                                     }
                                                 },
@@ -1445,7 +1445,7 @@
                                                         title: "Error!",
                                                         text: errorMessage,
                                                         icon: "error",
-                                                        confirmButtonColor: "#ff9f43"
+                                                        confirmButtonColor: "#2f198a"
                                                     });
 
                                                     console.error(xhr

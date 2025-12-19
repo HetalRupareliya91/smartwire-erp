@@ -147,7 +147,7 @@ $(document).ready(function () {
         let sizeId = $('#size_id').val();
 
         let formData = new FormData(this);
-        
+
         // Add selectedSubAdminId to formData if it exists
         if (savedId) {
             formData.append('selectedSubAdminId', savedId);
@@ -197,7 +197,7 @@ $(document).ready(function () {
             text: "This will permanently delete the size!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ff9f43",
+            confirmButtonColor: "#2f198a",
             confirmButtonText: "Yes, delete it!",
         }).then(result => {
             if (result.isConfirmed) {

@@ -193,7 +193,7 @@ $(document).ready(function() {
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Yes, delete it!",
-            confirmButtonColor: "#ff9f43"
+            confirmButtonColor: "#2f198a"
         }).then(result => {
             if (result.isConfirmed) {
                 $.ajax({
@@ -208,7 +208,7 @@ $(document).ready(function() {
                                 title: "Deleted!",
                                 text: response.message,
                                 icon: "success",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                             fetchLabourItems();
                         } else {
@@ -216,7 +216,7 @@ $(document).ready(function() {
                                 title: "Error!",
                                 text: response.message,
                                 icon: "error",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                         }
                     },
@@ -229,7 +229,7 @@ $(document).ready(function() {
                             title: "Error!",
                             text: message,
                             icon: "error",
-                            confirmButtonColor: "#ff9f43"
+                            confirmButtonColor: "#2f198a"
                         });
                     }
                 });

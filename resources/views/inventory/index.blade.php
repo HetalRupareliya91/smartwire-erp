@@ -47,7 +47,7 @@
 
             .toggle-details {
                 display: inline-block !important;
-                color: #ff9f43;
+                color: #2f198a;
                 font-size: 18px;
             }
         }
@@ -501,7 +501,7 @@
                                 // ✅ Mobile only toggle (+ icon)
                                 let detailsColumn = `
         <a href="#${collapseId}" class="toggle-details d-md-none" data-bs-toggle="collapse">
-            <i class="fas fa-plus-circle" style="color:#ff9f43; font-size:18px;"></i>
+            <i class="fas fa-plus-circle" style="color:#2f198a; font-size:18px;"></i>
         </a>
         <div class="collapse mt-2" id="${collapseId}">
             <div><strong>SKU:</strong> ${sku}</div>
@@ -643,7 +643,7 @@
                 } else {
                     icon.removeClass('fa-minus-circle')
                         .addClass('fa-plus-circle')
-                        .css('color', '#ff9f43');
+                        .css('color', '#2f198a');
                 }
             });
 

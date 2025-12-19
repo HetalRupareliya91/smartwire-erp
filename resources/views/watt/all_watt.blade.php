@@ -183,8 +183,8 @@ $(document).ready(function () {
             title: "Are you sure?",
             text: "This will permanently delete the watt!",
             icon: "warning",
-            showCancelButton: true,            
-            confirmButtonColor: "#ff9f43",
+            showCancelButton: true,
+            confirmButtonColor: "#2f198a",
             confirmButtonText: "Yes, delete it!",
         }).then(result => {
             if (result.isConfirmed) {
@@ -200,7 +200,7 @@ $(document).ready(function () {
                                 title: "Deleted!",
                                 text: response.message,
                                 icon: "success",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                             fetchWatts();
                         } else {
@@ -208,7 +208,7 @@ $(document).ready(function () {
                                 title: "Error!",
                                 text: response.message,
                                 icon: "error",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                         }
                     },
@@ -221,7 +221,7 @@ $(document).ready(function () {
                             title: "Error!",
                             text: message,
                             icon: "error",
-                            confirmButtonColor: "#ff9f43"
+                            confirmButtonColor: "#2f198a"
                         });
                     }
                 });

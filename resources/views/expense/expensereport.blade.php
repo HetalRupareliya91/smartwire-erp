@@ -577,7 +577,7 @@
             //             icon: 'warning',
             //             title: 'No Selection',
             //             text: 'Please select at least one expense to generate the PDF.',
-            //             confirmButtonColor: '#ff9f43',
+            //             confirmButtonColor: '#2f198a',
             //             confirmButtonText: 'OK'
             //         });
             //         return;
@@ -593,7 +593,7 @@
                         icon: 'warning',
                         title: 'No Selection',
                         text: 'Please select at least one expense to generate the PDF.',
-                        confirmButtonColor: '#ff9f43',
+                        confirmButtonColor: '#2f198a',
                         confirmButtonText: 'OK'
                     });
                     return;

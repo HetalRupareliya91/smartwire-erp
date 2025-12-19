@@ -32,7 +32,7 @@
     <tr>
         <!-- Logo -->
         <td style="width:50%; text-align:left; vertical-align:top;">
-            <img src="{{ $setting->logo ? storage_path('app/public/' . $setting->logo) : public_path('/admin/assets/img/weblogo.jpeg') }}" 
+            <img src="{{ $setting->logo ? storage_path('app/public/' . $setting->logo) : public_path('/admin/assets/img/weblogo.jpeg') }}"
                  style="height:60px; max-width:120px;">
         </td>
 
@@ -341,12 +341,12 @@
             $totalthing = count($orderItems);
             $footerBottom = ($totalthing > 5) ? 60 : 45;
         @endphp
- 
+
        .footer-section {
             width: 95%;
             margin: 30px auto 0;
             padding-top: 10px;
-            border-top: 2px solid #ff9f43;
+            border-top: 2px solid #2f198a;
             page-break-inside: avoid;
         }
 
@@ -444,7 +444,7 @@
                     </table>
 
                     <!-- Half vertical line -->
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #ff9f43;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -491,7 +491,7 @@
                         @endif
                     </table>
 
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #ff9f43;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -535,7 +535,7 @@
         <table class="table-bordered"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 7px 0;">
             <thead>
-                <tr style="background-color:#ff9f43; color:#fff;">
+                <tr style="background-color:#2f198a; color:#fff;">
                     <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
                     <th style="padding: 8px; text-align:left;">Product Name</th>
                     <th style="padding: 8px; text-align:right;">Price</th>
@@ -610,12 +610,12 @@
 
 
         <table style="width: 100%; margin: 20px 0; font-size: 12px; color: #333; border-collapse: collapse;">
-            
+
             <table style="width: 300px; margin-left: auto; border-collapse: collapse; font-size: 12px; color: #333;">
 
                 <tr>
                     <td
-                        style="padding: 6px 12px; text-align: left; color:#fff; background:#ff9f43; 
+                        style="padding: 6px 12px; text-align: left; color:#fff; background:#2f198a;
                border:1px solid #e0e0e0; font-weight:bold;">
                         Subtotal
                     </td>
@@ -626,7 +626,7 @@
 
                 <tr>
                     <td
-                        style="padding: 6px 12px; text-align: left; color:#fff; background:#ff9f43; 
+                        style="padding: 6px 12px; text-align: left; color:#fff; background:#2f198a;
                border:1px solid #e0e0e0; font-weight:bold;">
                         Discount
                     </td>
@@ -637,7 +637,7 @@
 
                 <tr>
                     <td
-                        style="padding: 6px 12px; text-align: left; color:#fff; background:#ff9f43; 
+                        style="padding: 6px 12px; text-align: left; color:#fff; background:#2f198a;
                border:1px solid #e0e0e0; font-weight:bold;">
                         After Discount
                     </td>
@@ -648,7 +648,7 @@
 
                 <tr>
                     <td
-                        style="padding: 6px 12px; text-align: left; color:#fff; background:#ff9f43; 
+                        style="padding: 6px 12px; text-align: left; color:#fff; background:#2f198a;
                border:1px solid #e0e0e0; font-weight:bold;">
                         Shipping
                     </td>
@@ -661,7 +661,7 @@
                     @foreach ($taxDetails as $tax)
                         <tr>
                             <td
-                                style="padding: 6px 12px; text-align: left; color:#fff; background:#ff9f43; 
+                                style="padding: 6px 12px; text-align: left; color:#fff; background:#2f198a;
                                 border:1px solid #e0e0e0; font-weight:bold;">
                                 {{ $tax['name'] ?? '' }} ({{ $tax['rate'] ?? '' }}%)
                             </td>
@@ -674,7 +674,7 @@
 
                 <tr>
                     <td
-                        style="padding: 6px 12px; text-align: left; color:#fff; background:#ff9f43; 
+                        style="padding: 6px 12px; text-align: left; color:#fff; background:#2f198a;
                border:1px solid #e0e0e0; font-weight:bold;">
                         Total
                     </td>
@@ -779,7 +779,7 @@
         @php
             $totalthing = count($orderItems);
         @endphp
-       
+
         @if($totalthing > 5 && $totalthing <= 15)
             <div style="page-break-before: always;"></div>
         @endif
@@ -793,7 +793,7 @@
                 <tr>
                     <!-- Bank Details -->
                     <td
-                        style="width:40%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width:40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <strong style="display: block; margin-bottom: 1rem; text-transform: uppercase;">Bank
                             Details:</strong>
                         <table style="width:100%; border-collapse: collapse; font-size: 12px; color: inherit;">
@@ -825,7 +825,7 @@
 
                     <!-- QR Code -->
                     <td
-                        style="width: 20%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width: 20%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
                             <tr>
                                 <td style="text-align: center; vertical-align: middle;">
@@ -848,7 +848,7 @@
 
                     <!-- Totals -->
                     <td
-                        style="width: 40%; border: 1px solid #ff9f43; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        style="width: 40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
                             <tr>
                                 <td style="padding: 4px 0;">Total Amount :</td>
@@ -891,7 +891,7 @@
                         <strong>{{ $amountInWords }} Only</strong>
                     </td>
                     <td
-                        style="width: 40%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top; background-color:#ff9f43; color:#fff;">
+                        style="width: 40%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top; background-color:#2f198a; color:#fff;">
                         @php
                             $grandTotal = $finalTotal;
                         @endphp
@@ -919,7 +919,7 @@
                     </td>
                 </tr>
             </table>
-            
+
             <!-- Invoice Thank You Message -->
             <div style="text-align: center; margin-top: 30px;">
             <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">Thank You!</h3>

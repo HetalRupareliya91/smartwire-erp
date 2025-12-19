@@ -1066,7 +1066,7 @@
                                 text: "Purchase updated successfully!",
                                 icon: "success",
                                 confirmButtonText: "OK",
-                                confirmButtonColor: "#ff9f43" // your custom color
+                                confirmButtonColor: "#2f198a" // your custom color
                             }).then((result) => {
                                 if (result.isConfirmed) {
                                     window.location.href =

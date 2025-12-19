@@ -122,14 +122,14 @@
             success: function(response) {
                 // Restore button
                 $btn.html(originalText).prop('disabled', false);
-                // Swal.fire("Expense Added!", response.message, "success");        
+                // Swal.fire("Expense Added!", response.message, "success");
                 // $('#expenseForm')[0].reset();
                 Swal.fire({
                     title: "Success",
                     text: "Expense Added successfully",
                     icon: "success",
                     confirmButtonText: "OK",
-                    confirmButtonColor: "#ff9f43" // Set custom button color
+                    confirmButtonColor: "#2f198a" // Set custom button color
                 }).then((result) => {
                     if (result.isConfirmed) {
                         window.location.href = "{{ route('expense.list') }}";

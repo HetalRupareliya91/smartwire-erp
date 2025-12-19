@@ -18,7 +18,7 @@
                     style="min-width: 300px; max-width: 400px; padding: 8px; border: 1px solid #1b2850; border-radius: 0.25rem;">
                     <div class="d-flex justify-content-between align-items-center">
                         <h6 class="mb-0 fw-bold text_blance">Total Balance</h6>
-                        <h5 class="mb-0 fw-bold" style="color:#ff9f43"><span id="totalBalance">0.00</span></h5>
+                        <h5 class="mb-0 fw-bold" style="color:#2f198a"><span id="totalBalance">0.00</span></h5>
                     </div>
                 </div>
             </div>

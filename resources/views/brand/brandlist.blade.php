@@ -190,7 +190,7 @@
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#d33",
-                confirmButtonColor: "#ff9f43", // Confirm button color (orange)
+                confirmButtonColor: "#2f198a", // Confirm button color (orange)
                 cancelButtonColor: "#6c757d", // Cancel button color (gray)
                 confirmButtonText: "Yes, delete it!"
             }).then((result) => {
@@ -211,7 +211,7 @@
                                     title: "Deleted!",
                                     text: response.message,
                                     icon: "success",
-                                    confirmButtonColor: "#ff9f43", // Custom OK button color
+                                    confirmButtonColor: "#2f198a", // Custom OK button color
                                     confirmButtonText: "OK"
                                 });
                                 $(`.delete-brand[data-id="${brandId}"]`).closest('tr').remove();
@@ -229,7 +229,7 @@
                                 title: "Error!",
                                 text: message,
                                 icon: "error",
-                                confirmButtonColor: "#ff9f43", // Orange OK button
+                                confirmButtonColor: "#2f198a", // Orange OK button
                                 confirmButtonText: "OK"
                             });
                         }

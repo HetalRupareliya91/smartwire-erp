@@ -36,13 +36,13 @@
                         <span class="fw-semibold text-dark">Extra Day Present</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                            <span class="badge rounded-pill bg-white border text-dark px-3" 
+                            <span class="badge rounded-pill bg-white border text-dark px-3"
                         style="border-color: #6c757d !important; min-width: 40px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">
                         </span>
                         <span class="fw-semibold text-dark">Weekday</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="badge rounded-pill text-white px-3" 
+                        <span class="badge rounded-pill text-white px-3"
                         style="background-color: #f36774; min-width: 40px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">
                         </span>
                         <span class="fw-semibold text-dark">Sunday</span>
@@ -221,7 +221,7 @@
                             <label class="me-2">Date:</label>
                             <div id="display_date" class="fw-bold"></div>
                         </div>
-                       
+
                     </div>
 
                     <div class="modal-body">
@@ -266,7 +266,7 @@
                         <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-submit">Save</button>
                     </div>
-                    <div class="text-danger" id="error_date"></div> 
+                    <div class="text-danger" id="error_date"></div>
                 </div>
             </form>
         </div>
@@ -285,7 +285,7 @@
                                 <label class="me-2">Date:</label>
                                 <div id="display_date" class="fw-bold"></div>
                             </div>
-                            <button type="button" class="btn text-light" style="background-color: #ff9f43;"
+                            <button type="button" class="btn text-light" style="background-color: #2f198a;"
                                 id="viewHistoryBtn">
                                 <i class="bi bi-eye"></i> Attendance History
                             </button>
@@ -591,7 +591,7 @@
                             title: 'Success!',
                             text: res.message,
                             icon: 'success',
-                            confirmButtonColor: '#ff9f43',
+                            confirmButtonColor: '#2f198a',
                             confirmButtonText: 'OK'
                         }).then(() => {
                             location.reload(); // reload to show updated table
@@ -614,7 +614,7 @@
                                 icon: 'error',
                                 title: 'Validation Error',
                                 html: allErrors.join('<br>'),
-                                confirmButtonColor: '#ff9f43'
+                                confirmButtonColor: '#2f198a'
                             });
                         } else {
                             Swal.fire('Error', 'Something went wrong.', 'error');
