@@ -213,7 +213,7 @@
                             text: "Customer update successfully!",
                             icon: "success",
                             confirmButtonText: "OK",
-                            confirmButtonColor: "#ff9f43",
+                            confirmButtonColor: "#2f198a",
                         }).then(() => {
                             window.location.href = "/customer";
                         });

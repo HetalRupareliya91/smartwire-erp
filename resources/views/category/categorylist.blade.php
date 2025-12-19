@@ -56,7 +56,7 @@
                         <img src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" class="me-1" alt="img">New
                         Category
                     </a>
-               
+
             </div>
         </div>
 
@@ -185,7 +185,7 @@
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#d33",
-                confirmButtonColor: "#ff9f43", // Confirm button color (orange)
+                confirmButtonColor: "#2f198a", // Confirm button color (orange)
                 cancelButtonColor: "#6c757d", // Cancel button color (gray)
                 confirmButtonText: "Yes, delete it!"
             }).then((result) => {
@@ -207,7 +207,7 @@
                                     title: "Deleted!",
                                     text: response.message,
                                     icon: "success",
-                                    confirmButtonColor: "#ff9f43", // Custom OK button color
+                                    confirmButtonColor: "#2f198a", // Custom OK button color
                                     confirmButtonText: "OK"
                                 });
                                 $(`.delete-category[data-id="${categoryId}"]`).closest('tr')
@@ -226,7 +226,7 @@
                                 title: "Error!",
                                 text: message,
                                 icon: "error",
-                                confirmButtonColor: "#ff9f43", // Custom OK button color
+                                confirmButtonColor: "#2f198a", // Custom OK button color
                                 confirmButtonText: "OK"
                             });
                         }

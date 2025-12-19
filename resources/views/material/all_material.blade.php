@@ -147,7 +147,7 @@ $(document).ready(function () {
         let materialId = $('#material_id').val();
 
         let formData = new FormData(this);
-        
+
         // Add selectedSubAdminId to formData if it exists
         if (savedId) {
             formData.append('selectedSubAdminId', savedId);
@@ -197,7 +197,7 @@ $(document).ready(function () {
             text: "This will permanently delete the material!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ff9f43",
+            confirmButtonColor: "#2f198a",
             confirmButtonText: "Yes, delete it!",
         }).then(result => {
             if (result.isConfirmed) {
@@ -227,7 +227,7 @@ $(document).ready(function () {
                             title: xhr.status === 403 ? "Unauthorized" : "Error!",
                             text: message,
                             icon: "error",
-                            confirmButtonColor: "#ff9f43"
+                            confirmButtonColor: "#2f198a"
                         });
                     }
                 });

@@ -69,7 +69,7 @@ $(document).ready(function() {
     let url = "/api/get-all-quantity-types"; // GET API
     if (selectedSubAdminId) url += `?selectedSubAdminId=${selectedSubAdminId}`;
     // console.log(selectedSubAdminId);
-    
+
     fetchQuantityTypes();
 
     // Fetch Quantity Types
@@ -146,7 +146,7 @@ $(document).ready(function() {
         let method = "POST";
 
         $.ajax({
-            url: apiUrl,    
+            url: apiUrl,
             type: method,
             data: formData,
             processData: false,
@@ -159,7 +159,7 @@ $(document).ready(function() {
                     title: "Success!",
                     text: response.message,
                     icon: "success",
-                    confirmButtonColor: "#ff9f43"
+                    confirmButtonColor: "#2f198a"
                 });
                 $('#quantitytypeModal').modal('hide');
                 fetchQuantityTypes();
@@ -186,7 +186,7 @@ $(document).ready(function() {
             text: "This will permanently delete the quantity type!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ff9f43",
+            confirmButtonColor: "#2f198a",
             cancelButtonColor: "#6c757d",
             confirmButtonText: "Yes, delete it!"
         }).then(result => {
@@ -203,7 +203,7 @@ $(document).ready(function() {
                                 title: "Deleted!",
                                 text: response.message,
                                 icon: "success",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                         fetchQuantityTypes();
                         } else {
@@ -211,7 +211,7 @@ $(document).ready(function() {
                                 title: "Error!",
                                 text: response.message,
                                 icon: "error",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                         }
                     },
@@ -224,7 +224,7 @@ $(document).ready(function() {
                             title: "Error!",
                             text: message,
                             icon: "error",
-                            confirmButtonColor: "#ff9f43"
+                            confirmButtonColor: "#2f198a"
                         });
                     }
                 });

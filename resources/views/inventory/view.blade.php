@@ -174,7 +174,7 @@
                                 // + Icon toggle (visible only on mobile)
                                 let detailsToggle = `
                                 <a href="#${detailsId}" class="toggle-details d-md-none" data-bs-toggle="collapse">
-                                    <i class="fas fa-plus-circle" style="color:#ff9f43;"></i>
+                                    <i class="fas fa-plus-circle" style="color:#2f198a;"></i>
                                 </a>
                             `;
 
@@ -225,7 +225,7 @@
                 if (icon.hasClass('fa-plus-circle')) {
                     icon.removeClass('fa-plus-circle').addClass('fa-minus-circle').css('color', '#dc3545');
                 } else {
-                    icon.removeClass('fa-minus-circle').addClass('fa-plus-circle').css('color', '#ff9f43');
+                    icon.removeClass('fa-minus-circle').addClass('fa-plus-circle').css('color', '#2f198a');
                 }
             });
         });

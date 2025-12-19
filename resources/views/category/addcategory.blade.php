@@ -59,7 +59,7 @@
     document.getElementById("image").addEventListener("change", function(event) {
         var file = event.target.files[0]; // Get the selected file
         var previewDiv = document.querySelector(".image-preview"); // Select the preview div
-        
+
         if (file) {
             var reader = new FileReader(); // Create a FileReader to read the file
             reader.onload = function(e) {
@@ -96,7 +96,7 @@
                             title: "Success!",
                             text: "Category added successfully!",
                             icon: "success",
-                            confirmButtonColor: "#ff9f43",
+                            confirmButtonColor: "#2f198a",
                             confirmButtonText: "OK"
                         }).then((result) => {
                             if (result.isConfirmed) {

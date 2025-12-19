@@ -44,12 +44,12 @@
         e.preventDefault();
         $('.error').text(''); // Clear errors
 
-     
-       
+
+
          var type = $('#type').val();
         var _token = '{{ csrf_token() }}';
-       
-    
+
+
         const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
         // Cache submit button
         var $btn = $('#expenseTypeForm button[type="submit"]');
@@ -83,7 +83,7 @@
                     text: response.message,
                     icon: 'success',
                     confirmButtonText: 'OK',
-                    confirmButtonColor: '#ff9f43' // Set button color here
+                    confirmButtonColor: '#2f198a' // Set button color here
                 }).then((result) => {
                     if (result.isConfirmed) {
                         window.location.href = "{{ route('expensetype.list') }}";
@@ -106,7 +106,7 @@
                         text: 'Something went wrong. Please try again.',
                         icon: 'error',
                         confirmButtonText: 'OK',
-                        confirmButtonColor: '#ff9f43'
+                        confirmButtonColor: '#2f198a'
                     });
                 }
             }

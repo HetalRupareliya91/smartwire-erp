@@ -95,7 +95,7 @@
                         icon: 'success',
                         title: 'Success',
                         text: 'Expense type updated successfully!',
-                        confirmButtonColor: '#ff9f43',
+                        confirmButtonColor: '#2f198a',
                     }).then(() => {
                         window.location.href = "{{ route('expensetype.list') }}"; // Redirect back to list
                     });
@@ -113,7 +113,7 @@
                             icon: 'error',
                             title: 'Oops...',
                             text: 'Something went wrong, please try again!',
-                            confirmButtonColor: '#ff9f43',
+                            confirmButtonColor: '#2f198a',
                         });
                     }
                 }

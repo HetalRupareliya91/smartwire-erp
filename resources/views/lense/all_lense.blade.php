@@ -184,7 +184,7 @@ $(document).ready(function () {
             text: "This will permanently delete the lense!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ff9f43",
+            confirmButtonColor: "#2f198a",
             confirmButtonText: "Yes, delete it!",
         }).then(result => {
             if (result.isConfirmed) {
@@ -200,7 +200,7 @@ $(document).ready(function () {
                                 title: "Deleted!",
                                 text: response.message,
                                 icon: "success",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                             fetchLenses();
                         } else {
@@ -208,7 +208,7 @@ $(document).ready(function () {
                                 title: "Error!",
                                 text: response.message,
                                 icon: "error",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             });
                         }
                     },
@@ -221,7 +221,7 @@ $(document).ready(function () {
                             title: "Error!",
                             text: message,
                             icon: "error",
-                            confirmButtonColor: "#ff9f43"
+                            confirmButtonColor: "#2f198a"
                         });
                     }
                 });

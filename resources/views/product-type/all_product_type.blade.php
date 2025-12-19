@@ -198,7 +198,7 @@ $(document).ready(function () {
             text: "This will permanently delete the product type!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ff9f43",
+            confirmButtonColor: "#2f198a",
             confirmButtonText: "Yes, delete it!",
         }).then(result => {
             if (result.isConfirmed) {
@@ -228,7 +228,7 @@ $(document).ready(function () {
                             title: xhr.status === 403 ? "Unauthorized" : "Error!",
                             text: message,
                             icon: "error",
-                            confirmButtonColor: "#ff9f43"
+                            confirmButtonColor: "#2f198a"
                         });
                     }
                 });

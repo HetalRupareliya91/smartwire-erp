@@ -231,7 +231,7 @@
                             </tr>
                         @endif
                     </table>
-                    <div style="position: absolute; right: 0; top: 2%; height: 11%; border-right: 1px solid #ff9f43;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 11%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -260,7 +260,7 @@
         <table class="table-bordered"
             style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0;">
             <thead>
-                <tr style="background-color:#ff9f43; color:#fff;">
+                <tr style="background-color:#2f198a; color:#fff;">
                     <td style="padding: 10px;"><strong>Expense Name</strong></td>
                     <td style="padding: 10px;"><strong>Amount</strong></td>
                     <td style="padding: 10px;"><strong>Date</strong></td>
@@ -291,7 +291,7 @@
         <table style="width: 300px; margin-left: auto; border-collapse: collapse; font-size: 12px; color: #333;">
             <tr>
                 <td
-                    style="padding: 6px 12px; text-align: left; background-color: #ff9f43; color:#fff; font-weight:bold; border: 1px solid #e0e0e0;">
+                    style="padding: 6px 12px; text-align: left; background-color: #2f198a; color:#fff; font-weight:bold; border: 1px solid #e0e0e0;">
                     Total Amount
                 </td>
                 <td style="padding: 6px 12px; text-align: right; border: 1px solid #e0e0e0;">

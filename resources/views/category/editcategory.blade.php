@@ -97,7 +97,7 @@
                             title: "Success!",
                             text: "Category update successfully!",
                             icon: "success",
-                            confirmButtonColor: "#ff9f43",
+                            confirmButtonColor: "#2f198a",
                             confirmButtonText: "OK"
                         }).then((result) => {
                             if (result.isConfirmed) {

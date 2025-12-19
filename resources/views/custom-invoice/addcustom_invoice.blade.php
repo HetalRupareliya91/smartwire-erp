@@ -976,7 +976,7 @@
                     gstOption: gstOption
                 };
             }
-            
+
             $(document).ready(function() {
                 // ✅ Handle initial state on page load
                 let gstOption = $("input[name='gst_option']:checked").val();
@@ -1141,7 +1141,7 @@
                 if (!validateForm()) {
                     return;
                 }
-                
+
                 // Show confirmation dialog after validation
                 Swal.fire({
                     title: 'Confirm Invoice Submission',
@@ -1149,7 +1149,7 @@
                     icon: 'question',
                     showCancelButton: true,
                     confirmButtonColor: '#2f198a',
-                    cancelButtonColor: '#ff9f43',
+                    cancelButtonColor: '#2f198a',
                     confirmButtonText: 'Yes, Submit!',
                     cancelButtonText: 'Cancel'
                 }).then((result) => {
@@ -1241,7 +1241,7 @@
                                 text: response.message,
                                 icon: "success",
                                 confirmButtonText: "OK",
-                                confirmButtonColor: "#ff9f43"
+                                confirmButtonColor: "#2f198a"
                             }).then((result) => {
                                 if (result.isConfirmed) {
                                     window.open("/custom-invoice/pdf/" + invoice_id,

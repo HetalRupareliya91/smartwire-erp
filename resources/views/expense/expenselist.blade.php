@@ -392,7 +392,7 @@
                             `${total}${currencySymbol}` :
                             `${currencySymbol}${total}`;
                         $('#total-expense-amount').html(
-                            `Total Expenses: <span style="color:#ff9f43">${totalDisplay}</span>`
+                            `Total Expenses: <span style="color:#2f198a">${totalDisplay}</span>`
                         );
 
                         // Clear old data
@@ -436,7 +436,7 @@
                             // ===== Toggle for Mobile =====
                             let detailsToggle = `
             <a href="javascript:void(0);" class="toggle-details d-md-none" data-id="${item.id}">
-                <i class="fas fa-plus-circle" style="color: #ff9f43;"></i>
+                <i class="fas fa-plus-circle" style="color: #2f198a;"></i>
             </a>
         `;
 
@@ -513,7 +513,7 @@
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonColor: "#d33",
-                    confirmButtonColor: "#ff9f43", // Confirm button color (orange)
+                    confirmButtonColor: "#2f198a", // Confirm button color (orange)
                     cancelButtonColor: "#6c757d", // Cancel button color (gray)
                     confirmButtonText: "Yes, delete it!"
                 }).then((result) => {
@@ -532,7 +532,7 @@
                                     title: "Deleted!",
                                     text: "Delete Record successfully",
                                     icon: "success",
-                                    confirmButtonColor: "#ff9f43", // Custom OK button color
+                                    confirmButtonColor: "#2f198a", // Custom OK button color
                                     confirmButtonText: "OK"
                                 });
                                 fetchExpenses(); // Refresh the table after deletion
@@ -556,7 +556,7 @@
                 detailsRow.toggleClass('d-none');
 
                 if (detailsRow.hasClass('d-none')) {
-                    icon.removeClass('fa-minus-circle').addClass('fa-plus-circle').css('color', '#ff9f43');
+                    icon.removeClass('fa-minus-circle').addClass('fa-plus-circle').css('color', '#2f198a');
                 } else {
                     icon.removeClass('fa-plus-circle').addClass('fa-minus-circle').css('color', 'red');
                 }
