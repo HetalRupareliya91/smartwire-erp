@@ -832,41 +832,41 @@ public function order_sale(Request $request)
 
         // Items loop - only process if items are provided
         if ($request->has('items') && !empty($request->items)) {
-            foreach ($request->items as $item) {
+        foreach ($request->items as $item) {
 
-                $product = Product::find($item['product_id']);
+            $product = Product::find($item['product_id']);
 
-                // ✅ Reduce stock ONLY for sales and only if should deduct
-                if ($shouldDeductStock) {
-                    $product->quantity -= $item['quantity'];
-                    $product->save();
-                }
+            // ✅ Reduce stock ONLY for sales and only if should deduct
+            if ($shouldDeductStock) {
+                $product->quantity -= $item['quantity'];
+                $product->save();
+            }
 
-                OrderItem::create([
-                    'order_id'     => $order->id,
-                    'user_id'      => $customer_id,
-                    'category_id'  => $item['categoryId'] ?? null,
-                    'product_id'   => $item['product_id'],
-                    'quantity'     => $item['quantity'],
-                    'price'        => $item['price'],
-                    'total_amount' => $item['total'],
-                    'branch_id'    => $branchIdToUse,
-                    'created_by'   => $userData->id,
+            OrderItem::create([
+                'order_id'     => $order->id,
+                'user_id'      => $customer_id,
+                'category_id'  => $item['categoryId'] ?? null,
+                'product_id'   => $item['product_id'],
+                'quantity'     => $item['quantity'],
+                'price'        => $item['price'],
+                'total_amount' => $item['total'],
+                'branch_id'    => $branchIdToUse,
+                'created_by'   => $userData->id,
+            ]);
+
+            // ✅ Inventory log ONLY for sales and only if stock was deducted
+            if ($shouldDeductStock) {
+                $lastInventory = ProductInventory::where('product_id', $product->id)->latest()->first();
+
+                ProductInventory::create([
+                    'product_id'    => $product->id,
+                    'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item['quantity']),
+                    'current_stock' => $product->quantity,
+                    'branch_id'     => $branchIdToUse,
+                    'create_by'     => $userData->id,
+                    'type'          => 'Sale',
+                    'date'          => now(),
                 ]);
-
-                // ✅ Inventory log ONLY for sales and only if stock was deducted
-                if ($shouldDeductStock) {
-                    $lastInventory = ProductInventory::where('product_id', $product->id)->latest()->first();
-
-                    ProductInventory::create([
-                        'product_id'    => $product->id,
-                        'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item['quantity']),
-                        'current_stock' => $product->quantity,
-                        'branch_id'     => $branchIdToUse,
-                        'create_by'     => $userData->id,
-                        'type'          => 'Sale',
-                        'date'          => now(),
-                    ]);
                 }
             }
         }
@@ -1192,7 +1192,7 @@ public function order_sale(Request $request)
                 'phone' => $companyInfo->phone ?? '',
                 'address' => $companyInfo->address ?? '',
                 'currency_symbol' => $companyInfo->currency_symbol ?? '₹',
-                'currency_position' => $companyInfo->currency_position ?? 'left',
+            'currency_position' => $companyInfo->currency_position ?? 'left',
             ] : [
                 'id' => null,
                 'name' => 'DGT',

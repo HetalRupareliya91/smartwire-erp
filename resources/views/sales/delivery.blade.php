@@ -70,19 +70,28 @@
                 <h4>Delivery</h4>
 
             </div>
-            <div class="page-btn">
-                <div class="row">
-                    <div class="col-auto">
-                        <a href="javascript:void(0);" id="showDeliveryChallan" class="btn btn-added" style="padding: 10px;">
-                            <i class="fas fa-download"></i>
-                        </a>
-                    </div>
-                    <div class="col-auto">
-                        <a href="{{ route('sales.list') }}" class="btn btn-added">
-                             Back
-                        </a>
-                    </div>
-                </div>
+            <div class="page-btn d-flex">
+                <a href="{{ route('sales.details', $view_id) }}" class="btn btn-primary me-2">
+                    <i class="fa fa-file"></i> Details
+                </a>
+                <a href="{{ route('sales.invoice', $view_id) }}" class="btn btn-info me-2" style="color: white !important;">
+                    <i class="fa fa-file"></i> Invoice
+                </a>
+                <a href="{{ route('sales.invoice.pdf', $view_id) }}" target="_blank" class="btn btn-danger me-2">
+                    <i class="fa fa-file-pdf"></i> Print Invoice
+                </a>
+                <a href="javascript:void(0);" id="showDeliveryChallan" class="btn btn-success me-2" title="Delivery Challan" style="display: inline-flex; align-items: center; gap: 5px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 2H14L18 6V22H6V2Z" stroke="currentColor" stroke-width="2"/>
+                        <path d="M14 2V6H18" stroke="currentColor" stroke-width="2"/>
+                        <path d="M12 10V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M9 13L12 16L15 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Delivery Challan
+                </a>
+                <a href="{{ route('sales.list') }}" class="btn btn-added">
+                    Back
+                </a>
             </div>
         </div>
         <form id="deliveryForm" action="/api/delivery" method="POST">

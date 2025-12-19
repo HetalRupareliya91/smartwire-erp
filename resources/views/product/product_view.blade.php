@@ -16,9 +16,34 @@
     }
 
     .product-main-img {
-        height: 350px;
+        height: 400px;
         object-fit: contain;
         width: 100%;
+        background-color: #f8f9fa;
+        padding: 10px;
+    }
+
+    .product-gallery .carousel {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .product-gallery .carousel-control-prev,
+    .product-gallery .carousel-control-next {
+        background-color: rgba(0, 0, 0, 0.3);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .product-gallery .carousel-control-prev {
+        left: 10px;
+    }
+
+    .product-gallery .carousel-control-next {
+        right: 10px;
     }
 
     .product-thumb-img {
@@ -136,22 +161,40 @@
 @endsection
 
 @push('js')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-slimScroll/1.3.8/jquery.slimscroll.min.js"></script>
-
 <script>
+    // Wait for jQuery and DOM to be ready
     $(document).ready(function() {
+        // Ensure jQuery is available
+        if (typeof $ === 'undefined') {
+            console.error('jQuery is not loaded');
+            return;
+        }
         var authToken = localStorage.getItem("authToken");
+        var selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
 
         let productId = "{{ $view_id }}";
 
-        $.ajax({
-            url: "/api/product-view/" + productId,
-            type: "GET",
-            dataType: "json",
-            headers: {
-                "Authorization": "Bearer " + authToken,
-            },
+        // Function to load product details
+        function loadProductDetails() {
+            // Get current selectedSubAdminId from localStorage (may have changed)
+            selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
+
+            // Prepare request data with selectedSubAdminId
+            // Note: For Main Branch, selectedSubAdminId will be null/empty, which is correct
+            var requestData = {};
+            if (selectedSubAdminId) {
+                requestData.selectedSubAdminId = selectedSubAdminId;
+            }
+            // Even if empty, we pass it so API knows it's Main Branch
+
+            $.ajax({
+                url: "/api/product-view/" + productId,
+                type: "GET",
+                dataType: "json",
+                data: requestData,
+                headers: {
+                    "Authorization": "Bearer " + authToken,
+                },
             success: function(data) {
                 // Function to capitalize first letter of each word
                 function capitalizeWords(str) {
@@ -221,82 +264,77 @@
 
                 let html = `
             <div class="row align-items-start mt-3">
-                <div class="col-md-5">
-                    <div class="bg-white p-3 rounded border">
+                <div class="col-md-5 mb-4">
+                    <div class="bg-white p-3 rounded border product-gallery">
                         ${imageHTML}
                     </div>
                 </div>
-                <div class="col-md-6 mx-3">
-                    <h2 class="fw-bold mb-4"><i class="bi bi-box-seam me-2"></i>${capitalizeWords(product.name)}</h2>
-                <p class="text-muted mb-2"><i class="bi bi-tags me-1"></i>Category: <strong>${capitalizeWords(product.category?.name)}</strong></p>
-                <div class="d-flex align-items-center mb-3">
+                <div class="col-md-7">
+                    <h2 class="fw-bold mb-4"><i class="bi bi-box-seam me-2"></i>${capitalizeWords(product.full_name || product.name)}</h2>
+                <p class="text-muted mb-2"><i class="bi bi-tags me-1"></i>Category: <strong>${capitalizeWords(product.category?.name ?? 'N/A')}</strong></p>
+                <div class="d-flex align-items-center mb-3 flex-wrap">
                     <span class="h4 text-success fw-semibold me-3">${formattedPrice}</span>
-                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>${formatAvailability(product.availablility ?? 'N/A')}</span>
-                    <span class="badge bg-primary ms-2"><i class="bi bi-lightning-fill me-1"></i>${capitalizeWords(product.status)}</span>
+                    <span class="badge bg-success mb-2"><i class="bi bi-check-circle me-1"></i>${formatAvailability(product.availablility ?? 'N/A')}</span>
+                    <span class="badge bg-primary ms-2 mb-2"><i class="bi bi-lightning-fill me-1"></i>${capitalizeWords(product.status ?? 'N/A')}</span>
 
                 </div>
-                <div class="d-flex flex-wrap">
+                <div class="row">
                     <!-- Left Column -->
-                    <div class="flex-fill me-4" style="min-width: 250px;">
-                        <p><i class="bi bi-boxes me-1"></i><strong>Quantity:</strong> ${product.quantity ?? 'N/A'}</p>
-                        <hr>
+                    <div class="col-md-6">
+                        <p class="mb-2"><i class="bi bi-boxes me-1"></i><strong>Quantity:</strong> ${product.quantity ?? 'N/A'}</p>
+                        <hr class="my-2">
                         @if ($subAdminId == 1 && $role == 'admin')
-                        <p><i class="bi bi-boxes me-1"></i><strong>Quantity Type:</strong> ${product.quantity_type?.quantity_type ?? 'N/A'}</p>
-                        <hr>
+                        <p class="mb-2"><i class="bi bi-boxes me-1"></i><strong>Quantity Type:</strong> ${product.quantity_type?.quantity_type ?? 'N/A'}</p>
+                        <hr class="my-2">
                         @endif
 
-                        <div class="mb-2"><i class="bi bi-upc-scan me-1"></i><strong>SKU:</strong> ${product.SKU ?? 'N/A'}</div>
-                        <hr>
-                                                @if ($subAdminId == 1 && $role == 'admin')
-
-                        <div class="mb-2"><i class="bi bi-bounding-box me-1"></i><strong>Shape:</strong> ${capitalizeWords(product.shape?.shape_name ?? 'N/A')}</div>
-                        <hr>
-                                                @endif
-
-                        <p><i class="bi bi-arrow-repeat me-1"></i><strong>Stock:</strong>  ${formatAvailability(product.availablility ?? 'N/A')}</p>
-                        <hr>
+                        <p class="mb-2"><i class="bi bi-upc-scan me-1"></i><strong>SKU:</strong> ${product.SKU ?? 'N/A'}</p>
+                        <hr class="my-2">
                         @if ($subAdminId == 1 && $role == 'admin')
-                        <p><i class="bi bi-building me-1"></i><strong>Brand:</strong> ${capitalizeWords(product.brand?.name)}</p>
-                        <hr>
-                        <p><i class="bi bi-thermometer-half me-1"></i><strong>Temperature:</strong> ${capitalizeWords(product.temparature?.temparature_name ?? 'N/A')}</p>
-                        <hr>
+                        <p class="mb-2"><i class="bi bi-bounding-box me-1"></i><strong>Shape:</strong> ${capitalizeWords(product.shape?.shape_name ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        @endif
+
+                        <p class="mb-2"><i class="bi bi-arrow-repeat me-1"></i><strong>Stock:</strong> ${formatAvailability(product.availablility ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        @if ($subAdminId == 1 && $role == 'admin')
+                        <p class="mb-2"><i class="bi bi-building me-1"></i><strong>Brand:</strong> ${capitalizeWords(product.brand?.name ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-thermometer-half me-1"></i><strong>Temperature:</strong> ${capitalizeWords(product.temparature?.temparature_name ?? 'N/A')}</p>
+                        <hr class="my-2">
                         @endif
                         @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
-                        <div class="mb-2"><i class="bi bi-tags me-1"></i><strong>Product Type:</strong> ${capitalizeWords(product.product_type?.product_type_name ?? 'N/A')}</div>
-                        <hr>
-                        <div class="mb-2"><i class="bi bi-box-seam me-1"></i><strong>Material:</strong> ${capitalizeWords(product.material?.material_name ?? 'N/A')}</div>
-                        <hr>
-                        <div class="mb-2"><i class="bi bi-palette me-1"></i><strong>Color:</strong> ${capitalizeWords(product.color?.color_name ?? 'N/A')}</div>
-                        <hr>
+                        <p class="mb-2"><i class="bi bi-tags me-1"></i><strong>Product Type:</strong> ${capitalizeWords(product.product_type?.product_type_name ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-box-seam me-1"></i><strong>Material:</strong> ${capitalizeWords(product.material?.material_name ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-palette me-1"></i><strong>Color:</strong> ${capitalizeWords(product.color?.color_name ?? 'N/A')}</p>
+                        <hr class="my-2">
                         @endif
-
-
                     </div>
 
                     <!-- Right Column -->
-                    <div class="flex-fill" style="min-width: 250px;">
-                                                @if ($subAdminId == 1 && $role == 'admin')
-                            <div class="mb-2"><i class="bi bi-lightning-charge-fill  me-1"></i><strong>Product Code:</strong> ${capitalizeWords(product.product_code ?? 'N/A')}</div>
-                                                    <hr>
-                        <div class="mb-2"><i class="bi bi-lightning-charge-fill  me-1"></i><strong>Watt:</strong> ${capitalizeWords(product.watt?.wattname ?? 'N/A')}</div>
-                        <hr>
-
-
-                        <div class="mb-2"><i class="bi bi-palette-fill me-1"></i><strong>Body Color:</strong> ${capitalizeWords(product.body_color?.color_name ?? 'N/A')}</div>
-                        <hr>
-                        <div class="mb-2"><i class="bi bi-plug-fill me-1"></i><strong>Power Connector:</strong> ${capitalizeWords(product.power_connector?.power_connector_name ?? 'N/A')}</div>
-                        <hr>
-                        <div class="mb-2"><i class="bi bi-graph-up-arrow me-1"></i><strong>Surge:</strong> ${capitalizeWords(product.surge?.surge_name ?? 'N/A')}</div>
-                        <hr>
-                        <div class="mb-2"><i class="bi bi-arrows-fullscreen me-1"></i><strong>Size:</strong> ${capitalizeWords(product.size?.size_name ?? 'N/A')}</div>
-                        <hr>
-                             @endif
-                        @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
-                        <div class="mb-2"><i class="bi bi-arrows-fullscreen me-1"></i><strong>Size:</strong> ${capitalizeWords(product.sizeSubadmin?.size_name ?? 'N/A')}</div>
-                        <hr>
+                    <div class="col-md-6">
+                        @if ($subAdminId == 1 && $role == 'admin')
+                        <p class="mb-2"><i class="bi bi-lightning-charge-fill me-1"></i><strong>Product Code:</strong> ${capitalizeWords(product.product_code ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-lightning-charge-fill me-1"></i><strong>Watt:</strong> ${capitalizeWords(product.watt?.wattname ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-palette-fill me-1"></i><strong>Body Color:</strong> ${capitalizeWords(product.body_color?.color_name ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-plug-fill me-1"></i><strong>Power Connector:</strong> ${capitalizeWords(product.power_connector?.power_connector_name ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-graph-up-arrow me-1"></i><strong>Surge:</strong> ${capitalizeWords(product.surge?.surge_name ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-arrows-fullscreen me-1"></i><strong>Size:</strong> ${capitalizeWords(product.size?.size_name ?? 'N/A')}</p>
+                        <hr class="my-2">
                         @endif
-                        <p><i class="bi bi-truck me-1"></i><strong>Status:</strong> ${capitalizeWords(product.status ?? 'N/A')}</p>
-                        <hr>
+                        @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
+                        <p class="mb-2"><i class="bi bi-arrows-fullscreen me-1"></i><strong>Size:</strong> ${capitalizeWords(product.sizeSubadmin?.size_name ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        @endif
+                        <p class="mb-2"><i class="bi bi-truck me-1"></i><strong>Status:</strong> ${capitalizeWords(product.status ?? 'N/A')}</p>
+                        <hr class="my-2">
                     </div>
                 </div>
                         <div class="mb-2 mt-3">
@@ -328,10 +366,51 @@
                 });
             },
 
-            error: function() {
-                $('#product-details').html('<p class="text-danger">Product not found.</p>');
+            error: function(xhr) {
+                let errorMessage = 'Product not found.';
+                if (xhr.status === 404) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        if (response.message) {
+                            errorMessage = response.message;
+                        }
+                    } catch (e) {
+                        // Use default message
+                    }
+                    // If product doesn't belong to selected branch, redirect to product list
+                    setTimeout(function() {
+                        window.location.href = "{{ route('product.list') }}";
+                    }, 2000);
+                } else if (xhr.status === 403) {
+                    errorMessage = 'You do not have permission to view this product.';
+                }
+                $('#product-details').html('<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>' + errorMessage + '<br><small>Redirecting to product list...</small></div>');
             }
         });
+        }
+
+        // Load product details on page load
+        loadProductDetails();
+
+        // Listen for branch changes in localStorage (if branch changes without page reload)
+        // Note: Normally branch change redirects to dashboard, but this handles edge cases
+        var lastSelectedSubAdminId = selectedSubAdminId;
+        var branchCheckInterval = setInterval(function() {
+            try {
+                var currentSelectedSubAdminId = localStorage.getItem("selectedSubAdminId");
+                // Handle null/undefined comparison properly
+                var currentStr = currentSelectedSubAdminId || '';
+                var lastStr = lastSelectedSubAdminId || '';
+                if (currentStr !== lastStr) {
+                    lastSelectedSubAdminId = currentSelectedSubAdminId;
+                    // Reload product details if branch changed
+                    loadProductDetails();
+                }
+            } catch (e) {
+                console.error('Error in branch change listener:', e);
+                clearInterval(branchCheckInterval);
+            }
+        }, 1000);
     });
 
     function formatAvailability(str) {
