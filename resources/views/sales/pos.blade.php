@@ -1166,59 +1166,45 @@
                     var $btn = $(this); // cache the button
                     var originalText = $btn.html();
                     const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
-                    
-                    // Check if quotationToggle checkbox is checked
-                    const quotationStatus = $("#quotationToggle").is(':checked') ? 'quotation' : 'sales';
-                    
-                    // First validate the form
-                    if (!validateForm(quotationStatus)) {
-                        return;
-                    }
-                    
-                    // Show appropriate confirmation dialog after validation
-                    let confirmationTitle = quotationStatus === 'quotation' ? 'Confirm Quotation Submission' : 'Confirm Sale Submission';
-                    let confirmationText = quotationStatus === 'quotation' ? 'Are you sure you want to submit this quotation?' : 'Are you sure you want to submit this sale?';
-                    
-                    Swal.fire({
-                        title: confirmationTitle,
-                        text: confirmationText,
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonColor: '#2f198a',
-                        cancelButtonColor: '#ff9f43',
-                        confirmButtonText: 'Yes, Submit!',
-                        cancelButtonText: 'Cancel'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            // Proceed with the original submission logic
-                            submitSale($btn, originalText, selectedSubAdminId, quotationStatus);
-                        }
-                    });
-                });
+                    // Show loading text and disable the button
+                    $btn.html(
+                        '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Placing Order...'
+                        ).prop('disabled', true);
 
-                // Form validation function
-                function validateForm(quotationStatus) {
                     // Reset errors
-                    $(".error_customername, .error_customerphone, .error_peymentmethod, .error_discount").text("");
+                    $(".error_customername, .error_customerphone, .error_peymentmethod, .error_discount").text(
+                        "");
                     $(".total-value .error_total").remove();
 
                     // Get form values
+                    // let name = $("input[name='customer_name']").val().trim();
                     let name = $("#customer_name option:selected").val();
                     let phone = $("input[name='customer_phone']").val().trim();
                     let selectedPayment = $("input[name='payment_method']:checked").val();
                     let subtotal = parseFloat($("input[name='subtotal']").val()) || 0;
+                    let total = parseFloat($("input[name='total']").val()) || 0;
                     let discount = parseFloat($("#discount").val()) || 0;
                     let shipping = parseFloat($("#shipping").val()) || 0;
-                    
+                    let remarks = $("#remarks").val().trim();
                     // Validation
                     let isValid = true;
 
+                    // if (name === "") {
+                    //     $(".error_customername").text("Customer name is required").css("color", "red");
+                    //     isValid = false;
+                    // }
+
                     if (phone === "") {
-                        // No validation needed for empty phone
+                        // $(".error_customerphone").text("Customer number is required").css("color", "red");
+                        // isValid = false;
                     } else if (!/^\d{10}$/.test(phone)) {
-                        $(".error_customerphone").text("Enter a valid 10-digit phone number").css("color", "red");
+                        $(".error_customerphone").text("Enter a valid 10-digit phone number").css("color",
+                            "red");
                         isValid = false;
                     }
+
+                    // Check if quotationToggle checkbox is unchecked, then set quotation_status to 'sales'
+                    const quotationStatus = $("#quotationToggle").is(':checked') ? 'quotation' : 'sales';
 
                     if (quotationStatus === 'sales' && !selectedPayment) {
                         $(".error_peymentmethod").text("Please select a payment method").css("color", "red");
@@ -1265,12 +1251,11 @@
                     }
 
 
-                // Extract the original submission logic into a separate function
-                function submitSale($btn, originalText, selectedSubAdminId, quotationStatus) {
-                    // Show loading text and disable the button
-                    $btn.html(
-                        '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Placing Order...'
-                        ).prop('disabled', true);
+                    // if (!isValid) return;
+                    if (!isValid) {
+                        $btn.html(originalText).prop('disabled', false); // <-- important line
+                        return;
+                    }
 
                     // Check if quotationToggle checkbox is checked (already declared above, reuse it)
                     const confirmationMessage = quotationStatus === 'quotation'
@@ -1310,6 +1295,21 @@
                         });
                     });
 
+                    // Prepare tax data
+                    // let taxes = [];
+                    // $(".taxList").each(function () {
+
+                    //     const taxName = $(this).find("h5").text().replace(" Tax", "");
+                    //     const taxAmount = parseFloat($(this).find("h6").text().replace(/[^0-9.]/g, ""));
+
+
+                    //     const taxRate = parseFloat($(this).find(".tax-value").data("rate"));
+                    //     taxes.push({
+                    //         tax_name: taxName,
+                    //         rate: taxRate,
+                    //         amount: taxAmount
+                    //     });
+                    // });
                     // Prepare tax data
                     let taxes = [];
                     let gstOption = $("input[name='gst_option']:checked").val();
@@ -1355,9 +1355,10 @@
                             }
                         });
                     }
+                    // console.log('Labour items data being sent:', labourItemsData);
                     if (selectedPayment == null || selectedPayment === '') {
-                        selectedPayment = 'pending';
-                    }
+                            selectedPayment = 'pending';
+                        }
                     // Prepare order data
                     let orderData = {
                         selectedSubAdminId: selectedSubAdminId,
@@ -1395,6 +1396,8 @@
                             $btn.html(originalText).prop('disabled', false);
                             if (response.status) {
                                 orderId = response.order_id;
+                                // alert("Order placed successfully!");
+                                // location.reload();
                                 Swal.fire({
                                     title: "Success",
                                     text: response.message,
@@ -1426,6 +1429,12 @@
                                 alert("Error: " + response.message);
                             }
                         },
+                        // error: function(xhr, status, error) {
+                        //     // Re-enable and reset the button
+                        //     $btn.html(originalText).prop('disabled', false);
+
+                        //     alert("Error placing order. Please try again.");
+                        // }
                         error: function(xhr, status, error) {
                             $btn.html(originalText).prop('disabled', false);
 
