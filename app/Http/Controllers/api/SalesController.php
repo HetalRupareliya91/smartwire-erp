@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentStore;
@@ -245,6 +246,7 @@ class SalesController extends Controller
 
        $products = Product::with([
             'category',
+            'brand',
             'shape',
             'size',
             'surge',
@@ -252,7 +254,13 @@ class SalesController extends Controller
             'quantityType',
             'bodyColor',
             'watt',
-            'powerConnector'
+            'powerConnector',
+            'reflectorColor',
+            'loadMaster',
+            'voltage',
+            'lense',
+            'connectivity',
+            'amp'
         ])
         ->where('category_id', $categoryId)
         ->where('isDeleted', 0)
@@ -266,6 +274,7 @@ class SalesController extends Controller
                 $data = [
                     'id'            => $product->id,
                     'name'          => $product->name,
+                    'full_name'     => $product->full_name, // Include full_name attribute
                     'product_code'  => $product->product_code,
                     'price'         => $product->price,
                     'quantity'      => $product->quantity,
@@ -273,6 +282,122 @@ class SalesController extends Controller
                     'image_url'     => $product->image_url,
                     'category_name' => $product->category ? $product->category->name : null,
                     'categoryId'    => $product->category_id,
+                ];
+
+                // Add related names only if they exist
+                if ($product->shape) {
+                    $data['shape_name'] = $product->shape->shape_name;
+                }
+                if ($product->size) {
+                    $data['size_name'] = $product->size->size_name;
+                }
+                if ($product->surge) {
+                    $data['surge_name'] = $product->surge->surge_name;
+                }
+                if ($product->temparature) {
+                    $data['temparature_name'] = $product->temparature->temparature_name;
+                }
+                if ($product->quantityType) {
+                    $data['quantity_type'] = $product->quantityType->quantity_type;
+                }
+                if ($product->bodyColor) {
+                    $data['body_color_name'] = $product->bodyColor->color_name;
+                }
+                if ($product->watt) {
+                    $data['watt_name'] = $product->watt->wattname;
+                }
+                if ($product->powerConnector) {
+                    $data['power_connector_name'] = $product->powerConnector->power_connector_name;
+                }
+
+                return $data;
+            }),
+        ]);
+    }
+
+    public function searchProducts(Request $request)
+    {
+        $query = $request->get('query', '');
+        $user = Auth::guard('api')->user();
+        $userId = $user->id;
+        $userRole = $user->role;
+        $userBranchId = $user->branch_id;
+
+        $settings = DB::table('settings')->first();
+        $currencySymbol = $settings->currency_symbol ?? '₹';
+        $currencyPosition = $settings->currency_position ?? 'left';
+
+        // Base query - Load all relationships needed for full_name
+        $productsQuery = Product::with([
+            'category',
+            'brand',
+            'shape',
+            'size',
+            'surge',
+            'temparature',
+            'quantityType',
+            'bodyColor',
+            'watt',
+            'powerConnector',
+            'reflectorColor',
+            'loadMaster',
+            'voltage',
+            'lense',
+            'connectivity',
+            'amp'
+        ])
+        ->where('isDeleted', 0)
+        ->where('status', 'active');
+
+        // Apply branch filter
+        if ($userRole === 'admin') {
+            if (!empty($request->sub_branch_id)) {
+                $productsQuery->where('branch_id', $request->sub_branch_id);
+            }
+        } elseif ($userRole === 'sub-admin') {
+            $productsQuery->where('branch_id', $userId);
+        } elseif ($userRole === 'staff') {
+            $productsQuery->where('branch_id', $userBranchId);
+        }
+
+        // Search by query
+        if (!empty($query)) {
+            $productsQuery->where(function($q) use ($query) {
+                $q->where('name', 'LIKE', "%{$query}%")
+                  ->orWhere('product_code', 'LIKE', "%{$query}%")
+                  ->orWhereHas('category', function($catQuery) use ($query) {
+                      $catQuery->where('name', 'LIKE', "%{$query}%");
+                  })
+                  ->orWhereHas('brand', function($brandQuery) use ($query) {
+                      $brandQuery->where('name', 'LIKE', "%{$query}%");
+                  });
+            });
+        }
+
+        // Order by descending (newest first) and limit to 12 if no query
+        $productsQuery->orderBy('id', 'desc');
+        if (empty($query)) {
+            $productsQuery->limit(12);
+        }
+
+        $products = $productsQuery->get();
+
+        return response()->json([
+            'status' => true,
+            'currency_symbol' => $currencySymbol,
+            'currency_position' => $currencyPosition,
+            'data' => $products->map(function ($product) {
+                $data = [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'full_name' => $product->full_name, // Include full_name attribute
+                    'product_code' => $product->product_code,
+                    'price' => $product->price,
+                    'quantity' => $product->quantity,
+                    'image' => $product->images,
+                    'image_url' => $product->image_url,
+                    'category_name' => $product->category ? $product->category->name : null,
+                    'categoryId' => $product->category_id,
                 ];
 
                 // Add related names only if they exist
@@ -562,27 +687,46 @@ class SalesController extends Controller
     // }
 public function order_sale(Request $request)
 {
-    $request->validate([
+    $validator = Validator::make($request->all(), [
         'customer_id'        => 'nullable|string|max:255',
         'customer_phone'     => 'nullable|string|max:255',
         'payment_method'     => 'required_if:quotation_status,sales|string',
         'subtotal'           => 'required|numeric|min:0',
         'discount'           => 'nullable|numeric|min:0|max:100',
         'tax'                => 'nullable|array',
-        'items'              => 'required|array|min:1',
-        'items.*.product_id' => 'required|integer|exists:products,id',
-        'items.*.quantity'   => 'required|integer|min:1',
-        'items.*.price'      => 'required|numeric|min:0',
-        'items.*.total'      => 'required|numeric|min:0',
+        'items'              => 'nullable|array',
+        'items.*.product_id' => 'required_with:items|integer|exists:products,id',
+        'items.*.quantity'   => 'required_with:items|integer|min:1',
+        'items.*.price'      => 'required_with:items|numeric|min:0',
+        'items.*.total'      => 'required_with:items|numeric|min:0',
         'labour_items'       => 'nullable|array',
-        'labour_items.*.labour_item_id' => 'required|integer|exists:labour_items,id',
-        'labour_items.*.qty'   => 'required|integer|min:1',
-        'labour_items.*.price' => 'required|numeric|min:0',
-        'labour_items.*.total' => 'required|numeric|min:0',
+        'labour_items.*.labour_item_id' => 'required_with:labour_items|integer|exists:labour_items,id',
+        'labour_items.*.qty'   => 'required_with:labour_items|integer|min:1',
+        'labour_items.*.price' => 'required_with:labour_items|numeric|min:0',
+        'labour_items.*.total' => 'required_with:labour_items|numeric|min:0',
         'total'              => 'required|numeric|min:0',
         'shipping'           => 'nullable|numeric|min:0',
         'quotation_status'   => 'nullable|string',
     ]);
+
+    // Custom validation: At least one of items or labour_items must be provided
+    $items = $request->input('items', []);
+    $labourItems = $request->input('labour_items', []);
+
+    $hasItems = !empty($items) && count($items) > 0;
+    $hasLabourItems = !empty($labourItems) && count($labourItems) > 0;
+
+    if (!$hasItems && !$hasLabourItems) {
+        $validator->errors()->add('items', 'Please select at least one product or labour item');
+    }
+
+    if ($validator->fails()) {
+        return response()->json([
+            'status' => false,
+            'message' => 'Validation failed',
+            'errors' => $validator->errors(),
+        ], 422);
+    }
 
     DB::beginTransaction();
 
@@ -600,8 +744,8 @@ public function order_sale(Request $request)
             $branchIdToUse = $userData->id;
         }
 
-        // ✅ Stock check ONLY for sales
-        if (!$isQuotation) {
+        // ✅ Stock check ONLY for sales and only if items are provided
+        if (!$isQuotation && $request->has('items') && !empty($request->items)) {
             foreach ($request->items as $item) {
                 $product = Product::find($item['product_id']);
                 if (!$product || $product->quantity < $item['quantity']) {
@@ -686,42 +830,44 @@ public function order_sale(Request $request)
         // For admin/sub-admin: deduct immediately
         $shouldDeductStock = !$isQuotation && ($userRole !== 'staff');
 
-        // Items loop
-        foreach ($request->items as $item) {
+        // Items loop - only process if items are provided
+        if ($request->has('items') && !empty($request->items)) {
+            foreach ($request->items as $item) {
 
-            $product = Product::find($item['product_id']);
+                $product = Product::find($item['product_id']);
 
-            // ✅ Reduce stock ONLY for sales and only if should deduct
-            if ($shouldDeductStock) {
-                $product->quantity -= $item['quantity'];
-                $product->save();
-            }
+                // ✅ Reduce stock ONLY for sales and only if should deduct
+                if ($shouldDeductStock) {
+                    $product->quantity -= $item['quantity'];
+                    $product->save();
+                }
 
-            OrderItem::create([
-                'order_id'     => $order->id,
-                'user_id'      => $customer_id,
-                'category_id'  => $item['categoryId'] ?? null,
-                'product_id'   => $item['product_id'],
-                'quantity'     => $item['quantity'],
-                'price'        => $item['price'],
-                'total_amount' => $item['total'],
-                'branch_id'    => $branchIdToUse,
-                'created_by'   => $userData->id,
-            ]);
-
-            // ✅ Inventory log ONLY for sales and only if stock was deducted
-            if ($shouldDeductStock) {
-                $lastInventory = ProductInventory::where('product_id', $product->id)->latest()->first();
-
-                ProductInventory::create([
-                    'product_id'    => $product->id,
-                    'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item['quantity']),
-                    'current_stock' => $product->quantity,
-                    'branch_id'     => $branchIdToUse,
-                    'create_by'     => $userData->id,
-                    'type'          => 'Sale',
-                    'date'          => now(),
+                OrderItem::create([
+                    'order_id'     => $order->id,
+                    'user_id'      => $customer_id,
+                    'category_id'  => $item['categoryId'] ?? null,
+                    'product_id'   => $item['product_id'],
+                    'quantity'     => $item['quantity'],
+                    'price'        => $item['price'],
+                    'total_amount' => $item['total'],
+                    'branch_id'    => $branchIdToUse,
+                    'created_by'   => $userData->id,
                 ]);
+
+                // ✅ Inventory log ONLY for sales and only if stock was deducted
+                if ($shouldDeductStock) {
+                    $lastInventory = ProductInventory::where('product_id', $product->id)->latest()->first();
+
+                    ProductInventory::create([
+                        'product_id'    => $product->id,
+                        'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item['quantity']),
+                        'current_stock' => $product->quantity,
+                        'branch_id'     => $branchIdToUse,
+                        'create_by'     => $userData->id,
+                        'type'          => 'Sale',
+                        'date'          => now(),
+                    ]);
+                }
             }
         }
 
@@ -877,7 +1023,7 @@ public function order_sale(Request $request)
         });
 
 
-        
+
 
         return response()->json([
             'status'            => true,
@@ -898,19 +1044,59 @@ public function order_sale(Request $request)
         // $subAdminId = session('selectedSubAdminId') ?? $authUser->id;
         $selectedSubAdminID = $request->input('selectedSubAdminId');
 
-        // $setting    = Setting::where('branch_id', $subAdminId)->first();
-
-        $sales       = Order::with(['order_items.product', 'user', 'labour_items.labourItem'])->find($id);
-        $companyInfo = Setting::where('branch_id', $selectedSubAdminID)->first();
-        $taxIds      = json_decode($sales->tax_id, true) ?? [];
+        $sales = Order::with(['order_items.product', 'user'])->find($id);
 
         if (! $sales) {
             return response()->json(['status' => false, 'error' => 'Sale not found'], 404);
         }
 
+        // Try multiple fallbacks for companyInfo
+        $companyInfo = null;
+
+        // First try: selectedSubAdminID from request
+        if ($selectedSubAdminID) {
+            $companyInfo = Setting::where('branch_id', $selectedSubAdminID)->first();
+        }
+
+        // Second try: sales branch_id
+        if (!$companyInfo && $sales->branch_id) {
+            $companyInfo = Setting::where('branch_id', $sales->branch_id)->first();
+        }
+
+        // Third try: user's branch_id or id
+        if (!$companyInfo) {
+            if ($authUser->branch_id) {
+                $companyInfo = Setting::where('branch_id', $authUser->branch_id)->first();
+            } elseif ($authUser->id) {
+                $companyInfo = Setting::where('branch_id', $authUser->id)->first();
+            }
+        }
+
+        $taxIds = json_decode($sales->tax_id, true) ?? [];
+
+        // Fetch labour items directly from sales_labour_items table
+        $labourItems = Sales_Labour_Items::where('order_id', $id)
+            ->with('labourItem')
+            ->get();
+
         // Calculate tax details
         $taxDetails = [];
         $totalTaxAmount = 0;
+
+        // Calculate subtotal from order items
+        $subtotal = 0;
+        foreach ($sales->order_items as $item) {
+            $subtotal += $item->price * $item->quantity;
+        }
+
+        // Add labour items cost to subtotal
+        $labourCost = 0;
+        if ($labourItems && $labourItems->isNotEmpty()) {
+            foreach ($labourItems as $labourItem) {
+                $labourCost += ($labourItem->qty ?? 0) * ($labourItem->price ?? 0);
+            }
+        }
+        $subtotal += $labourCost;
 
         // Only calculate taxes if GST is enabled
         if ($sales->gst_option === 'with_gst') {
@@ -918,12 +1104,6 @@ public function order_sale(Request $request)
                 ->where('isDeleted', 0)
                 ->where('status', 'active')
                 ->get(['id', 'tax_name', 'tax_rate']);
-
-            // Calculate subtotal from order items
-            $subtotal = 0;
-            foreach ($sales->order_items as $item) {
-                $subtotal += $item->price * $item->quantity;
-            }
 
             // Apply discount
             $discountAmount = $subtotal * ($sales->discount / 100);
@@ -965,12 +1145,12 @@ public function order_sale(Request $request)
 
         // ✅ Decide thank-you message based on quotation_status
         if ($sales->quotation_status === 'quotation') {
-            $enableThankYou = $companyInfo->enable_quotation_thank_you ?? 0;
-            $thankYouMessage = $companyInfo->quotation_thank_you_message ?? '';
+            $enableThankYou = $companyInfo ? ($companyInfo->enable_quotation_thank_you ?? 0) : 0;
+            $thankYouMessage = $companyInfo ? ($companyInfo->quotation_thank_you_message ?? '') : '';
             $thankYouType = 'quotation';
         } else {
-            $enableThankYou = $companyInfo->enable_sales_thank_you ?? 0;
-            $thankYouMessage = $companyInfo->sales_thank_you_message ?? '';
+            $enableThankYou = $companyInfo ? ($companyInfo->enable_sales_thank_you ?? 0) : 0;
+            $thankYouMessage = $companyInfo ? ($companyInfo->sales_thank_you_message ?? '') : '';
             $thankYouType = 'sales';
         }
 
@@ -988,11 +1168,43 @@ public function order_sale(Request $request)
                 'total_tax_amount' => $totalTaxAmount, // Add total tax amount
             ],
             'order_items'       => $orderItems,
-            'labour_items'      => $sales->labour_items,
-            'company_info'      => $companyInfo,
+            'labour_items'      => $labourItems && $labourItems->isNotEmpty() ? $labourItems->map(function($item) {
+                return [
+                    'id' => $item->id,
+                    'order_id' => $item->order_id,
+                    'user_id' => $item->user_id,
+                    'labour_item_id' => $item->labour_item_id,
+                    'qty' => $item->qty ?? 0,
+                    'price' => $item->price ?? 0,
+                    'labourItem' => $item->labourItem ? [
+                        'id' => $item->labourItem->id,
+                        'item_name' => $item->labourItem->item_name ?? 'Labour Item',
+                        'price' => $item->labourItem->price ?? 0,
+                    ] : null,
+                    'created_at' => $item->created_at ? $item->created_at->format('Y-m-d H:i:s') : null,
+                    'updated_at' => $item->updated_at ? $item->updated_at->format('Y-m-d H:i:s') : null,
+                ];
+            })->toArray() : [],
+            'company_info'      => $companyInfo ? [
+                'id' => $companyInfo->id,
+                'name' => $companyInfo->name ?? 'DGT',
+                'email' => $companyInfo->email ?? '',
+                'phone' => $companyInfo->phone ?? '',
+                'address' => $companyInfo->address ?? '',
+                'currency_symbol' => $companyInfo->currency_symbol ?? '₹',
+                'currency_position' => $companyInfo->currency_position ?? 'left',
+            ] : [
+                'id' => null,
+                'name' => 'DGT',
+                'email' => '',
+                'phone' => '',
+                'address' => '',
+                'currency_symbol' => '₹',
+                'currency_position' => 'left',
+            ],
             'settings'          => $companyInfo, // Include settings for thank you message
-            'currency_symbol'   => $companyInfo->currency_symbol ?? '₹',
-            'currency_position' => $companyInfo->currency_position ?? 'left',
+            'currency_symbol'   => $companyInfo ? ($companyInfo->currency_symbol ?? '₹') : '₹',
+            'currency_position' => $companyInfo ? ($companyInfo->currency_position ?? 'left') : 'left',
             // Thank you message data
             'thank_you_type' => $thankYouType, // sales | quotation
             'invoice_thank_you_message' => $thankYouMessage,

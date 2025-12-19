@@ -44,6 +44,9 @@ use App\Http\Controllers\api\VoltageController;
 use App\Http\Controllers\api\LenseController;
 use App\Http\Controllers\api\ConnectivityController;
 use App\Http\Controllers\api\AmpController;
+use App\Http\Controllers\api\ProductTypeController;
+use App\Http\Controllers\api\ColorController;
+use App\Http\Controllers\api\MaterialController;
 use App\Http\Controllers\api\LabourItemController;
 use App\Http\Controllers\api\MessageTemplateController;
 use App\Http\Controllers\api\PowerConnectorController;
@@ -173,6 +176,7 @@ Route::middleware(['auth.api'])->group(function () {
     Route::post('updateBrand', [BrandController::class, 'updateBrand'])->name('updateBrand');
 
     Route::get('getProductsByCategory/{id}', [SalesController::class, 'getProductsByCategory'])->name('getProductsByCategory');
+    Route::get('searchProducts', [SalesController::class, 'searchProducts'])->name('searchProducts');
 
     Route::get('/product-view/{id}', [ProductController::class, 'getProductDetails']);
     // Route::get('/edit_product/{id}', [ProductController::class, 'getProductedit']);
@@ -347,6 +351,24 @@ Route::middleware(['auth.api'])->group(function () {
     Route::post('/update-amp/{id}', [AmpController::class, 'updateAmp']);
     Route::post('/delete-amp/{id}', [AmpController::class, 'destroyAmp']);
 
+    //Product Type
+    Route::get('/get-all-product-type', [ProductTypeController::class, 'getAllProductType']);
+    Route::post('/add-product-type', [ProductTypeController::class, 'storeProductType']);
+    Route::post('/update-product-type/{id}', [ProductTypeController::class, 'updateProductType']);
+    Route::post('/delete-product-type/{id}', [ProductTypeController::class, 'destroyProductType']);
+
+    //Color
+    Route::get('/get-all-color', [ColorController::class, 'getAllColor']);
+    Route::post('/add-color', [ColorController::class, 'storeColor']);
+    Route::post('/update-color/{id}', [ColorController::class, 'updateColor']);
+    Route::post('/delete-color/{id}', [ColorController::class, 'destroyColor']);
+
+    //Material
+    Route::get('/get-all-material', [MaterialController::class, 'getAllMaterial']);
+    Route::post('/add-material', [MaterialController::class, 'storeMaterial']);
+    Route::post('/update-material/{id}', [MaterialController::class, 'updateMaterial']);
+    Route::post('/delete-material/{id}', [MaterialController::class, 'destroyMaterial']);
+
     //Watt
     Route::get('/get-all-watt', [WattController::class, 'getAllWatt']);
     Route::post('/add-watt', [WattController::class, 'storeWatt']);
@@ -379,9 +401,9 @@ Route::middleware(['auth.api'])->group(function () {
 
     //Size
     Route::get('/get-all-sizes', [SizeController::class, 'getAllSizes']);
-    Route::post('/add-size', [SizeController::class, 'addSize']);
+    Route::post('/add-size', [SizeController::class, 'storeSize']);
     Route::post('/update-size/{id}', [SizeController::class, 'updateSize']);
-    Route::post('/delete-size/{id}', [SizeController::class, 'deleteSize']);
+    Route::post('/delete-size/{id}', [SizeController::class, 'destroySize']);
 
     //Labour Item
     Route::get('/get-all-labour-items', [LabourItemController::class, 'getAllLabourItems']);

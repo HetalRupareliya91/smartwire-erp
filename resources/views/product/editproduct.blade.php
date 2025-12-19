@@ -204,9 +204,9 @@
                             </div>
                             <div class="col-lg-3 col-sm-6 col-6">
                                 <div class="form-group">
-                                    <label>Temparature</label>
+                                    <label>CCT</label>
                                     <select class="select" name="temparature_id" id="temparature_id">
-                                        <option value="">Choose Temperature</option>
+                                        <option value="">Choose CCT</option>
                                         @foreach ($temps as $temp)
                                             <option value="{{ $temp->id }}">{{ $temp->temparature_name }}</option>
                                         @endforeach

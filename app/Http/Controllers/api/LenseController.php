@@ -4,6 +4,7 @@ namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lense;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -155,6 +156,16 @@ class LenseController extends Controller
                     'status'  => false,
                     'message' => 'Lense not found.'
                 ], 404);
+            }
+
+            // Check if any product is using this lense
+            $isUsedInProducts = Product::where('lense_id', $id)->where('isDeleted', 0)->exists();
+
+            if ($isUsedInProducts) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This lense is associated with products and cannot be deleted.'
+                ], 409); // 409 Conflict
             }
 
             $lense->update(['isDeleted' => 1]);

@@ -61,6 +61,9 @@ use App\Http\Controllers\admin\VoltageController;
 use App\Http\Controllers\admin\LenseController;
 use App\Http\Controllers\admin\ConnectivityController;
 use App\Http\Controllers\admin\AmpController;
+use App\Http\Controllers\admin\ProductTypeController;
+use App\Http\Controllers\admin\ColorController;
+use App\Http\Controllers\admin\MaterialController;
 
 /*
 |--------------------------------------------------------------------------
@@ -313,6 +316,15 @@ Route::middleware(['auth:web'])->group(function () {
 
     //AMP
     Route::get('/amp', [AmpController::class, 'index'])->name('amp.all_amp');
+
+    //Product Type
+    Route::get('/product-type', [ProductTypeController::class, 'index'])->name('product_type.all_product_type');
+
+    //Color
+    Route::get('/color', [ColorController::class, 'index'])->name('color.all_color');
+
+    //Material
+    Route::get('/material', [MaterialController::class, 'index'])->name('material.all_material');
 
     //Watt
     Route::get('/watt', [WattController::class, 'index'])->name('watt.all_watt');

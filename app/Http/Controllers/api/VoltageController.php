@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Voltage;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -155,6 +156,16 @@ class VoltageController extends Controller
                     'status'  => false,
                     'message' => 'Voltage not found.'
                 ], 404);
+            }
+
+            // Check if any product is using this voltage
+            $isUsedInProducts = Product::where('voltage_id', $id)->where('isDeleted', 0)->exists();
+
+            if ($isUsedInProducts) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This voltage is associated with products and cannot be deleted.'
+                ], 409); // 409 Conflict
             }
 
             $voltage->update(['isDeleted' => 1]);

@@ -21,6 +21,9 @@ use App\Models\Voltage;
 use App\Models\Lense;
 use App\Models\Connectivity;
 use App\Models\Amp;
+use App\Models\ProductType;
+use App\Models\Material;
+use App\Models\Color;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -86,6 +89,12 @@ class ProductController extends Controller
         $connectivities = Connectivity::where('isDeleted', 0)->where('created_by', $ownerId)->get();
         $amps         = Amp::where('isDeleted', 0)->where('created_by', $ownerId)->get();
 
+        // For sub-admin branch (second branch)
+        $productTypes = ProductType::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $materials    = Material::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $colors       = Color::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+        $sizesSubadmin = Size::where('isDeleted', 0)->where('created_by', $ownerId)->get();
+
         return view('product.addproduct', compact(
             'brands',
             'categories',
@@ -102,7 +111,11 @@ class ProductController extends Controller
             'voltages',
             'lenses',
             'connectivities',
-            'amps'
+            'amps',
+            'productTypes',
+            'materials',
+            'colors',
+            'sizesSubadmin'
         ));
     }
 

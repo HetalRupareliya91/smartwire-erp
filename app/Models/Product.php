@@ -148,6 +148,7 @@ class Product extends Model
 
         if ($this->product_code) $parts[] = $this->product_code;
         if ($this->name) $parts[] = $this->name;
+        if ($this->brand?->name) $parts[] = $this->brand->name;
         if ($this->shape?->shape_name) $parts[] = $this->shape->shape_name;
         if ($this->watt?->wattname) $parts[] = $this->watt->wattname;
         if ($this->bodyColor?->color_name) $parts[] = $this->bodyColor->color_name;
@@ -161,7 +162,7 @@ class Product extends Model
         if ($this->lense?->lense_name) $parts[] = $this->lense->lense_name;
         if ($this->connectivity?->connectivity_name) $parts[] = $this->connectivity->connectivity_name;
         if ($this->amp?->amp_name) $parts[] = $this->amp->amp_name;
-        // if ($this->quantityType?->quantity_type) $parts[] = $this->quantityType->quantity_type;
+        if ($this->quantityType?->quantity_type) $parts[] = $this->quantityType->quantity_type;
 
         return implode(' ', $parts);
     }

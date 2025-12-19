@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\ReflectorColor;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -155,6 +156,16 @@ class ReflectorColorController extends Controller
                     'status'  => false,
                     'message' => 'Reflector Color not found.'
                 ], 404);
+            }
+
+            // Check if any product is using this reflector color
+            $isUsedInProducts = Product::where('reflector_color_id', $id)->where('isDeleted', 0)->exists();
+
+            if ($isUsedInProducts) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This reflector color is associated with products and cannot be deleted.'
+                ], 409); // 409 Conflict
             }
 
             $reflectorColor->update(['isDeleted' => 1]);

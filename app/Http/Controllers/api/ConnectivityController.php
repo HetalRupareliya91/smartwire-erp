@@ -4,6 +4,7 @@ namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Connectivity;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -155,6 +156,16 @@ class ConnectivityController extends Controller
                     'status'  => false,
                     'message' => 'Connectivity not found.'
                 ], 404);
+            }
+
+            // Check if any product is using this connectivity
+            $isUsedInProducts = Product::where('connectivity_id', $id)->where('isDeleted', 0)->exists();
+
+            if ($isUsedInProducts) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This connectivity is associated with products and cannot be deleted.'
+                ], 409); // 409 Conflict
             }
 
             $connectivity->update(['isDeleted' => 1]);

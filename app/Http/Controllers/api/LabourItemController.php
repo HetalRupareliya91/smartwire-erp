@@ -4,6 +4,7 @@ namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
 use App\Models\LabourItem;
+use App\Models\Sales_Labour_Items;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -159,6 +160,16 @@ class LabourItemController extends Controller
                 'status'  => false,
                 'message' => 'Labour Item not found.'
             ], 404);
+        }
+
+        // Check if any sales labour item is using this labour item
+        $isUsedInSales = Sales_Labour_Items::where('labour_item_id', $id)->exists();
+
+        if ($isUsedInSales) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This labour item is associated with sales and cannot be deleted.'
+            ], 409); // 409 Conflict
         }
 
         $item->update(['isDeleted' => 1]);

@@ -450,6 +450,15 @@ class ProductController extends Controller
     // }
     public function createProduct(Request $request)
     {
+        // Get user role to determine SKU validation
+        $user = User::find($request->sub_admin_id);
+        $userRole = $user->role ?? '';
+        // dd($userRole);
+        // SKU validation: required for admin/staff, nullable for sub-admin
+        $skuValidation = ($userRole === 'sub-admin')
+            ? 'nullable|string|max:255|unique:products,SKU'
+            : 'required|string|max:255|unique:products,SKU';
+
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
             'product_code'        => 'nullable',
@@ -472,7 +481,7 @@ class ProductController extends Controller
             'name'             => 'required|string|max:255',
             'description'      => 'nullable|string',
             'price'            => 'required|numeric',
-            'SKU'              => 'required|string|max:255|unique:products,SKU', // ✅ removed $request->product_id (not needed for create)
+            'SKU'              => $skuValidation,
             'hsn_code'         => 'nullable|string|max:255',
             'no_of_leds'       => 'nullable|integer|min:0',
             'barcode'          => 'nullable|string|max:255|unique:products,barcode',
@@ -591,6 +600,15 @@ class ProductController extends Controller
 
     public function updateProduct(Request $request)
     {
+        // Get user role to determine SKU validation
+        $user = auth()->user();
+        $userRole = $user->role ?? '';
+
+        // SKU validation: required for admin/staff, nullable for sub-admin
+        $skuValidation = ($userRole === 'sub-admin')
+            ? 'nullable|numeric|unique:products,SKU,' . $request->product_id . ',id'
+            : 'required|numeric|unique:products,SKU,' . $request->product_id . ',id';
+
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
             'product_code'        => 'nullable',
@@ -614,7 +632,7 @@ class ProductController extends Controller
             'name'             => 'required|string|max:255',
             'description'      => 'nullable|string',
             'price'            => 'required|numeric',
-            'SKU'              => 'required|numeric|unique:products,SKU,' . $request->product_id . ',id',
+            'SKU'              => $skuValidation,
             'hsn_code'         => 'nullable|string|max:255',
             'no_of_leds'       => 'nullable|integer|min:0',
             'barcode'          => 'nullable|string|max:255|unique:products,barcode,' . $request->product_id . ',id',

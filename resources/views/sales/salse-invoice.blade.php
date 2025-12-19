@@ -91,23 +91,27 @@
             <div class="page-title">
                 <h4>
                 {{ isset($sales) && $sales->quotation_status == 'quotation' ? 'Sale Quotation' : 'Sale Invoice' }}
-</h4>    
-                
+</h4>
+
 
             </div>
 
             <div class="page-btn d-flex">
-                <a href="{{ route('sales.list') }}" class="btn btn-added mx-1">
-                    Back
-                </a>
+
                 @if (isset($sales) && $sales->payment_status !== 'completed')
                 <a href="{{ route('sales.edit', $view_id) }}" class="btn btn-success mx-1">
                     Edit
                 </a>
-        @endif
+                @endif
+                <a href="{{ route('sales.details', $view_id) }}" class="btn btn-primary me-2">
+                    <i class="fa fa-file"></i> Details
+                </a>
                 <a href="{{ route('sales.invoice.pdf', $view_id) }}" class="btn btn-danger mx-1">
-                    <!-- <i class="fa fa-print mx-1"></i> -->
+                    <i class="fa fa-file-pdf"></i>
                     Print
+                </a>
+                <a href="{{ route('sales.list') }}" class="btn btn-added mx-1">
+                    Back
                 </a>
             </div>
         </div>
@@ -144,7 +148,7 @@
                                         }
                                     }
                                 }
-                                
+
                                 // ✅ Calculate labor cost
                                 $labourCost = 0;
                                 if (isset($labourItems) && $labourItems->isNotEmpty()) {
@@ -152,7 +156,7 @@
                                         $labourCost += ($item->qty ?? 0) * ($item->price ?? 0);
                                     }
                                 }
-                                
+
                                 // Calculate subtotal including products and labour
                                 $subtotal = $totalAmount + $labourCost;
                                 $discountPercentage = $sales->discount ?? 0;
@@ -207,7 +211,7 @@
                                             <h5>{{ formatCurrency($totalAmount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                             </h5>
                                         </li>
-                                        
+
                                         @if($labourCost > 0)
                                         <li>
                                             <h4>Labour Cost</h4>
@@ -339,8 +343,13 @@
                         "Authorization": "Bearer " + authToken,
                     },
                     success: function(response) {
-                        const dateStr = response.order_items[0].date;
-                        const dateObj = new Date(dateStr);
+                        // Get date from order_items if available, otherwise use sale created_at
+                        let dateStr = null;
+                        if (response.order_items && response.order_items.length > 0 && response.order_items[0].date) {
+                            dateStr = response.order_items[0].date;
+                        } else if (response.sales && response.sales.created_at) {
+                            dateStr = response.sales.created_at;
+                        }
 
                         // Options for the formatter
                         const options = {
@@ -352,20 +361,16 @@
                             hour12: true
                         };
 
-                        // Using Intl.DateTimeFormat
-                        // const formattedDate = new Intl.DateTimeFormat('en-GB', options).format(dateObj);
-
-
-
                         if (response.error) {
                             console.error(response.error);
                             return;
                         }
-                        // console.log(response.company_info);
 
                         const sale = response.sales;
-                        const company_info = response.company_info;
-                        console.log(response.sales);
+                        const company_info = response.company_info || {};
+                        console.log('Full Response:', response);
+                        console.log('Company Info:', company_info);
+                        console.log('Labour Items:', response.labour_items);
                         // Update customer and invoice info
                         $(".customer-name").text(sale.user_name || "walk-in-customer");
                         $(".customer-phone").text(sale.user_phone || "N/A");
@@ -374,8 +379,8 @@
                             .payment_status.slice(1));
                         $(".order-status").text("Completed"); // or dynamically from status if available
 
-                        const items = sale.order_items;
                         const quotation_status = sale.quotation_status;
+                        const items = sale.order_items || [];
                         let productRows = `
                                                 <tr class="top">
                                                     <td colspan="6" style="padding: 5px;vertical-align: top;">
@@ -531,24 +536,29 @@
                                                             </tbody>
                                                         </table>
                                                     </td>
-                                                </tr>
-                                                <tr class="heading " style="background: #F3F2F7;">
-                                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
-                                                        Product Name
-                                                    </td>
-                                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
-                                                        QTY
-                                                    </td>
-                                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
-                                                        Price
-                                                    </td>
-
-                                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
-                                                        Subtotal
-                                                    </td>
                                                 </tr>`;
 
-                        items.forEach((item) => {
+                        // Only show product header if products exist
+                        if (items && items.length > 0) {
+                            productRows += `
+                                                <tr class="heading " style="background: #F3F2F7;">
+                                                    <td style="padding: 8px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                                        Product Name
+                                                    </td>
+                                                    <td style="padding: 8px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: center; width: 8%;">
+                                                        QTY
+                                                    </td>
+                                                    <td style="padding: 8px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: right; width: 15%;">
+                                                        Price
+                                                    </td>
+                                                    <td style="padding: 8px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: right; width: 15%;">
+                                                        Subtotal
+                                                    </td>
+                                                    <td style="padding: 8px;"></td>
+                                                    <td style="padding: 8px;"></td>
+                                                </tr>`;
+
+                            items.forEach((item) => {
                             const product = item.product;
                             // console.log(product);
                             const taxAmount =
@@ -581,52 +591,69 @@
                                             <tr class="details" style="border-bottom:1px solid #E9ECEF;">
                                                <td style="padding: 10px; vertical-align: top; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 300px;">
                                                 <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
-                                                    <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0;">
+                                                    <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0; object-fit: cover; border-radius: 4px;">
                                                     <span style="word-wrap: break-word; word-break: break-word; white-space: normal;">${product.full_name || product.name}</span>
                                                 </a>
                                                 </td>
-                                                <td style="padding: 10px;vertical-align: top;">${item.quantity}</td>
-                                                    <td style="padding: 10px;vertical-align: top;">${unitPrice}</td>
-
-                                                    <td style="padding: 10px;vertical-align: top;">${totalAmount}</td>
+                                                <td style="padding: 10px;vertical-align: top;text-align: center;">${item.quantity}</td>
+                                                <td style="padding: 10px;vertical-align: top;text-align: right;">${unitPrice}</td>
+                                                <td style="padding: 10px;vertical-align: top;text-align: right;">${totalAmount}</td>
+                                                <td style="padding: 10px;"></td>
+                                                <td style="padding: 10px;"></td>
                                             </tr>`;
-                        });
-                        
+                            });
+                        }
+
                         // Add labour items if they exist
-                        if (response.labour_items && response.labour_items.length > 0) {
+                        if (response.labour_items && Array.isArray(response.labour_items) && response.labour_items.length > 0) {
+                            const mainTableColspan = 6;
                             productRows += `
-                                <tr class="heading " style="background: #F3F2F7;">
-                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                <tr class="heading">
+                                    <td colspan="${mainTableColspan}" style="padding: 10px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: center; border-top: 2px solid #E9ECEF;">
+                                        LABOUR ITEMS
+                                    </td>
+                                </tr>
+                                <tr class="heading" style="background: #F3F2F7;">
+                                    <td style="padding: 8px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
                                         Labour Item
                                     </td>
-                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
-                                        QTY
-                                    </td>
-                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
+                                    <td style="padding: 8px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: right; width: 15%;">
                                         Price
                                     </td>
-                                    <td style="padding: 5px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; ">
-                                        Subtotal
+                                    <td style="padding: 8px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: center; width: 10%;">
+                                        QTY
                                     </td>
+                                    <td style="padding: 8px;vertical-align: middle;font-weight: 600;color: #5E5873;font-size: 14px;padding: 10px; text-align: right; width: 15%;">
+                                        Total
+                                    </td>
+                                    <td style="padding: 8px;"></td>
+                                    <td style="padding: 8px;"></td>
                                 </tr>`;
-                            
-                            response.labour_items.forEach((item) => {
-                                const labourItemName = item.labourItem ? item.labourItem.item_name : 'Labour Item';
-                                const unitPrice = formatCurrency(item.price, company_info.currency_symbol, company_info.currency_position);
-                                const totalAmount = formatCurrency(item.qty * item.price, company_info.currency_symbol, company_info.currency_position);
-                                
+
+                            response.labour_items.forEach((item, index) => {
+                                // Handle both object and array formats
+                                const labourItemName = (item.labour_item && item.labour_item.item_name)
+                                    || (item.labourItem && item.labourItem.item_name)
+                                    || 'Labour Item';
+                                const qty = item.qty || item.quantity || 0;
+                                const price = item.price || 0;
+                                const unitPrice = formatCurrency(price, company_info.currency_symbol || '₹', company_info.currency_position || 'left');
+                                const totalAmount = formatCurrency(qty * price, company_info.currency_symbol || '₹', company_info.currency_position || 'left');
+
                                 productRows += `
                                     <tr class="details" style="border-bottom:1px solid #E9ECEF;">
                                         <td style="padding: 10px; vertical-align: top;">
                                             ${labourItemName}
                                         </td>
-                                        <td style="padding: 10px;vertical-align: top;">${item.qty}</td>
-                                        <td style="padding: 10px;vertical-align: top;">${unitPrice}</td>
-                                        <td style="padding: 10px;vertical-align: top;">${totalAmount}</td>
+                                        <td style="padding: 10px;vertical-align: top;text-align: right;">${unitPrice}</td>
+                                        <td style="padding: 10px;vertical-align: top;text-align: center;">${qty}</td>
+                                        <td style="padding: 10px;vertical-align: top;text-align: right;">${totalAmount}</td>
+                                        <td style="padding: 10px;"></td>
+                                        <td style="padding: 10px;"></td>
                                     </tr>`;
                             });
                         }
-                        
+
                         $("#product-details").html(productRows);
 
                         // ✅ Display Thank You Message based on settings
@@ -652,15 +679,15 @@
                             response.labour_items.forEach((item) => {
                                 totalLabourCost += item.qty * item.price;
                             });
-                            
+
                             // Add labour cost to the final total
                             const currentTotal = parseFloat($('#final-total').text().replace(/[^0-9.-]+/g, "")) || 0;
                             const newTotal = currentTotal + totalLabourCost;
-                            
+
                             // Update the total display
                             const formattedLabourCost = formatCurrency(totalLabourCost, company_info.currency_symbol, company_info.currency_position);
                             const formattedNewTotal = formatCurrency(newTotal, company_info.currency_symbol, company_info.currency_position);
-                                                        
+
                             // Update final total
                             $('.total h5').text(formattedNewTotal);
                         }

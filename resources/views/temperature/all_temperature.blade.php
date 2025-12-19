@@ -1,17 +1,17 @@
 @extends('layout.app')
 
-@section('title', 'Temperature Master')
+@section('title', 'CCT Master')
 
 @section('content')
 <div class="content">
     <div class="page-header">
         <div class="page-title">
-            <h4>All Temperatures</h4>
+            <h4>All CCT</h4>
         </div>
         <div class="page-btn">
             <button class="btn btn-sm btn-added" id="addTempBtn">
                 <img src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" class="me-1">
-                New Temperature
+                New CCT
             </button>
         </div>
     </div>
@@ -22,7 +22,7 @@
                 <table class="table datanew">
                     <thead>
                         <tr>
-                            <th>Temperature Name</th>
+                            <th>CCT Name</th>
                             <th>Created At</th>
                             <th>Action</th>
                         </tr>
@@ -40,14 +40,14 @@
         <div class="modal-content">
             <form id="tempForm">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="tempModalLabel">Add Temperature</h5>
+                    <h5 class="modal-title" id="tempModalLabel">Add CCT</h5>
                 </div>
                 <div class="modal-body">
                     <input type="hidden" id="temp_id">
                     <div class="form-group mb-3">
-                        <label>Temperature Name</label>
+                        <label>CCT Name</label>
                         <input type="text" name="temparature_name" id="temparature_name"
-                               class="form-control" placeholder="Enter temperature">
+                               class="form-control" placeholder="Enter CCT">
                         <span class="text-danger small" id="temp_error"></span>
                     </div>
                 </div>
@@ -165,8 +165,34 @@ $(document).ready(function () {
                     type: "POST",
                     headers: { "Authorization": "Bearer " + authToken },
                     success: function (res) {
-                        Swal.fire("Deleted!", res.message, "success");
-                        fetchTemps();
+                        if (res.status) {
+                            Swal.fire({
+                                title: "Deleted!",
+                                text: res.message,
+                                icon: "success",
+                                confirmButtonColor: "#ff9f43"
+                            });
+                            fetchTemps();
+                        } else {
+                            Swal.fire({
+                                title: "Error!",
+                                text: res.message,
+                                icon: "error",
+                                confirmButtonColor: "#ff9f43"
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        let message = "Something went wrong!";
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            message = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            title: "Error!",
+                            text: message,
+                            icon: "error",
+                            confirmButtonColor: "#ff9f43"
+                        });
                     }
                 });
             }
