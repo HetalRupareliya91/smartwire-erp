@@ -969,7 +969,8 @@ $(document).ready(function() {
             icon: icon,
             title: title,
             text: text,
-            confirmButtonText: 'OK'
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#2f198a'
         }).then((result) => {
             if (result.isConfirmed) {
                 if (showPdf) {

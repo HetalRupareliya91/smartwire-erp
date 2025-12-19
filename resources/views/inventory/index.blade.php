@@ -26,6 +26,17 @@
             display: none;
         }
 
+        /* Product name wrapping */
+        .product-name-cell {
+            white-space: normal;
+            word-wrap: break-word;
+            max-width: 100px;
+        }
+        .table tbody tr td
+        {
+            width: 50%;
+        }
+
         @media screen and (max-width: 768px) {
 
             /* hide all columns except Product Name + Details */
@@ -356,7 +367,7 @@
                         `;
 
                                 tableBody.push([
-                                    productName, // 0 Product Name
+                                    `<span class="product-name-cell">${productName}</span>`, // 0 Product Name with wrapping
                                     '-', // 1 Details (required)
                                     sku, // 2
                                     price, // 3
@@ -503,7 +514,7 @@
 
                                 // ✅ Match thead columns exactly (7 columns)
                                 tableBody.push([
-                                    productName, // Product Name
+                                    `<span class="product-name-cell">${productName}</span>`, // Product Name with wrapping
                                     detailsColumn, // Details (mobile)
                                     sku,
                                     price,
