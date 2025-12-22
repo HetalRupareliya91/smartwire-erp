@@ -25,6 +25,10 @@
             margin-left: 9rem;
         }
 
+        body.account-page {
+            padding-bottom: 50px; /* Space for sticky footer */
+        }
+
         @media screen and (max-width: 768px) {
             .login-wrapper .login-content {
                 width: 90% !important;
@@ -97,8 +101,8 @@
             </div>
         </div>
     </div>
-    <footer style="text-align: center; padding: 10px 0; background-color: #f4f4f4; height: 50px;">
-        <h1 style="font-size: 14px; font-weight: 600;">© <?= date('Y') ?> Copyright - Fablead Developers Technolab</h1>
+    <footer style="position: fixed; bottom: 0; left: 0; right: 0; text-align: center; padding: 10px 0; background-color: #f4f4f4; height: 50px; z-index: 1000; box-shadow: 0 -2px 5px rgba(0,0,0,0.1);">
+        <h1 style="font-size: 14px; font-weight: 600; margin: 0;">© <?= date('Y') ?> <a href="https://fableadtechnolabs.com" target="_blank" style="color: inherit; text-decoration: none;">Copyright - Fablead Developers Technolab</a></h1>
     </footer>
 
     <script src="{{ env('ImagePath') . 'admin/assets/js/jquery-3.6.0.min.js'}}"></script>

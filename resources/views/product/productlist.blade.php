@@ -180,11 +180,11 @@
                     class="d-flex flex-column flex-md-row justify-content-between align-items-md-center flex-wrap mb-3 gap-2">
 
                     <!-- Left: Filters -->
-                    <div class="d-flex gap-2">
+                    <div class="d-flex gap-2" style="width: 40%;">
                         <!-- Category Filter -->
-                        <div class="form-group mb-0">
+                        <div class="form-group mb-0 w-100">
                             <label for="filterCategory" class="form-label mb-1">Category</label>
-                            <select id="filterCategory" class="form-control form-control-sm" style="padding: 8px !important;">
+                            <select id="filterCategory" class="form-control form-control-sm select2-category" style="width: 100%;">
                                 <option value="">All Categories</option>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -194,7 +194,7 @@
 
                         <!-- Code Filter -->
                         @if ($subAdminId == 1 && $role == 'admin')
-                        <div class="form-group mb-0">
+                        <div class="form-group mb-0 w-100">
                             <label for="filterCode" class="form-label mb-1">Product Code</label>
                             <select id="filterCode" class="form-control form-control-sm select2-product-code" style="width: 100%;">
                                 <option value="">All Product Codes</option>
@@ -242,7 +242,7 @@
                                 <th>Action</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="productsTableBody">
 
 
                         </tbody>
@@ -264,6 +264,14 @@
 
             var authToken = localStorage.getItem("authToken");
             var table = $('.datanew').DataTable(); // Initialize DataTable
+
+            // Initialize Select2 for Category filter
+            $('#filterCategory').select2({
+                placeholder: "Search Category",
+                allowClear: true,
+                width: '100%',
+                minimumInputLength: 0 // Allow showing all options on focus
+            });
 
             // Initialize Select2 for Product Code filter (only for first branch)
             if (isFirstBranch) {
@@ -374,6 +382,16 @@
                 var productCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
                 // var subBranchId = $('#filterSubBranch').val();
                 const subBranchId = localStorage.getItem('selectedSubAdminId');
+
+                // Show loading indicator in table body
+                var colspan = isFirstBranch ? 9 : 8;
+                $('#productsTableBody').html(`<tr><td colspan="${colspan}" style="text-align: center; padding: 40px;">
+                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 mb-0" style="color: #7367F0; font-weight: 500;">Please wait, loading products...</p>
+                </td></tr>`);
+
                 $.ajax({
                     url: "/api/getAllProduct",
                     type: "GET",
@@ -605,11 +623,29 @@
 
                         } else {
                             table.clear().draw();
-                            $(".datanew tbody").html('<tr><td colspan="9">No products found</td></tr>');
+                            var colspan = isFirstBranch ? 9 : 8;
+                            $('#productsTableBody').html(`<tr><td colspan="${colspan}" style="text-align: center; padding: 40px; color: #6c757d;">
+                                <i class="fas fa-inbox" style="font-size: 48px; color: #dee2e6; margin-bottom: 15px; display: block;"></i>
+                                <strong style="font-size: 16px; display: block; margin-bottom: 5px;">No products found</strong>
+                                <span style="font-size: 14px;">Try adjusting your filters or check back later.</span>
+                            </td></tr>`);
                         }
                     },
-                    error: function() {
-                        alert("Error fetching products.");
+                    error: function(xhr, status, error) {
+                        var colspan = isFirstBranch ? 9 : 8;
+                        var errorMessage = "Error fetching products. Please try again.";
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+
+                        table.clear().draw();
+                        $('#productsTableBody').html(`<tr><td colspan="${colspan}" style="text-align: center; padding: 40px; color: #dc3545;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #dc3545; margin-bottom: 15px; display: block;"></i>
+                            <strong style="font-size: 16px; display: block; margin-bottom: 5px;">Error Loading Products</strong>
+                            <span style="font-size: 14px;">${errorMessage}</span>
+                        </td></tr>`);
+
+                        console.error("Error fetching products:", error);
                     }
                 });
             }
@@ -652,8 +688,13 @@
             // Initial fetch
             fetchProducts();
 
-            // Filters: bind change events AFTER function is defined
-            $('#filterCategory, #filterSubBranch').on('keyup change', function() {
+            // Category filter change event (Select2)
+            $('#filterCategory').on('select2:select select2:clear', function() {
+                fetchProducts();
+            });
+
+            // Sub-branch filter change event
+            $('#filterSubBranch').on('keyup change', function() {
                 fetchProducts();
             });
 
@@ -663,6 +704,137 @@
                     fetchProducts();
                 });
             }
+
+            // Export Excel button click handler
+            $('#exportAllChallan').click(function () {
+                let selectedCategory = $('#filterCategory').val() || '';
+                let selectedCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
+                const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
+                let authToken = localStorage.getItem("authToken");
+
+                let url = `/api/export-product?category_id=${selectedCategory}&product_code=${selectedCode}&selectedSubAdminId=${selectedSubAdminId}`;
+
+                $.ajax({
+                    url: url,
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + authToken
+                    },
+
+                    beforeSend: function () {
+                        Swal.fire({
+                            title: "Exporting Excel...",
+                            text: "Please wait while we generate your file.",
+                            allowOutsideClick: false,
+                            didOpen: () => Swal.showLoading()
+                        });
+                    },
+
+                    success: function (response) {
+                        Swal.close();
+
+                        if (response.status && response.file_url) {
+                            Swal.fire({
+                                icon: "success",
+                                title: "Excel Exported!",
+                                text: "Click the button below to download your Excel file.",
+                                showConfirmButton: true,
+                                confirmButtonText: "Download File"
+                            }).then(() => {
+                                let link = document.createElement('a');
+                                link.href = response.file_url;
+                                link.download = response.file_name || "Products.xlsx";
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Export Failed!",
+                                text: "Unable to export Excel file. Please try again."
+                            });
+                        }
+                    },
+
+                    error: function (xhr, status, error) {
+                        Swal.close();
+                        console.error("Export failed:", error);
+
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error!",
+                            text: "Export failed. Please try again."
+                        });
+                    }
+                });
+            });
+
+            // Export PDF button click handler
+            $('#exportPdf').click(function() {
+                let selectedCategory = $('#filterCategory').val() || '';
+                let selectedCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
+                const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
+                let authToken = localStorage.getItem("authToken");
+
+                let url =
+                    `/api/export-product-pdf?category_id=${selectedCategory}&product_code=${selectedCode}&selectedSubAdminId=${selectedSubAdminId}`;
+
+                $.ajax({
+                    url: url,
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + authToken
+                    },
+
+                    beforeSend: function() {
+                        Swal.fire({
+                            title: "Generating PDF...",
+                            text: "Please wait",
+                            allowOutsideClick: false,
+                            didOpen: () => Swal.showLoading()
+                        });
+                    },
+
+                    success: function(response) {
+                        Swal.close();
+
+                        if (response.status && response.file_url) {
+                            Swal.fire({
+                                icon: "success",
+                                title: "PDF Generated Successfully!",
+                                text: "Your product PDF is ready.",
+                                showConfirmButton: true,
+                                confirmButtonText: "Download PDF"
+                            }).then(() => {
+                                let link = document.createElement('a');
+                                link.href = response.file_url;
+                                link.download = response.file_name || "products.pdf";
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Failed!",
+                                text: "Could not generate the PDF. Please try again."
+                            });
+                        }
+                    },
+
+                    error: function(xhr, status, error) {
+                        Swal.close();
+                        console.error("Export PDF failed:", error);
+
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error!",
+                            text: "Export PDF failed. Please try again."
+                        });
+                    }
+                });
+            });
         })
 
 
@@ -725,136 +897,6 @@
                             });
 
                         }
-                    });
-                }
-            });
-        });
-
-      $('#exportAllChallan').click(function () {
-    let selectedCategory = $('#filterCategory').val() || '';
-    let selectedCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
-    const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
-    let authToken = localStorage.getItem("authToken");
-
-    let url = `/api/export-product?category_id=${selectedCategory}&product_code=${selectedCode}&selectedSubAdminId=${selectedSubAdminId}`;
-
-    $.ajax({
-        url: url,
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer " + authToken
-        },
-
-        beforeSend: function () {
-            Swal.fire({
-                title: "Exporting Excel...",
-                text: "Please wait while we generate your file.",
-                allowOutsideClick: false,
-                didOpen: () => Swal.showLoading()
-            });
-        },
-
-        success: function (response) {
-            Swal.close();
-
-            if (response.status && response.file_url) {
-                Swal.fire({
-                    icon: "success",
-                    title: "Excel Exported!",
-                    text: "Click the button below to download your Excel file.",
-                    showConfirmButton: true,
-                    confirmButtonText: "Download File"
-                }).then(() => {
-                    let link = document.createElement('a');
-                    link.href = response.file_url;
-                    link.download = response.file_name || "Products.xlsx";
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                });
-            } else {
-                Swal.fire({
-                    icon: "error",
-                    title: "Export Failed!",
-                    text: "Unable to export Excel file. Please try again."
-                });
-            }
-        },
-
-        error: function (xhr, status, error) {
-            Swal.close();
-            console.error("Export failed:", error);
-
-            Swal.fire({
-                icon: "error",
-                title: "Error!",
-                text: "Export failed. Please try again."
-            });
-        }
-    });
-});
-
-
-        $('#exportPdf').click(function() {
-            let selectedCategory = $('#filterCategory').val() || '';
-            let selectedCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
-            const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
-            let authToken = localStorage.getItem("authToken");
-
-            let url =
-                `/api/export-product-pdf?category_id=${selectedCategory}&product_code=${selectedCode}&selectedSubAdminId=${selectedSubAdminId}`;
-
-            $.ajax({
-                url: url,
-                method: "GET",
-                headers: {
-                    "Authorization": "Bearer " + authToken
-                },
-
-                beforeSend: function() {
-                    Swal.fire({
-                        title: "Generating PDF...",
-                        text: "Please wait",
-                        allowOutsideClick: false,
-                        didOpen: () => Swal.showLoading()
-                    });
-                },
-
-                success: function(response) {
-                    Swal.close();
-
-                    if (response.status && response.file_url) {
-                        Swal.fire({
-                            icon: "success",
-                            title: "PDF Generated Successfully!",
-                            text: "Your product PDF is ready.",
-                            showConfirmButton: true,
-                            confirmButtonText: "Download PDF"
-                        }).then(() => {
-                            let link = document.createElement('a');
-                            link.href = response.file_url;
-                            link.download = response.file_name || "products.pdf";
-                            document.body.appendChild(link);
-                            link.click();
-                            document.body.removeChild(link);
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: "error",
-                            title: "Failed!",
-                            text: "Could not generate the PDF. Please try again."
-                        });
-                    }
-                },
-
-                error: function(xhr, status, error) {
-                    Swal.close();
-                    console.error("Export PDF failed:", error);
-
-                    Swal.fire({
-                        icon: "error",
-                        title: "Error!",
-                        text: "Export PDF failed. Please try again."
                     });
                 }
             });

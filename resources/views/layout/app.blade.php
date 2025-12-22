@@ -7,14 +7,14 @@
 <head>
     <meta charset="utf-8">
     <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0"> -->
-    
+
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Fablead Inventory-Billing Software">
     <meta name="keywords" content="inventory management, billing system, invoice generator, purchase orders, inventory control, POS system, admin dashboard">
     <meta name="author" content="Fablead Developers Technolab">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    
+
     <title>@yield('title', 'Default Title')</title>
 
     <link rel="shortcut icon" type="image/x-icon"
@@ -53,7 +53,7 @@
 
     <!-- Footer with copyright -->
     <footer style="text-align: center; padding: 10px 0; background-color: #f4f4f4; height: 50px;">
-        <h1 style="font-size: 14px; font-weight: 600;">© <?= date('Y') ?> Copyright - Fablead Developers Technolab</h1>
+        <h1 style="font-size: 14px; font-weight: 600;">© <?= date('Y') ?> <a href="https://fableadtechnolabs.com" target="_blank">Copyright - Fablead Developers Technolab</a></h1>
     </footer>
 
     @include('layout.footer')
