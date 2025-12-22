@@ -77,7 +77,7 @@
         }
 
         .table-style th {
-            background: #ff9f43;
+            background: #2f198a;
             color: #fff;
             font-weight: 600;
         }
