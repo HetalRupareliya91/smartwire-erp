@@ -450,17 +450,8 @@ class ProductController extends Controller
     // }
     public function createProduct(Request $request)
     {
-        // Get user role to determine SKU validation
-        $user = User::find($request->sub_admin_id);
-        $userRole = $user->role ?? '';
-        $subAdminId = $request->sub_admin_id ?? session('selectedSubAdminId', 1);
-
-        // SKU validation: required only for first branch (subAdminId == 1 && admin role)
-        // For second branch or sub-admin, SKU is nullable
-        $isFirstBranch = ($subAdminId == 1 && $userRole == 'admin');
-        $skuValidation = $isFirstBranch
-            ? 'required|string|max:255|unique:products,SKU'
-            : 'nullable|string|max:255|unique:products,SKU';
+        // SKU validation: always optional/nullable
+        $skuValidation = 'nullable|string|max:255|unique:products,SKU';
 
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
@@ -499,7 +490,6 @@ class ProductController extends Controller
             'images.*'         => 'image|mimes:jpeg,png,jpg,gif,webp',
         ],
             [
-                'SKU.required' => 'The SKU code field is required.',
                 'SKU.unique'   => 'The SKU code has already been taken.',
             ],
             [
@@ -611,22 +601,11 @@ class ProductController extends Controller
 
     public function updateProduct(Request $request)
     {
-        // Get user role to determine SKU validation
-        $user = auth()->user();
-        $userRole = $user->role ?? '';
-        $subAdminId = $request->sub_admin_id ?? session('selectedSubAdminId', 1);
-
-        // Find the product to check its branch_id as fallback
+        // Find the product
         $product = Product::find($request->product_id);
-        $productBranchId = $product ? $product->branch_id : null;
 
-        // SKU validation: required only for first branch (subAdminId == 1 && admin role)
-        // For second branch or sub-admin, SKU is nullable
-        // Check both subAdminId from request and product's branch_id
-        $isFirstBranch = (($subAdminId == 1 || $productBranchId == 1) && $userRole == 'admin');
-        $skuValidation = $isFirstBranch
-            ? 'required|numeric|unique:products,SKU,' . $request->product_id . ',id'
-            : 'nullable|numeric|unique:products,SKU,' . $request->product_id . ',id';
+        // SKU validation: always optional/nullable
+        $skuValidation = 'nullable|numeric|unique:products,SKU,' . $request->product_id . ',id';
 
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
@@ -666,7 +645,6 @@ class ProductController extends Controller
             'images.*'         => 'image|mimes:jpeg,png,jpg,gif,webp',
         ],
             [
-                'SKU.required' => 'The SKU code field is required.',
                 'SKU.unique'   => 'The SKU code has already been taken.',
             ],
             [

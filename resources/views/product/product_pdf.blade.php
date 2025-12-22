@@ -197,15 +197,15 @@
             <table class="table-bordered">
                 <thead>
                     <tr>
-                        <th style="width:5%; background-color:#ff9f43; color:#fff;">Sr No</th>
-                        <th style="width:15%; background-color:#ff9f43; color:#fff;">Product Name</th>
-                        <th style="width:15%; background-color:#ff9f43; color:#fff;">SKU</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Barcode</th>
-                        <th style="width:20%; background-color:#ff9f43; color:#fff;">Category</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Brand</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Quantity</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Price</th>
-                        <th style="width:10%; background-color:#ff9f43; color:#fff;">Created At</th>
+                        <th style="width:5%; background-color:#2f198a; color:#fff;">Sr No</th>
+                        <th style="width:15%; background-color:#2f198a; color:#fff;">Product Name</th>
+                        <th style="width:15%; background-color:#2f198a; color:#fff;">SKU</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Barcode</th>
+                        <th style="width:20%; background-color:#2f198a; color:#fff;">Category</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Brand</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Quantity</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Price</th>
+                        <th style="width:10%; background-color:#2f198a; color:#fff;">Created At</th>
                     </tr>
                 </thead>
                 <tbody>
