@@ -9,11 +9,20 @@
             size: A4;
             margin: 1mm 1mm;
         }
+        
+        /* Page break for table rows to prevent memory issues */
+        tr {
+            page-break-inside: avoid;
+        }
+        
+        /* Allow page breaks between table rows for large datasets */
+        tbody tr {
+            page-break-inside: auto;
+        }
 
         body {
-            font-family: 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
-            font-size: 12px;
-            /* Set base font size here */
+            font-family: Arial, sans-serif;
+            font-size: 10px; /* Smaller font to reduce memory */
             margin: 0;
             padding: 0;
             background: white;
@@ -64,7 +73,8 @@
         .table-bordered th,
         .table-bordered td {
             border: 1px solid #dee2e6;
-            padding: 4px 8px;
+            padding: 2px 4px; /* Reduced padding to save memory */
+            font-size: 9px; /* Smaller font size */
         }
 
         .table-bordered thead tr {
@@ -163,26 +173,37 @@
                 <tr>
                     <!-- Logo -->
                     <td style="width: 150px; vertical-align: middle;">
-                        @if (isset($settings->logo) && file_exists(storage_path('app/public/' . $settings->logo)))
+                        @if ($settings && isset($settings->logo) && !empty($settings->logo))
                             @php
-                                $logoPath = storage_path('app/public/' . $settings->logo);
-                                $logoData = base64_encode(file_get_contents($logoPath));
-                                $logoMime = mime_content_type($logoPath);
+                                try {
+                                    $logoPath = storage_path('app/public/' . $settings->logo);
+                                    if (file_exists($logoPath)) {
+                                        $logoData = base64_encode(file_get_contents($logoPath));
+                                        $logoMime = mime_content_type($logoPath);
+                                        $logoDisplay = true;
+                                    } else {
+                                        $logoDisplay = false;
+                                    }
+                                } catch (\Exception $e) {
+                                    $logoDisplay = false;
+                                }
                             @endphp
-                            <img src="data:{{ $logoMime }};base64,{{ $logoData }}" alt="Company Logo"
-                                style="height: 100px; width: auto;">
+                            @if (isset($logoDisplay) && $logoDisplay)
+                                <img src="data:{{ $logoMime }};base64,{{ $logoData }}" alt="Company Logo"
+                                    style="height: 100px; width: auto;">
+                            @endif
                         @endif
                     </td>
 
                     <!-- Company Info -->
                     <td style="vertical-align: middle; text-align: right; padding-left: 15px;">
                         <h3 style="margin: 0; text-transform: uppercase; font-size: 16px; color: #000;">
-                            {{ $settings->name ?? '' }}
+                            {{ $settings->name ?? 'Company Name' }}
                         </h3>
                         <small style="text-transform: uppercase; font-size: 14px;">
-                            {{ $settings->address ?? '' }}<br>
-                            Phone: {{ $settings->phone ?? '' }} |
-                            Email: <span style="text-transform: none;">{{ $settings->email ?? '' }}</span>
+                            {{ $settings->address ?? 'Address' }}<br>
+                            Phone: {{ $settings->phone ?? 'N/A' }} |
+                            Email: <span style="text-transform: none;">{{ $settings->email ?? 'N/A' }}</span>
                         </small>
                     </td>
                 </tr>
@@ -214,24 +235,24 @@
                             <td class="text-center">{{ $index + 1 }}</td>
                             <td class="text-left">
                                 {{ collect([
-                                    $product->base_name,
-                                    $product->shape_name,
-                                    $product->wattname,
-                                    $product->color_name,
-                                    $product->power_connector_name,
-                                    $product->surge_name,
-                                    $product->temparature_name,
-                                    $product->size_name,
-                                    $product->quantity_type
+                                    $product['base_name'] ?? '',
+                                    $product['shape_name'] ?? '',
+                                    $product['wattname'] ?? '',
+                                    $product['color_name'] ?? '',
+                                    $product['power_connector_name'] ?? '',
+                                    $product['surge_name'] ?? '',
+                                    $product['temparature_name'] ?? '',
+                                    $product['size_name'] ?? '',
+                                    $product['quantity_type'] ?? ''
                                 ])->filter()->implode(' ') }}
                             </td>
-                            <td class="text-center">{{ $product->SKU }}</td>
-                            <td class="text-center">{{ $product->barcode }}</td>
-                            <td class="text-center">{{ $product->category_name }}</td>
-                            <td class="text-center">{{ $product->brand_name }}</td>
-                            <td class="text-center">{{ $product->quantity }}</td>
-                            <td class="text-center">{{ number_format($product->price, 2) }}</td>
-                            <td class="text-center">{{ \Carbon\Carbon::parse($product->created_at)->format('d-m-Y') }}
+                            <td class="text-center">{{ $product['SKU'] ?? '' }}</td>
+                            <td class="text-center">{{ $product['barcode'] ?? '' }}</td>
+                            <td class="text-center">{{ $product['category_name'] ?? '' }}</td>
+                            <td class="text-center">{{ $product['brand_name'] ?? '' }}</td>
+                            <td class="text-center">{{ $product['quantity'] ?? 0 }}</td>
+                            <td class="text-center">{{ number_format($product['price'] ?? 0, 2) }}</td>
+                            <td class="text-center">{{ isset($product['created_at']) && $product['created_at'] ? \Carbon\Carbon::parse($product['created_at'])->format('d-m-Y') : '' }}
                             </td>
                         </tr>
                     @endforeach

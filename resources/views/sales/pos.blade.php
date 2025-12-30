@@ -1015,7 +1015,15 @@
                                     </div>
                                 </div>
                             </li>
-                            <li class="price">${item.price}</li>
+                            <li class="price">
+                                <input type="number" 
+                                       class="form-control price-field" 
+                                       data-id="${item.id}" 
+                                       value="${parseFloat(item.price.replace(/[^0-9.-]+/g, '')).toFixed(2)}" 
+                                       step="0.01" 
+                                       min="0" 
+                                       style="width: 100px; text-align: center; display: inline-block;">
+                            </li>
                             <li>
                                 <a class="confirm-text remove-item" href="javascript:void(0);" data-id="${item.id}">
                                     <img src="{{ env('ImagePath') . '/admin/assets/img/icons/delete-2.svg' }}" alt="delete">
@@ -1100,6 +1108,45 @@
                         selectedItems.set(itemId, item);
                         updateTotalItems();
                         $(this).val(newQty); // update input box with valid value
+                    }
+                });
+
+                $(document).on("change", ".price-field", function() {
+                    var itemId = $(this).data("id");
+                    var newPrice = parseFloat($(this).val());
+
+                    if (selectedItems.has(itemId)) {
+                        var item = selectedItems.get(itemId);
+
+                        // Validate price
+                        if (isNaN(newPrice) || newPrice < 0) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Invalid Price',
+                                text: 'Price must be a valid number greater than or equal to 0.',
+                                confirmButtonColor: '#3085d6',
+                                confirmButtonText: 'OK'
+                            });
+                            // Reset to original price
+                            var originalPrice = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                            $(this).val(originalPrice.toFixed(2));
+                            return;
+                        }
+
+                        // Get currency symbol and position
+                        const firstTaxElement = $(".tax-value").first();
+                        const currencySymbol = firstTaxElement.data("symbol") || '{{ $currency_symbol }}';
+                        const currencyPosition = firstTaxElement.data("position") || '{{ $currency_position }}';
+
+                        // Format price with currency
+                        var formattedPrice = currencyPosition === 'right'
+                            ? newPrice.toFixed(2) + currencySymbol
+                            : currencySymbol + newPrice.toFixed(2);
+
+                        // Update item price
+                        item.price = formattedPrice;
+                        selectedItems.set(itemId, item);
+                        updateTotalItems();
                     }
                 });
 

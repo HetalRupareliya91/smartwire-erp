@@ -36,6 +36,13 @@
             width: 100% !important;
         }
 
+        /* Hide Select2 clear button (cross icon) */
+        .select2-selection__clear {
+            display: none !important;
+        }
+        span.select2-selection__choice__remove {
+    display: none !important;
+}
         hr {
             border: none;
             border-top: 1px solid #e0e0e0;
@@ -205,9 +212,18 @@
                                             <input type="number" name="quantities[{{ $item->product_id }}]"
                                                 class="form-control quantity-input"
                                                 value="{{ number_format($item->quantity, 2, '.', '') }}" step="1"
-                                                min="0" data-price="{{ $item->price }}" style="width: 80px;">
+                                                min="0" data-product-id="{{ $item->product_id }}" style="width: 80px;">
                                         </td>
-                                        <td>{{ number_format($item->price, 2) }}</td>
+                                        <td>
+                                            <input type="number"
+                                                   name="prices[{{ $item->product_id }}]"
+                                                   class="form-control price-input"
+                                                   value="{{ number_format($item->price, 2, '.', '') }}"
+                                                   step="0.01"
+                                                   min="0"
+                                                   data-product-id="{{ $item->product_id }}"
+                                                   style="width: 100px;">
+                                        </td>
                                         <td>
                                             <span class="total-amount">{{ number_format($item->total_amount, 2) }}</span>
                                         </td>
@@ -495,7 +511,7 @@
                         const selectElement = $('#' + rowId + ' .select2-labour');
                         selectElement.select2({
                             placeholder: 'Select Labour Item',
-                            allowClear: true
+                            allowClear: false
                         });
 
                         // Set the selected value after Select2 initialization if labourItemId is provided
@@ -590,7 +606,7 @@
 
                         selectElement.select2({
                             placeholder: 'Select Labour Item',
-                            allowClear: true
+                            allowClear: false
                         });
 
                         // Restore the value after Select2 initialization
@@ -609,7 +625,7 @@
             setTimeout(function() {
                 $('.select2-labour').select2({
                     placeholder: "Select Labour Item",
-                    allowClear: true
+                    allowClear: false
                 });
             }, 100);
 
@@ -658,7 +674,8 @@
             $('.product-select').select2({
                 templateResult: formatProduct,
                 templateSelection: formatProduct,
-                closeOnSelect: false
+                closeOnSelect: false,
+                allowClear: false
             });
 
             // Handle customer selection change
@@ -686,10 +703,19 @@
                            value="1"
                            step="1"
                            min="0"
-                           data-price="${productPrice}"
+                           data-product-id="${productId}"
                            style="width: 80px;">
                 </td>
-                <td>${parseFloat(productPrice).toFixed(2)}</td>
+                <td>
+                    <input type="number"
+                           name="prices[${productId}]"
+                           class="form-control price-input"
+                           value="${parseFloat(productPrice).toFixed(2)}"
+                           step="0.01"
+                           min="0"
+                           data-product-id="${productId}"
+                           style="width: 100px;">
+                </td>
                 <td>
                     <span class="total-amount">${parseFloat(productPrice).toFixed(2)}</span>
                 </td>
@@ -706,6 +732,7 @@
 
                 // Add event listeners to the new row
                 $('tbody tr[data-product-id="' + productId + '"] .quantity-input').on('input', calculateAllTotals);
+                $('tbody tr[data-product-id="' + productId + '"] .price-input').on('input', calculateAllTotals);
                 $('tbody tr[data-product-id="' + productId + '"] .delete-set').on('click', function() {
                     $(this).closest('tr').remove();
                     updateProductSelection();
@@ -740,7 +767,7 @@
                 $('tbody tr[data-product-id]').each(function() {
                     const $row = $(this);
                     const quantity = parseFloat($row.find('.quantity-input').val()) || 0;
-                    const price = parseFloat($row.find('.quantity-input').data('price')) || 0;
+                    const price = parseFloat($row.find('.price-input').val()) || 0;
                     const rowTotal = quantity * price;
 
                     // Update row total display
@@ -822,7 +849,7 @@
             };
 
             // Bind events for recalculation
-            $(document).on('input', '.quantity-input, #discount-input, #shipping-input', function() {
+            $(document).on('input', '.quantity-input, .price-input, #discount-input, #shipping-input', function() {
                 window.calculateAllTotals();
             });
             $(document).on('change', 'input[name="gst_option"]', function() {
@@ -942,6 +969,7 @@
                     customer_phone: $('#customer_phone').val(),
                     product_ids: $('.product-select').val(),
                     quantities: {},
+                    prices: {},
                     discount: $('#discount-input').val(),
                     shipping: $('#shipping-input').val(),
                     payment_method: $('select[name="payment_method"]').val(),
@@ -978,6 +1006,12 @@
                 $('.quantity-input').each(function() {
                     const productId = $(this).closest('tr').data('product-id');
                     formData.quantities[productId] = $(this).val();
+                });
+
+                // Collect prices
+                $('.price-input').each(function() {
+                    const productId = $(this).closest('tr').data('product-id');
+                    formData.prices[productId] = $(this).val();
                 });
                 // console.log(formData);
 

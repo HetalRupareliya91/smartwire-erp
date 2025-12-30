@@ -261,16 +261,26 @@ class PurchaseController extends Controller
         ]);
 
         // Conditional validation after initial validation
+        // $validator->sometimes('paid_type', 'required|string|in:full,partial', function ($input) {
+        //     return !empty($input->payment_mode);
+        // });
         $validator->sometimes('paid_type', 'required|string|in:full,partial', function ($input) {
-            return !empty($input->payment_mode);
+            return !empty($input->payment_mode) && $input->payment_mode !== 'pending';
         });
+
+        
+        // $validator->sometimes('amount', 'required|numeric|min:0', function ($input) {
+        //     return !empty($input->payment_mode) && 
+        //            in_array($input->payment_mode, ['cash', 'online', 'cheque']) && 
+        //            !empty($input->paid_type);
+        // });
         
         $validator->sometimes('amount', 'required|numeric|min:0', function ($input) {
-            return !empty($input->payment_mode) && 
-                   in_array($input->payment_mode, ['cash', 'online', 'cheque']) && 
-                   !empty($input->paid_type);
+            return $input->payment_mode !== 'pending'
+                && in_array($input->payment_mode, ['cash', 'online', 'cheque'])
+                && !empty($input->paid_type);
         });
-        
+
         $validator->sometimes('cash_amount', 'required|numeric|min:0', function ($input) {
             return !empty($input->payment_mode) && 
                    $input->payment_mode === 'cashonline' && 
@@ -472,19 +482,43 @@ class PurchaseController extends Controller
             ]);
 
             // ✅ Determine overall payment status dynamically
-            $paymentStatus = 'unpaid';
+            // $paymentStatus = 'unpaid';
 
+            // if (! empty($request->payment_mode)) {
+
+            //     if (($request->paid_type ?? 'full') === 'full') {
+            //         $paymentStatus = 'paid';
+            //     } else {
+            //         $paidAmount = $request->amount ?? (($request->upi_amount ?? 0) + ($request->cash_amount ?? 0));
+
+            //         if ($paidAmount > 0 && $paidAmount < $request->grand_total) {
+            //             $paymentStatus = 'partial';
+            //         }
+            //     }
+            // }
+            $purchaseStatus = 'pending';
+            $paymentStatus  = 'unpaid';
+
+            // ✅ If payment mode exists
             if (! empty($request->payment_mode)) {
 
+                // FULL PAYMENT → COMPLETED + PAID
                 if (($request->paid_type ?? 'full') === 'full') {
-                    $paymentStatus = 'paid';
-                } else {
-                    $paidAmount = $request->amount ?? (($request->upi_amount ?? 0) + ($request->cash_amount ?? 0));
-
-                    if ($paidAmount > 0 && $paidAmount < $request->grand_total) {
-                        $paymentStatus = 'partial';
-                    }
+                    $purchaseStatus = 'completed';
+                    $paymentStatus  = 'paid';
                 }
+
+                // PARTIAL PAYMENT
+                elseif (($request->paid_type ?? '') === 'partial') {
+                    $purchaseStatus = 'pending';
+                    $paymentStatus  = 'partial';
+                }
+            }
+
+            // ✅ Pending payment mode (no payment done)
+            if ($request->payment_mode === 'pending') {
+                $purchaseStatus = 'pending';
+                $paymentStatus  = 'unpaid';
             }
             // dd($paymentStatus);
             // ✅ Store each product in the purchases table
@@ -496,7 +530,7 @@ class PurchaseController extends Controller
                     'price'           => $item['price'],
                     'amount_total'    => $item['total'],
                     'vendor_id'       => $vendor_id,
-                    'purchase_status' => $request->status,
+                    'purchase_status' => $purchaseStatus,
                     'payment_status'  => $paymentStatus,
                     'branch_id'       => $userBranchId ?? $userId,
                     'created_by'      => $userId,

@@ -13,6 +13,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Milon\Barcode\DNS1D;
@@ -228,124 +229,330 @@ class ProductController extends Controller
 
     public function export_product_pdf(Request $request)
     {
-        $user         = Auth::guard('api')->user();
-        $role         = $user->role;
-        $userBranchId = $user->branch_id;
-        $branch_id    = $user->id;
+        // ✅ Force immediate log write to ensure it's captured
+        $logFile = storage_path('logs/laravel.log');
+        $logEntry = "\n[" . now()->toDateTimeString() . "] PDF Export Method CALLED\n";
+        $logEntry .= "Request: " . json_encode($request->all(), JSON_PRETTY_PRINT) . "\n";
+        file_put_contents($logFile, $logEntry, FILE_APPEND | LOCK_EX);
 
-        if ($role === 'staff' && $userBranchId) {
-            $branch_id = $userBranchId;
-        } elseif ($role === 'admin' && ! empty($request->selectedSubAdminId)) {
-            $branch_id = $request->selectedSubAdminId;
-        } else {
-            $branch_id = $user->id;
+        // ✅ Also use Log facade
+        try {
+            Log::info('PDF Export Method Called', [
+                'request_params' => $request->all(),
+                'timestamp' => now()->toDateTimeString(),
+            ]);
+        } catch (\Exception $logError) {
+            // If Log fails, write directly
+            file_put_contents($logFile, "Log facade failed: " . $logError->getMessage() . "\n", FILE_APPEND | LOCK_EX);
         }
 
-        // ✅ Base query: products of the branch
-        $query = DB::table('products')
-            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
-            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
-            ->leftJoin('shapes', 'products.shape_id', '=', 'shapes.id')
-            ->leftJoin('watts', 'products.watt_id', '=', 'watts.id')
-            ->leftJoin('body_colors', 'products.bodycolor_id', '=', 'body_colors.id')
-            ->leftJoin('power_connectors', 'products.power_id', '=', 'power_connectors.id')
-            ->leftJoin('surges', 'products.surge_id', '=', 'surges.id')
-            ->leftJoin('temparatures', 'products.temparature_id', '=', 'temparatures.id')
-            ->leftJoin('sizes', 'products.size_id', '=', 'sizes.id')
-            ->leftJoin('quantity_types', 'products.quantity_type_id', '=', 'quantity_types.id')
-            ->select(
-                'products.id',
-                'products.name as base_name',
-                'products.SKU',
-                'products.barcode',
-                'products.price',
-                'products.quantity',
-                'products.description',
-                'categories.name as category_name',
-                'brands.name as brand_name',
-                'products.created_at',
+        try {
+            // ✅ Set memory limit to unlimited for very large datasets
+            ini_set('memory_limit', '-1'); // Unlimited memory
+            set_time_limit(600); // 10 minutes for large PDFs
 
-                // ✅ Spec fields
-                'shapes.shape_name',
-                'watts.wattname',
-                'body_colors.color_name',
-                'power_connectors.power_connector_name',
-                'surges.surge_name',
-                'temparatures.temparature_name',
-                'sizes.size_name',
-                'quantity_types.quantity_type'
-            )
-            ->where('products.isDeleted', 0)
-            ->where('products.branch_id', $branch_id);
+            $user         = Auth::guard('api')->user();
 
+            // ✅ Log user info
+            Log::info('PDF Export - User Info', [
+                'user_id' => $user->id ?? 'N/A',
+                'role' => $user->role ?? 'N/A',
+            ]);
+            $role         = $user->role;
+            $userBranchId = $user->branch_id;
+            $branch_id    = $user->id;
 
-        // ✅ Filters
-        if ($request->has('category_id') && ! empty($request->category_id)) {
-            $query->where('products.category_id', $request->category_id);
+            // ✅ Get selectedSubAdminId from request (query parameter or input)
+            $selectedSubAdminId = $request->query('selectedSubAdminId') ?? $request->input('selectedSubAdminId');
+
+            if ($role === 'staff' && $userBranchId) {
+                $branch_id = $userBranchId;
+            } elseif ($role === 'admin' && ! empty($selectedSubAdminId)) {
+                $branch_id = $selectedSubAdminId;
+            } else {
+                $branch_id = $user->id;
+            }
+
+            // ✅ Base query: products of the branch (optimized for large datasets)
+            $query = DB::table('products')
+                ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+                ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+                ->leftJoin('shapes', 'products.shape_id', '=', 'shapes.id')
+                ->leftJoin('watts', 'products.watt_id', '=', 'watts.id')
+                ->leftJoin('body_colors', 'products.bodycolor_id', '=', 'body_colors.id')
+                ->leftJoin('power_connectors', 'products.power_id', '=', 'power_connectors.id')
+                ->leftJoin('surges', 'products.surge_id', '=', 'surges.id')
+                ->leftJoin('temparatures', 'products.temparature_id', '=', 'temparatures.id')
+                ->leftJoin('sizes', 'products.size_id', '=', 'sizes.id')
+                ->leftJoin('quantity_types', 'products.quantity_type_id', '=', 'quantity_types.id')
+                ->select(
+                    'products.id',
+                    'products.name as base_name',
+                    'products.SKU',
+                    'products.barcode',
+                    'products.price',
+                    'products.quantity',
+                    'products.description',
+                    'categories.name as category_name',
+                    'brands.name as brand_name',
+                    'products.created_at',
+                    'shapes.shape_name',
+                    'watts.wattname',
+                    'body_colors.color_name',
+                    'power_connectors.power_connector_name',
+                    'surges.surge_name',
+                    'temparatures.temparature_name',
+                    'sizes.size_name',
+                    'quantity_types.quantity_type'
+                )
+                ->where('products.isDeleted', 0)
+                ->where('products.branch_id', $branch_id);
+
+            // ✅ Filters
+            if ($request->has('category_id') && ! empty($request->category_id)) {
+                $query->where('products.category_id', $request->category_id);
+            }
+            if ($request->has('product_code') && ! empty($request->product_code)) {
+                $query->where('products.product_code', 'LIKE', "%{$request->product_code}%");
+            }
+
+            // ✅ Get total count first
+            $totalProducts = $query->count();
+
+            Log::info('PDF Export - Products Count', [
+                'count' => $totalProducts,
+                'branch_id' => $branch_id,
+            ]);
+
+            if ($totalProducts === 0) {
+                Log::warning('PDF Export - No Products Found', [
+                    'branch_id' => $branch_id,
+                    'filters' => [
+                        'category_id' => $request->category_id ?? null,
+                        'product_code' => $request->product_code ?? null,
+                    ],
+                ]);
+                return response()->json([
+                    'status'  => false,
+                    'message' => 'No products found to export.',
+                ], 404);
+            }
+
+            // ✅ Process products using cursor for memory efficiency
+
+            // ✅ Currency settings
+            $settings          = DB::table('settings')->where('branch_id', $branch_id)->first();
+            $currencySymbolRaw = ($settings && isset($settings->currency_symbol)) ? $settings->currency_symbol : '₹';
+            $currencySymbol    = trim(html_entity_decode($currencySymbolRaw, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $currencyPosition  = ($settings && isset($settings->currency_position)) ? $settings->currency_position : 'left';
+
+            // Get user info for PDF
+            $userName = $user->name ?? 'N/A';
+            $gstNum   = $user->gst_number ?? 'N/A';
+
+            // ✅ Define file name and path
+            $fileName     = 'Products_' . date('Ymd_His') . '.pdf';
+            $relativePath = 'all-products/' . $fileName;
+
+            // ✅ Ensure directory exists
+            if (!Storage::disk('public')->exists('all-products')) {
+                Storage::disk('public')->makeDirectory('all-products');
+            }
+
+            // ✅ Save file to public disk (stream directly to avoid loading entire PDF in memory)
+            $filePath = storage_path("app/public/{$relativePath}");
+
+            // Ensure the directory exists before saving
+            $directory = dirname($filePath);
+            if (!is_dir($directory)) {
+                if (!mkdir($directory, 0755, true)) {
+                    throw new \Exception('Failed to create directory: ' . $directory);
+                }
+            }
+
+            // ✅ Generate PDF with optimized settings
+            Log::info('PDF Export - Starting PDF Generation', [
+                'file_path' => $filePath,
+                'products_count' => $totalProducts,
+            ]);
+
+            try {
+                // ✅ Clear any previous memory usage
+                gc_collect_cycles();
+
+                // ✅ Log memory usage before PDF generation
+                $memoryBefore = memory_get_usage(true);
+                Log::info('PDF Export - Memory before PDF generation', [
+                    'memory_mb' => round($memoryBefore / 1024 / 1024, 2),
+                    'total_products' => $totalProducts,
+                ]);
+
+                // ✅ Get all products - rebuild query to ensure it's fresh after count()
+                $productsQuery = DB::table('products')
+                    ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+                    ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
+                    ->leftJoin('shapes', 'products.shape_id', '=', 'shapes.id')
+                    ->leftJoin('watts', 'products.watt_id', '=', 'watts.id')
+                    ->leftJoin('body_colors', 'products.bodycolor_id', '=', 'body_colors.id')
+                    ->leftJoin('power_connectors', 'products.power_id', '=', 'power_connectors.id')
+                    ->leftJoin('surges', 'products.surge_id', '=', 'surges.id')
+                    ->leftJoin('temparatures', 'products.temparature_id', '=', 'temparatures.id')
+                    ->leftJoin('sizes', 'products.size_id', '=', 'sizes.id')
+                    ->leftJoin('quantity_types', 'products.quantity_type_id', '=', 'quantity_types.id')
+                    ->select(
+                        'products.id',
+                        'products.name as base_name',
+                        'products.SKU',
+                        'products.barcode',
+                        'products.price',
+                        'products.quantity',
+                        'products.description',
+                        'categories.name as category_name',
+                        'brands.name as brand_name',
+                        'products.created_at',
+                        'shapes.shape_name',
+                        'watts.wattname',
+                        'body_colors.color_name',
+                        'power_connectors.power_connector_name',
+                        'surges.surge_name',
+                        'temparatures.temparature_name',
+                        'sizes.size_name',
+                        'quantity_types.quantity_type'
+                    )
+                    ->where('products.isDeleted', 0)
+                    ->where('products.branch_id', $branch_id);
+
+                // ✅ Apply filters again
+                if ($request->has('category_id') && ! empty($request->category_id)) {
+                    $productsQuery->where('products.category_id', $request->category_id);
+                }
+                if ($request->has('product_code') && ! empty($request->product_code)) {
+                    $productsQuery->where('products.product_code', 'LIKE', "%{$request->product_code}%");
+                }
+
+                // ✅ Get all products and convert to array
+                $products = $productsQuery->orderBy('products.id', 'desc')
+                    ->get()
+                    ->map(function ($product) {
+                        return (array) $product;
+                    })
+                    ->values();
+
+                Log::info('PDF Export - All products loaded', [
+                    'count' => $products->count(),
+                    'expected_count' => $totalProducts,
+                    'memory_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
+                ]);
+
+                // ✅ Verify we have all products
+                if ($products->count() !== $totalProducts) {
+                    Log::warning('PDF Export - Product count mismatch', [
+                        'loaded' => $products->count(),
+                        'expected' => $totalProducts,
+                    ]);
+                }
+
+                // ✅ Generate PDF with optimized settings for large datasets
+                $pdf = Pdf::loadView('product.product_pdf', [
+                    'products'         => $products,
+                    'currencySymbol'   => $currencySymbol,
+                    'currencyPosition' => $currencyPosition,
+                    'settings'         => $settings,
+                    'userName'         => $userName,
+                    'gstNum'           => $gstNum,
+                ])
+                    ->setPaper('A4', 'portrait')
+                    ->setOption('isHtml5ParserEnabled', false) // Disable HTML5 parser to save memory
+                    ->setOption('isRemoteEnabled', false)
+                    ->setOption('enable-font-subsetting', true)
+                    ->setOption('dpi', 72) // Lower DPI to reduce memory
+                    ->setOption('defaultFont', 'Arial'); // Use simple font
+
+                // Clear products from memory immediately
+                unset($products);
+                gc_collect_cycles();
+
+                // Save PDF to file
+                Log::info('PDF Export - Saving PDF to file', ['file_path' => $filePath]);
+                $pdf->save($filePath);
+
+                // ✅ Clear PDF from memory immediately after saving
+                unset($pdf);
+                gc_collect_cycles();
+
+                Log::info('PDF Export - PDF saved successfully', [
+                    'file_path' => $filePath,
+                    'memory_after_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
+                ]);
+            } catch (\Exception $pdfError) {
+                Log::error('PDF Generation Error: ' . $pdfError->getMessage(), [
+                    'message' => $pdfError->getMessage(),
+                    'file' => $pdfError->getFile(),
+                    'line' => $pdfError->getLine(),
+                    'trace' => $pdfError->getTraceAsString(),
+                ]);
+                throw new \Exception('Failed to generate PDF: ' . $pdfError->getMessage());
+            }
+
+            // ✅ Verify file was created
+            if (!file_exists($filePath)) {
+                throw new \Exception('PDF file was not created at: ' . $filePath);
+            }
+
+            // ✅ Build file URL - match Excel export pattern exactly
+            $imagePath = env('ImagePath', '/');
+            $fileUrl = asset($imagePath . 'storage/' . $relativePath);
+
+            // ✅ Also log the generated URL for debugging
+            $logFile = storage_path('logs/laravel.log');
+            file_put_contents($logFile, "Generated file URL: {$fileUrl}\nFile Path: {$filePath}\nFile Exists: " . (file_exists($filePath) ? 'YES' : 'NO') . "\n", FILE_APPEND | LOCK_EX);
+
+            Log::info('PDF Export - Success', [
+                'file_url' => $fileUrl,
+                'file_name' => $fileName,
+                'file_path' => $filePath,
+                'file_exists' => file_exists($filePath),
+                'file_size' => file_exists($filePath) ? filesize($filePath) : 0,
+            ]);
+
+            // ✅ Clear memory
+            unset($products, $pdf);
+            gc_collect_cycles();
+
+            // ✅ Return proper JSON response
+            return response()->json([
+                'status'    => true,
+                'message'   => 'Product PDF generated successfully.',
+                'file_url'  => $fileUrl,
+                'file_name' => $fileName,
+            ]);
+
+        } catch (\Exception $e) {
+            // ✅ Force write to log file immediately
+            $errorMessage = 'Product PDF Export Error: ' . $e->getMessage();
+            $errorData = [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'request' => $request->all(),
+                'timestamp' => now()->toDateTimeString(),
+            ];
+
+            Log::error($errorMessage, $errorData);
+
+            // ✅ Also write directly to file to ensure it's logged
+            $logFile = storage_path('logs/laravel.log');
+            $logEntry = "\n[" . now()->toDateTimeString() . "] local.ERROR: " . $errorMessage . "\n";
+            $logEntry .= json_encode($errorData, JSON_PRETTY_PRINT) . "\n";
+            file_put_contents($logFile, $logEntry, FILE_APPEND);
+
+            return response()->json([
+                'status'  => false,
+                'message' => 'Export PDF failed. Please try again.',
+                'error'   => config('app.debug') ? $e->getMessage() : null,
+            ], 500);
         }
-        if ($request->has('product_code') && ! empty($request->product_code)) {
-            $query->where('products.product_code', 'LIKE', "%{$request->product_code}%");
-        }
-
-        $products = $query->orderBy('products.id', 'desc')->get();
-
-        // ✅ Currency settings
-        $settings          = DB::table('settings')->where('branch_id', $branch_id)->first();
-        $currencySymbolRaw = $settings->currency_symbol ?? '₹';
-        $currencySymbol    = trim(html_entity_decode($currencySymbolRaw, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        $currencyPosition  = $settings->currency_position ?? 'left';
-
-        // Get user info for PDF
-        $userName = $user->name ?? 'N/A';
-        $gstNum   = $user->gst_number ?? 'N/A';
-
-        // ✅ Generate PDF using a Blade view
-        $pdf = Pdf::loadView('product.product_pdf', [
-            'products'         => $products,
-            'currencySymbol'   => $currencySymbol,
-            'currencyPosition' => $currencyPosition,
-            'settings'         => $settings,
-            'userName'         => $userName,
-            'gstNum'           => $gstNum,
-        ])->setPaper('A4', 'portrait');
-
-        // $fileName = 'Products_' . date('Ymd_His') . '.pdf';
-
-        // return $pdf->download($fileName);
-
-        // ✅ Generate PDF first
-        // $pdf = PDF::loadView('salary.pdf', [
-        //     'data'     => $data,
-        //     'month'    => $month,
-        //     'year'     => $year,
-        //     'settings' => $settings,
-        // ])->setPaper('A4', 'portrait');
-
-        // ✅ Define file name and path
-        $fileName     = 'Products_' . date('Ymd_His') . '.pdf';
-        $relativePath = 'all-products/' . $fileName;
-
-        // ✅ Ensure directory exists in storage/app/public/all-products
-        \Storage::disk('public')->makeDirectory('all-products');
-
-        // ✅ Save file to public disk
-        \Storage::disk('public')->put($relativePath, $pdf->output());
-
-        // ✅ Build file URL
-        // $fileUrl = asset('storage/' . $relativePath);
-        $fileUrl = asset(env('ImagePath') . 'storage/' . $relativePath);
-
-        // or if you use custom image path env
-        // $fileUrl = asset(env('ImagePath') . 'storage/' . $relativePath);
-
-        // ✅ Return proper JSON response
-        return response()->json([
-            'status'    => true,
-            'message'   => 'Product PDF generated successfully.',
-            'file_url'  => $fileUrl,
-            'file_name' => $fileName,
-        ]);
-
     }
 
     public function getProductById($id)
@@ -1105,4 +1312,5 @@ class ProductController extends Controller
             'product' => $product,
         ]);
     }
+
 }
