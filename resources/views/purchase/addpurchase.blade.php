@@ -457,38 +457,75 @@
                 subtree: true
             });
 
-            $("#payment_mode").change(function() {
+            // $("#payment_mode").change(function() {
+            //     const selectedMode = $(this).val();
+
+            //     // Reset all
+            //     $("#paid_type").val("");
+            //     $("#amount_input").val("");
+            //     $("#cash_amount_input").val("");
+            //     $("#upi_amount_input").val("");
+            //     $("#pending_amount").val("");
+            //     $("#amount_error").text("");
+            //     $("#cash_amount_error").text("");
+            //     $("#upi_amount_error").text("");
+
+            //     if (selectedMode === "cash" || selectedMode === "online" || selectedMode === "cashonline" ||
+            //         selectedMode === "cheque" ||
+            //         selectedMode === "pending") {
+            //         $("#paid_type_container").removeClass("d-none");
+            //         $("#emi_container").addClass("d-none");
+            //     } else {
+            //         $("#paid_type_container, #method_container, #amount_input_container, #cash_amount_input_container, #upi_amount_input_container, #pending_amount_container, #emi_container")
+            //             .addClass("d-none");
+            //     }
+
+            //     if (selectedMode === "emi") {
+            //         $("#emi_container").removeClass("d-none").show();
+            //     }
+
+            //     // Hide all specific inputs initially
+            //     $("#cash_amount_input_container").addClass("d-none");
+            //     $("#upi_amount_input_container").addClass("d-none");
+            //     $("#amount_input_container").addClass("d-none");
+            //     $("#pending_amount_container").addClass("d-none");
+            // });
+
+            $("#payment_mode").change(function () {
                 const selectedMode = $(this).val();
 
-                // Reset all
+                // Reset fields & errors
                 $("#paid_type").val("");
-                $("#amount_input").val("");
-                $("#cash_amount_input").val("");
-                $("#upi_amount_input").val("");
-                $("#pending_amount").val("");
-                $("#amount_error").text("");
-                $("#cash_amount_error").text("");
-                $("#upi_amount_error").text("");
+                $("#amount_input, #cash_amount_input, #upi_amount_input, #pending_amount").val("");
+                $(".error-paid_type, #amount_error, #cash_amount_error, #upi_amount_error, #pending_error").text("");
 
-                if (selectedMode === "cash" || selectedMode === "online" || selectedMode === "cashonline" ||
-                    selectedMode === "cheque" ||
-                    selectedMode === "pending") {
+                // Hide everything by default
+                // $("#paid_type_container,
+                // #amount_input_container,
+                // #cash_amount_input_container,
+                // #upi_amount_input_container,
+                // #pending_amount_container")
+                // .addClass("d-none");
+
+                // 🔴 IMPORTANT: remove required attributes
+                $("#paid_type, #amount_input, #cash_amount_input, #upi_amount_input, #pending_amount")
+                    .prop("required", false);
+
+                // Hide all containers by default
+                $("#paid_type_container, #amount_input_container, #cash_amount_input_container, #upi_amount_input_container, #pending_amount_container")
+                    .addClass("d-none");
+
+                // ✅ CASE: PAYMENT MODE = PENDING
+                if (selectedMode === "pending") {
+                    // Hide everything and return
+                    $("#paid_type_container").addClass("d-none");
+                    return;
+                }
+
+                // ✅ Other payment modes → show Paid Type
+                if (["cash", "online", "cashonline", "cheque"].includes(selectedMode)) {
                     $("#paid_type_container").removeClass("d-none");
-                    $("#emi_container").addClass("d-none");
-                } else {
-                    $("#paid_type_container, #method_container, #amount_input_container, #cash_amount_input_container, #upi_amount_input_container, #pending_amount_container, #emi_container")
-                        .addClass("d-none");
                 }
-
-                if (selectedMode === "emi") {
-                    $("#emi_container").removeClass("d-none").show();
-                }
-
-                // Hide all specific inputs initially
-                $("#cash_amount_input_container").addClass("d-none");
-                $("#upi_amount_input_container").addClass("d-none");
-                $("#amount_input_container").addClass("d-none");
-                $("#pending_amount_container").addClass("d-none");
             });
 
             $("#paid_type").change(function() {
@@ -944,23 +981,24 @@
 
                 // Validate Payment Mode when grand total > 0
                 let grandTotal = parseFloat($('#grand-total').text()) || 0;
-                if (grandTotal > 0) {
+                if (grandTotal > 0 && $('#payment_mode').val() !== 'pending') {
+
                     if ($('#payment_mode').val() === "") {
                         $('.error-payment_mode').text('Payment mode is required.');
                         isValid = false;
                     } else {
                         $('.error-payment_mode').text('');
-                        
+
                         // Validate Paid Type
                         if ($('#paid_type').val() === "") {
                             $('.error-paid_type').text('Paid type is required.');
                             isValid = false;
                         } else {
                             $('.error-paid_type').text('');
-                            
+
                             let paymentMode = $('#payment_mode').val();
                             let paidType = $('#paid_type').val();
-                            
+
                             // Validate amounts based on payment mode and paid type
                             if (paidType === 'full') {
                                 if (paymentMode === 'cash') {
@@ -992,7 +1030,7 @@
                                     let cashAmount = parseFloat($('#cash_amount_input').val()) || 0;
                                     let upiAmount = parseFloat($('#upi_amount_input').val()) || 0;
                                     let totalAmount = cashAmount + upiAmount;
-                                    
+
                                     if (cashAmount <= 0) {
                                         $('#cash_amount_error').text('Cash amount is required for full payment.');
                                         isValid = false;
@@ -1028,7 +1066,7 @@
                                     let cashAmount = parseFloat($('#cash_amount_input').val()) || 0;
                                     let upiAmount = parseFloat($('#upi_amount_input').val()) || 0;
                                     let totalAmount = cashAmount + upiAmount;
-                                    
+
                                     if (cashAmount <= 0 && upiAmount <= 0) {
                                         $('#cash_amount_error').text('Either cash or online amount is required for partial payment.');
                                         $('#upi_amount_error').text('Either cash or online amount is required for partial payment.');
@@ -1053,12 +1091,12 @@
             // Submit Form via AJAX
             $(".btn-submit").click(function(e) {
                 e.preventDefault();
-                
+
                 // First validate the form
                 if (!validateForm()) {
                     return;
                 }
-                
+
                 // Show confirmation dialog after validation passes
                 Swal.fire({
                     title: 'Confirm Purchase Submission',
@@ -1223,7 +1261,7 @@
                         // Handle validation errors
                         if (xhr.status === 422 && xhr.responseJSON.errors) {
                             let errors = xhr.responseJSON.errors;
-                                                
+
                             // Clear previous errors
                             $(".error").text("");
                             $(".error-payment_mode").text("");
@@ -1231,37 +1269,37 @@
                             $("#amount_error").text("");
                             $("#cash_amount_error").text("");
                             $("#upi_amount_error").text("");
-                                                
+
                             // Display validation errors
                             if (errors.payment_mode) {
                                 $(".error-payment_mode").text(errors.payment_mode[0]);
                             }
-                                                
+
                             if (errors.paid_type) {
                                 $(".error-paid_type").text(errors.paid_type[0]);
                             }
-                                                
+
                             if (errors.amount) {
                                 $("#amount_error").text(errors.amount[0]);
                             }
-                                                
+
                             if (errors.cash_amount) {
                                 $("#cash_amount_error").text(errors.cash_amount[0]);
                             }
-                                                
+
                             if (errors.upi_amount) {
                                 $("#upi_amount_error").text(errors.upi_amount[0]);
                             }
-                                                
+
                             // Also show other field errors
                             if (errors.bill_no) {
                                 $("#bill_no").closest(".form-group").find(".error").text(errors.bill_no[0]);
                             }
-                                                
+
                             if (errors.vendor_id) {
                                 $("#vendor_name").closest(".form-group").find(".error").text(errors.vendor_id[0]);
                             }
-                                                
+
                             if (errors.status) {
                                 $("select[name='status']").closest(".form-group").find(".error").text(errors.status[0]);
                             }

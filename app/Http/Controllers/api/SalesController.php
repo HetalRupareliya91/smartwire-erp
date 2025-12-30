@@ -1371,6 +1371,8 @@ public function order_sale(Request $request)
             'product_ids.*'  => 'exists:products,id',
             'quantities'     => 'required|array',
             'quantities.*'   => 'numeric|min:0',
+            'prices'         => 'nullable|array',
+            'prices.*'       => 'numeric|min:0',
             'discount'       => 'numeric|min:0|max:100',
             // 'payment_method' => 'required|in:cash,debit,scan',
             // 'status' => 'required|in:completed,pending,failed',
@@ -1427,7 +1429,12 @@ public function order_sale(Request $request)
                         $product->increment('quantity', abs($difference));
                     }
 
-                    $subtotal += $product->price * $quantity;
+                    // Use custom price if provided, otherwise use product price
+                    $price = isset($request->prices[$productId]) && $request->prices[$productId] > 0 
+                        ? $request->prices[$productId] 
+                        : $product->price;
+                    
+                    $subtotal += $price * $quantity;
                 }
             }
 
@@ -1521,7 +1528,10 @@ public function order_sale(Request $request)
                 $product = $products->firstWhere('id', $productId);
                 if ($product) {
                     $quantity = $request->quantities[$productId] ?? 0;
-                    $price    = $product->price;
+                    // Use custom price if provided, otherwise use product price
+                    $price = isset($request->prices[$productId]) && $request->prices[$productId] > 0 
+                        ? $request->prices[$productId] 
+                        : $product->price;
                     $total    = $price * $quantity;
 
                     OrderItem::create([

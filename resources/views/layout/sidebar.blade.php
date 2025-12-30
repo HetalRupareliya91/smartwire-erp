@@ -153,7 +153,7 @@
                 @endif
 
                 {{-- Invoices --}}
-                @if (app('hasPermission')(4, 'view') || app('hasPermission')(4, 'add'))
+                {{-- @if (app('hasPermission')(4, 'view') || app('hasPermission')(4, 'add'))
                     <li class="submenu">
                         <a href="javascript:void(0);"><img
                                 src="{{ env('ImagePath') . '/admin/assets/img/icons/purchase1.svg' }}"
@@ -167,7 +167,7 @@
                             @endif
                         </ul>
                     </li>
-                @endif
+                @endif --}}
                 {{-- Expenses --}}
                 @if (app('hasPermission')(5, 'view') || app('hasPermission')(5, 'add'))
                     <li class="submenu">

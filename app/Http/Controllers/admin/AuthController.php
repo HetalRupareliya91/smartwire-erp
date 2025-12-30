@@ -101,35 +101,21 @@ class AuthController extends Controller
             ->take(4)
             ->get();
 
-        // ✅ Latest Sales
-        $latestSales = DB::table('order_items')
-            ->join('products', function ($join) {
-                $join->on('order_items.product_id', '=', 'products.id')
-                    ->where('products.isDeleted', '!=', 1);
-            })
-            ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
-            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
-            ->join('orders', function ($join) use ($BranchID) {
-                $join->on('order_items.order_id', '=', 'orders.id')
-                    ->where('orders.isDeleted', '!=', 1)
-                    ->where('orders.branch_id', '=', $BranchID);
-            })
-            ->where('order_items.isDeleted', '!=', 1)
+        // ✅ Latest Sales - Show orders with customer name instead of product
+        $latestSales = DB::table('orders')
+            ->leftJoin('users', 'orders.user_id', '=', 'users.id')
+            ->where('orders.isDeleted', '!=', 1)
+            ->where('orders.branch_id', '=', $BranchID)
             ->select(
-                'order_items.*',
-                'products.id as product_id',
-                'products.SKU as product_code',
-                'products.name as product_name',
-                'products.images',
-                'brands.name as brand_name',
-                'categories.name as category_name',
                 'orders.id as order_id',
+                'orders.order_number',
                 'orders.created_at as order_date',
                 'orders.total_amount',
                 'orders.payment_method',
-                'orders.order_number'
+                'users.name as customer_name',
+                'users.phone as customer_phone'
             )
-            ->orderBy('order_items.created_at', 'desc')
+            ->orderBy('orders.created_at', 'desc')
             ->limit(4)
             ->get();
 
@@ -163,31 +149,20 @@ class AuthController extends Controller
         //     ->orderBy('pur.created_at', 'desc')
         //     ->limit(4)
         //     ->get();
-        $latestPurchases = DB::table('purchases as pur')
-            ->leftJoin('products as pr', function ($join) {
-                $join->on('pr.id', '=', 'pur.item')
-                    ->where('pr.isDeleted', '!=', 1);
-            })
-            ->leftJoin('purchase_invoice as pi', 'pi.id', '=', 'pur.invoice_id')
-            ->leftJoin('brands as br', 'pr.brand_id', '=', 'br.id')
-            ->leftJoin('categories as cat', 'pr.category_id', '=', 'cat.id')
-            ->where('pur.isDeleted', '!=', 1)
+        // ✅ Latest Purchases - Show purchase invoices with vendor name instead of product
+        $latestPurchases = DB::table('purchase_invoice as pi')
+            ->leftJoin('users', 'pi.vendor_id', '=', 'users.id')
             ->where('pi.isDeleted', '!=', 1)
-            ->where('pi.branch_id', '=', $BranchID) // ✅ Apply branch filter here
+            ->where('pi.branch_id', '=', $BranchID)
             ->select(
                 'pi.id as invoice_id',
-                'pur.created_at as purchase_date',
-                'pr.id as product_id',
-                'pr.name as product_name',
-                'pr.SKU as product_code',
-                'pr.images',
-                'cat.name as category_name',
-                'br.name as brand_name',
-                'pur.amount_total',
                 'pi.invoice_number',
+                'pi.created_at as purchase_date',
                 'pi.grand_total',
+                'users.name as vendor_name',
+                'users.phone as vendor_phone'
             )
-            ->orderBy('pur.created_at', 'desc')
+            ->orderBy('pi.created_at', 'desc')
             ->limit(4)
             ->get();
 
@@ -253,21 +228,116 @@ class AuthController extends Controller
         ));
     }
 
+    // private function getSalesDataByMonth($month, $BranchID)
+    // {
+    //     $salesData = DB::table('order_items')
+    //         ->join('orders', function ($join) use ($BranchID) {
+    //             $join->on('order_items.order_id', '=', 'orders.id')
+    //                 ->where('orders.isDeleted', '!=', 1)
+    //                 ->where('orders.branch_id', '=', $BranchID);
+    //         })
+    //         ->whereMonth('orders.created_at', $month)
+    //         ->where('order_items.isDeleted', '!=', 1)
+    //         ->select(
+    //             DB::raw("DAY(orders.created_at) as day"),
+    //             DB::raw("SUM(order_items.total_amount) as total")
+    //         )
+    //         ->groupBy(DB::raw("DAY(orders.created_at)"))
+    //         ->pluck('total', 'day')
+    //         ->toArray();
+
+    //     $chartData = [];
+    //     for ($d = 1; $d <= 31; $d++) {
+    //         $chartData[] = (float) ($salesData[$d] ?? 0);
+    //     }
+    //     return $chartData;
+    // }
+
+    // private function getPurchaseDataByMonth($month, $BranchID)
+    // {
+    //     $purchaseData = DB::table('purchases')
+    //         ->join('purchase_invoice', function ($join) use ($BranchID) {
+    //             $join->on('purchase_invoice.id', '=', 'purchases.invoice_id')
+    //                 ->where('purchase_invoice.isDeleted', '!=', 1)
+    //                 ->where('purchase_invoice.branch_id', '=', $BranchID);
+    //         })
+    //         ->whereMonth('purchases.created_at', $month)
+    //         ->where('purchases.isDeleted', '!=', 1)
+    //         ->select(
+    //             DB::raw("DAY(purchases.created_at) as day"),
+    //             DB::raw("SUM(purchases.amount_total) as total")
+    //         )
+    //         ->groupBy(DB::raw("DAY(purchases.created_at)"))
+    //         ->pluck('total', 'day')
+    //         ->toArray();
+
+    //     $chartData = [];
+    //     for ($d = 1; $d <= 31; $d++) {
+    //         $chartData[] = (float) ($purchaseData[$d] ?? 0);
+    //     }
+    //     return $chartData;
+    // }
+
+    // private function getSalesDataByYear($year, $BranchID)
+    // {
+    //     $salesData = DB::table('order_items')
+    //         ->join('orders', function ($join) use ($BranchID) {
+    //             $join->on('order_items.order_id', '=', 'orders.id')
+    //                 ->where('orders.isDeleted', '!=', 1)
+    //                 ->where('orders.branch_id', '=', $BranchID);
+    //         })
+    //         ->whereYear('orders.created_at', $year)
+    //         ->where('order_items.isDeleted', '!=', 1)
+    //         ->select(
+    //             DB::raw("MONTH(orders.created_at) as month"),
+    //             DB::raw("SUM(order_items.total_amount) as total")
+    //         )
+    //         ->groupBy(DB::raw("MONTH(orders.created_at)"))
+    //         ->pluck('total', 'month')
+    //         ->toArray();
+
+    //     $chart = [];
+    //     for ($m = 1; $m <= 12; $m++) {
+    //         $chart[] = (float) ($salesData[$m] ?? 0);
+    //     }
+    //     return $chart;
+    // }
+
+    // private function getPurchaseDataByYear($year, $BranchID)
+    // {
+    //     $purchaseData = DB::table('purchases')
+    //         ->join('purchase_invoice', function ($join) use ($BranchID) {
+    //             $join->on('purchase_invoice.id', '=', 'purchases.invoice_id')
+    //                 ->where('purchase_invoice.isDeleted', '!=', 1)
+    //                 ->where('purchase_invoice.branch_id', '=', $BranchID);
+    //         })
+    //         ->whereYear('purchases.created_at', $year)
+    //         ->where('purchases.isDeleted', '!=', 1)
+    //         ->select(
+    //             DB::raw("MONTH(purchases.created_at) as month"),
+    //             DB::raw("SUM(purchases.amount_total) as total")
+    //         )
+    //         ->groupBy(DB::raw("MONTH(purchases.created_at)"))
+    //         ->pluck('total', 'month')
+    //         ->toArray();
+
+    //     $chart = [];
+    //     for ($m = 1; $m <= 12; $m++) {
+    //         $chart[] = (float) ($purchaseData[$m] ?? 0);
+    //     }
+    //     return $chart;
+    // }
     private function getSalesDataByMonth($month, $BranchID)
     {
-        $salesData = DB::table('order_items')
-            ->join('orders', function ($join) use ($BranchID) {
-                $join->on('order_items.order_id', '=', 'orders.id')
-                    ->where('orders.isDeleted', '!=', 1)
-                    ->where('orders.branch_id', '=', $BranchID);
-            })
-            ->whereMonth('orders.created_at', $month)
-            ->where('order_items.isDeleted', '!=', 1)
+        $salesData = DB::table('orders')
+            ->whereMonth('created_at', $month)
+            ->where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
             ->select(
-                DB::raw("DAY(orders.created_at) as day"),
-                DB::raw("SUM(order_items.total_amount) as total")
+                DB::raw("DAY(created_at) as day"),
+                DB::raw("SUM(total_amount) as total")
             )
-            ->groupBy(DB::raw("DAY(orders.created_at)"))
+            ->groupBy(DB::raw("DAY(created_at)"))
             ->pluck('total', 'day')
             ->toArray();
 
@@ -280,19 +350,15 @@ class AuthController extends Controller
 
     private function getPurchaseDataByMonth($month, $BranchID)
     {
-        $purchaseData = DB::table('purchases')
-            ->join('purchase_invoice', function ($join) use ($BranchID) {
-                $join->on('purchase_invoice.id', '=', 'purchases.invoice_id')
-                    ->where('purchase_invoice.isDeleted', '!=', 1)
-                    ->where('purchase_invoice.branch_id', '=', $BranchID);
-            })
-            ->whereMonth('purchases.created_at', $month)
-            ->where('purchases.isDeleted', '!=', 1)
+        $purchaseData = DB::table('purchase_invoice')
+            ->whereMonth('created_at', $month)
+            ->where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
             ->select(
-                DB::raw("DAY(purchases.created_at) as day"),
-                DB::raw("SUM(purchases.amount_total) as total")
+                DB::raw("DAY(created_at) as day"),
+                DB::raw("SUM(grand_total) as total")
             )
-            ->groupBy(DB::raw("DAY(purchases.created_at)"))
+            ->groupBy(DB::raw("DAY(created_at)"))
             ->pluck('total', 'day')
             ->toArray();
 
@@ -305,19 +371,15 @@ class AuthController extends Controller
 
     private function getSalesDataByYear($year, $BranchID)
     {
-        $salesData = DB::table('order_items')
-            ->join('orders', function ($join) use ($BranchID) {
-                $join->on('order_items.order_id', '=', 'orders.id')
-                    ->where('orders.isDeleted', '!=', 1)
-                    ->where('orders.branch_id', '=', $BranchID);
-            })
-            ->whereYear('orders.created_at', $year)
-            ->where('order_items.isDeleted', '!=', 1)
+        $salesData = DB::table('orders')
+            ->whereYear('created_at', $year)
+            ->where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
             ->select(
-                DB::raw("MONTH(orders.created_at) as month"),
-                DB::raw("SUM(order_items.total_amount) as total")
+                DB::raw("MONTH(created_at) as month"),
+                DB::raw("SUM(total_amount) as total")
             )
-            ->groupBy(DB::raw("MONTH(orders.created_at)"))
+            ->groupBy(DB::raw("MONTH(created_at)"))
             ->pluck('total', 'month')
             ->toArray();
 
@@ -330,19 +392,15 @@ class AuthController extends Controller
 
     private function getPurchaseDataByYear($year, $BranchID)
     {
-        $purchaseData = DB::table('purchases')
-            ->join('purchase_invoice', function ($join) use ($BranchID) {
-                $join->on('purchase_invoice.id', '=', 'purchases.invoice_id')
-                    ->where('purchase_invoice.isDeleted', '!=', 1)
-                    ->where('purchase_invoice.branch_id', '=', $BranchID);
-            })
-            ->whereYear('purchases.created_at', $year)
-            ->where('purchases.isDeleted', '!=', 1)
+        $purchaseData = DB::table('purchase_invoice')
+            ->whereYear('created_at', $year)
+            ->where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
             ->select(
-                DB::raw("MONTH(purchases.created_at) as month"),
-                DB::raw("SUM(purchases.amount_total) as total")
+                DB::raw("MONTH(created_at) as month"),
+                DB::raw("SUM(grand_total) as total")
             )
-            ->groupBy(DB::raw("MONTH(purchases.created_at)"))
+            ->groupBy(DB::raw("MONTH(created_at)"))
             ->pluck('total', 'month')
             ->toArray();
 
@@ -352,7 +410,6 @@ class AuthController extends Controller
         }
         return $chart;
     }
-
     public function profile()
     {
         $user = auth()->user();

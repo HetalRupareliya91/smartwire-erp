@@ -384,7 +384,7 @@
                                     <thead>
                                         <tr>
                                             <th>Order Id</th>
-                                            <th>Product Name</th>
+                                            <th>Customer Name</th>
                                             <th>Grand Total</th>
                                             <th>Sale Date</th>
                                         </tr>
@@ -431,26 +431,11 @@
                                                         {{ $item->order_number ?? '' }}
                                                     </a>
                                                 </td>
-                                                <td class="productimgname">
-                                                    @php
-                                                        $images = json_decode($item->images, true);
-                                                        $imagePath =
-                                                            !empty($images) && isset($images[0])
-                                                                ? env('ImagePath') . 'storage/' . $images[0]
-                                                                : env('ImagePath') .
-                                                                    '/admin/assets/img/product/noimage.png';
-                                                    @endphp
+                                                <td>
+                                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 250px;">
+                                                        {{ $item->customer_name ?? 'Walk-in Customer' }}
 
-                                                    <a href="/product-view/{{ $item->product_id }}"
-                                                        class="d-flex align-items-center"
-                                                        style="max-width: 250px; text-decoration: none; color: inherit;">
-                                                        <img src="{{ asset($imagePath) }}" alt="Product Image"
-                                                            style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 10px; flex-shrink: 0;">
-                                                        <span
-                                                            style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">
-                                                            {{ $item->product_name ?? 'N/A' }}
-                                                        </span>
-                                                    </a>
+                                                    </span>
                                                 </td>
                                                 <td>
                                                     @if ($currencyPosition === 'left')
@@ -492,7 +477,7 @@
                                     <thead>
                                         <tr>
                                             <th>Purchase Id</th>
-                                            <th>Product Name</th>
+                                            <th>Vendor Name</th>
                                             <th>Grand Total</th>
                                             <th>Purchase Date</th>
                                         </tr>
@@ -549,23 +534,10 @@
                                                         {{ $item->invoice_number }}
                                                     </a>
                                                 </td>
-                                                <td class="productimgname">
-                                                    @php
-                                                        $images = json_decode($item->images, true);
-                                                        $imagePath = !empty($images[0])
-                                                            ? env('ImagePath') . 'storage/' . $images[0]
-                                                            : env('ImagePath') . 'admin/assets/img/product/noimage.png';
-                                                    @endphp
-
-                                                    <a href="/product-view/{{ $item->product_id }}"
-                                                        style="display: flex; align-items: center; max-width: 250px; text-decoration: none; color: inherit;">
-                                                        <img src="{{ asset($imagePath) }}" alt="Product Image"
-                                                            style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 10px; flex-shrink: 0;">
-                                                        <span
-                                                            style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">
-                                                            {{ $item->product_name ?? 'N/A' }}
-                                                        </span>
-                                                    </a>
+                                                <td>
+                                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 250px;">
+                                                        {{ $item->vendor_name ?? 'N/A' }}
+                                                    </span>
                                                 </td>
                                                 <td>
                                                     @if ($currencyPosition === 'left')
