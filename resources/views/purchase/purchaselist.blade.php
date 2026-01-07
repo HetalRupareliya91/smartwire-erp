@@ -21,128 +21,6 @@
                 display: block;
             }
         }
-
-        /* Desktop: show all columns normally */
-        @media (min-width: 769px) {
-            table.datanew thead th {
-                display: table-cell !important;
-            }
-
-            table.datanew tbody td {
-                display: table-cell !important;
-            }
-
-            table.datanew thead th:nth-child(n+1),
-            table.datanew tbody td:nth-child(n+1) {
-                display: table-cell !important;
-            }
-
-            table.datanew thead th.details-column {
-                display: none !important;
-            }
-
-            table.datanew tbody td:nth-child(2) {
-                display: none !important;
-            }
-
-            .toggle-details {
-                display: none !important;
-            }
-        }
-
-        /* Mobile: hide non-essential columns, show Details toggle */
-        @media (max-width: 768px) {
-            table.datanew thead th {
-                display: none !important;
-            }
-
-            table.datanew tbody td {
-                display: none !important;
-            }
-
-            table.datanew thead th:first-child,
-            table.datanew tbody td:first-child {
-                display: table-cell !important;
-            }
-
-            table.datanew thead th.details-column,
-            table.datanew tbody td:nth-child(2) {
-                display: table-cell !important;
-                text-align: center;
-                vertical-align: middle;
-                width: 50px;
-            }
-
-            .toggle-details {
-                display: inline-block;
-                padding: 8px;
-            }
-
-            .toggle-details i {
-                font-size: 18px;
-            }
-        }
-
-        /* Collapsible details styling */
-        .collapse-details {
-            margin-top: 10px;
-            padding: 10px;
-            background-color: #f8f9fa;
-            border-radius: 5px;
-            border-left: 3px solid #2f198a;
-        }
-
-        .detail-item {
-            display: flex;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-
-        .detail-label {
-            font-weight: 600;
-            min-width: 100px;
-            color: #495057;
-        }
-
-        .detail-value {
-            color: #212529;
-            flex: 1;
-        }
-
-        @media (max-width: 768px) {
-            .collapse-details > div {
-                display: flex !important;
-                gap: 8px !important;
-                margin-top: 15px !important;
-                justify-content: center !important;
-                flex-wrap: wrap !important;
-            }
-
-            .collapse-details a {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                padding: 6px 8px;
-                border-radius: 4px;
-                transition: all 0.3s ease;
-            }
-
-            .collapse-details a:hover {
-                background-color: #e9ecef;
-                transform: translateY(-2px);
-            }
-
-            .collapse-details a svg {
-                width: 16px;
-                height: 16px;
-            }
-
-            .collapse-details button {
-                padding: 6px 12px !important;
-                font-size: 12px !important;
-                min-width: fit-content;
-            }
-        }
     </style>
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">
@@ -196,7 +74,7 @@
                     <div class="align-items-center d-flex flex-wrap gap-0 justify-content-end w-100">
 
                         <!-- Search -->
-                        <div class="align-items-center d-flex me-2 mb-2 mb-md-0 me-auto search-set">
+                        <div class="align-items-center d-flex me-2 me-auto search-set">
                             <div class="search-path"></div>
                             <div class="search-input">
                                 <a class="btn btn-searchset">
@@ -208,14 +86,14 @@
 
                         <!-- Total (only for admin/sub-admin) -->
                         @if (in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                            <div class="me-2 mb-2 mb-md-0"
+                            <div class="me-2"
                                 style="color: #1b2850;border: 3px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;     font-weight: bold;">
                                 Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
                             </div>
                         @endif
 
                         <!-- Year Filter -->
-                        <div class="input-groupicon me-2 ">
+                        <div class="input-groupicon me-2">
                             <select id="filter-year" class="form-control form-control-sm">
                                 <option value="">-- Select Year --</option>
                             </select>
@@ -241,14 +119,14 @@
                         </div>
 
                         <!-- Date Filter -->
-                        <div class="input-groupicon me-2 dateFilterclass mb-2 mb-md-0">
+                        <div class="input-groupicon me-2 dateFilterclass">
                             <input type="text" id="filter-date" placeholder="Choose Date"
                                 class="datetimepicker form-control form-control-sm">
                         </div>
 
                         <!-- Customer Filter -->
                         <div class="input-groupicon me-2">
-                            <select id="filter-customer" class="form-control form-control-sm mb-2 mb-md-0">
+                            <select id="filter-customer" class="form-control form-control-sm">
                                 <option value="">-- Select Vendor --</option>
                             </select>
                         </div>
@@ -311,7 +189,6 @@
                         <thead>
                             <tr>
                                 <th>Invoice Number</th>
-                                <th class="details-column text-center">Details</th>
                                 <th>Date</th>
                                 <th>Vendor Name</th>
                                 <th>Grand Total</th>
@@ -398,15 +275,15 @@
                         </div>
 
                         <!-- Cheque Type Dropdown -->
-                        <div class="mb-3 d-none" id="chequeTypeDiv">
-                            <label for="chequeTypeSelect" class="form-label">Select Cheque Type</label>
-                            <select class="form-select" id="chequeTypeSelect" name="paid_type">
-                                <option value="" selected disabled>Select</option>
-                                <option value="cheque_fully">Cheque Fully</option>
-                                <option value="cheque_partially">Cheque Partially</option>
-                            </select>
-                            <div class="text-danger" id="chequeTypeError"></div>
-                        </div>
+                    <div class="mb-3 d-none" id="chequeTypeDiv">
+                        <label for="chequeTypeSelect" class="form-label">Select Cheque Type</label>
+                        <select class="form-select" id="chequeTypeSelect" name="paid_type">
+                            <option value="" selected disabled>Select</option>
+                            <option value="cheque_fully">Cheque Fully</option>
+                            <option value="cheque_partially">Cheque Partially</option>
+                        </select>
+                        <div class="text-danger" id="chequeTypeError"></div>
+                    </div>
 
 
                         <!-- Fully Cash + Online -->
@@ -755,11 +632,35 @@
 
                 } else if (method === 'cash_online') {
                     $('#cashOnlineTypeDiv').removeClass('d-none'); // Show Cash + Online type dropdown
-                } else if (method === 'cheque') {
+                }
+                 else if (method === 'cheque') {
                     $('#chequeTypeDiv').removeClass('d-none'); // ✅ SHOW CHEQUE TYPE
                 }
             });
 
+            // ✅ Handle Paid Type (when Payment Method = Cash)
+            // $('#paidTypeSelect').on('change', function() {
+            //     let type = $(this).val();
+            //     let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+
+            //     $('#partialPaidFields, #fullyPaidFields').addClass('d-none');
+
+            //     if (type === 'cash_partially') {
+            //         $('#partialPaidFields').removeClass('d-none');
+            //         $('#partialAmount').val(''); // clear input
+            //         $('#pendingAmount').val(remaining); // show full pending initially
+
+            //         // When user types partial amount → auto update pending
+            //         $('#partialAmount').off('input').on('input', function() {
+            //             let entered = parseFloat($(this).val()) || 0;
+            //             let newPending = Math.max(remaining - entered, 0);
+            //             $('#pendingAmount').val(newPending.toFixed(2));
+            //         });
+            //     } else if (type === 'cash_fully') {
+            //         $('#fullyPaidFields').removeClass('d-none');
+            //         $('#cashAmount').val(remaining.toFixed(2)).prop('readonly', true);
+            //     }
+            // });
             $('#paidTypeSelect').on('change', function() {
                 let type = $(this).val();
                 let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
@@ -904,35 +805,35 @@
                     $('#fullyCashOnlineFields input').prop('disabled', true);
                 }
             });
-            $('#chequeTypeSelect').on('change', function() {
-                let type = $(this).val();
-                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+$('#chequeTypeSelect').on('change', function () {
+    let type = $(this).val();
+    let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
 
-                // Hide both first
-                $('#partialPaidFields, #fullyPaidFields').addClass('d-none');
-                $('#partialPaidFields input, #fullyPaidFields input').prop('disabled', true);
+    // Hide both first
+    $('#partialPaidFields, #fullyPaidFields').addClass('d-none');
+    $('#partialPaidFields input, #fullyPaidFields input').prop('disabled', true);
 
-                if (type === 'cheque_partially') {
-                    $('#partialPaidFields').removeClass('d-none');
-                    $('#partialPaidFields input').prop('disabled', false);
+    if (type === 'cheque_partially') {
+        $('#partialPaidFields').removeClass('d-none');
+        $('#partialPaidFields input').prop('disabled', false);
 
-                    $('#partialAmount').val('');
-                    $('#pendingAmount').val(remaining.toFixed(2));
+        $('#partialAmount').val('');
+        $('#pendingAmount').val(remaining.toFixed(2));
 
-                    $('#partialAmount').off('input').on('input', function() {
-                        let entered = parseFloat($(this).val()) || 0;
-                        let newPending = Math.max(remaining - entered, 0);
-                        $('#pendingAmount').val(newPending.toFixed(2));
-                    });
+        $('#partialAmount').off('input').on('input', function () {
+            let entered = parseFloat($(this).val()) || 0;
+            let newPending = Math.max(remaining - entered, 0);
+            $('#pendingAmount').val(newPending.toFixed(2));
+        });
 
-                } else if (type === 'cheque_fully') {
-                    $('#fullyPaidFields').removeClass('d-none');
-                    $('#fullyPaidFields input').prop('disabled', false);
+    } else if (type === 'cheque_fully') {
+        $('#fullyPaidFields').removeClass('d-none');
+        $('#fullyPaidFields input').prop('disabled', false);
 
-                    $('#cashAmount').val(remaining.toFixed(2)).prop('readonly', true);
-                    $('#partialAmount, #pendingAmount').val('');
-                }
-            });
+        $('#cashAmount').val(remaining.toFixed(2)).prop('readonly', true);
+        $('#partialAmount, #pendingAmount').val('');
+    }
+});
 
             $('#makePaymentForm').on('submit', function(e) {
                 e.preventDefault();
@@ -1177,23 +1078,23 @@
 
                 if (paymentMethod === 'cheque') {
 
-                    let chequeType = $('#chequeTypeSelect').val();
-                    let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+                let chequeType = $('#chequeTypeSelect').val();
+                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
 
-                    if (!chequeType) {
-                        $('#chequeTypeError').text('Please select cheque type.');
+                if (!chequeType) {
+                    $('#chequeTypeError').text('Please select cheque type.');
+                    return false;
+                }
+
+                if (chequeType === 'cheque_partially') {
+                    let amt = parseFloat($('#partialAmount').val()) || 0;
+
+                    if (amt <= 0 || amt > remaining) {
+                        $('#partialAmountError').text('Enter valid cheque amount.');
                         return false;
                     }
-
-                    if (chequeType === 'cheque_partially') {
-                        let amt = parseFloat($('#partialAmount').val()) || 0;
-
-                        if (amt <= 0 || amt > remaining) {
-                            $('#partialAmountError').text('Enter valid cheque amount.');
-                            return false;
-                        }
-                    }
                 }
+            }
 
 
 
@@ -1404,50 +1305,11 @@
                                         `${amount}${currencySymbol}` :
                                         `${currencySymbol}${amount}`;
 
-                                    let detailsToggle = `
-                                        <a href="#details-${o.id}" class="toggle-details" data-bs-toggle="collapse">
-                                            <i class="fas fa-plus-circle" style="color: #2f198a;"></i>
-                                        </a>
-                                    `;
-
                                     rows.push([
                                         `
-                                            <div>
-                                                <div style="display: flex; align-items: center;">
-                                                    <a href="/purchase-view/${o.id}" style="text-decoration: none;">${o.invoice_number || ''}</a>
-                                                </div>
-                                                
-                                                <!-- Collapsible Details (visible only on mobile) -->
-                                                <div class="collapse mt-2 d-lg-none" id="details-${o.id}">
-                                                    <div class="collapse-details">
-                                                        <div class="detail-item">
-                                                            <span class="detail-label">Date:</span>
-                                                            <span class="detail-value">${formatDate(o.invoice_date || o.date || o.created_at)}</span>
-                                                        </div>
-                                                        <div class="detail-item">
-                                                            <span class="detail-label">Vendor:</span>
-                                                            <span class="detail-value" style="text-transform:capitalize;">${o.vendor_name || 'N/A'}</span>
-                                                        </div>
-                                                        <div class="detail-item">
-                                                            <span class="detail-label">Total:</span>
-                                                            <span class="detail-value">${formattedAmount}</span>
-                                                        </div>
-                                                        <div class="detail-item">
-                                                            <span class="detail-label">P. Status:</span>
-                                                            <span class="detail-value">${badge((o.purchase_status || o.status || ''), 'bg-lightgreen', 'bg-lightyellow')}</span>
-                                                        </div>
-                                                        <div class="detail-item">
-                                                            <span class="detail-label">Pay. Status:</span>
-                                                            <span class="detail-value">${badge(o.payment_status, 'bg-lightgreen', 'bg-lightred')}</span>
-                                                        </div>
-                                                        <div style="display: flex; gap: 10px; margin-top: 15px; justify-content: center; flex-wrap: wrap;">
-                                                            ${actionLinks(o)}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                                        
+                                        <a href="/purchase-view/${o.id}" style="text-decoration: none;">${o.invoice_number || ''}</a>
                                         `,
-                                        detailsToggle,
                                         formatDate(o.invoice_date || o.date || o
                                             .created_at),
                                         `<span style="text-transform:capitalize;">${o.vendor_name || ''}</span>`,
@@ -1529,20 +1391,6 @@
                 $('.btn-filters').on('click', e => {
                     e.preventDefault();
                     loadPurchases();
-                });
-
-                // Toggle details icon
-                $(document).on('click', '.toggle-details', function() {
-                    let icon = $(this).find('i');
-                    if (icon.hasClass('fa-plus-circle')) {
-                        icon.removeClass('fa-plus-circle')
-                            .addClass('fa-minus-circle')
-                            .css('color', 'red');
-                    } else {
-                        icon.removeClass('fa-minus-circle')
-                            .addClass('fa-plus-circle')
-                            .css('color', '#2f198a');
-                    }
                 });
             });
 

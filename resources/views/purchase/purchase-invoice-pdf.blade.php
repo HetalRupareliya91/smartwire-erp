@@ -1,201 +1,3 @@
-{{-- <style>
-    body {
-        font-family: DejaVu Sans, sans-serif;
-        font-size: 12px;
-        color: #000;
-    }
-    .invoice_pdf td, .invoice_pdf th {
-        padding: 6px;
-        border: 1px solid #ccc;
-        vertical-align: middle;
-    }
-    .invoice_pdf {
-        border-collapse: collapse;
-        width: 100%;
-    }
-    .no-border td {
-        border: none !important;
-    }
-    .section-title {
-        background: #f3f3f3;
-        font-weight: bold;
-    }
-    .right { text-align: right; }
-    .center { text-align: center; }
-</style>
-
-<div class="download_pdf">
-
-    <!-- Header -->
-    <table style="width:100%; border-collapse:collapse; margin-bottom:5px;">
-        <tr>
-            <!-- Logo -->
-            <td style="width:50%; text-align:left; vertical-align:top;">
-                <img src="{{ $setting->logo ? storage_path('app/public/' . $setting->logo) : public_path('/admin/assets/img/weblogo.jpeg') }}"
-                     style="height:60px; max-width:120px;">
-            </td>
-
-            <!-- Company Info -->
-            <td style="width:50%; text-align:right; vertical-align:top; font-size:13px; line-height:1.4;">
-                <b>{{ $setting->name ?? '' }}</b><br>
-                {{ $setting->address ?? '' }}<br>
-                Phone : {{ $setting->phone ?? '' }} | Email : {{ $setting->email ?? '' }}
-            </td>
-        </tr>
-    </table>
-
-    <!-- Separator line -->
-    <hr style="border:0; border-top:1px solid #000; margin:5px 0;">
-
-    <!-- Bill of Supply Title -->
-    <div style="text-align:center; font-weight:bold; font-size:16px; margin:5px 0;">
-        Bill of Supply
-    </div>
-
-    <!-- Invoice No / GST No -->
-    <table style="width:100%; border-collapse:collapse; margin-bottom:10px;">
-        <tr>
-            <td style="width:50%; text-align:left; font-size:13px; padding:4px;">
-                <b>INVOICE NO :</b> {{ $invoice->invoice_number ?? '' }}
-            </td>
-            <td style="width:50%; text-align:right; font-size:13px; padding:4px;">
-                <b>GST NO :</b> {{ $setting->gst_num ?? '' }}
-            </td>
-        </tr>
-    </table>
-
-
-
-    <!-- Info Section -->
-    <table class="invoice_pdf" style="width:100%; border-collapse:collapse; border:1px solid #000;">
-        <tr>
-            <!-- Vendor Details -->
-            <td style="width:33%; padding:10px; vertical-align:top; border-right:1px solid #000;">
-                <b>Vendor Info:</b><br>
-                Name : {{ $vendor->name ?? 'N/A' }}<br>
-                Email : {{ $vendor->email ?? 'N/A' }}<br>
-                Phone No : {{ $vendor->phone ?? 'N/A' }}<br>
-
-                GST No : {{ $vendor['gst_number'] }}<br>
-                PAN No : {{ $vendor['pan_number'] }}
-            </td>
-
-            <!-- Company Info -->
-            <td style="width:33%; padding:10px; vertical-align:top; border-right:1px solid #000;">
-                <b>Company Info:</b><br>
-                {{ $setting->name ?? '' }}<br>
-                {{ $setting->email ?? '' }}<br>
-                {{ $setting->phone ?? '' }}<br>
-                {{ $setting->address ?? '' }}<br>
-                GST : {{ $setting->gst_num ?? '' }}
-            </td>
-
-            <!-- Invoice Info -->
-            <td style="width:34%; padding:10px; vertical-align:top;">
-                <b>Invoice Info:</b><br>
-                Invoice No: {{ $invoice->invoice_number }}<br>
-                Purchase Date: {{ $invoice->created_at }}<br>
-                Payment Status: {{ $invoice->paid ? 'Paid' : 'Unpaid' }}<br>
-                Order Status: {{ ucfirst($invoice->status) }}
-            </td>
-        </tr>
-    </table>
-
-    <br>
-
-    <!-- Product Table -->
-    <table class="invoice_pdf">
-        <tr class="section-title">
-            <td>Sr No</td>
-            <td>Product</td>
-            <td class="center">Price</td>
-            <td class="center">QTY</td>
-            <td class="right">Subtotal</td>
-        </tr>
-        @foreach($purchaseItems as $i => $item)
-        @php
-            $images = json_decode($item->product->images ?? '[]');
-            $firstImage = !empty($images) ? $images[0] : null;
-            $base64 = null;
-            if ($firstImage) {
-                $imagePath = storage_path('app/public/' . $firstImage);
-            } else {
-                $imagePath = public_path('admin/assets/img/product/product1.jpg');
-            }
-            if (file_exists($imagePath)) {
-                $type = pathinfo($imagePath, PATHINFO_EXTENSION);
-                $data = file_get_contents($imagePath);
-                $base64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
-            }
-        @endphp
-        <tr>
-            <td>{{ $i+1 }}</td>
-            <td style="display:flex;align-items:center;">
-                <img src="{{ $base64 }}" style="width:30px; height:30px; object-fit:cover; border-radius:3px; margin-right:4px;">
-                {{ $item->product->name ?? 'Product' }}
-            </td>
-            <td class="center">
-                @if($setting->currency_position === 'right')
-                    {{ $item->price }}{{ $setting->currency_symbol }}
-                @else
-                    {{ $setting->currency_symbol }}{{ $item->price }}
-                @endif
-            </td>
-            <td class="center">{{ $item->quantity }}</td>
-            <td class="right">
-                @php $lineTotal = $item->price * $item->quantity; @endphp
-                @if($setting->currency_position === 'right')
-                    {{ number_format($lineTotal, 2) }}{{ $setting->currency_symbol }}
-                @else
-                    {{ $setting->currency_symbol }}{{ number_format($lineTotal, 2) }}
-                @endif
-            </td>
-        </tr>
-        @endforeach
-    </table>
-
-    <br>
-
-    <!-- Totals -->
-    <table class="invoice_pdf" style="width: 300px; margin-left:auto;">
-        <tr>
-            <td>Subtotal</td>
-            <td class="right">{{ $subtotal }}</td>
-        </tr>
-        @if(!empty($taxDetails))
-            @foreach($taxDetails as $tax)
-            <tr>
-                <td>{{ $tax['name'] ?? '' }} ({{ $tax['rate'] ?? '' }}%)</td>
-                <td class="right">{{ $tax['formatted_amount'] ?? '' }}</td>
-            </tr>
-            @endforeach
-        @endif
-        <tr>
-            <td>Shipping</td>
-            <td class="right">{{ $shipping }}</td>
-        </tr>
-        <tr class="section-title">
-            <td>Total</td>
-            <td class="right">{{ $grandTotal }}</td>
-        </tr>
-    </table>
-
-    <br>
-
-    <!-- Footer -->
-    <table class="no-border" style="width:100%; margin-top:50px;">
-        <tr>
-            <td>
-                <b>Remarks :</b> {{ $sales->remarks ?? 'N/A' }}
-            </td>
-            <td class="right">
-                For, {{ $setting->name ?? 'Company' }}<br><br><br>
-                (Authorized Signatory)
-            </td>
-        </tr>
-    </table>
-
-</div> --}}
 <!DOCTYPE html>
 <html>
 
@@ -342,17 +144,14 @@
         }
 
 
-        @php
-            $totalthing = count($purchaseItems);
-            $footerBottom = ($totalthing > 5) ? 60 : 45;
-        @endphp
-
         .footer-section {
-            width: 95%;
-            position: fixed;
-             bottom: {{ $footerBottom }}px;
-            left: 20px;
-            right: 0;
+            width: 100%;
+            margin-top: 0;
+        }
+
+        /* Prevent page breaks after footer */
+        .footer-section + * {
+            page-break-after: avoid;
         }
     </style>
 </head>
@@ -392,11 +191,43 @@
         <div class="text-center mb-1">
             <!-- <h3 class="mb-3" style="text-transform: uppercase;">Bill of Supply</h3> -->
             <div style="margin-bottom: 10px; width: 100%; text-align: center;">
-                <div style="display: inline-block; width: 49%; text-align: left;">
-                    <strong>INVOICE NO : {{ $invoice->invoice_number ?? '-' }}</strong>
+                <div style="display: inline-block; width: 49%; text-align: left; vertical-align: top;">
+                    <div style="margin-bottom: 8px;">
+                        <strong>INVOICE NO : {{ $invoice->invoice_number ?? '-' }}</strong>
+                    </div>
+                    <div style="font-size: 11px; color: #555;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 100px; padding: 0 0 4px 0;">Order Number</td>
+                                <td style="width: 10px; padding: 0 0 4px 0;">:</td>
+                                <td style="padding: 0 0 4px 0;">{{ $invoice->invoice_number ?? '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0 0 4px 0;">Order Date</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="padding: 0 0 4px 0;">{{ !empty($invoice->created_at) ? date('d M Y', strtotime($invoice->created_at)) : '-' }}</td>
+                            </tr>
+                        </table>
+                    </div>
                 </div>
-                <div style="display: inline-block; width: 49%; text-align: right;">
-                    <strong>GST NO : {{ $setting->gst_num ?? ' -- ' }}</strong>
+                <div style="display: inline-block; width: 49%; text-align: right; vertical-align: top;">
+                    <div style="margin-bottom: 8px;">
+                        <strong>GST NO : {{ $setting->gst_num ?? ' -- ' }}</strong>
+                    </div>
+                    <div style="font-size: 11px; color: #555;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; margin-left: auto; width: auto;">
+                            <tr>
+                                <td style="width: 110px; padding: 0 0 4px 0;">Payment Method</td>
+                                <td style="width: 10px; padding: 0 0 4px 0;">:</td>
+                                <td style="padding: 0 0 4px 0;">{{ ucfirst($payment_method ?? '-') }}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0 0 4px 0;">Payment Status</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="padding: 0 0 4px 0;">{{ ucfirst($payment_status ?? '-') }}</td>
+                            </tr>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -404,32 +235,36 @@
         <table style="width:100%; border-collapse: collapse; font-size: 10px; margin-bottom: 10px;">
             <tr>
                 <td
-                    style="width:33%; position: relative; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
-                    <strong style="text-transform: uppercase; display: block; margin-bottom: 1rem;">Vendor
+                    style="width:50%; position: relative; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                    <strong style="text-transform: uppercase; display: block; margin-bottom: 8px;">Vendor
                         Details:</strong>
                     <table style="width:100%; border-collapse: collapse; font-size: 10px; color: inherit;">
                         <tr>
-                            <td style="padding: 0 0 8px 0;">Name :</td>
-                            <td style="text-align: right; padding:  0 0 8px 0;">
+                            <td style="padding: 0 0 4px 0; width: 50px; vertical-align: top;">Name</td>
+                            <td style="padding: 0 0 4px 0; width: 10px; vertical-align: top;">:</td>
+                            <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">
                                 {{ $vendor['name'] ?? 'walk-in-vendor' }}
                             </td>
                         </tr>
                         @if (!empty($vendor['phone']))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Phone :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $vendor['phone'] }}</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">Phone</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $vendor['phone'] }}</td>
                             </tr>
                         @endif
                         @if (!empty($vendor['email']))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Email :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $vendor['email'] }}</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">Email</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $vendor['email'] }}</td>
                             </tr>
                         @endif
                         @if (!empty($vendor['address']))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Address :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $vendor['address'] }}</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">Address</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $vendor['address'] }}</td>
                             </tr>
                         @endif
                     </table>
@@ -439,77 +274,53 @@
                     </div>
                 </td>
 
-                <!-- Vehicle Details -->
+                <!-- Company Details -->
                 <td
-                    style="width:33%; position: relative; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
-                    <strong style="text-transform: uppercase; display: block; margin-bottom: 1rem;">Company
+                    style="width:50%; position: relative; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                    <strong style="text-transform: uppercase; display: block; margin-bottom: 8px;">Company
                         Details:</strong>
                     <table style="width:100%; border-collapse: collapse; font-size: 10px; color: inherit;">
                         @if (!empty($setting->name))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Name :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->name }}</td>
+                                <td style="padding: 0 0 4px 0; width: 50px; vertical-align: top;">Name</td>
+                                <td style="padding: 0 0 4px 0; width: 10px; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $setting->name }}</td>
                             </tr>
                         @endif
 
                         @if (!empty($setting->email))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Email :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->email }}</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">Email</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $setting->email }}</td>
                             </tr>
                         @endif
 
                         @if (!empty($setting->phone))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Phone :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->phone }}</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">Phone</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $setting->phone }}</td>
                             </tr>
                         @endif
 
                         @if (!empty($setting->address))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Address :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->address }}</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">Address</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $setting->address }}</td>
                             </tr>
                         @endif
 
                         @if (!empty($setting->gst_num))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">GST :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->gst_num }}</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">GST</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $setting->gst_num }}</td>
                             </tr>
                         @endif
                     </table>
 
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
-                    </div>
-                </td>
-
-                <!-- Invoice Details -->
-                <td
-                    style="width:34%; border: 0px solid #dee2e6; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
-                    <strong style="text-transform: uppercase; display: block; margin-bottom: 1rem;">Invoice
-                        Details:</strong>
-                    <table style="width:100%; border-collapse: collapse; font-size: 10px; color: inherit;">
-                        <tr>
-                            <td style="padding: 0 0 8px 0;">Invoice No :</td>
-                            <td style="text-align: right; padding: 0 0 8px 0;">{{ $invoice->invoice_number ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 0 0 8px 0;">Purchase Date :</td>
-                            <td style="text-align: right; padding: 0 0 8px 0;">
-                                {{ !empty($invoice->created_at) ? date('d M Y, h:i a', strtotime($invoice->created_at)) : '-' }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 0 0 8px 0;">Payment Status :</td>
-                            <td style="text-align: right; padding: 0 0 8px 0;">{{ $payment_status }}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 0 0 8px 0;">Payment Method :</td>
-                            <td style="text-align: right; padding: 0 0 8px 0;">{{ $payment_method }}</td>
-                        </tr>
-                    </table>
                 </td>
             </tr>
         </table>
@@ -520,14 +331,14 @@
         </div>
 
         <table class="table-bordered"
-            style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 10px 0 7px 0;">
+            style="width: 100%; border-collapse: collapse; font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 5px 0 5px 0;">
             <thead>
                 <tr style="background-color:#2f198a; color:#fff;">
-                    <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
-                    <th style="padding: 8px; text-align:left;">Product Name</th>
-                    <th style="padding: 8px; text-align:right;">Price</th>
-                    <th style="width:15%; padding: 8px; text-align:center;">QTY</th>
-                    <th style="width:20%; padding: 8px; text-align:right;">Total</th>
+                    <th style="width:5%; padding: 8px; text-align:center;">Sr No</th>
+                    <th style="width:38%; padding: 8px; text-align:left;">Product Name</th>
+                    <th style="width:10%; padding: 8px; text-align:right;">Price</th>
+                    <th style="width:8%; padding: 8px; text-align:center;">QTY</th>
+                    <th style="width:10%; padding: 8px; text-align:right;">Total</th>
                 </tr>
             </thead>
             <tbody>
@@ -543,7 +354,7 @@
                                 if ($firstImage) {
                                     $imagePath = storage_path('app/public/' . $firstImage);
                                 } else {
-                                    $imagePath = public_path('admin/assets/img/product/product1.jpg');
+                                    $imagePath = public_path('admin/assets/img/product/noimage.png');
                                 }
 
                                 if (file_exists($imagePath)) {
@@ -557,7 +368,7 @@
                                 <tr>
                                     <td style="padding: 0; vertical-align: middle;">
                                         <img src="{{ $base64 }}" alt="img"
-                                            style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
+                                            style="width: 85px; height: 85px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                     </td>
                                     <td style="
                                             padding: 0 0 0 5px;
@@ -771,29 +582,33 @@
                 <tr>
                     <!-- Bank Details -->
                     <td
-                        style="width:40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
-                        <strong style="display: block; margin-bottom: 1rem; text-transform: uppercase;">Bank
+                        style="width:50%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        <strong style="display: block; margin-bottom: 8px; text-transform: uppercase;">Bank
                             Details:</strong>
-                        <table style="width:100%; border-collapse: collapse; font-size: 12px; color: inherit;">
+                        <table style="width:100%; border-collapse: collapse; font-size: 11px; color: inherit;">
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Bank Name :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">
+                                <td style="padding: 0 0 4px 0; width: 80px;">Bank Name</td>
+                                <td style="padding: 0 0 4px 0; width: 10px;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">
                                     {{ $setting->bank_name ?? 'N/A' }}
                                 </td>
                             </tr>
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Branch :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->branch ?? 'N/A' }}
+                                <td style="padding: 0 0 4px 0;">Branch</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">{{ $setting->branch ?? 'N/A' }}
                                 </td>
                             </tr>
                             <tr>
-                                <td style="padding: 0 0 8px 0;">A/C No :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->ac_no ?? 'N/A' }}
+                                <td style="padding: 0 0 4px 0;">A/C No</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">{{ $setting->ac_no ?? 'N/A' }}
                                 </td>
                             </tr>
                             <tr>
-                                <td style="padding: 0 0 8px 0;">IFSC Code :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">
+                                <td style="padding: 0 0 4px 0;">IFSC Code</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">
                                     {{ $setting->ifsc_code ?? 'N/A' }}
                                 </td>
                             </tr>
@@ -801,71 +616,51 @@
                     </td>
 
 
-                    <!-- QR Code -->
-                    <td
-                        style="width: 20%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
-                        <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
-                            <tr>
-                                <td style="text-align: center; vertical-align: middle;">
-                                    @if (isset($setting->qr_code) && file_exists(storage_path('app/public/' . $setting->qr_code)))
-                                        @php
-                                            $imageData = base64_encode(
-                                                file_get_contents(storage_path('app/public/' . $setting->qr_code)),
-                                            );
-                                            $mimeType = mime_content_type(
-                                                storage_path('app/public/' . $setting->qr_code),
-                                            );
-                                        @endphp
-                                        <img src="data:{{ $mimeType }};base64,{{ $imageData }}"
-                                            style="width:80px; height:80px;">
-                                    @endif
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-
                     <!-- Totals -->
                     <td
-                        style="width: 40%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
-                        <table style="width: 100%; font-size: 12px; border-collapse: collapse; color: inherit;">
+                        style="width: 50%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
+                        <table style="width: 100%; font-size: 11px; border-collapse: collapse; color: inherit;">
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Total Amount :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">
-                                    {{$finalTotal }}
+                                <td style="padding: 0 0 4px 0; width: 120px;">Total Amount</td>
+                                <td style="padding: 0 0 4px 0; width: 10px;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">
+                                    {{ $finalTotal }}
                                 </td>
                             </tr>
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Shipping :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">
+                                <td style="padding: 0 0 4px 0;">Shipping</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">
                                     {{ $shipping }}
                                 </td>
                             </tr>
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Total Pending:</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">
-
+                                <td style="padding: 0 0 4px 0;">Total Pending</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">
                                     {{ $invoice->remaining_amount }}
                                 </td>
                             </tr>
-
+                            <tr>
+                                <td style="padding: 0 0 4px 0;"><strong>Grand Total</strong></td>
+                                <td style="padding: 0 0 4px 0;"><strong>:</strong></td>
+                                <td style="text-align: left; padding: 0 0 4px 0;"><strong>
+                                    {{ $finalTotal }}
+                                </strong></td>
+                            </tr>
                         </table>
                     </td>
                 </tr>
             </table>
 
-            <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #000;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 11px; color: #000;">
                 <tr>
-                    <td style="width: 60%; border: 2px solid #dee2e6; padding: 8px 12px; vertical-align: top; font-size: 11px;">
-                        <strong>{{ $amountInWords }} Only</strong>
+                    <td style="width: 65%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: middle;">
+                        <strong>Amount in Words:</strong> {{ $amountInWords }} Only
                     </td>
                     <td
-                        style="width: 40%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top; background-color:#2f198a; color:#fff;">
-                        @php
-                            $grandTotal = $finalTotal;
-                        @endphp
-
-                        <strong>Grand Total : {{ $grandTotal}}</strong>
-
+                        style="width: 35%; border: 1px solid #2f198a; padding: 8px 12px; text-align: right; vertical-align: middle; background-color:#2f198a; color:#fff;">
+                        <strong style="font-size: 13px;">Grand Total : {{ $grandTotal }}</strong>
                     </td>
                 </tr>
             </table>
@@ -873,15 +668,15 @@
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #000;">
                 <tr>
                     <!-- Remarks -->
-                    <td style="width: 50%; border: 2px solid #dee2e6; padding: 8px 12px; vertical-align: top;">
+                    <td style="width: 50%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top;">
                         <strong>Remarks :</strong><br>
                         <span>{{ 'N/A' }}</span>
                     </td>
 
                     <!-- Authorized Signatory -->
                     <td
-                        style="width: 50%; border: 2px solid #dee2e6; padding: 8px 12px; text-align: right; vertical-align: top;">
-                        <p style="margin: 0;">For, {{ $setting->name ?? ' Auto Care' }}</p>
+                        style="width: 50%; border: 1px solid #2f198a; padding: 8px 12px; text-align: right; vertical-align: top;">
+                        <p style="margin: 0;">For, {{ $setting->name ?? '' }}</p>
                         <br><br><br>
                         <p style="margin: 0;">(Authorized Signatory)</p>
                     </td>
