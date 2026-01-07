@@ -361,7 +361,7 @@
                                 if ($firstImage) {
                                     $imagePath = storage_path('app/public/' . $firstImage);
                                 } else {
-                                    $imagePath = public_path('admin/assets/img/product/product1.jpg');
+                                    $imagePath = public_path('admin/assets/img/product/noimage.png');
                                 }
 
                                 if (file_exists($imagePath)) {
