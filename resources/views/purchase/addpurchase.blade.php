@@ -247,6 +247,7 @@
                             <select name="status" class="form-control">
                                 <option value="">Choose Status</option>
                                 <option value="completed">Completed</option>
+                                <option value="partially">partially</option>
                                 <option value="pending">Pending</option>
                             </select>
                             <span class="error text-danger"></span>

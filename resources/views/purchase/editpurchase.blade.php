@@ -58,21 +58,20 @@
         $currencyPosition = $settings->currency_position ?? 'left';
         $productsArray = $products->map(function ($product) {
             return [
-                'id'               => $product->id,
-                'name'             => $product->full_name,
-                'category_id'      => $product->category_id,
-                'price'            => $product->price,
-                'bodycolor_id'     => $product->bodycolor_id,
-                'shape_id'         => $product->shape_id,
-                'watt_id'          => $product->watt_id,
-                'power_id'         => $product->power_id,
+                'id' => $product->id,
+                'name' => $product->full_name,
+                'category_id' => $product->category_id,
+                'price' => $product->price,
+                'bodycolor_id' => $product->bodycolor_id,
+                'shape_id' => $product->shape_id,
+                'watt_id' => $product->watt_id,
+                'power_id' => $product->power_id,
                 'quantity_type_id' => $product->quantity_type_id,
-                'size_id'          => $product->size_id,
-                'surge_id'         => $product->surge_id,
-                'temparature_id'   => $product->temparature_id,
-                'watt_id'          => $product->watt_id,
-                'power_id'         => $product->power_id,
-
+                'size_id' => $product->size_id,
+                'surge_id' => $product->surge_id,
+                'temparature_id' => $product->temparature_id,
+                'watt_id' => $product->watt_id,
+                'power_id' => $product->power_id,
             ];
         });
         $productsJson = json_encode($productsArray);
@@ -191,12 +190,12 @@
 
                 <div class="row">
                     <!-- <div class="col-lg-3 col-sm-6 col-12">
-                                                                                                                                                        <div class="form-group">
-                                                                                                                                                            <label>Discount</label>
-                                                                                                                                                            <input type="number" name="discount" id="discount" class="form-control" placeholder="0.00%">
-                                                                                                                                                            <span class="error text-danger"></span>
-                                                                                                                                                        </div>
-                                                                                                                                                    </div> -->
+                                                                                                                                                            <div class="form-group">
+                                                                                                                                                                <label>Discount</label>
+                                                                                                                                                                <input type="number" name="discount" id="discount" class="form-control" placeholder="0.00%">
+                                                                                                                                                                <span class="error text-danger"></span>
+                                                                                                                                                            </div>
+                                                                                                                                                        </div> -->
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Shipping</label>
@@ -208,9 +207,10 @@
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Purchase Status</label>
-                            <select name="status" class="form-control">
+                            <select name="purchase_status" id="purchase_status" class="form-control" disabled>
                                 <option value="">Choose Status</option>
                                 <option value="completed">Completed</option>
+                                <option value="partially">Partially</option>
                                 <option value="pending">Pending</option>
                             </select>
                             <span class="error text-danger"></span>
@@ -221,8 +221,9 @@
                             <label>Payment Status</label>
                             <select name="payment_status" class="form-control payment_status" disabled>
                                 <option value="">Choose Status</option>
-                                <option value="paid">Paid</option>
-                                <option value="unpaid">Unpaid</option>
+                                <option value="completed">Completed</option>
+                                <option value="partially">Partially</option>
+                                <option value="pending">Pending</option>
                             </select>
                             <span class="error text-danger"></span>
                         </div>
@@ -673,6 +674,7 @@
                             // ✅ Populate vendor details
                             $("#vendor_name").val(data.vendor_id).trigger("change");
                             $(".payment_status").val(data.payment_status).trigger("change");
+                            $("#purchase_status").val(data.purchase_status).trigger("change");
                             $("#vendor_phone").val(data.vendor_phone);
                             if (data.gst_option) {
                                 $("input[name='gst_option'][value='" + data.gst_option + "']")
@@ -700,7 +702,7 @@
                             $("#total-product-amount").text(parseFloat(data.total_amount).toFixed(2));
 
                             // ✅ Show Tax Amounts from DB
-                           // ✅ Show Tax Amounts from DB
+                            // ✅ Show Tax Amounts from DB
                             if (data.gst_option === "with_gst") {
                                 $(".tax-section").show();
 
@@ -773,11 +775,15 @@
                                                                             value="${(productPrices[i] * productQuantities[i]).toFixed(2)}" readonly>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-lg-1 col-sm-12 text-center">
-                                                                    <button type="button" class="btn btn-danger btn-icon btn-rounded remove-row" title="Remove">
-                                                                        <img src="{{ env('ImagePath') . 'admin/assets/img/icons/delete.svg' }}" width="16">
-                                                                    </button>
-                                                                </div>
+                                                                 <div class="col-lg-1 col-sm-12 d-flex align-items-end justify-content-center">
+        <button type="button"
+            class="btn btn-danger remove-row"
+            style="height:38px;width:38px;  margin-bottom: 26px;
+    margin-left: -35px;">
+            <img src="{{ env('ImagePath') . 'admin/assets/img/icons/delete.svg' }}" width="14">
+        </button>
+    </div>
+
                                                             </div>`;
 
                                 $("#form-container").append(rowHtml);
