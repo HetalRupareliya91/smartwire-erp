@@ -1123,28 +1123,38 @@
                     // } else {
                     //     PaymentStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.payment_status || 'pending'}</span>`;
                     // }
-                    let PaymentStatusHtml = '';
+                  let PaymentStatusHtml = '';
 
-                    if (order.payment_status === 'completed') {
+                    // ✅ EXTRA PAID FIRST (MOST IMPORTANT)
+                    if (parseFloat(order.extra_paid) > 0) {
                         PaymentStatusHtml = `
-                                <span class="badges bg-lightgreen" style="text-transform: capitalize;">
-                                    Completed
-                                </span>`;
-                    } else if (order.payment_status === 'partially') {
+                            <span class="badges bg-danger" style="text-transform: capitalize;">
+                                Extra Paid
+                            </span>`;
+                    }
+
+                    // ✅ COMPLETED (ONLY when NO extra)
+                    else if (order.payment_status === 'completed') {
                         PaymentStatusHtml = `
-                                <span class="badges bg-info" style="text-transform: capitalize;">
-                                    Partially Paid
-                                </span>`;
-                    } else if (order.payment_status === 'pending') {
+                            <span class="badges bg-lightgreen" style="text-transform: capitalize;">
+                                Completed
+                            </span>`;
+                    }
+
+                    // ✅ PARTIALLY PAID
+                    else if (order.payment_status === 'partially') {
                         PaymentStatusHtml = `
-                                <span class="badges bg-warning" style="text-transform: capitalize;">
-                                    Pending
-                                </span>`;
-                    } else {
+                            <span class="badges bg-info" style="text-transform: capitalize;">
+                                Partially Paid
+                            </span>`;
+                    }
+
+                    // ✅ PENDING
+                    else {
                         PaymentStatusHtml = `
-                                <span class="badges bg-lightyellow" style="text-transform: capitalize;">
-                                    Pending
-                                </span>`;
+                            <span class="badges bg-warning" style="text-transform: capitalize;">
+                                Pending
+                            </span>`;
                     }
 
 

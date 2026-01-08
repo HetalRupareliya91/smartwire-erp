@@ -773,6 +773,11 @@
                                                                             value="${(productPrices[i] * productQuantities[i]).toFixed(2)}" readonly>
                                                                     </div>
                                                                 </div>
+                                                                <div class="col-lg-1 col-sm-12 text-center">
+                                                                    <button type="button" class="btn btn-danger btn-icon btn-rounded remove-row" title="Remove">
+                                                                        <img src="{{ env('ImagePath') . 'admin/assets/img/icons/delete.svg' }}" width="16">
+                                                                    </button>
+                                                                </div>
                                                             </div>`;
 
                                 $("#form-container").append(rowHtml);
