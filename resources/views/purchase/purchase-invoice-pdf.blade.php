@@ -678,7 +678,8 @@
                         style="width: 50%; border: 1px solid #2f198a; padding: 8px 12px; text-align: right; vertical-align: top;">
                         <p style="margin: 0;">For, {{ $setting->name ?? '' }}</p>
                         <br><br><br>
-                        <p style="margin: 0;">(Authorized Signatory)</p>
+                        <hr style="width: 132px; margin-left: 216px; border: 0.5px solid #000;">
+                        <p style="margin: 0;">Authorized Signatory</p>
                     </td>
                 </tr>
             </table>

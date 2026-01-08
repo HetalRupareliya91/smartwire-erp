@@ -741,7 +741,7 @@
                         <p style="margin: 0;">For, <strong>{{ $setting->name ?? 'SMARTWIRE' }}</strong></p>
                         <br><br><br>
                         <div style="margin-top: 10px;">
-                            <hr style="width: 150px; margin-left: auto; border: 0.5px solid #000;">
+                            <hr style="width: 131px; margin-left: 216px; border: 0.5px solid #000;">
                             <strong>Authorized Signatory</strong>
                         </div>
                     </td>

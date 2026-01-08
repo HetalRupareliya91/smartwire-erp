@@ -99,6 +99,14 @@
             table.datanew tbody td:nth-child(n+3) {
                 display: none !important;
             }
+             select#filterCategory {
+                font-size: 12px !important;
+            }
+
+            select#filterCode {
+                font-size: 12px !important;
+                width: 164px !important;
+            }
 
             table.datanew thead th.details-column,
             table.datanew tbody td:nth-child(2) {
@@ -110,6 +118,23 @@
 
             .toggle-details i {
                 font-size: 18px;
+            }
+             #exportAllChallan,
+            #exportPdf {
+                width: 48% !important;
+                flex: 0 0 48% !important;
+                max-width: 48% !important;
+                min-width: 48% !important;
+                margin: 0 !important;
+                padding: 6px 0px !important;
+                font-size: 13px !important;
+            }
+
+            /* Optional: Adjust icon size */
+            #exportAllChallan i,
+            #exportPdf i {
+                font-size: 12px !important;
+                margin-right: 4px !important;
             }
         }
     </style>
@@ -180,7 +205,7 @@
                     class="d-flex flex-column flex-md-row justify-content-between align-items-md-center flex-wrap mb-3 gap-2">
 
                     <!-- Left: Filters -->
-                    <div class="d-flex gap-4" style="width: 40%;">
+                    <div class="d-flex gap-3" style="width: 45%;">
                         <!-- Category Filter -->
                         <div class="form-group mb-0 w-100">
                             <label for="filterCategory" class="form-label mb-1">Category</label>
@@ -206,16 +231,17 @@
                     </div>
 
 
-                    <!-- Right: Export Buttons -->
-                    <div class="d-flex flex-wrap gap-2">
-                        <button id="exportAllChallan" class="btn btn-sm btn-success">
+                       <!-- Right: Export Buttons -->
+                    <div class="d-flex flex-wrap gap-2 col-12 col-md-auto">
+                        <button id="exportAllChallan" class="btn btn-sm btn-success col-6 col-md-auto">
                             <i class="fas fa-file-excel me-1"></i> Excel
                         </button>
-                        <button id="exportPdf" class="btn btn-sm btn-danger">
+                        <button id="exportPdf" class="btn btn-sm btn-danger col-6 col-md-auto">
                             <i class="fas fa-file-pdf me-1"></i> PDF
                         </button>
                     </div>
                 </div>
+
 
 
                 <div class="table-scroll-top">
