@@ -3,17 +3,17 @@ namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
+use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentStore;
 use App\Models\Product;
 use App\Models\ProductInventory;
+use App\Models\Sales_Labour_Items;
 use App\Models\Setting;
 use App\Models\TaxRate;
 use App\Models\User;
 use App\Models\UserDetail;
-use App\Models\Sales_Labour_Items;
-use App\Models\Delivery;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -88,7 +88,7 @@ class SalesController extends Controller
                 in_array($request->paid_type, ['cash_fully']) ||
                 in_array($request->online_type, ['online_fully']) ||
                 in_array($request->cash_online_type, ['cash_online_fully']) ||
-                in_array($request->cheque_type, ['cheque_fully'])||
+                in_array($request->cheque_type, ['cheque_fully']) ||
                 $request->payment_type === 'fully'
 
             ) {
@@ -191,7 +191,7 @@ class SalesController extends Controller
                 // } else {
                 //     $updateData['payment_status'] = 'Pending';
                 // }
-                 $updateData = ['remaining_amount' => $newRemaining];
+                $updateData  = ['remaining_amount' => $newRemaining];
                 $totalAmount = $invoice->total_amount ?? 0;
                 // ✅ Auto set payment_status when fully paid
                 if ($newRemaining <= 0) {
@@ -259,7 +259,7 @@ class SalesController extends Controller
         $currencySymbol   = $settings->currency_symbol ?? '₹';
         $currencyPosition = $settings->currency_position ?? 'left';
 
-       $products = Product::with([
+        $products = Product::with([
             'category',
             'brand',
             'shape',
@@ -275,12 +275,12 @@ class SalesController extends Controller
             'voltage',
             'lense',
             'connectivity',
-            'amp'
+            'amp',
         ])
-        ->where('category_id', $categoryId)
-        ->where('isDeleted', 0)
-        ->where('status', 'active') // ✅ Only active products
-        ->get();
+            ->where('category_id', $categoryId)
+            ->where('isDeleted', 0)
+            ->where('status', 'active') // ✅ Only active products
+            ->get();
         return response()->json([
             'status'            => true,
             'currency_symbol'   => $currencySymbol,
@@ -332,14 +332,14 @@ class SalesController extends Controller
 
     public function searchProducts(Request $request)
     {
-        $query = $request->get('query', '');
-        $user = Auth::guard('api')->user();
-        $userId = $user->id;
-        $userRole = $user->role;
+        $query        = $request->get('query', '');
+        $user         = Auth::guard('api')->user();
+        $userId       = $user->id;
+        $userRole     = $user->role;
         $userBranchId = $user->branch_id;
 
-        $settings = DB::table('settings')->first();
-        $currencySymbol = $settings->currency_symbol ?? '₹';
+        $settings         = DB::table('settings')->first();
+        $currencySymbol   = $settings->currency_symbol ?? '₹';
         $currencyPosition = $settings->currency_position ?? 'left';
 
         // Base query - Load all relationships needed for full_name
@@ -359,14 +359,14 @@ class SalesController extends Controller
             'voltage',
             'lense',
             'connectivity',
-            'amp'
+            'amp',
         ])
-        ->where('isDeleted', 0)
-        ->where('status', 'active');
+            ->where('isDeleted', 0)
+            ->where('status', 'active');
 
         // Apply branch filter
         if ($userRole === 'admin') {
-            if (!empty($request->sub_branch_id)) {
+            if (! empty($request->sub_branch_id)) {
                 $productsQuery->where('branch_id', $request->sub_branch_id);
             }
         } elseif ($userRole === 'sub-admin') {
@@ -376,16 +376,16 @@ class SalesController extends Controller
         }
 
         // Search by query
-        if (!empty($query)) {
-            $productsQuery->where(function($q) use ($query) {
+        if (! empty($query)) {
+            $productsQuery->where(function ($q) use ($query) {
                 $q->where('name', 'LIKE', "%{$query}%")
-                  ->orWhere('product_code', 'LIKE', "%{$query}%")
-                  ->orWhereHas('category', function($catQuery) use ($query) {
-                      $catQuery->where('name', 'LIKE', "%{$query}%");
-                  })
-                  ->orWhereHas('brand', function($brandQuery) use ($query) {
-                      $brandQuery->where('name', 'LIKE', "%{$query}%");
-                  });
+                    ->orWhere('product_code', 'LIKE', "%{$query}%")
+                    ->orWhereHas('category', function ($catQuery) use ($query) {
+                        $catQuery->where('name', 'LIKE', "%{$query}%");
+                    })
+                    ->orWhereHas('brand', function ($brandQuery) use ($query) {
+                        $brandQuery->where('name', 'LIKE', "%{$query}%");
+                    });
             });
         }
 
@@ -398,21 +398,21 @@ class SalesController extends Controller
         $products = $productsQuery->get();
 
         return response()->json([
-            'status' => true,
-            'currency_symbol' => $currencySymbol,
+            'status'            => true,
+            'currency_symbol'   => $currencySymbol,
             'currency_position' => $currencyPosition,
-            'data' => $products->map(function ($product) {
+            'data'              => $products->map(function ($product) {
                 $data = [
-                    'id' => $product->id,
-                    'name' => $product->name,
-                    'full_name' => $product->full_name, // Include full_name attribute
-                    'product_code' => $product->product_code,
-                    'price' => $product->price,
-                    'quantity' => $product->quantity,
-                    'image' => $product->images,
-                    'image_url' => $product->image_url,
+                    'id'            => $product->id,
+                    'name'          => $product->name,
+                    'full_name'     => $product->full_name, // Include full_name attribute
+                    'product_code'  => $product->product_code,
+                    'price'         => $product->price,
+                    'quantity'      => $product->quantity,
+                    'image'         => $product->images,
+                    'image_url'     => $product->image_url,
                     'category_name' => $product->category ? $product->category->name : null,
-                    'categoryId' => $product->category_id,
+                    'categoryId'    => $product->category_id,
                 ];
 
                 // Add related names only if they exist
@@ -700,238 +700,238 @@ class SalesController extends Controller
     //         ], 500);
     //     }
     // }
-public function order_sale(Request $request)
-{
-    $validator = Validator::make($request->all(), [
-        'customer_id'        => 'nullable|string|max:255',
-        'customer_phone'     => 'nullable|string|max:255',
-        'payment_method'     => 'required_if:quotation_status,sales|string',
-        'subtotal'           => 'required|numeric|min:0',
-        'discount'           => 'nullable|numeric|min:0|max:100',
-        'tax'                => 'nullable|array',
-        'items'              => 'nullable|array',
-        'items.*.product_id' => 'required_with:items|integer|exists:products,id',
-        'items.*.quantity'   => 'required_with:items|integer|min:1',
-        'items.*.price'      => 'required_with:items|numeric|min:0',
-        'items.*.total'      => 'required_with:items|numeric|min:0',
-        'labour_items'       => 'nullable|array',
-        'labour_items.*.labour_item_id' => 'required_with:labour_items|integer|exists:labour_items,id',
-        'labour_items.*.qty'   => 'required_with:labour_items|integer|min:1',
-        'labour_items.*.price' => 'required_with:labour_items|numeric|min:0',
-        'labour_items.*.total' => 'required_with:labour_items|numeric|min:0',
-        'total'              => 'required|numeric|min:0',
-        'shipping'           => 'nullable|numeric|min:0',
-        'quotation_status'   => 'nullable|string',
-    ]);
-
-    // Custom validation: At least one of items or labour_items must be provided
-    $items = $request->input('items', []);
-    $labourItems = $request->input('labour_items', []);
-
-    $hasItems = !empty($items) && count($items) > 0;
-    $hasLabourItems = !empty($labourItems) && count($labourItems) > 0;
-
-    if (!$hasItems && !$hasLabourItems) {
-        $validator->errors()->add('items', 'Please select at least one product or labour item');
-    }
-
-    if ($validator->fails()) {
-        return response()->json([
-            'status' => false,
-            'message' => 'Validation failed',
-            'errors' => $validator->errors(),
-        ], 422);
-    }
-
-    DB::beginTransaction();
-
-    try {
-        $userData  = Auth::guard('api')->user();
-        $userRole  = $userData->role;
-        $isQuotation = ($request->quotation_status === 'quotation');
-
-        // Branch logic
-        if ($userRole === 'staff') {
-            $branchIdToUse = $userData->branch_id;
-        } elseif ($userRole === 'admin' && !empty($request->selectedSubAdminId)) {
-            $branchIdToUse = $request->selectedSubAdminId;
-        } else {
-            $branchIdToUse = $userData->id;
-        }
-
-        // ✅ Stock check ONLY for sales and only if items are provided
-        if (!$isQuotation && $request->has('items') && !empty($request->items)) {
-            foreach ($request->items as $item) {
-                $product = Product::find($item['product_id']);
-                if (!$product || $product->quantity < $item['quantity']) {
-                    return response()->json([
-                        'status' => false,
-                        'message' => "Insufficient stock for product ID {$item['product_id']}",
-                    ], 400);
-                }
-            }
-        }
-
-        // Order number
-        $orderNumber = now()->format('Ymd') . str_pad((Order::max('id') ?? 0) + 1, 5, '0', STR_PAD_LEFT);
-
-        // Tax JSON
-        $taxJson = json_encode([]);
-        if ($request->filled('tax')) {
-            $taxJson = json_encode(
-                TaxRate::where('status', 'active')
-                    ->where('isDeleted', 0)
-                    ->where('branch_id', $branchIdToUse)
-                    ->pluck('id')
-            );
-        }
-
-        // Customer logic
-        if (!is_numeric($request->customer_id) && !empty($request->customer_id)) {
-            $customer = User::create([
-                'name'       => $request->customer_id,
-                'phone'      => $request->customer_phone,
-                'role'       => 'customer',
-                'status'     => 1,
-                'branch_id'  => $branchIdToUse,
-                'created_by' => $userData->id,
-            ]);
-
-            UserDetail::create(['user_id' => $customer->id]);
-            $customer_id = $customer->id;
-        } elseif (is_numeric($request->customer_id)) {
-            $customer_id = $request->customer_id;
-        } else {
-            $customer_id = User::where('role', 'customer')
-                ->where('name', 'Default Customer')
-                ->value('id');
-        }
-
-        // Payment status
-        $payment_status = (!$isQuotation && $request->payment_method !== 'pending') ? 'completed' : 'pending';
-        $remainAmount   = $payment_status === 'completed' ? 0 : $request->total;
-
-        // Determine if order should have approved_status (for staff-created sales)
-        $approvedStatus = null;
-        if ($userRole === 'staff' && !$isQuotation) {
-            $approvedStatus = 'pending'; // Staff-created sales start as pending
-        }
-        if($userRole === 'admin' || $userRole === 'sub-admin'){
-            $approvedStatus = 'approved';
-        }else{
-            $approvedStatus = 'pending';
-        }
-        // Create Order
-        $order = Order::create([
-            'order_number'      => $orderNumber,
-            'user_id'           => $customer_id,
-            'payment_method'    => $request->payment_method ?? 'pending',
-            'shipping'          => $request->shipping ?? 0,
-            'discount'          => $request->discount ?? 0,
-            'tax_id'            => $taxJson,
-            'gst_option'        => $request->gst_option === 'with' ? 'with_gst' : 'without_gst',
-            'total_amount'      => $request->total,
-            'remaining_amount' => $remainAmount,
-            'payment_status'    => $payment_status,
-            'quotation_status'  => $request->quotation_status ?? 'sales',
-            'remarks'           => $request->remarks,
-            'branch_id'         => $branchIdToUse,
-            'created_by'        => $userData->id,
-            'approved_status'   => $approvedStatus,
+    public function order_sale(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'customer_id'                   => 'nullable|string|max:255',
+            'customer_phone'                => 'nullable|string|max:255',
+            'payment_method'                => 'required_if:quotation_status,sales|string',
+            'subtotal'                      => 'required|numeric|min:0',
+            'discount'                      => 'nullable|numeric|min:0|max:100',
+            'tax'                           => 'nullable|array',
+            'items'                         => 'nullable|array',
+            'items.*.product_id'            => 'required_with:items|integer|exists:products,id',
+            'items.*.quantity'              => 'required_with:items|integer|min:1',
+            'items.*.price'                 => 'required_with:items|numeric|min:0',
+            'items.*.total'                 => 'required_with:items|numeric|min:0',
+            'labour_items'                  => 'nullable|array',
+            'labour_items.*.labour_item_id' => 'required_with:labour_items|integer|exists:labour_items,id',
+            'labour_items.*.qty'            => 'required_with:labour_items|integer|min:1',
+            'labour_items.*.price'          => 'required_with:labour_items|numeric|min:0',
+            'labour_items.*.total'          => 'required_with:labour_items|numeric|min:0',
+            'total'                         => 'required|numeric|min:0',
+            'shipping'                      => 'nullable|numeric|min:0',
+            'quotation_status'              => 'nullable|string',
         ]);
 
-        // Determine if stock should be deducted now
-        // For staff: only deduct if approved_status is 'approved' (but it's pending at creation, so don't deduct)
-        // For admin/sub-admin: deduct immediately
-        $shouldDeductStock = !$isQuotation && ($userRole !== 'staff');
+        // Custom validation: At least one of items or labour_items must be provided
+        $items       = $request->input('items', []);
+        $labourItems = $request->input('labour_items', []);
 
-        // Items loop - only process if items are provided
-        if ($request->has('items') && !empty($request->items)) {
-        foreach ($request->items as $item) {
+        $hasItems       = ! empty($items) && count($items) > 0;
+        $hasLabourItems = ! empty($labourItems) && count($labourItems) > 0;
 
-            $product = Product::find($item['product_id']);
+        if (! $hasItems && ! $hasLabourItems) {
+            $validator->errors()->add('items', 'Please select at least one product or labour item');
+        }
 
-            // ✅ Reduce stock ONLY for sales and only if should deduct
-            if ($shouldDeductStock) {
-                $product->quantity -= $item['quantity'];
-                $product->save();
+        if ($validator->fails()) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Validation failed',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $userData    = Auth::guard('api')->user();
+            $userRole    = $userData->role;
+            $isQuotation = ($request->quotation_status === 'quotation');
+
+            // Branch logic
+            if ($userRole === 'staff') {
+                $branchIdToUse = $userData->branch_id;
+            } elseif ($userRole === 'admin' && ! empty($request->selectedSubAdminId)) {
+                $branchIdToUse = $request->selectedSubAdminId;
+            } else {
+                $branchIdToUse = $userData->id;
             }
 
-            OrderItem::create([
-                'order_id'     => $order->id,
-                'user_id'      => $customer_id,
-                'category_id'  => $item['categoryId'] ?? null,
-                'product_id'   => $item['product_id'],
-                'quantity'     => $item['quantity'],
-                'price'        => $item['price'],
-                'total_amount' => $item['total'],
-                'branch_id'    => $branchIdToUse,
-                'created_by'   => $userData->id,
-            ]);
-
-            // ✅ Inventory log ONLY for sales and only if stock was deducted
-            if ($shouldDeductStock) {
-                $lastInventory = ProductInventory::where('product_id', $product->id)->latest()->first();
-
-                ProductInventory::create([
-                    'product_id'    => $product->id,
-                    'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item['quantity']),
-                    'current_stock' => $product->quantity,
-                    'branch_id'     => $branchIdToUse,
-                    'create_by'     => $userData->id,
-                    'type'          => 'Sale',
-                    'date'          => now(),
-                ]);
+            // ✅ Stock check ONLY for sales and only if items are provided
+            if (! $isQuotation && $request->has('items') && ! empty($request->items)) {
+                foreach ($request->items as $item) {
+                    $product = Product::find($item['product_id']);
+                    if (! $product || $product->quantity < $item['quantity']) {
+                        return response()->json([
+                            'status'  => false,
+                            'message' => "Insufficient stock for product ID {$item['product_id']}",
+                        ], 400);
+                    }
                 }
             }
-        }
 
-        // ✅ Insert labour items if any
-        if ($request->has('labour_items') && !empty($request->labour_items)) {
-            foreach ($request->labour_items as $labourItem) {
-                Sales_Labour_Items::create([
-                    'order_id' => $order->id,
-                    'user_id' => $userData->id,
-                    'labour_item_id' => $labourItem['labour_item_id'],
-                    'qty' => $labourItem['qty'],
-                    'price' => $labourItem['price'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
+            // Order number
+            $orderNumber = now()->format('Ymd') . str_pad((Order::max('id') ?? 0) + 1, 5, '0', STR_PAD_LEFT);
+
+            // Tax JSON
+            $taxJson = json_encode([]);
+            if ($request->filled('tax')) {
+                $taxJson = json_encode(
+                    TaxRate::where('status', 'active')
+                        ->where('isDeleted', 0)
+                        ->where('branch_id', $branchIdToUse)
+                        ->pluck('id')
+                );
+            }
+
+            // Customer logic
+            if (! is_numeric($request->customer_id) && ! empty($request->customer_id)) {
+                $customer = User::create([
+                    'name'       => $request->customer_id,
+                    'phone'      => $request->customer_phone,
+                    'role'       => 'customer',
+                    'status'     => 1,
+                    'branch_id'  => $branchIdToUse,
+                    'created_by' => $userData->id,
+                ]);
+
+                UserDetail::create(['user_id' => $customer->id]);
+                $customer_id = $customer->id;
+            } elseif (is_numeric($request->customer_id)) {
+                $customer_id = $request->customer_id;
+            } else {
+                $customer_id = User::where('role', 'customer')
+                    ->where('name', 'Default Customer')
+                    ->value('id');
+            }
+
+            // Payment status
+            $payment_status = (! $isQuotation && $request->payment_method !== 'pending') ? 'completed' : 'pending';
+            $remainAmount   = $payment_status === 'completed' ? 0 : $request->total;
+
+            // Determine if order should have approved_status (for staff-created sales)
+            $approvedStatus = null;
+            if ($userRole === 'staff' && ! $isQuotation) {
+                $approvedStatus = 'pending'; // Staff-created sales start as pending
+            }
+            if ($userRole === 'admin' || $userRole === 'sub-admin') {
+                $approvedStatus = 'approved';
+            } else {
+                $approvedStatus = 'pending';
+            }
+            // Create Order
+            $order = Order::create([
+                'order_number'     => $orderNumber,
+                'user_id'          => $customer_id,
+                'payment_method'   => $request->payment_method ?? 'pending',
+                'shipping'         => $request->shipping ?? 0,
+                'discount'         => $request->discount ?? 0,
+                'tax_id'           => $taxJson,
+                'gst_option'       => $request->gst_option === 'with' ? 'with_gst' : 'without_gst',
+                'total_amount'     => $request->total,
+                'remaining_amount' => $remainAmount,
+                'payment_status'   => $payment_status,
+                'quotation_status' => $request->quotation_status ?? 'sales',
+                'remarks'          => $request->remarks,
+                'branch_id'        => $branchIdToUse,
+                'created_by'       => $userData->id,
+                'approved_status'  => $approvedStatus,
+            ]);
+
+            // Determine if stock should be deducted now
+            // For staff: only deduct if approved_status is 'approved' (but it's pending at creation, so don't deduct)
+            // For admin/sub-admin: deduct immediately
+            $shouldDeductStock = ! $isQuotation && ($userRole !== 'staff');
+
+            // Items loop - only process if items are provided
+            if ($request->has('items') && ! empty($request->items)) {
+                foreach ($request->items as $item) {
+
+                    $product = Product::find($item['product_id']);
+
+                    // ✅ Reduce stock ONLY for sales and only if should deduct
+                    if ($shouldDeductStock) {
+                        $product->quantity -= $item['quantity'];
+                        $product->save();
+                    }
+
+                    OrderItem::create([
+                        'order_id'     => $order->id,
+                        'user_id'      => $customer_id,
+                        'category_id'  => $item['categoryId'] ?? null,
+                        'product_id'   => $item['product_id'],
+                        'quantity'     => $item['quantity'],
+                        'price'        => $item['price'],
+                        'total_amount' => $item['total'],
+                        'branch_id'    => $branchIdToUse,
+                        'created_by'   => $userData->id,
+                    ]);
+
+                    // ✅ Inventory log ONLY for sales and only if stock was deducted
+                    if ($shouldDeductStock) {
+                        $lastInventory = ProductInventory::where('product_id', $product->id)->latest()->first();
+
+                        ProductInventory::create([
+                            'product_id'    => $product->id,
+                            'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item['quantity']),
+                            'current_stock' => $product->quantity,
+                            'branch_id'     => $branchIdToUse,
+                            'create_by'     => $userData->id,
+                            'type'          => 'Sale',
+                            'date'          => now(),
+                        ]);
+                    }
+                }
+            }
+
+            // ✅ Insert labour items if any
+            if ($request->has('labour_items') && ! empty($request->labour_items)) {
+                foreach ($request->labour_items as $labourItem) {
+                    Sales_Labour_Items::create([
+                        'order_id'       => $order->id,
+                        'user_id'        => $userData->id,
+                        'labour_item_id' => $labourItem['labour_item_id'],
+                        'qty'            => $labourItem['qty'],
+                        'price'          => $labourItem['price'],
+                        'created_at'     => now(),
+                        'updated_at'     => now(),
+                    ]);
+                }
+            }
+
+            // ✅ Payment entry ONLY for sales
+            if (! $isQuotation && $request->payment_method !== 'pending') {
+                PaymentStore::create([
+                    'user_id'        => $customer_id,
+                    'order_id'       => $order->id,
+                    'payment_amount' => $request->total,
+                    'payment_date'   => now(),
+                    'payment_method' => $request->payment_method,
+                    'payment_type'   => 'full',
+                    'created_at'     => now(),
                 ]);
             }
+
+            DB::commit();
+
+            return response()->json([
+                'status'   => true,
+                'message'  => 'Order processed successfully',
+                'order_id' => $order->id,
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error($e);
+
+            return response()->json([
+                'status'  => false,
+                'message' => $e->getMessage(),
+            ], 500);
         }
-
-        // ✅ Payment entry ONLY for sales
-        if (!$isQuotation && $request->payment_method !== 'pending') {
-            PaymentStore::create([
-                'user_id'        => $customer_id,
-                'order_id'       => $order->id,
-                'payment_amount' => $request->total,
-                'payment_date'   => now(),
-                'payment_method' => $request->payment_method,
-                'payment_type'   => 'full',
-                'created_at'     => now(),
-            ]);
-        }
-
-        DB::commit();
-
-        return response()->json([
-            'status'   => true,
-            'message'  => 'Order processed successfully',
-            'order_id' => $order->id,
-        ], 201);
-
-    } catch (\Exception $e) {
-        DB::rollBack();
-        Log::error($e);
-
-        return response()->json([
-            'status'  => false,
-            'message' => $e->getMessage(),
-        ], 500);
     }
-}
 
     public function get_orders(Request $request)
     {
@@ -949,9 +949,9 @@ public function order_sale(Request $request)
 
         // ✅ Prefer request input over route param
         $selectedSubAdminID = $request->input('selectedSubAdminId');
-        // print_r();die;
-        // dd($selectedSubAdminID);
-        // ✅ Build the query
+                                           // print_r();die;
+                                           // dd($selectedSubAdminID);
+                                           // ✅ Build the query
         $query = Order::select('orders.*') // 👈 ensure created_by is included
             ->with([
                 'user:id,name,phone',
@@ -959,12 +959,21 @@ public function order_sale(Request $request)
                 'creator:id,name,role',
             ])
             ->where('isDeleted', 0)
-        // ✅ Add subquery to check if payments exist
+
+        // ✅ COUNT payments (for buttons / permissions)
             ->withCount([
                 'payments as has_payment' => function ($q) {
                     $q->where('isDeleted', 0);
                 },
-            ]);
+            ])
+
+        // ✅ SUM payments (for remaining / extra paid)
+            ->withSum([
+                'payments as total_paid' => function ($q) {
+                    $q->where('isDeleted', 0);
+                },
+            ], 'payment_amount');
+
         if ($role === 'sub-admin') {
             $query->where('branch_id', $userId);
         } elseif ($role === 'admin' && $selectedSubAdminID) {
@@ -1004,9 +1013,22 @@ public function order_sale(Request $request)
             }
         }
 
+        $get_orders->transform(function ($order) {
 
+            $orderTotal = (float) ($order->total_amount ?? 0);
+            $totalPaid  = (float) ($order->total_paid ?? 0);
 
+            // ✅ Remaining
+            $remaining = max(0, $orderTotal - $totalPaid);
 
+            // ✅ Extra Paid
+            $extraPaid = max(0, $totalPaid - $orderTotal);
+
+            $order->remaining_amount = $remaining;
+            $order->extra_paid       = $extraPaid;
+
+            return $order;
+        });
 
         // ✅ Add created_date (formatted date from orders.created_at)
         $get_orders->transform(function ($order) {
@@ -1037,9 +1059,6 @@ public function order_sale(Request $request)
             return $order;
         });
 
-
-
-
         return response()->json([
             'status'            => true,
             'message'           => 'Orders fetched successfully',
@@ -1052,7 +1071,7 @@ public function order_sale(Request $request)
     public function get_salse_detail(Request $request)
     {}
 
-     public function getsalseById($id, Request $request)
+    public function getsalseById($id, Request $request)
     {
 
         $authUser = Auth::guard('api')->user();
@@ -1064,12 +1083,12 @@ public function order_sale(Request $request)
         if (! $sales) {
             return response()->json(['status' => false, 'error' => 'Sale not found'], 404);
         }
- $paidAmount = PaymentStore::where('order_id', $sales->id)
-                    ->where('isDeleted', 0)
-                    ->sum('payment_amount');
-                    // dd($paidAmount);
+        $paidAmount = PaymentStore::where('order_id', $sales->id)
+            ->where('isDeleted', 0)
+            ->sum('payment_amount');
+        // dd($paidAmount);
 
-                // ✅ Pending amount comes directly from orders table
+        // ✅ Pending amount comes directly from orders table
         $pendingAmount = $sales->remaining_amount ?? 0;
 
         // Try multiple fallbacks for companyInfo
@@ -1081,12 +1100,12 @@ public function order_sale(Request $request)
         }
 
         // Second try: sales branch_id
-        if (!$companyInfo && $sales->branch_id) {
+        if (! $companyInfo && $sales->branch_id) {
             $companyInfo = Setting::where('branch_id', $sales->branch_id)->first();
         }
 
         // Third try: user's branch_id or id
-        if (!$companyInfo) {
+        if (! $companyInfo) {
             if ($authUser->branch_id) {
                 $companyInfo = Setting::where('branch_id', $authUser->branch_id)->first();
             } elseif ($authUser->id) {
@@ -1102,7 +1121,7 @@ public function order_sale(Request $request)
             ->get();
 
         // Calculate tax details
-        $taxDetails = [];
+        $taxDetails     = [];
         $totalTaxAmount = 0;
 
         // Calculate subtotal from order items
@@ -1129,14 +1148,14 @@ public function order_sale(Request $request)
 
             // Apply discount
             $discountAmount = $subtotal * ($sales->discount / 100);
-            $taxableAmount = $subtotal - $discountAmount;
+            $taxableAmount  = $subtotal - $discountAmount;
 
             // Calculate tax amounts
             foreach ($taxRates as $tax) {
-                $taxAmount = $taxableAmount * ($tax->tax_rate / 100);
+                $taxAmount    = $taxableAmount * ($tax->tax_rate / 100);
                 $taxDetails[] = [
-                    'name' => $tax->tax_name,
-                    'rate' => $tax->tax_rate,
+                    'name'   => $tax->tax_name,
+                    'rate'   => $tax->tax_rate,
                     'amount' => $taxAmount,
                 ];
                 $totalTaxAmount += $taxAmount;
@@ -1152,14 +1171,14 @@ public function order_sale(Request $request)
             ->get()
             ->map(function ($item) {
                 return [
-                    'id'       => $item->id,
-                    'product'  => $item->product,
-                    'quantity' => $item->quantity,
+                    'id'                 => $item->id,
+                    'product'            => $item->product,
+                    'quantity'           => $item->quantity,
                     'delivered_quantity' => $item->delivered_quantity,
-                    'price'    => $item->price,
+                    'price'              => $item->price,
                     // 'date'     => $item->created_at, // or your own date column
                     // Add more fields as needed
-                    'date'     => $item->created_at
+                    'date'               => $item->created_at
                         ? $item->created_at->timezone('Asia/Kolkata')->format('Y-m-d h:i A')
                         : null,
                 ];
@@ -1167,74 +1186,73 @@ public function order_sale(Request $request)
 
         // ✅ Decide thank-you message based on quotation_status
         if ($sales->quotation_status === 'quotation') {
-            $enableThankYou = $companyInfo ? ($companyInfo->enable_quotation_thank_you ?? 0) : 0;
+            $enableThankYou  = $companyInfo ? ($companyInfo->enable_quotation_thank_you ?? 0) : 0;
             $thankYouMessage = $companyInfo ? ($companyInfo->quotation_thank_you_message ?? '') : '';
-            $thankYouType = 'quotation';
+            $thankYouType    = 'quotation';
         } else {
-            $enableThankYou = $companyInfo ? ($companyInfo->enable_sales_thank_you ?? 0) : 0;
+            $enableThankYou  = $companyInfo ? ($companyInfo->enable_sales_thank_you ?? 0) : 0;
             $thankYouMessage = $companyInfo ? ($companyInfo->sales_thank_you_message ?? '') : '';
-            $thankYouType = 'sales';
+            $thankYouType    = 'sales';
         }
 
-
         return response()->json([
-            'status'            => true,
-            'sales'             => [
+            'status'                    => true,
+            'sales'                     => [
                  ...$sales->toArray(),
-                'created_at' => $formattedCreatedAt,
-                'user_name'  => $sales->user->name ?? 'walk-in-customer',
-                'user_phone' => $sales->user->phone ?? 'N/A',
-                'quotation_status ' => $sales->quotation_status  ?? 'N/A',
-                'taxes'      => $taxDetails, 
-                'paid_amount'    => $paidAmount,
-                'pending_amount' => $pendingAmount,
-                'gst_option' => $sales->gst_option, // Add gst_option to the response
-                'total_tax_amount' => $totalTaxAmount, // Add total tax amount
+                'created_at'        => $formattedCreatedAt,
+                'user_name'         => $sales->user->name ?? 'walk-in-customer',
+                'user_phone'        => $sales->user->phone ?? 'N/A',
+                'quotation_status ' => $sales->quotation_status ?? 'N/A',
+                'taxes'             => $taxDetails,
+                'paid_amount'       => $paidAmount,
+                'pending_amount'    => $pendingAmount,
+                'gst_option'        => $sales->gst_option, // Add gst_option to the response
+                'total_tax_amount'  => $totalTaxAmount,    // Add total tax amount
             ],
-            'order_items'       => $orderItems,
-            'labour_items'      => $labourItems && $labourItems->isNotEmpty() ? $labourItems->map(function($item) {
+            'order_items'               => $orderItems,
+            'labour_items'              => $labourItems && $labourItems->isNotEmpty() ? $labourItems->map(function ($item) {
                 return [
-                    'id' => $item->id,
-                    'order_id' => $item->order_id,
-                    'user_id' => $item->user_id,
+                    'id'             => $item->id,
+                    'order_id'       => $item->order_id,
+                    'user_id'        => $item->user_id,
                     'labour_item_id' => $item->labour_item_id,
-                    'qty' => $item->qty ?? 0,
-                    'price' => $item->price ?? 0,
-                    'labourItem' => $item->labourItem ? [
-                        'id' => $item->labourItem->id,
+                    'qty'            => $item->qty ?? 0,
+                    'price'          => $item->price ?? 0,
+                    'labourItem'     => $item->labourItem ? [
+                        'id'        => $item->labourItem->id,
                         'item_name' => $item->labourItem->item_name ?? 'Labour Item',
-                        'price' => $item->labourItem->price ?? 0,
+                        'price'     => $item->labourItem->price ?? 0,
                     ] : null,
-                    'created_at' => $item->created_at ? $item->created_at->format('Y-m-d H:i:s') : null,
-                    'updated_at' => $item->updated_at ? $item->updated_at->format('Y-m-d H:i:s') : null,
+                    'created_at'     => $item->created_at ? $item->created_at->format('Y-m-d H:i:s') : null,
+                    'updated_at'     => $item->updated_at ? $item->updated_at->format('Y-m-d H:i:s') : null,
                 ];
             })->toArray() : [],
-            'company_info'      => $companyInfo ? [
-                'id' => $companyInfo->id,
-                'name' => $companyInfo->name ?? 'DGT',
-                'email' => $companyInfo->email ?? '',
-                'phone' => $companyInfo->phone ?? '',
-                'address' => $companyInfo->address ?? '',
-                'currency_symbol' => $companyInfo->currency_symbol ?? '₹',
-            'currency_position' => $companyInfo->currency_position ?? 'left',
+            'company_info'              => $companyInfo ? [
+                'id'                => $companyInfo->id,
+                'name'              => $companyInfo->name ?? 'DGT',
+                'email'             => $companyInfo->email ?? '',
+                'phone'             => $companyInfo->phone ?? '',
+                'address'           => $companyInfo->address ?? '',
+                'currency_symbol'   => $companyInfo->currency_symbol ?? '₹',
+                'currency_position' => $companyInfo->currency_position ?? 'left',
             ] : [
-                'id' => null,
-                'name' => 'DGT',
-                'email' => '',
-                'phone' => '',
-                'address' => '',
-                'currency_symbol' => '₹',
+                'id'                => null,
+                'name'              => 'DGT',
+                'email'             => '',
+                'phone'             => '',
+                'address'           => '',
+                'currency_symbol'   => '₹',
                 'currency_position' => 'left',
             ],
-            'settings'          => $companyInfo, // Include settings for thank you message
-            'currency_symbol'   => $companyInfo ? ($companyInfo->currency_symbol ?? '₹') : '₹',
-            'currency_position' => $companyInfo ? ($companyInfo->currency_position ?? 'left') : 'left',
-            // Thank you message data
-            'thank_you_type' => $thankYouType, // sales | quotation
+            'settings'                  => $companyInfo, // Include settings for thank you message
+            'currency_symbol'           => $companyInfo ? ($companyInfo->currency_symbol ?? '₹') : '₹',
+            'currency_position'         => $companyInfo ? ($companyInfo->currency_position ?? 'left') : 'left',
+                                                          // Thank you message data
+            'thank_you_type'            => $thankYouType, // sales | quotation
             'invoice_thank_you_message' => $thankYouMessage,
-            'enable_invoice_thank_you' => $enableThankYou,
+            'enable_invoice_thank_you'  => $enableThankYou,
 
-            'customer_name' => $sales->user->name ?? 'Customer'
+            'customer_name'             => $sales->user->name ?? 'Customer',
         ], 200);
     }
 
@@ -1275,18 +1293,18 @@ public function order_sale(Request $request)
     {
         $user = Auth::guard('api')->user();
 
-        if (!$user || $user->role !== 'admin') {
+        if (! $user || $user->role !== 'admin') {
             return response()->json([
-                'status' => false,
+                'status'  => false,
                 'message' => 'Unauthorized. Only admin can update approval status.',
             ], 403);
         }
 
         $order = Order::find($id);
 
-        if (!$order) {
+        if (! $order) {
             return response()->json([
-                'status' => false,
+                'status'  => false,
                 'message' => 'Order not found',
             ], 404);
         }
@@ -1295,14 +1313,14 @@ public function order_sale(Request $request)
         $currentStatus = $order->approved_status ?? 'pending';
         if ($currentStatus === 'approved' || $currentStatus === 'rejected') {
             return response()->json([
-                'status' => false,
+                'status'  => false,
                 'message' => 'Approval status cannot be changed once it is approved or rejected.',
             ], 400);
         }
 
         $validated = $request->validate([
             'approved_status' => 'required|in:pending,approved,rejected',
-            'remarks' => 'nullable|string|max:500',
+            'remarks'         => 'nullable|string|max:500',
         ]);
 
         DB::beginTransaction();
@@ -1319,7 +1337,7 @@ public function order_sale(Request $request)
 
             // ✅ Deduct stock when admin approves a staff-created sale
             // Check if order was created by staff and is being approved
-            $orderCreator = User::find($order->created_by);
+            $orderCreator   = User::find($order->created_by);
             $isStaffCreated = $orderCreator && ($orderCreator->role === 'staff');
 
             if ($isStaffCreated && $newStatus === 'approved' && $oldStatus !== 'approved') {
@@ -1330,7 +1348,7 @@ public function order_sale(Request $request)
 
                     foreach ($orderItems as $item) {
                         $product = Product::find($item->product_id);
-                        if (!$product) {
+                        if (! $product) {
                             continue;
                         }
 
@@ -1338,7 +1356,7 @@ public function order_sale(Request $request)
                         if ($product->quantity < $item->quantity) {
                             DB::rollBack();
                             return response()->json([
-                                'status' => false,
+                                'status'  => false,
                                 'message' => "Insufficient stock for product ID {$item->product_id}. Available: {$product->quantity}, Required: {$item->quantity}",
                             ], 400);
                         }
@@ -1367,10 +1385,10 @@ public function order_sale(Request $request)
             DB::commit();
 
             return response()->json([
-                'status' => true,
+                'status'  => true,
                 'message' => 'Approval status updated successfully',
-                'data' => [
-                    'order_id' => $order->id,
+                'data'    => [
+                    'order_id'        => $order->id,
                     'approved_status' => $order->approved_status,
                 ],
             ]);
@@ -1379,7 +1397,7 @@ public function order_sale(Request $request)
             Log::error($e);
 
             return response()->json([
-                'status' => false,
+                'status'  => false,
                 'message' => 'Failed to update approval status: ' . $e->getMessage(),
             ], 500);
         }
@@ -1389,7 +1407,7 @@ public function order_sale(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'update_id'      => 'required|exists:orders,id',
-            'customer_id'    => 'nullable',
+            'customer_id'    => 'required',
             'customer_phone' => 'nullable|string',
             'product_ids'    => 'required|array',
             'product_ids.*'  => 'exists:products,id',
@@ -1454,10 +1472,10 @@ public function order_sale(Request $request)
                     }
 
                     // Use custom price if provided, otherwise use product price
-                    $price = isset($request->prices[$productId]) && $request->prices[$productId] > 0 
-                        ? $request->prices[$productId] 
+                    $price = isset($request->prices[$productId]) && $request->prices[$productId] > 0
+                        ? $request->prices[$productId]
                         : $product->price;
-                    
+
                     $subtotal += $price * $quantity;
                 }
             }
@@ -1498,7 +1516,7 @@ public function order_sale(Request $request)
 
             // Add labour items cost to subtotal
             $labourCost = 0;
-            if ($request->has('labour_items') && !empty($request->labour_items)) {
+            if ($request->has('labour_items') && ! empty($request->labour_items)) {
                 foreach ($request->labour_items as $labourItem) {
                     $labourCost += $labourItem['qty'] * $labourItem['price'];
                 }
@@ -1517,7 +1535,7 @@ public function order_sale(Request $request)
 
             // Add shipping cost to grand total
             $shippingCost = $request->shipping ?? 0;
-            $grandTotal = $taxableAmount + $totalTax + $shippingCost;
+            $grandTotal   = $taxableAmount + $totalTax + $shippingCost;
 
             // ✅ Calculate total paid amount from payment_store
             $totalPaid = PaymentStore::where('order_id', $order->id)
@@ -1552,13 +1570,12 @@ public function order_sale(Request $request)
                 $paymentStatus = 'pending';
             }
 
-
             // If you track payments, subtract paid_amount; if not, just set = grandTotal
             // $remainingAmount = $grandTotal;
 
             // Update Order
             $order->update([
-                'user_name'        => $request->customer_id,
+                'user_id'          => $request->customer_id,
                 'user_phone'       => $request->customer_phone,
                 'payment_method'   => $order->payment_method,
                 'shipping'         => $shippingCost,
@@ -1571,9 +1588,9 @@ public function order_sale(Request $request)
                 'total_amount'     => $grandTotal,
                 'remaining_amount' => $remainingAmount,
                 'payment_status'   => $paymentStatus,
-                // 'payment_status'   => $request->status ?? 'pending',
-                'quotation_status' => $request->quotation_status ?? 'sales',  // Add quotation_status
-                'remarks'          => $request->remarks,  // Add remarks field
+                                                                             // 'payment_status'   => $request->status ?? 'pending',
+                'quotation_status' => $request->quotation_status ?? 'sales', // Add quotation_status
+                'remarks'          => $request->remarks,                     // Add remarks field
             ]);
             // dd($order);
             // Remove old order items
@@ -1588,10 +1605,10 @@ public function order_sale(Request $request)
                 if ($product) {
                     $quantity = $request->quantities[$productId] ?? 0;
                     // Use custom price if provided, otherwise use product price
-                    $price = isset($request->prices[$productId]) && $request->prices[$productId] > 0 
-                        ? $request->prices[$productId] 
+                    $price = isset($request->prices[$productId]) && $request->prices[$productId] > 0
+                        ? $request->prices[$productId]
                         : $product->price;
-                    $total    = $price * $quantity;
+                    $total = $price * $quantity;
 
                     OrderItem::create([
                         'order_id'     => $order->id,
@@ -1620,16 +1637,16 @@ public function order_sale(Request $request)
             }
 
             // Insert labour items if any
-            if ($request->has('labour_items') && !empty($request->labour_items)) {
+            if ($request->has('labour_items') && ! empty($request->labour_items)) {
                 foreach ($request->labour_items as $labourItem) {
                     Sales_Labour_Items::create([
-                        'order_id' => $order->id,
-                        'user_id' => $userData->id,
+                        'order_id'       => $order->id,
+                        'user_id'        => $userData->id,
                         'labour_item_id' => $labourItem['labour_item_id'],
-                        'qty' => $labourItem['qty'],
-                        'price' => $labourItem['price'],
-                        'created_at' => now(),
-                        'updated_at' => now(),
+                        'qty'            => $labourItem['qty'],
+                        'price'          => $labourItem['price'],
+                        'created_at'     => now(),
+                        'updated_at'     => now(),
                     ]);
                 }
             }
@@ -1674,8 +1691,8 @@ public function order_sale(Request $request)
         $query = OrderItem::with(['product.category', 'product.brand', 'order'])
             ->whereHas('order', function ($q) use ($filter, $month, $year, $customerId, $role, $effectiveBranchId, $userId) {
                 $q->where('payment_status', 'completed')
-                  ->where('isDeleted', 0)
-                  ->where('quotation_status', 'sales');
+                    ->where('isDeleted', 0)
+                    ->where('quotation_status', 'sales');
 
                 // ✅ Role-based filtering
                 if ($role === 'staff') {
@@ -2047,30 +2064,30 @@ public function order_sale(Request $request)
     // }
 
     public function getHistory1($order_id)
-{
-    $history = PaymentStore::where('order_id', $order_id)
-        ->orderBy('created_at', 'desc')
-        ->get();
+    {
+        $history = PaymentStore::where('order_id', $order_id)
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-    $order = Order::findOrFail($order_id);
+        $order = Order::findOrFail($order_id);
 
-    $totalPaid = $history->sum('payment_amount');
+        $totalPaid = $history->sum('payment_amount');
 
-    // ✅ Dynamic calculation (NO column)
-    $extraPaid = max(0, $totalPaid - $order->total_amount);
-    $remaining = max(0, $order->total_amount - $totalPaid);
+        // ✅ Dynamic calculation (NO column)
+        $extraPaid = max(0, $totalPaid - $order->total_amount);
+        $remaining = max(0, $order->total_amount - $totalPaid);
 
-    return response()->json([
-        'status' => 'success',
-        'data'   => $history,
-        'summary' => [
-            'order_total' => $order->total_amount,
-            'total_paid'  => $totalPaid,
-            'extra_paid'  => $extraPaid,
-            'remaining'   => $remaining,
-        ]
-    ]);
-}
+        return response()->json([
+            'status'  => 'success',
+            'data'    => $history,
+            'summary' => [
+                'order_total' => $order->total_amount,
+                'total_paid'  => $totalPaid,
+                'extra_paid'  => $extraPaid,
+                'remaining'   => $remaining,
+            ],
+        ]);
+    }
 
     public function exportOrders(Request $request)
     {
@@ -2272,27 +2289,27 @@ public function order_sale(Request $request)
 
         // ✅ Prepare data for PDF view
         $pdfData = [
-            'view_id'                => $view_id,
-            'sales'                  => $sales,
-            'setting'                => $setting,
-            'orderItems'             => $orderItems,
-            'salesItems'             => $orderItems,
-            'customer'               => [
+            'view_id'                   => $view_id,
+            'sales'                     => $sales,
+            'setting'                   => $setting,
+            'orderItems'                => $orderItems,
+            'salesItems'                => $orderItems,
+            'customer'                  => [
                 'name'    => $user->name ?? 'walk-in-customer',
                 'email'   => $user->email ?? '',
                 'phone'   => $user->phone ?? '',
                 'address' => optional($user->userDetail)->address ?? 'arga',
             ],
-            'user'                   => $user ? $user->toArray() : null,
-            'subtotal'               => $formattedSubtotal,
-            'discountPercent'        => $discountPercent,
-            'discountAmount'         => $formattedDiscountAmount,
-            'afterDiscount'          => (float) $afterDiscount,
-            'formattedAfterDiscount' => $formattedAfterDiscount,
-            'finalTotal'             => $formattedFinalTotal,
-            'taxDetails1'            => $taxDetails,
+            'user'                      => $user ? $user->toArray() : null,
+            'subtotal'                  => $formattedSubtotal,
+            'discountPercent'           => $discountPercent,
+            'discountAmount'            => $formattedDiscountAmount,
+            'afterDiscount'             => (float) $afterDiscount,
+            'formattedAfterDiscount'    => $formattedAfterDiscount,
+            'finalTotal'                => $formattedFinalTotal,
+            'taxDetails1'               => $taxDetails,
             'invoice_thank_you_message' => $setting->invoice_thank_you_message ?? '',
-            'enable_invoice_thank_you' => $setting->enable_invoice_thank_you ?? 0
+            'enable_invoice_thank_you'  => $setting->enable_invoice_thank_you ?? 0,
         ];
 
         // ✅ Generate PDF
@@ -2325,7 +2342,7 @@ public function order_sale(Request $request)
     public function delivery_challan_pdf_download($id)
     {
         // Validate the ID parameter
-        if (!is_numeric($id) || $id <= 0) {
+        if (! is_numeric($id) || $id <= 0) {
             return response()->json([
                 'status'  => false,
                 'message' => 'Invalid delivery challan ID.',
@@ -2374,16 +2391,16 @@ public function order_sale(Request $request)
         $companyInfo = $setting;
 
         // 🔹 Get taxes (safely handle null/empty tax_id)
-        $taxIds = !empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
-        $taxes = !empty($taxIds)
+        $taxIds = ! empty($sales->tax_id) ? json_decode($sales->tax_id, true) : [];
+        $taxes  = ! empty($taxIds)
             ? TaxRate::where('branch_id', $branchIdToUse)
-                ->whereIn('id', $taxIds)
-                ->where('isDeleted', 0)
-                ->get()
+            ->whereIn('id', $taxIds)
+            ->where('isDeleted', 0)
+            ->get()
             : collect();
 
         // 🔹 Order items & totals
-        $orderItems = OrderItem::where('order_id', $id)->get();
+        $orderItems  = OrderItem::where('order_id', $id)->get();
         $totalAmount = $orderItems->sum('total_amount');
 
         // 🔹 Get delivery information
@@ -2393,11 +2410,11 @@ public function order_sale(Request $request)
         $deliverySummary = [];
         foreach ($deliveries as $delivery) {
             $productId = $delivery->product_id;
-            if (!isset($deliverySummary[$productId])) {
+            if (! isset($deliverySummary[$productId])) {
                 $deliverySummary[$productId] = [
-                    'product_name' => $delivery->product ? $delivery->product->name : 'N/A',
+                    'product_name'    => $delivery->product ? $delivery->product->name : 'N/A',
                     'total_delivered' => 0,
-                    'deliveries' => []
+                    'deliveries'      => [],
                 ];
             }
             $deliverySummary[$productId]['total_delivered'] += $delivery->delivered_quantity;
@@ -2405,7 +2422,7 @@ public function order_sale(Request $request)
         }
 
         $view_id = $id; // define view_id for blade
-        $user = $sales->user_id ? User::with('userDetail')->find($sales->user_id) : null;
+        $user    = $sales->user_id ? User::with('userDetail')->find($sales->user_id) : null;
 
         if ($user) {
             $sales->customer_role       = ucfirst($user->role ?? 'Customer');
@@ -2432,19 +2449,19 @@ public function order_sale(Request $request)
 
         // Prepare data for view
         $pdfData = [
-            'view_id' => $id,
-            'sales' => $sales,
-            'setting' => $setting,
-            'orderItems' => $orderItems,
-            'taxes' => $taxes,
-            'totalAmount' => $totalAmount,
-            'companyInfo' => $companyInfo,
-            'currencySymbol' => $setting->currency_symbol ?? '₹',
-            'currencyPosition' => $setting->currency_position ?? 'left',
-            'deliveries' => $deliveries,
-            'deliverySummary' => $deliverySummary,
+            'view_id'                    => $id,
+            'sales'                      => $sales,
+            'setting'                    => $setting,
+            'orderItems'                 => $orderItems,
+            'taxes'                      => $taxes,
+            'totalAmount'                => $totalAmount,
+            'companyInfo'                => $companyInfo,
+            'currencySymbol'             => $setting->currency_symbol ?? '₹',
+            'currencyPosition'           => $setting->currency_position ?? 'left',
+            'deliveries'                 => $deliveries,
+            'deliverySummary'            => $deliverySummary,
             'delivery_thank_you_message' => $setting->delivery_thank_you_message ?? '',
-            'enable_delivery_thank_you' => $setting->enable_delivery_thank_you ?? 0
+            'enable_delivery_thank_you'  => $setting->enable_delivery_thank_you ?? 0,
         ];
 
         // Generate PDF using the new dynamic view
@@ -2452,7 +2469,7 @@ public function order_sale(Request $request)
         $pdf->setPaper('A4');
 
         // Save PDF to storage
-        $fileName = 'delivery_challan_' . $id . '.pdf';
+        $fileName     = 'delivery_challan_' . $id . '.pdf';
         $relativePath = 'delivery-challans/' . $fileName;
 
         \Storage::disk('public')->put($relativePath, $pdf->output());
@@ -2885,20 +2902,20 @@ public function order_sale(Request $request)
         try {
             // Validate the request
             $validated = $request->validate([
-                'order_id' => 'required|exists:orders,id',
-                'selected_products' => 'required|array',
+                'order_id'            => 'required|exists:orders,id',
+                'selected_products'   => 'required|array',
                 'delivery_quantities' => 'required|array',
             ]);
 
-            $orderId = $validated['order_id'];
-            $selectedProducts = $validated['selected_products'];
+            $orderId            = $validated['order_id'];
+            $selectedProducts   = $validated['selected_products'];
             $deliveryQuantities = $validated['delivery_quantities'];
 
             // Get the order
             $order = Order::findOrFail($orderId);
 
             // Get the authenticated user
-            $user = auth()->user();
+            $user        = auth()->user();
             $deliveredBy = $user ? $user->name : 'System';
 
             // Flag to track if any deliveries were processed
@@ -2918,15 +2935,15 @@ public function order_sale(Request $request)
                     $orderItem = OrderItem::findOrFail($orderItemId);
 
                     // Create a delivery record
-                    $delivery = new \App\Models\Delivery();
-                    $delivery->order_id = $orderId;
-                    $delivery->order_item_id = $orderItemId;
-                    $delivery->product_id = $orderItem->product_id;
+                    $delivery                     = new \App\Models\Delivery();
+                    $delivery->order_id           = $orderId;
+                    $delivery->order_item_id      = $orderItemId;
+                    $delivery->product_id         = $orderItem->product_id;
                     $delivery->delivered_quantity = $deliveryQty;
-                    $delivery->ordered_quantity = $orderItem->quantity;
-                    $delivery->delivered_by = $deliveredBy;
-                    $delivery->delivered_at = now();
-                    $delivery->status = 'delivered';
+                    $delivery->ordered_quantity   = $orderItem->quantity;
+                    $delivery->delivered_by       = $deliveredBy;
+                    $delivery->delivered_at       = now();
+                    $delivery->status             = 'delivered';
                     $delivery->save();
 
                     // Update the delivered quantity in the order item
@@ -2957,7 +2974,7 @@ public function order_sale(Request $request)
 
                 // Check if all items are fully delivered
                 $allItemsDelivered = true;
-                $anyItemDelivered = false;
+                $anyItemDelivered  = false;
 
                 foreach ($orderItems as $item) {
                     // Check if item has been delivered (even partially)
@@ -2984,13 +3001,13 @@ public function order_sale(Request $request)
             }
 
             return response()->json([
-                'status' => true,
-                'message' => 'Delivery processed successfully.'
+                'status'  => true,
+                'message' => 'Delivery processed successfully.',
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
-                'status' => false,
-                'message' => 'Error processing delivery: ' . $e->getMessage()
+                'status'  => false,
+                'message' => 'Error processing delivery: ' . $e->getMessage(),
             ], 500);
         }
     }
@@ -3007,25 +3024,25 @@ public function order_sale(Request $request)
                     $productName = $delivery->product ? ($delivery->product->full_name ?? $delivery->product->name) : 'N/A';
 
                     return [
-                        'id' => $delivery->id,
-                        'product_name' => $productName,
-                        'product_full_name' => $delivery->product ? $delivery->product->full_name : null,
+                        'id'                 => $delivery->id,
+                        'product_name'       => $productName,
+                        'product_full_name'  => $delivery->product ? $delivery->product->full_name : null,
                         'delivered_quantity' => $delivery->delivered_quantity,
-                        'ordered_quantity' => $delivery->ordered_quantity,
-                        'delivered_by' => $delivery->delivered_by,
-                        'delivered_at' => $delivery->delivered_at ? $delivery->delivered_at->format('Y-m-d H:i:s') : null,
-                        'status' => $delivery->status,
+                        'ordered_quantity'   => $delivery->ordered_quantity,
+                        'delivered_by'       => $delivery->delivered_by,
+                        'delivered_at'       => $delivery->delivered_at ? $delivery->delivered_at->format('Y-m-d H:i:s') : null,
+                        'status'             => $delivery->status,
                     ];
                 });
 
             return response()->json([
-                'status' => true,
-                'deliveries' => $deliveries
+                'status'     => true,
+                'deliveries' => $deliveries,
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
-                'status' => false,
-                'message' => 'Error fetching deliveries: ' . $e->getMessage()
+                'status'  => false,
+                'message' => 'Error fetching deliveries: ' . $e->getMessage(),
             ], 500);
         }
     }

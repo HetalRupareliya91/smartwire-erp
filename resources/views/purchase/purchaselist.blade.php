@@ -1435,25 +1435,39 @@
 
                     // Other actions
                     buttons += `
-                        <button class="btn open-history ${marginClass}" data-id="${o.id}" title="Payment History">
-                            <i class="fas fa-history" style="font-size: 16px;"></i>
-                        </button>
-                        <a class="${marginClass}" href="/print-purchase/${o.id}" title="Download Purchase">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 32 32"><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" fill="#092C4C"></path></svg>
-                        </a>
-                    `;
+                                    <button class="btn open-history" data-id="${o.id}" title="Payment History">
+                                                <i class="fas fa-history" style="font-size: 16px;"></i>
+                                            </button>
+                                                                            <a class="me-3" href="/print-purchase/${o.id}">
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 32 32"><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" fill="#092C4C"></path></svg>
+                                                                            </a>`;
+                    // if (!o.has_payment || o.has_payment === 0) {
+                    //     @if (app('hasPermission')(3, 'edit'))
+                    //         buttons += `
+                    //     <a class="me-3" href="/edit-purchase/${o.id}">
+                    //             <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    //                 <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"></path>
+                    //                 </svg>
+                    //         </a>`;
+                    //     @endif
+                    // }
+                    @if (app('hasPermission')(3, 'edit'))
+                        buttons += `
+                            <a class="me-3" href="/edit-purchase/${o.id}" title="Edit Purchase">
+                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521
+                                        15.631 3.987C15.631 3.453 15.423 2.951
+                                        15.045 2.573L13.459 0.987001C13.081
+                                        0.609001 12.579 0.401001 12.045
+                                        0.401001C11.511 0.401001 11.009
+                                        0.609001 10.632 0.986001L0
+                                        11.585V16H4.413L15.045 5.401Z"
+                                        fill="#092C4C"/>
+                                </svg>
+                            </a>`;
+                    @endif
 
-                    if (!o.has_payment || o.has_payment === 0) {
-                        @if (app('hasPermission')(3, 'edit'))
-                            buttons += `
-                                <a class="${marginClass}" href="/edit-purchase/${o.id}" title="Edit Purchase">
-                                    <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"></path>
-                                    </svg>
-                                </a>
-                            `;
-                        @endif
-                    }
 
                     @if (app('hasPermission')(3, 'view'))
                         buttons += `
@@ -1750,24 +1764,61 @@
                         "Authorization": "Bearer " + authToken
                     },
                     success: function(response) {
-                        const history = response.data || [];
-                        if (history.length === 0) {
-                            $('#globalPaymentHistoryList').html(
-                                '<li class="list-group-item">No payment history found.</li>'
-                            );
-                        } else {
-                            const items = history.map(p => `
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <span>Payment Date: ${(p.payment_date || p.created_at)}</span>
-                                    <span><strong>${parseFloat(p.payment_amount || 0).toFixed(2)}</strong> via ${p.payment_method || ''}</span>
-                                </li>
-                            `).join('');
-                            $('#globalPaymentHistoryList').html(items);
-                        }
-                        const modal = new bootstrap.Modal(document.getElementById(
-                            'paymentHistoryModal'));
-                        modal.show();
-                    },
+
+    const history = response.data || [];
+    const summary = response.summary || {};
+    let html = '';
+
+    if (history.length === 0) {
+        html = `<li class="list-group-item">No payment history found.</li>`;
+    } else {
+        html = history.map(p => `
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>${p.payment_date || p.created_at}</span>
+                <span>
+                    <strong>₹${parseFloat(p.payment_amount).toFixed(2)}</strong>
+                    (${p.payment_method || '-'})
+                </span>
+            </li>
+        `).join('');
+    }
+
+    // 🔹 Summary section (same as sales)
+    html += `
+        <li class="list-group-item mt-2 bg-light">
+            <strong>Purchase Total:</strong>
+            ₹${parseFloat(summary.order_total || 0).toFixed(2)}
+        </li>
+
+        <li class="list-group-item bg-light">
+            <strong>Total Paid:</strong>
+            ₹${parseFloat(summary.total_paid || 0).toFixed(2)}
+        </li>
+    `;
+
+    if (parseFloat(summary.extra_paid) > 0) {
+        html += `
+            <li class="list-group-item bg-warning">
+                <strong>Extra Paid:</strong>
+                ₹${parseFloat(summary.extra_paid).toFixed(2)}
+                <span class="text-danger">(Advance / Refund)</span>
+            </li>
+        `;
+    } else {
+        html += `
+            <li class="list-group-item bg-light">
+                <strong>Remaining:</strong>
+                ₹${parseFloat(summary.remaining || 0).toFixed(2)}
+            </li>
+        `;
+    }
+
+    $('#globalPaymentHistoryList').html(html);
+
+    new bootstrap.Modal(
+        document.getElementById('paymentHistoryModal')
+    ).show();
+},
                     error: function() {
                         $('#globalPaymentHistoryList').html(
                             '<li class="list-group-item text-danger">Failed to load payment history.</li>'

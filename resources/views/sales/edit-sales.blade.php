@@ -106,13 +106,13 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-lg-3 col-sm-6 col-6">
+                    <div class="col-lg-6 col-sm-6 col-6">
                         <input type="hidden" name="update_selse_id" id="update_selse_id" value="{{ $update_id }}">
                         <div class="form-group">
                             <label>Customer</label>
                             <!-- <div class="row"> -->
-                            <div class="col-lg-12 col-sm-10 col-12">
-                                <select name="user_id" class="form-control" disabled>
+                            {{-- <div class="col-lg-12 col-sm-10 col-12"> --}}
+                                {{-- <select name="user_id" class="form-control">
                                     <option value="">Select Customer</option>
                                     @foreach ($usernames as $user)
                                         <option value="{{ $user->id }}"
@@ -120,12 +120,24 @@
                                             {{ $user->name }}
                                         </option>
                                     @endforeach
+                                </select> --}}
+                                <select name="customer_id" id="customer_id" class="form-control select2">
+                                    <option value="">Select Customer</option>
+                                    @foreach ($usernames as $user)
+                                        <option
+                                            value="{{ $user->id }}"
+                                            data-phone="{{ $user->phone }}"
+                                            {{ $sales->user_id == $user->id ? 'selected' : '' }}
+                                        >
+                                            {{ $user->name }}
+                                        </option>
+                                    @endforeach
                                 </select>
-                            </div>
+                            {{-- </div> --}}
                             <!-- </div> -->
                         </div>
                     </div>
-                    <div class="col-lg-3 col-sm-6 col-6">
+                    <div class="col-lg-6 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Customer Number</label>
                             <div class="input-groupicon">
@@ -279,7 +291,7 @@
                             <div id="shipping-error" class="text-danger mt-1" style="display:none;"></div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-sm-6 col-6">
+                    {{-- <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Payment Method</label>
                             <select class="select form-control" name="payment_method">
@@ -293,7 +305,20 @@
                                 </option>
                             </select>
                         </div>
+                    </div> --}}
+                    <div class="col-lg-3 col-sm-6 col-6">
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <select class="select form-control" name="payment_method" disabled>
+                                @if($sales->payment_method)
+                                    <option value="{{ $sales->payment_method }}" selected>
+                                        {{ ucfirst($sales->payment_method) }}
+                                    </option>
+                                @endif
+                            </select>
+                        </div>
                     </div>
+
                     {{-- <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Payment Status</label>
@@ -488,6 +513,18 @@
 @endsection
 @push('js')
     <script>
+
+        $('#customer_id').on('change', function () {
+    const phone = $(this).find(':selected').data('phone') || '';
+    $('#customer_phone').val(phone);
+});
+$(document).ready(function () {
+    const selectedCustomer = $('#customer_id').find(':selected');
+    if (selectedCustomer.length) {
+        $('#customer_phone').val(selectedCustomer.data('phone') || '');
+    }
+});
+
         <!-- Labour Items Data -->
         var labourItems = [
             @foreach($labourItems as $item)
@@ -1011,7 +1048,7 @@
                 const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
                 // Collect all form data
                 const formData = {
-                    customer_id: $('#customer_name').val(),
+                    customer_id: $('#customer_id').val(),
                     update_id: $('#update_selse_id').val(),
                     customer_phone: $('#customer_phone').val(),
                     product_ids: $('.product-select').val(),

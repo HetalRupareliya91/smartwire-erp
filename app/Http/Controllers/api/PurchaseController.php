@@ -497,7 +497,7 @@ class PurchaseController extends Controller
             //     }
             // }
             $purchaseStatus = 'pending';
-            $paymentStatus  = 'unpaid';
+            $paymentStatus  = 'pending';
 
             // ✅ If payment mode exists
             if (! empty($request->payment_mode)) {
@@ -505,20 +505,20 @@ class PurchaseController extends Controller
                 // FULL PAYMENT → COMPLETED + PAID
                 if (($request->paid_type ?? 'full') === 'full') {
                     $purchaseStatus = 'completed';
-                    $paymentStatus  = 'paid';
+                    $paymentStatus  = 'completed';
                 }
 
                 // PARTIAL PAYMENT
                 elseif (($request->paid_type ?? '') === 'partial') {
                     $purchaseStatus = 'pending';
-                    $paymentStatus  = 'partial';
+                    $paymentStatus  = 'partially';
                 }
             }
 
             // ✅ Pending payment mode (no payment done)
-            if ($request->payment_mode === 'pending') {
+            if ($request->payment_mode === 'pending' || empty($request->payment_mode)) {
                 $purchaseStatus = 'pending';
-                $paymentStatus  = 'unpaid';
+                $paymentStatus  = 'pending';
             }
             // dd($paymentStatus);
             // ✅ Store each product in the purchases table
@@ -1186,6 +1186,7 @@ class PurchaseController extends Controller
             $oldQuantities = $oldPurchases->pluck('quantity', 'item')->toArray();
 
             $processedProducts = [];
+            $newProductIds = [];
             foreach ($request->products as $product) {
                 // Handle Category
                 if (! is_numeric($product['category_id'])) {
@@ -1247,7 +1248,7 @@ class PurchaseController extends Controller
                         ]);
                     }
                 }
-
+                $newProductIds[] = $product_id;
                 Purchases::updateOrCreate(
                     ['invoice_id' => $invoice_id, 'item' => $product_id],
                     [
@@ -1280,6 +1281,10 @@ class PurchaseController extends Controller
                 ];
 
             }
+            // ✅ DELETE REMOVED PRODUCTS
+                Purchases::where('invoice_id', $purchaseInvoice->id)
+                    ->whereNotIn('item', $newProductIds)
+                    ->delete();
 
             // Handle Taxes (safely if nullable)
             $totalTaxAmount = 0;
@@ -1309,10 +1314,23 @@ class PurchaseController extends Controller
             $grandTotal  = $totalAmount - $discount + $shipping + $totalTaxAmount;
 
             // keep already paid value
-            $alreadyPaid = $purchaseInvoice->paid ?? 0;
+            $totalPaid = PaymentStore::where('purchase_id', $purchaseInvoice->id)
+                ->where('isDeleted', 0)
+                ->sum('payment_amount');
 
-            // recalc remaining
-            $remaining = max($grandTotal - $alreadyPaid, 0);
+            $remaining = max(0, $grandTotal - $totalPaid);
+
+            // ✅ Auto determine purchase & payment status (SALE-LIKE)
+            if ($remaining <= 0 && $totalPaid > 0) {
+                $purchaseStatus = 'completed';
+                $paymentStatus  = 'completed';
+            } elseif ($totalPaid > 0 && $remaining > 0) {
+                $purchaseStatus = 'pending';
+                $paymentStatus  = 'partially';
+            } else {
+                $purchaseStatus = 'pending';
+                $paymentStatus  = 'pending';
+            }
 
             $purchaseInvoice->update([
                 'products'         => json_encode($processedProducts),
@@ -1323,8 +1341,15 @@ class PurchaseController extends Controller
                 'gst_option'       => $request->gst_option === 'with_gst' ? 'with_gst' : 'without_gst',
                 'grand_total'      => $grandTotal,
                 'remaining_amount' => $remaining,
-                'status'           => $request->status,
+                'status'           => $purchaseStatus,
             ]);
+
+            Purchases::where('invoice_id', $purchaseInvoice->id)->update([
+                'purchase_status' => $purchaseStatus,
+                'payment_status'  => $paymentStatus,
+                'updated_at'      => now(),
+            ]);
+
 
             DB::commit();
 
@@ -1877,17 +1902,47 @@ class PurchaseController extends Controller
         return view('purchase.purchasereport', compact('purchases', 'vendors'));
     }
 
+    // public function getHistory1($job_card_id)
+    // {
+    //     $history = PaymentStore::where('purchase_id', $job_card_id)
+    //         ->orderBy('created_at', 'desc')
+    //         ->get();
+
+    //     return response()->json([
+    //         'status' => 'success',
+    //         'data'   => $history,
+    //     ]);
+    // }
     public function getHistory1($job_card_id)
     {
+        // All payments for this purchase
         $history = PaymentStore::where('purchase_id', $job_card_id)
+            ->where('isDeleted', 0)
             ->orderBy('created_at', 'desc')
             ->get();
 
+        // Purchase invoice
+        $purchase = PurchaseInvoice::findOrFail($job_card_id);
+
+        $totalPaid = $history->sum('payment_amount');
+        $orderTotal = $purchase->grand_total ?? 0;
+
+        // ✅ Dynamic calculations (NO extra column)
+        $extraPaid = max(0, $totalPaid - $orderTotal);
+        $remaining = max(0, $orderTotal - $totalPaid);
+
         return response()->json([
-            'status' => 'success',
-            'data'   => $history,
+            'status'  => 'success',
+            'data'    => $history,
+            'summary' => [
+                'order_total' => $orderTotal,
+                'total_paid'  => $totalPaid,
+                'remaining'   => $remaining,
+                'extra_paid'  => $extraPaid,
+            ]
         ]);
     }
+
 
     // public function make_payment(Request $request)
     // {
@@ -2144,8 +2199,18 @@ class PurchaseController extends Controller
                 // ✅ Update remaining & status
                 $jobCard->update(['remaining_amount' => $newRemaining]);
 
-                $paymentStatus  = $newRemaining == 0 ? 'paid' : 'partial';
-                $purchaseStatus = $newRemaining == 0 ? 'completed' : 'pending';
+                // $paymentStatus  = $newRemaining == 0 ? 'paid' : 'partial';
+                // $purchaseStatus = $newRemaining == 0 ? 'completed' : 'pending';
+                if ($newRemaining <= 0 && $paymentAmount > 0) {
+                        $paymentStatus  = 'completed';
+                        $purchaseStatus = 'completed';
+                    } elseif ($newRemaining > 0 && $paymentAmount > 0) {
+                        $paymentStatus  = 'partially';
+                        $purchaseStatus = 'partially';
+                    } else {
+                        $paymentStatus  = 'pending';
+                        $purchaseStatus = 'pending';
+                    }
 
                 Purchases::where('invoice_id', $jobCard->id)->update([
                     'payment_status'  => $paymentStatus,
@@ -2225,14 +2290,24 @@ class PurchaseController extends Controller
             $jobCard->update(['remaining_amount' => $newRemaining]);
 
             // ✅ Determine and update status
-            $paymentStatus  = 'unpaid';
-            $purchaseStatus = 'pending';
+            // $paymentStatus  = 'unpaid';
+            // $purchaseStatus = 'pending';
 
-            if ($newRemaining <= 0) {
-                $paymentStatus  = 'paid';
+            // if ($newRemaining <= 0) {
+            //     $paymentStatus  = 'paid';
+            //     $purchaseStatus = 'completed';
+            // } elseif ($newRemaining > 0 && $newRemaining < ($jobCard->grand_total ?? 0)) {
+            //     $paymentStatus = 'partial';
+            // }
+            if ($newRemaining <= 0 && $paymentAmount > 0) {
+                $paymentStatus  = 'completed';
                 $purchaseStatus = 'completed';
-            } elseif ($newRemaining > 0 && $newRemaining < ($jobCard->grand_total ?? 0)) {
-                $paymentStatus = 'partial';
+            } elseif ($newRemaining > 0 && $paymentAmount > 0) {
+                $paymentStatus  = 'partially';
+                $purchaseStatus = 'partially';
+            } else {
+                $paymentStatus  = 'pending';
+                $purchaseStatus = 'pending';
             }
 
             Purchases::where('invoice_id', $jobCard->id)->update([

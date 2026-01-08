@@ -69,11 +69,11 @@
 
             </div>
             <div class="page-btn d-flex">
-                @if (isset($sales) && $sales->payment_status !== 'completed')
+                
                 <a href="{{ route('sales.edit', $view_id) }}" class="btn btn-primary me-2">
                     <i class="fa fa-edit"></i> Edit
                 </a>
-                @endif
+                
                 <a href="{{ route('sales.invoice', $view_id) }}" class="btn btn-primary me-2">
                     <i class="fa fa-file"></i> Invoice
                 </a>
