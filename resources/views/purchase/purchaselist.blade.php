@@ -1545,8 +1545,40 @@
                                     let purchaseStatus = badge((o.purchase_status || o
                                             .status || ''), 'bg-lightgreen',
                                         'bg-lightyellow');
-                                    let paymentStatus = badge(o.payment_status,
-                                        'bg-lightgreen', 'bg-lightred');
+                                    let paymentStatus = '';
+
+// ✅ EXTRA PAID (HIGHEST PRIORITY)
+if (parseFloat(o.extra_paid) > 0) {
+    paymentStatus = `
+        <span class="badges bg-danger">
+            Extra Paid
+        </span>`;
+}
+
+// ✅ COMPLETED (only if NO extra)
+else if (o.payment_status === 'completed') {
+    paymentStatus = `
+        <span class="badges bg-lightgreen">
+            Completed
+        </span>`;
+}
+
+// ✅ PARTIALLY PAID
+else if (o.payment_status === 'partially') {
+    paymentStatus = `
+        <span class="badges bg-info">
+            Partially Paid
+        </span>`;
+}
+
+// ✅ PENDING
+else {
+    paymentStatus = `
+        <span class="badges bg-warning">
+            Pending
+        </span>`;
+}
+
                                     let desktopActions = actionLinks(o, false);
                                     let mobileActions = actionLinks(o, true);
 
