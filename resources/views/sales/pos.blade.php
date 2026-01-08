@@ -561,7 +561,7 @@
                                 <div class="setvaluecash">
                                     <ul>
                                         <div class="row">
-                                            <div class="col-md-4 mb-2">
+                                            <div class="col-4 mb-2">
                                                 <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="pending" hidden>
@@ -575,7 +575,7 @@
                                                     </a>
                                                 </li>
                                             </div>
-                                            <div class="col-md-4 mb-2">
+                                            <div class="col-4 mb-2">
                                                 <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="cash" hidden>
@@ -591,7 +591,7 @@
                                             </div>
 
 
-                                            <div class="col-md-4 mb-2">
+                                            <div class="col-4 mb-2">
                                                 <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="debit card" hidden>
@@ -606,7 +606,7 @@
                                                     </a>
                                                 </li>
                                             </div>
-                                            <div class="col-md-4 mb-2">
+                                            <div class="col-4 mb-2">
                                                 <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="cash+online" hidden>
@@ -621,7 +621,7 @@
                                                 </li>
                                             </div>
 
-                                            <div class="col-md-4 mb-2">
+                                            <div class="col-4 mb-2">
                                                 <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
                                                         <input type="radio" name="payment_method" value="scan" hidden>
@@ -639,7 +639,7 @@
                                                     </a>
                                                 </li>
                                             </div>
-                                            <div class="col-md-4 mb-2">
+                                            <div class="col-4 mb-2">
                                                 <!-- Cheque Payment Option -->
                                                 <li class="w-100">
                                                     <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
@@ -1760,7 +1760,7 @@
                                             <h6>Qty: ${product.quantity || '0'}</h6>
                                         </div>
                                         <div class="productsetcontent" style="padding: 0.5rem;">
-                                            <h4 style="font-size: 14px; font-weight: 600; margin: 0.5rem 0; min-height: 40px;">
+                                            <h4 style="font-size: 14px; font-weight: 600; margin: 21px 0; min-height: 40px;">
                                                 ${productDisplayName}
                                             </h4>
                                             <h1 class="d-none">${product.categoryId || 'Uncategorized'}</h1>
