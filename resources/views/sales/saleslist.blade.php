@@ -11,7 +11,201 @@
         @media screen and (max-width: 768px) {
             .table-scroll-top {
                 display: block;
+                -webkit-overflow-scrolling: touch !important;
             }
+
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch !important;
+            }
+
+            .search-set {
+                margin-right: 1rem !important;
+            }
+        }
+
+        /* Desktop: show all columns normally */
+        @media (min-width: 769px) {
+
+            table.datanew thead th,
+            table.datanew tbody td {
+                display: table-cell !important;
+            }
+
+            /* Hide the Details toggle column on desktop */
+            table.datanew thead th.details-column,
+            table.datanew tbody td:nth-child(12) {
+                display: none !important;
+            }
+        }
+
+        /* Mobile: hide non-essential columns, show Details toggle */
+        @media (max-width: 768px) {
+
+            table.datanew thead th:nth-child(n+2),
+            table.datanew tbody td:nth-child(n+2) {
+                display: none !important;
+            }
+
+            /* Show only Order Number and Details columns on mobile */
+            table.datanew thead th:first-child,
+            table.datanew tbody td:first-child {
+                display: table-cell !important;
+            }
+
+            table.datanew thead th.details-column,
+            table.datanew tbody td:nth-child(12) {
+                display: table-cell !important;
+                text-align: center;
+                vertical-align: middle;
+                width: 50px;
+            }
+
+            .toggle-details i {
+                font-size: 18px;
+            }
+
+            /* Style for order number wrapping */
+            table.datanew tbody td:first-child {
+                display: flex !important;
+                align-items: center !important;
+                max-width: calc(100vw - 100px) !important;
+            }
+
+            table.datanew tbody td:first-child a {
+                align-items: center !important;
+                text-align: left !important;
+                max-width: 100% !important;
+                word-wrap: break-word !important;
+                word-break: break-word !important;
+                overflow-wrap: break-word !important;
+                white-space: normal !important;
+                line-height: 1.3 !important;
+            }
+
+            .order-no {
+                display: inline-block !important;
+                margin-left: 8px !important;
+                font-size: 14px !important;
+                word-break: break-word !important;
+            }
+
+            /* Limit to 2 lines with ellipsis */
+            .order-no.truncated {
+                display: -webkit-box !important;
+                -webkit-line-clamp: 2 !important;
+                -webkit-box-orient: vertical !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+        }
+
+        /* Tablet specific fixes */
+        @media screen and (width: 768px) {
+            .table-responsive {
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+
+            table.datanew thead th.details-column,
+            table.datanew tbody td:nth-child(12) {
+                display: table-cell !important;
+                width: 60px !important;
+                min-width: 60px !important;
+                max-width: 60px !important;
+            }
+
+            .toggle-details {
+                display: inline-block !important;
+                padding: 8px !important;
+                z-index: 10 !important;
+            }
+
+            .toggle-details i {
+                font-size: 20px !important;
+                width: 24px !important;
+                height: 24px !important;
+                line-height: 24px !important;
+            }
+        }
+
+        /* Collapsible details styling */
+        .collapse-details {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            /* border-left: 3px solid #2f198a; */
+        }
+
+        .detail-item {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            min-width: 100px;
+            color: #495057;
+        }
+
+        .detail-value {
+            color: #212529;
+            flex: 1;
+        }
+
+        .mobile-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .mobile-actions a,
+        .mobile-actions button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            width: 100% !important;
+            border-radius: 8px !important;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+            border: 1px solid #dee2e6;
+            padding: 0 !important;
+            margin: 0 !important;
+            white-space: nowrap;
+            color: #2f198a;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mobile-actions a:hover,
+        .mobile-actions button:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            color: #2f198a;
+        }
+
+        .mobile-actions svg,
+        .mobile-actions i {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+        }
+
+        /* Desktop spacing for action buttons */
+        .desktop-actions a,
+        .desktop-actions button {
+            margin-right: 10px !important;
+        }
+
+        .desktop-actions a:last-child,
+        .desktop-actions button:last-child {
+            margin-right: 0 !important;
         }
 
         .form-control {
@@ -79,7 +273,7 @@
                             @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
                                 <div class="mb-1"
                                     style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;font-weight: bold;">
-                                    Total: <span style="color: #ff9f43" id="filtered-total">₹0.00</span>
+                                    Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
                                 </div>
                             @endif
 
@@ -226,6 +420,7 @@
                                 <th>Total</th>
                                 <th>Biller</th>
                                 <th class="text-center">Action</th>
+                                <th class="details-column">Details</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -524,7 +719,10 @@
 
             var authToken = localStorage.getItem("authToken");
             const selectedSubAdminId = localStorage.getItem('selectedSubAdminId');
-            var table = $('.datanew').DataTable();
+            var table = $('.datanew').DataTable({
+                responsive: false,
+                retrieve: true
+            });
 
             // Global variables
             let currencySymbol = '₹';
@@ -725,7 +923,7 @@
                         .creator.role === 'sub-admin');
                     if (order.quotation_status === 'quotation' && userRole === 'admin' && isApproved) {
                         actionBtns += `
-                            <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
+                            <a class="quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
                                 <span class="badge bg-success" style="font-size: 12px;">Convert to Sales</span>
                             </a>
                         `;
@@ -784,7 +982,7 @@
                     // View Details button
                     @if (app('hasPermission')(2, 'view'))
                         if (canShowActions || canStaffSeeLimitedActions || canAdminSeeLimitedActions) {
-                            actionBtns += `<a class="me-3" href="/sales-details/${order.id}">
+                            actionBtns += `<a href="/sales-details/${order.id}">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M12 9C11.206 9.00524 10.4459 9.32299 9.88447 9.88447C9.32299 10.4459 9.00524 11.206 9 12C9 13.642 10.358 15 12 15C13.641 15 15 13.642 15 12C15 10.359 13.641 9 12 9Z" fill="#092C4C"/>
                                         <path d="M12 5C4.36704 5 2.07304 11.617 2.05204 11.684L1.94604 12L2.05105 12.316C2.07305 12.383 4.36704 19 12 19C19.633 19 21.927 12.383 21.948 12.316L22.054 12L21.949 11.684C21.927 11.617 19.633 5 12 5ZM12 17C6.64904 17 4.57604 13.154 4.07404 12C4.57804 10.842 6.65204 7 12 7C17.351 7 19.424 10.846 19.926 12C19.422 13.158 17.348 17 12 17Z" fill="#092C4C"/>
@@ -796,7 +994,7 @@
                     // Delivery button
                     if (order.quotation_status && order.quotation_status !== 'quotation') {
                         if (canShowActions) {
-                            actionBtns += `<a class="me-3" href="/delivery/${order.id}" title="Delivery">
+                            actionBtns += `<a href="/delivery/${order.id}" title="Delivery">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
                                             <path d="M3 5H15V15H3V5Z" stroke="#092C4C" stroke-width="2"/>
@@ -812,7 +1010,7 @@
                     if (order.quotation_status && order.quotation_status !== 'quotation') {
                         if (canShowActions) {
                             actionBtns += `
-                                <a class="me-3 delivery-tooltip showDeliveryChallan"
+                                <a class="delivery-tooltip showDeliveryChallan"
                                 href="#"
                                 data-order-id="${order.id}" title="Delivery Challan">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -871,10 +1069,10 @@
                     @if (app('hasPermission')(2, 'view'))
                         if (canShowActions) {
                             actionBtns += `
-                                <a class="me-3" href="/sales-invoice/${order.id}">
+                                <a href="/sales-invoice/${order.id}">
                                     <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="25" height="25" x="0" y="0" viewBox="0 0 32 32" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" data-name="Download" fill="#092C4C" opacity="1" data-original="#092C4C" class=""></path></g></svg>
                                 </a>
-                                <a class="me-3" href="javascript:void(0);" onclick="window.open('/sales/invoice/pdf/' + ${order.id});"  title="Print Invoice">
+                                <a href="javascript:void(0);" onclick="window.open('/sales/invoice/pdf/' + ${order.id});"  title="Print Invoice">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
                                         <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
                                     </svg>
@@ -892,7 +1090,7 @@
                         @if (app('hasPermission')(2, 'delete'))
                             if (canShowActions || canStaffSeeLimitedActions || canAdminSeeLimitedActions) {
                                 actionBtns += `
-                                    <a class="me-3 delete-order" href="javascript:void(0);" data-id="${order.id}">
+                                    <a class="delete-order" href="javascript:void(0);" data-id="${order.id}">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
                                             <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
@@ -1009,7 +1207,56 @@
 
                     // Build table row array
                     let rowData = [
-                        `<a href="/sales-details/${order.id}" class="">${order.order_number || ''}</a>`,
+                        // Column 1: Order Number with collapsible details
+                        `<div>
+                            <div style="display: flex; align-items: center;">
+                                <a href="/sales-details/${order.id}" style="text-decoration: none;">
+                                    <span class="order-no truncated">${order.order_number || ''}</span>
+                                </a>
+                            </div>
+                            
+                            <!-- Collapsible Details (visible only on mobile) -->
+                            <div class="collapse mt-2 d-lg-none" id="details-${order.id}">
+                                <div class="collapse-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Date:</span>
+                                        <span class="detail-value">${order.created_date}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Customer:</span>
+                                        <span class="detail-value">${order.user?.name || ''}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Quotation:</span>
+                                        <span class="detail-value">${quotationStatusHtml}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Payment:</span>
+                                        <span class="detail-value">${PaymentStatusHtml}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Delivery:</span>
+                                        <span class="detail-value">${deliveryStatusHtml}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Method:</span>
+                                        <span class="detail-value">${PaymentMethosdHtml}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Total:</span>
+                                        <span class="detail-value">${displayAmount || '0.00'}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Biller:</span>
+                                        <span class="detail-value">${order.biller || 'Admin'}</span>
+                                    </div>
+                                    
+                                    <div class="mobile-actions">
+                                        ${actionBtns}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`,
                         order.created_date,
                         order.user?.name || '',
                         quotationStatusHtml,
@@ -1023,11 +1270,19 @@
                         rowData.push(`<div class="text-center">${approvedStatusHtml}</div>`);
                     }
 
+                    // Details toggle for mobile
+                    let detailsToggle = `
+                        <a href="#details-${order.id}" class="toggle-details" data-bs-toggle="collapse">
+                            <i class="fas fa-plus-circle" style="color: #2f198a;"></i>
+                        </a>
+                    `;
+
                     // Add remaining columns
                     rowData.push(
                         displayAmount || '0.00',
                         order.biller || 'Admin',
-                        actionBtns
+                        `<div class="desktop-actions">${actionBtns}</div>`,
+                        detailsToggle
                     );
 
                     tableBody.push(rowData);
@@ -1758,7 +2013,7 @@
                                         title: "Deleted!",
                                         text: response.message,
                                         icon: "success",
-                                        confirmButtonColor: '#ff9f43',
+                                        confirmButtonColor: '#2f198a',
                                         confirmButtonText: 'OK'
                                     }).then(() => {
                                         location.reload();
@@ -1768,7 +2023,7 @@
                                         title: "Error",
                                         text: response.error,
                                         icon: "error",
-                                        confirmButtonColor: '#ff9f43',
+                                        confirmButtonColor: '#2f198a',
                                         confirmButtonText: 'OK'
                                     });
                                 }
@@ -1784,7 +2039,7 @@
                                     title: "Error",
                                     text: errorMessage,
                                     icon: "error",
-                                    confirmButtonColor: '#ff9f43',
+                                    confirmButtonColor: '#2f198a',
                                     confirmButtonText: 'OK'
                                 });
                             }
@@ -2106,6 +2361,20 @@
             }
 
             console.log("Sales list page initialized successfully");
+
+            // Toggle details icon
+            $(document).on('click', '.toggle-details', function() {
+                let icon = $(this).find('i');
+                if (icon.hasClass('fa-plus-circle')) {
+                    icon.removeClass('fa-plus-circle')
+                        .addClass('fa-minus-circle')
+                        .css('color', 'red');
+                } else {
+                    icon.removeClass('fa-minus-circle')
+                        .addClass('fa-plus-circle')
+                        .css('color', '#2f198a');
+                }
+            });
         });
     </script>
 @endpush

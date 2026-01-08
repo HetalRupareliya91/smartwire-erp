@@ -180,11 +180,12 @@
                     class="d-flex flex-column flex-md-row justify-content-between align-items-md-center flex-wrap mb-3 gap-2">
 
                     <!-- Left: Filters -->
-                    <div class="d-flex gap-2" style="width: 40%;">
+                    <div class="d-flex gap-4" style="width: 40%;">
                         <!-- Category Filter -->
                         <div class="form-group mb-0 w-100">
                             <label for="filterCategory" class="form-label mb-1">Category</label>
-                            <select id="filterCategory" class="form-control form-control-sm select2-category" style="width: 100%;">
+                            <select id="filterCategory" class="form-control form-control-sm select2-category"
+                                style="width: 100%;">
                                 <option value="">All Categories</option>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -194,12 +195,13 @@
 
                         <!-- Code Filter -->
                         @if ($subAdminId == 1 && $role == 'admin')
-                        <div class="form-group mb-0 w-100">
-                            <label for="filterCode" class="form-label mb-1">Product Code</label>
-                            <select id="filterCode" class="form-control form-control-sm select2-product-code" style="width: 100%;">
-                                <option value="">All Product Codes</option>
-                            </select>
-                        </div>
+                            <div class="form-group mb-0 w-100">
+                                <label for="filterCode" class="form-label mb-1">Product Code</label>
+                                <select id="filterCode" class="form-control form-control-sm select2-product-code"
+                                    style="width: 100%;">
+                                    <option value="">All Product Codes</option>
+                                </select>
+                            </div>
                         @endif
                     </div>
 
@@ -224,17 +226,17 @@
                         <thead>
                             <tr>
                                 <!-- <th>
-                                                                                                            <label class="checkboxs">
-                                                                                                                <input type="checkbox" id="select-all">
-                                                                                                                <span class="checkmarks"></span>
-                                                                                                            </label>
-                                                                                                        </th> -->
+                                                                                                                    <label class="checkboxs">
+                                                                                                                        <input type="checkbox" id="select-all">
+                                                                                                                        <span class="checkmarks"></span>
+                                                                                                                    </label>
+                                                                                                                </th> -->
                                 <th>Product Name</th>
                                 <th class="details-column">Details</th>
                                 <th>SKU Code</th>
                                 <th>Category </th>
                                 @if ($subAdminId == 1 && $role == 'admin')
-                                <th>Brand</th>
+                                    <th>Brand</th>
                                 @endif
                                 <th>Price</th>
                                 <th>Quantity</th>
@@ -302,10 +304,12 @@
                                 const searchTerm = (params.term || '').toLowerCase();
 
                                 data.data.forEach(function(product) {
-                                    if (product.product_code && !seenCodes.has(product.product_code)) {
+                                    if (product.product_code && !seenCodes.has(product
+                                            .product_code)) {
                                         const code = product.product_code;
                                         // Filter by search term if provided
-                                        if (!searchTerm || code.toLowerCase().includes(searchTerm)) {
+                                        if (!searchTerm || code.toLowerCase().includes(
+                                                searchTerm)) {
                                             seenCodes.add(code);
                                             productCodes.push({
                                                 id: code,
@@ -421,6 +425,7 @@
                                     return char.toUpperCase();
                                 });
                             }
+
                             function buildFullProductName(product) {
                                 let parts = [];
 
@@ -428,17 +433,20 @@
                                 if (product.name) parts.push(product.name);
                                 if (product.shape?.shape_name) parts.push(product.shape.shape_name);
                                 if (product.watt?.wattname) parts.push(product.watt.wattname);
-                                if (product.body_color?.color_name) parts.push(product.body_color.color_name);
-                                if (product.power_connector?.power_connector_name) parts.push(product.power_connector.power_connector_name);
+                                if (product.body_color?.color_name) parts.push(product.body_color
+                                    .color_name);
+                                if (product.power_connector?.power_connector_name) parts.push(product
+                                    .power_connector.power_connector_name);
                                 if (product.surge?.surge_name) parts.push(product.surge.surge_name);
-                                if (product.temparature?.temparature_name) parts.push(product.temparature.temparature_name);
+                                if (product.temparature?.temparature_name) parts.push(product
+                                    .temparature.temparature_name);
                                 if (product.size?.size_name) parts.push(product.size.size_name);
                                 // if (product.quantity_type?.quantity_type)
                                 //         parts.push(product.quantity_type.quantity_type);
                                 return parts.join(' ');
                             }
 
-                                $.each(products, function(index, product) {
+                            $.each(products, function(index, product) {
                                 let productFullName = buildFullProductName(product);
                                 let sku = product.SKU || 'N/A';
                                 let quantity = product.quantity ?? 'N/A';
@@ -451,26 +459,11 @@
                                     .product_type
                                     .name : "N/A");
                                 let detailsToggle = `
-    <a href="#details-${product.id}" class="toggle-details d-md-none" data-bs-toggle="collapse">
-        <i class="fas fa-plus-circle" style="color: #ff9f43;"></i>
-    </a>
-`;
+                                        <a href="#details-${product.id}" class="toggle-details d-md-none" data-bs-toggle="collapse">
+                                            <i class="fas fa-plus-circle" style="color: #2f198a;"></i>
+                                        </a>
+                                    `;
 
-                                // if (product.created_at) {
-                                //     let date = new Date(product.created_at);
-                                //     let day = String(date.getDate()).padStart(2, '0');
-                                //     let monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                //         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-                                //     ];
-                                //     let month = monthNames[date.getMonth()];
-                                //     let year = date.getFullYear();
-                                //     let hours = date.getHours();
-                                //     let minutes = String(date.getMinutes()).padStart(2, '0');
-                                //     let ampm = hours >= 12 ? 'PM' : 'AM';
-                                //     hours = hours % 12 || 12;
-                                //     createdAt =
-                                //         `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
-                                // }
 
                                 let productImage =
                                     '{{ env('ImagePath') . 'admin/assets/img/product/noimage.png' }}';
@@ -515,42 +508,42 @@
                                 </div>
 
                                   <!-- Collapsible Details (visible only on mobile) -->
-    <div class="collapse mt-2 d-md-none" id="details-${product.id}">
-        <div class="card card-body p-2 bg-light border">
-            <p class="mb-1"><strong>SKU:</strong> ${sku}</p>
-            <p class="mb-1"><strong>Category:</strong> ${categoryName}</p>
-            ${isFirstBranch ? `<p class="mb-1"><strong>Brand:</strong> ${brandName}</p>` : ''}
-            <p class="mb-1"><strong>Price:</strong> ${formattedPrice}</p>
-            <p class="mb-1"><strong>Quantity:</strong> ${quantityDisplay}</p>
-            <div class="mt-2">
-                ${`@if (app('hasPermission')(1, 'view'))
-                                                                     <a class="me-3 btn btn-sm btn-primary" style="color:white; font-size: 13px;" href="/inventory-View/${product.id}">
-                                                                        History
-                                                                    </a>
-                                                                    @endif
-                                                                    @if (app('hasPermission')(1, 'view'))
-                                                                    <a class="me-3" href="/product-view/${product.id}">
-                                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 9C11.206 9.00524 10.4459 9.32299 9.88447 9.88447C9.32299 10.4459 9.00524 11.206 9 12C9 13.642 10.358 15 12 15C13.641 15 15 13.642 15 12C15 10.359 13.641 9 12 9Z" fill="#092C4C"/>
-                            <path d="M12 5C4.36704 5 2.07304 11.617 2.05204 11.684L1.94604 12L2.05105 12.316C2.07305 12.383 4.36704 19 12 19C19.633 19 21.927 12.383 21.948 12.316L22.054 12L21.949 11.684C21.927 11.617 19.633 5 12 5ZM12 17C6.64904 17 4.57604 13.154 4.07404 12C4.57804 10.842 6.65204 7 12 7C17.351 7 19.424 10.846 19.926 12C19.422 13.158 17.348 17 12 17Z" fill="#092C4C"/>
-                            </svg>
-                                                                    </a>
-                                                                    @endif
-                                                                    @if (app('hasPermission')(1, 'edit'))
-                                                                    <a class="me-3" href="/edit-product/${product.id}">
-                                                                        <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
-                            </svg>
-                                                                    </a>
-                                                                    @endif
-                                                                    @if (app('hasPermission')(1, 'delete'))
-                                                                    <a class="confirm-text delete-product" data-id="${product.id}" href="javascript:void(0);">
-                                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
-                                                                <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
-                                                            </svg>
-                                                                    </a>
-                                                                    @endif`}
+                                    <div class="collapse mt-2 d-md-none" id="details-${product.id}">
+                                        <div class="card card-body p-2 bg-light border">
+                                            <p class="mb-1"><strong>SKU:</strong> ${sku}</p>
+                                            <p class="mb-1"><strong>Category:</strong> ${categoryName}</p>
+                                            ${isFirstBranch ? `<p class="mb-1"><strong>Brand:</strong> ${brandName}</p>` : ''}
+                                            <p class="mb-1"><strong>Price:</strong> ${formattedPrice}</p>
+                                            <p class="mb-1"><strong>Quantity:</strong> ${quantityDisplay}</p>
+                                            <div class="mt-2">
+                                                ${`@if (app('hasPermission')(1, 'view'))
+                                                                             <a class="me-3 btn btn-sm btn-primary" style="color:white; font-size: 13px;" href="/inventory-View/${product.id}">
+                                                                                History
+                                                                            </a>
+                                                                            @endif
+                                                                            @if (app('hasPermission')(1, 'view'))
+                                                                            <a class="me-3" href="/product-view/${product.id}">
+                                                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 9C11.206 9.00524 10.4459 9.32299 9.88447 9.88447C9.32299 10.4459 9.00524 11.206 9 12C9 13.642 10.358 15 12 15C13.641 15 15 13.642 15 12C15 10.359 13.641 9 12 9Z" fill="#092C4C"/>
+                                        <path d="M12 5C4.36704 5 2.07304 11.617 2.05204 11.684L1.94604 12L2.05105 12.316C2.07305 12.383 4.36704 19 12 19C19.633 19 21.927 12.383 21.948 12.316L22.054 12L21.949 11.684C21.927 11.617 19.633 5 12 5ZM12 17C6.64904 17 4.57604 13.154 4.07404 12C4.57804 10.842 6.65204 7 12 7C17.351 7 19.424 10.846 19.926 12C19.422 13.158 17.348 17 12 17Z" fill="#092C4C"/>
+                                        </svg>
+                                                                                </a>
+                                                                                @endif
+                                                                                @if (app('hasPermission')(1, 'edit'))
+                                                                                <a class="me-3" href="/edit-product/${product.id}">
+                                                                                    <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
+                                        </svg>
+                                                                            </a>
+                                                                            @endif
+                                                                            @if (app('hasPermission')(1, 'delete'))
+                                                                            <a class="confirm-text delete-product" data-id="${product.id}" href="javascript:void(0);">
+                                                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                        <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
+                                                                        <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
+                                                                    </svg>
+                                                                            </a>
+                                                                            @endif`}
             </div>
         </div>
     </div>`,
@@ -706,13 +699,14 @@
             }
 
             // Export Excel button click handler
-            $('#exportAllChallan').click(function () {
+            $('#exportAllChallan').click(function() {
                 let selectedCategory = $('#filterCategory').val() || '';
                 let selectedCode = isFirstBranch ? ($('#filterCode').val() || '') : '';
                 const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
                 let authToken = localStorage.getItem("authToken");
 
-                let url = `/api/export-product?category_id=${selectedCategory}&product_code=${selectedCode}&selectedSubAdminId=${selectedSubAdminId}`;
+                let url =
+                    `/api/export-product?category_id=${selectedCategory}&product_code=${selectedCode}&selectedSubAdminId=${selectedSubAdminId}`;
 
                 $.ajax({
                     url: url,
@@ -721,7 +715,7 @@
                         "Authorization": "Bearer " + authToken
                     },
 
-                    beforeSend: function () {
+                    beforeSend: function() {
                         Swal.fire({
                             title: "Exporting Excel...",
                             text: "Please wait while we generate your file.",
@@ -730,7 +724,7 @@
                         });
                     },
 
-                    success: function (response) {
+                    success: function(response) {
                         Swal.close();
 
                         if (response.status && response.file_url) {
@@ -757,7 +751,7 @@
                         }
                     },
 
-                    error: function (xhr, status, error) {
+                    error: function(xhr, status, error) {
                         Swal.close();
                         console.error("Export failed:", error);
 
@@ -847,7 +841,7 @@
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#d33",
-                confirmButtonColor: "#ff9f43", // Confirm button color (orange)
+                confirmButtonColor: "#2f198a", // Confirm button color (orange)
                 cancelButtonColor: "#6c757d", // Cancel button color (gray)
                 confirmButtonText: "Yes, delete it!"
             }).then((result) => {
@@ -868,7 +862,7 @@
                                     title: "Deleted!",
                                     text: response.message,
                                     icon: "success",
-                                    confirmButtonColor: "#ff9f43",
+                                    confirmButtonColor: "#2f198a",
                                     confirmButtonText: "OK"
                                 });
 
@@ -892,7 +886,7 @@
                                 title: "Error!",
                                 text: message,
                                 icon: "error",
-                                confirmButtonColor: "#ff9f43", // custom orange color
+                                confirmButtonColor: "#2f198a", // custom orange color
                                 confirmButtonText: "OK"
                             });
 
@@ -912,7 +906,7 @@
             } else {
                 icon.removeClass('fa-minus-circle')
                     .addClass('fa-plus-circle')
-                    .css('color', '#ff9f43'); // your desired orange color
+                    .css('color', '#2f198a'); // your desired orange color
             }
         });
     </script>

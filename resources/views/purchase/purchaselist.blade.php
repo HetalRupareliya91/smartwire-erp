@@ -19,7 +19,206 @@
         @media screen and (max-width: 768px) {
             .table-scroll-top {
                 display: block;
+                -webkit-overflow-scrolling: touch !important;
             }
+
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch !important;
+            }
+
+            .search-set {
+                margin-right: 1rem !important;
+            }
+
+            button.btn.btn-sm.btn-primary.me-3.make-payment-btn {
+                color: white !important;
+            }
+        }
+
+        /* Desktop: show all columns normally */
+        @media (min-width: 769px) {
+
+            table.datanew thead th,
+            table.datanew tbody td {
+                display: table-cell !important;
+            }
+
+            /* Hide the Details toggle column on desktop */
+            table.datanew thead th.details-column,
+            table.datanew tbody td:nth-child(8) {
+                display: none !important;
+            }
+        }
+
+        /* Mobile: hide non-essential columns, show Details toggle */
+        @media (max-width: 768px) {
+
+            table.datanew thead th:nth-child(n+2),
+            table.datanew tbody td:nth-child(n+2) {
+                display: none !important;
+            }
+
+            /* Show only Invoice and Details columns on mobile */
+            table.datanew thead th:first-child,
+            table.datanew tbody td:first-child {
+                display: table-cell !important;
+            }
+
+            table.datanew thead th.details-column,
+            table.datanew tbody td:nth-child(8) {
+                display: table-cell !important;
+                text-align: center;
+                vertical-align: middle;
+                width: 50px;
+            }
+
+            .toggle-details i {
+                font-size: 18px;
+            }
+
+            /* Style for invoice number wrapping */
+            table.datanew tbody td:first-child {
+                display: flex !important;
+                align-items: center !important;
+                max-width: calc(100vw - 100px) !important;
+            }
+
+            table.datanew tbody td:first-child a {
+                align-items: center !important;
+                text-align: left !important;
+                max-width: 100% !important;
+                word-wrap: break-word !important;
+                word-break: break-word !important;
+                overflow-wrap: break-word !important;
+                white-space: normal !important;
+                line-height: 1.3 !important;
+            }
+
+            .invoice-no {
+                display: inline-block !important;
+                margin-left: 8px !important;
+                font-size: 14px !important;
+                word-break: break-word !important;
+            }
+
+            /* Limit to 2 lines with ellipsis */
+            .invoice-no.truncated {
+                display: -webkit-box !important;
+                -webkit-line-clamp: 2 !important;
+                -webkit-box-orient: vertical !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+        }
+
+        /* Tablet specific fixes */
+        @media screen and (width: 768px) {
+            .table-responsive {
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+
+            table.datanew thead th.details-column,
+            table.datanew tbody td:nth-child(8) {
+                display: table-cell !important;
+                width: 60px !important;
+                min-width: 60px !important;
+                max-width: 60px !important;
+            }
+
+            .toggle-details {
+                display: inline-block !important;
+                padding: 8px !important;
+                z-index: 10 !important;
+            }
+
+            .toggle-details i {
+                font-size: 20px !important;
+                width: 24px !important;
+                height: 24px !important;
+                line-height: 24px !important;
+            }
+        }
+
+        /* Collapsible details styling */
+        .collapse-details {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            /* border-left: 3px solid #2f198a; */
+        }
+
+        .detail-item {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            min-width: 100px;
+            color: #495057;
+        }
+
+        .detail-value {
+            color: #212529;
+            flex: 1;
+        }
+
+        .mobile-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            /* border-top: 1px solid #dee2e6; */
+        }
+
+        .mobile-actions a,
+        .mobile-actions button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            width: 100% !important;
+            border-radius: 8px !important;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+            border: 1px solid #dee2e6;
+            padding: 0 !important;
+            margin: 0 !important;
+            white-space: nowrap;
+            color: #2f198a;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mobile-actions a:hover,
+        .mobile-actions button:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            color: #2f198a;
+        }
+
+        button.btn.btn-sm.btn-primary.make-payment-btn {
+            color: white !important;
+        }
+
+        button.btn.open-history {
+            color: #2f198a;
+        }
+
+        .mobile-actions svg,
+        .mobile-actions i {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+        }
+
+        .mobile-actions .make-payment-btn {
+            grid-column: span 3;
         }
     </style>
     @if (session('error'))
@@ -69,78 +268,90 @@
         <div class="card">
             <div class="card-body">
 
-
                 <div class="table-top mb-3">
-                    <div class="align-items-center d-flex flex-wrap gap-0 justify-content-end w-100">
-
+                    <div class="row w-100 align-items-center">
                         <!-- Search -->
-                        <div class="align-items-center d-flex me-2 me-auto search-set">
-                            <div class="search-path"></div>
-                            <div class="search-input">
-                                <a class="btn btn-searchset">
-                                    <img src="{{ env('ImagePath') . 'admin/assets/img/icons/search-white.svg' }}"
-                                        alt="img">
-                                </a>
+                        <div class="col-md-2 col-12 d-flex align-items-center mb-1 mb-md-0">
+                            <div class="search-set w-100">
+                                <div class="search-path"></div>
+                                <div class="search-input d-flex align-items-center">
+                                    <a class="btn btn-searchset">
+                                        <img src="{{ env('ImagePath') . 'admin/assets/img/icons/search-white.svg' }}"
+                                            alt="img">
+                                    </a>
+                                </div>
                             </div>
-                        </div>
-
-                        <!-- Total (only for admin/sub-admin) -->
-                        @if (in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                            <div class="me-2"
-                                style="color: #1b2850;border: 3px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;     font-weight: bold;">
-                                Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
-                            </div>
-                        @endif
-
-                        <!-- Year Filter -->
-                        <div class="input-groupicon me-2">
-                            <select id="filter-year" class="form-control form-control-sm">
-                                <option value="">-- Select Year --</option>
-                            </select>
                         </div>
 
                         <!-- Month Filter -->
-                        <div class="input-groupicon me-2">
-                            <select id="filter-month" class="form-control form-control-sm">
-                                <option value="">-- Select Month --</option>
-                                <option value="01">January</option>
-                                <option value="02">February</option>
-                                <option value="03">March</option>
-                                <option value="04">April</option>
-                                <option value="05">May</option>
-                                <option value="06">June</option>
-                                <option value="07">July</option>
-                                <option value="08">August</option>
-                                <option value="09">September</option>
-                                <option value="10">October</option>
-                                <option value="11">November</option>
-                                <option value="12">December</option>
-                            </select>
+                        <div class="col-md-2 col-6">
+                            <!-- Total (only for admin/sub-admin) -->
+
+                            @if (in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                                <div class="mb-1"
+                                    style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;     font-weight: bold;">
+                                    Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
+                                </div>
+                            @endif
+
+
                         </div>
 
-                        <!-- Date Filter -->
-                        <div class="input-groupicon me-2 dateFilterclass">
-                            <input type="text" id="filter-date" placeholder="Choose Date"
-                                class="datetimepicker form-control form-control-sm">
+
+                        <!-- Month Filter -->
+                        <div class="col-md-2 col-6">
+                            <div class="mb-1">
+                                <!-- <label for="filter-month" class="form-label">Month</label> -->
+                                <select id="filter-month" class="form-control form-control-sm">
+                                    <option value="">-- Select Month --</option>
+                                    <option value="01">January</option>
+                                    <option value="02">February</option>
+                                    <option value="03">March</option>
+                                    <option value="04">April</option>
+                                    <option value="05">May</option>
+                                    <option value="06">June</option>
+                                    <option value="07">July</option>
+                                    <option value="08">August</option>
+                                    <option value="09">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
                         </div>
 
-                        <!-- Customer Filter -->
-                        <div class="input-groupicon me-2">
-                            <select id="filter-customer" class="form-control form-control-sm">
-                                <option value="">-- Select Vendor --</option>
-                            </select>
+                        <!-- Year Filter -->
+                        <div class="col-md-1 col-6">
+                            <div class="mb-1">
+                                <select id="filter-year" class="form-control form-control-sm">
+                                    <option value="">-- Year --</option>
+                                </select>
+                            </div>
                         </div>
 
+                        <!-- Date -->
+                        <div class="col-md-1 col-6">
+                            <div class="mb-1">
+                                <input type="text" id="filter-date" placeholder="Date"
+                                    class="datetimepicker form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6">
+                            <div class="mb-1">
+                                <select id="filter-customer" class="form-control form-control-sm">
+                                    <option value="">-- Select Vendor --</option>
+                                </select>
+                            </div>
+                        </div>
                         <!-- Export Buttons -->
-                        <div class="d-flex align-items-center gap-2">
-                            <button id="exportAllChallan" class="btn btn-sm btn-success">
-                                <i class="fas fa-file-excel"></i> Export Excel
+                        <div class="col-md-2 col-12 d-flex justify-content-md-end gap-2 mb-1">
+                            <button id="exportAllChallan" class="btn btn-sm btn-success w-100">
+                                <i class="fas fa-file-excel"></i> Excel
                             </button>
-                            <button id="exportPdf" class="btn btn-sm btn-danger">
-                                <i class="fas fa-file-pdf"></i> Export PDF
+                            <button id="exportPdf" class="btn btn-sm btn-danger w-100">
+                                <i class="fas fa-file-pdf"></i> PDF
                             </button>
                         </div>
-
                     </div>
                 </div>
 
@@ -195,6 +406,7 @@
                                 <th>Purchase Status</th>
                                 <th>Payment Status</th>
                                 <th>Action</th>
+                                <th class="details-column">Details</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -275,15 +487,15 @@
                         </div>
 
                         <!-- Cheque Type Dropdown -->
-                    <div class="mb-3 d-none" id="chequeTypeDiv">
-                        <label for="chequeTypeSelect" class="form-label">Select Cheque Type</label>
-                        <select class="form-select" id="chequeTypeSelect" name="paid_type">
-                            <option value="" selected disabled>Select</option>
-                            <option value="cheque_fully">Cheque Fully</option>
-                            <option value="cheque_partially">Cheque Partially</option>
-                        </select>
-                        <div class="text-danger" id="chequeTypeError"></div>
-                    </div>
+                        <div class="mb-3 d-none" id="chequeTypeDiv">
+                            <label for="chequeTypeSelect" class="form-label">Select Cheque Type</label>
+                            <select class="form-select" id="chequeTypeSelect" name="paid_type">
+                                <option value="" selected disabled>Select</option>
+                                <option value="cheque_fully">Cheque Fully</option>
+                                <option value="cheque_partially">Cheque Partially</option>
+                            </select>
+                            <div class="text-danger" id="chequeTypeError"></div>
+                        </div>
 
 
                         <!-- Fully Cash + Online -->
@@ -632,8 +844,7 @@
 
                 } else if (method === 'cash_online') {
                     $('#cashOnlineTypeDiv').removeClass('d-none'); // Show Cash + Online type dropdown
-                }
-                 else if (method === 'cheque') {
+                } else if (method === 'cheque') {
                     $('#chequeTypeDiv').removeClass('d-none'); // ✅ SHOW CHEQUE TYPE
                 }
             });
@@ -805,35 +1016,35 @@
                     $('#fullyCashOnlineFields input').prop('disabled', true);
                 }
             });
-$('#chequeTypeSelect').on('change', function () {
-    let type = $(this).val();
-    let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+            $('#chequeTypeSelect').on('change', function() {
+                let type = $(this).val();
+                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
 
-    // Hide both first
-    $('#partialPaidFields, #fullyPaidFields').addClass('d-none');
-    $('#partialPaidFields input, #fullyPaidFields input').prop('disabled', true);
+                // Hide both first
+                $('#partialPaidFields, #fullyPaidFields').addClass('d-none');
+                $('#partialPaidFields input, #fullyPaidFields input').prop('disabled', true);
 
-    if (type === 'cheque_partially') {
-        $('#partialPaidFields').removeClass('d-none');
-        $('#partialPaidFields input').prop('disabled', false);
+                if (type === 'cheque_partially') {
+                    $('#partialPaidFields').removeClass('d-none');
+                    $('#partialPaidFields input').prop('disabled', false);
 
-        $('#partialAmount').val('');
-        $('#pendingAmount').val(remaining.toFixed(2));
+                    $('#partialAmount').val('');
+                    $('#pendingAmount').val(remaining.toFixed(2));
 
-        $('#partialAmount').off('input').on('input', function () {
-            let entered = parseFloat($(this).val()) || 0;
-            let newPending = Math.max(remaining - entered, 0);
-            $('#pendingAmount').val(newPending.toFixed(2));
-        });
+                    $('#partialAmount').off('input').on('input', function() {
+                        let entered = parseFloat($(this).val()) || 0;
+                        let newPending = Math.max(remaining - entered, 0);
+                        $('#pendingAmount').val(newPending.toFixed(2));
+                    });
 
-    } else if (type === 'cheque_fully') {
-        $('#fullyPaidFields').removeClass('d-none');
-        $('#fullyPaidFields input').prop('disabled', false);
+                } else if (type === 'cheque_fully') {
+                    $('#fullyPaidFields').removeClass('d-none');
+                    $('#fullyPaidFields input').prop('disabled', false);
 
-        $('#cashAmount').val(remaining.toFixed(2)).prop('readonly', true);
-        $('#partialAmount, #pendingAmount').val('');
-    }
-});
+                    $('#cashAmount').val(remaining.toFixed(2)).prop('readonly', true);
+                    $('#partialAmount, #pendingAmount').val('');
+                }
+            });
 
             $('#makePaymentForm').on('submit', function(e) {
                 e.preventDefault();
@@ -1078,23 +1289,23 @@ $('#chequeTypeSelect').on('change', function () {
 
                 if (paymentMethod === 'cheque') {
 
-                let chequeType = $('#chequeTypeSelect').val();
-                let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
+                    let chequeType = $('#chequeTypeSelect').val();
+                    let remaining = parseFloat($('#remainingAmountHidden').val()) || 0;
 
-                if (!chequeType) {
-                    $('#chequeTypeError').text('Please select cheque type.');
-                    return false;
-                }
-
-                if (chequeType === 'cheque_partially') {
-                    let amt = parseFloat($('#partialAmount').val()) || 0;
-
-                    if (amt <= 0 || amt > remaining) {
-                        $('#partialAmountError').text('Enter valid cheque amount.');
+                    if (!chequeType) {
+                        $('#chequeTypeError').text('Please select cheque type.');
                         return false;
                     }
+
+                    if (chequeType === 'cheque_partially') {
+                        let amt = parseFloat($('#partialAmount').val()) || 0;
+
+                        if (amt <= 0 || amt > remaining) {
+                            $('#partialAmountError').text('Enter valid cheque amount.');
+                            return false;
+                        }
+                    }
                 }
-            }
 
 
 
@@ -1201,70 +1412,73 @@ $('#chequeTypeSelect').on('change', function () {
                     return `<span class="badges ${cls}" style="text-transform:capitalize;">${text}</span>`;
                 }
 
-                function actionLinks(o) {
-
-
+                function actionLinks(o, isMobile = false) {
                     let buttons = '';
+                    const marginClass = 'me-3';
 
                     // Show "Make Payment" button only if remaining amount > 0
                     if (parseFloat(o.remaining_amount) > 0) {
-
                         buttons += `
-                                                                                <button type="button"
-                                                                                    class="btn btn-sm btn-primary me-3 make-payment-btn"
-                                                                                    data-bs-toggle="modal"
-                                                                                    data-bs-target="#makePaymentModal"
-                                                                                    data-id="${o.id}"
-                                                                                    data-amount="${parseFloat(o.remaining_amount).toFixed(2)}"
-                                                                                    data-method="${o.payment_mode || ''}"
-                                                                                    data-total-amount="${o.grand_total || 0}"
-                                                                                    data-remaining-amount="${parseFloat(o.remaining_amount).toFixed(2)}">
-                                                                                    Make Payment
-                                                                                </button>
-                                                                            `;
+                            <button type="button"
+                                class="btn btn-sm btn-primary ${marginClass} make-payment-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#makePaymentModal"
+                                data-id="${o.id}"
+                                data-amount="${parseFloat(o.remaining_amount).toFixed(2)}"
+                                data-method="${o.payment_mode || ''}"
+                                data-total-amount="${o.grand_total || 0}"
+                                data-remaining-amount="${parseFloat(o.remaining_amount).toFixed(2)}">
+                                Make Payment
+                            </button>
+                        `;
                     }
-                    console.log(o);
 
-                    // Other actions (always visible)
+                    // Other actions
                     buttons += `
-                                    <button class="btn open-history" data-id="${o.id}" title="Payment History">
-                                                <i class="fas fa-history" style="font-size: 16px;"></i>
-                                            </button>
-                                                                            <a class="me-3" href="/print-purchase/${o.id}">
-                                                                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 32 32"><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" fill="#092C4C"></path></svg>
-                                                                            </a>`;
+                        <button class="btn open-history ${marginClass}" data-id="${o.id}" title="Payment History">
+                            <i class="fas fa-history" style="font-size: 16px;"></i>
+                        </button>
+                        <a class="${marginClass}" href="/print-purchase/${o.id}" title="Download Purchase">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 32 32"><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" fill="#092C4C"></path></svg>
+                        </a>
+                    `;
+
                     if (!o.has_payment || o.has_payment === 0) {
                         @if (app('hasPermission')(3, 'edit'))
                             buttons += `
-                        <a class="me-3" href="/edit-purchase/${o.id}">
-                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"></path>
+                                <a class="${marginClass}" href="/edit-purchase/${o.id}" title="Edit Purchase">
+                                    <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"></path>
                                     </svg>
-                            </a>`;
+                                </a>
+                            `;
                         @endif
                     }
 
-                    buttons += `
-                                                                            @if (app('hasPermission')(3, 'view'))
+                    @if (app('hasPermission')(3, 'view'))
+                        buttons += `
+                            <a class="${marginClass}" href="javascript:void(0);" onclick="window.open('/purchase/invoice/pdf/' + ${o.id});" title="View PDF">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
+                                    <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
+                                </svg>
+                            </a>
+                        `;
+                    @endif
 
-                                                                            <a class="me-3" href="javascript:void(0);" onclick="window.open('/purchase/invoice/pdf/' + ${o.id});">
-                                                                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
-                                                                                    <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
-                                                                                </svg>
-                                                                            </a>
-                                                                            @endif
+                    @if (app('hasPermission')(3, 'delete'))
+                        buttons += `
+                            <a class="${marginClass} confirm-text delete-order" data-id="${o.id}" href="javascript:void(0);" title="Delete Purchase">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
+                                    <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
+                                </svg>
+                            </a>
+                        `;
+                    @endif
 
-                                                                            @if (app('hasPermission')(3, 'delete'))
-
-                                                                            <a class="me-3 confirm-text delete-order" data-id="${o.id}" href="javascript:void(0);">
-                                                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                                    <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
-                                                                                    <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
-                                                                                </svg>
-                                                                            </a>
-                                                                            @endif
-                                                                        `;
-
+                    if (isMobile) {
+                        return `<div class="mobile-actions">${buttons}</div>`;
+                    }
                     return buttons;
                 }
 
@@ -1305,21 +1519,71 @@ $('#chequeTypeSelect').on('change', function () {
                                         `${amount}${currencySymbol}` :
                                         `${currencySymbol}${amount}`;
 
+                                    // Details toggle for mobile
+                                    let detailsToggle = `
+                                        <a href="#details-${o.id}" class="toggle-details" data-bs-toggle="collapse">
+                                            <i class="fas fa-plus-circle" style="color: #2f198a;"></i>
+                                        </a>
+                                    `;
+
+                                    let purchaseDate = formatDate(o.invoice_date || o
+                                        .date || o.created_at);
+                                    let purchaseStatus = badge((o.purchase_status || o
+                                            .status || ''), 'bg-lightgreen',
+                                        'bg-lightyellow');
+                                    let paymentStatus = badge(o.payment_status,
+                                        'bg-lightgreen', 'bg-lightred');
+                                    let desktopActions = actionLinks(o, false);
+                                    let mobileActions = actionLinks(o, true);
+
                                     rows.push([
-                                        `
-                                                        
-                                        <a href="/purchase-view/${o.id}" style="text-decoration: none;">${o.invoice_number || ''}</a>
-                                        `,
-                                        formatDate(o.invoice_date || o.date || o
-                                            .created_at),
+                                        // Column 1: Invoice Number with collapsible details
+                                        `<div>
+                                            <div style="display: flex; align-items: center;">
+                                                <a href="/purchase-view/${o.id}" style="text-decoration: none;">
+                                                    <span class="invoice-no truncated">${o.invoice_number || ''}</span>
+                                                </a>
+                                            </div>
+                                            
+                                            <!-- Collapsible Details (visible only on mobile) -->
+                                            <div class="collapse mt-2 d-lg-none" id="details-${o.id}">
+                                                <div class="collapse-details">
+                                                    <div class="detail-item">
+                                                        <span class="detail-label">Date:</span>
+                                                        <span class="detail-value">${purchaseDate}</span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <span class="detail-label">Reference:</span>
+                                                        <span class="detail-value">${o.reference_no || 'N/A'}</span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <span class="detail-label">Vendor:</span>
+                                                        <span class="detail-value" style="text-transform:capitalize;">${o.vendor_name || ''}</span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <span class="detail-label">Total:</span>
+                                                        <span class="detail-value">${formattedAmount}</span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <span class="detail-label">Purchase:</span>
+                                                        <span class="detail-value">${purchaseStatus}</span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <span class="detail-label">Payment:</span>
+                                                        <span class="detail-value">${paymentStatus}</span>
+                                                    </div>
+                                                    
+                                                    ${mobileActions}
+                                                </div>
+                                            </div>
+                                        </div>`,
+                                        purchaseDate,
                                         `<span style="text-transform:capitalize;">${o.vendor_name || ''}</span>`,
                                         formattedAmount,
-                                        badge((o.purchase_status || o.status ||
-                                                ''), 'bg-lightgreen',
-                                            'bg-lightyellow'),
-                                        badge(o.payment_status, 'bg-lightgreen',
-                                            'bg-lightred'),
-                                        actionLinks(o)
+                                        purchaseStatus,
+                                        paymentStatus,
+                                        desktopActions,
+                                        detailsToggle
                                     ]);
                                 });
 
@@ -1350,7 +1614,7 @@ $('#chequeTypeSelect').on('change', function () {
                                 } else {
                                     const dt = $tbl.DataTable({
                                         data: rows,
-                                        responsive: true,
+                                        responsive: false,
                                         autoWidth: false,
                                         pageLength: 10,
                                         ordering: true,
@@ -1386,6 +1650,20 @@ $('#chequeTypeSelect').on('change', function () {
 
                 // Init
                 loadPurchases();
+
+                // Toggle details icon
+                $(document).on('click', '.toggle-details', function() {
+                    let icon = $(this).find('i');
+                    if (icon.hasClass('fa-plus-circle')) {
+                        icon.removeClass('fa-plus-circle')
+                            .addClass('fa-minus-circle')
+                            .css('color', 'red');
+                    } else {
+                        icon.removeClass('fa-minus-circle')
+                            .addClass('fa-plus-circle')
+                            .css('color', '#2f198a');
+                    }
+                });
 
                 $('#filter-date').on('dp.change', loadPurchases);
                 $('.btn-filters').on('click', e => {
