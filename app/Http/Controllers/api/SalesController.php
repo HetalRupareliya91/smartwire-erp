@@ -183,13 +183,28 @@ class SalesController extends Controller
 
             // Update invoice
             if ($invoice) {
-                $updateData = ['remaining_amount' => $newRemaining];
+                // $updateData = ['remaining_amount' => $newRemaining];
 
+                // // ✅ Auto set payment_status when fully paid
+                // if ($newRemaining <= 0) {
+                //     $updateData['payment_status'] = 'completed';
+                // } else {
+                //     $updateData['payment_status'] = 'Pending';
+                // }
+                 $updateData = ['remaining_amount' => $newRemaining];
+                $totalAmount = $invoice->total_amount ?? 0;
                 // ✅ Auto set payment_status when fully paid
                 if ($newRemaining <= 0) {
+                    // Fully paid
                     $updateData['payment_status'] = 'completed';
+
+                } elseif ($newRemaining < $totalAmount) {
+                    // Some amount paid, still balance remaining
+                    $updateData['payment_status'] = 'partially';
+
                 } else {
-                    $updateData['payment_status'] = 'Pending';
+                    // No payment done
+                    $updateData['payment_status'] = 'pending';
                 }
                 // If new EMI is being set
                 if ($request->filled('new_emi_value') && $request->payment_method == 'emi' || $request->filled('emi_paid_value')) {
@@ -1049,6 +1064,13 @@ public function order_sale(Request $request)
         if (! $sales) {
             return response()->json(['status' => false, 'error' => 'Sale not found'], 404);
         }
+ $paidAmount = PaymentStore::where('order_id', $sales->id)
+                    ->where('isDeleted', 0)
+                    ->sum('payment_amount');
+                    // dd($paidAmount);
+
+                // ✅ Pending amount comes directly from orders table
+        $pendingAmount = $sales->remaining_amount ?? 0;
 
         // Try multiple fallbacks for companyInfo
         $companyInfo = null;
@@ -1163,7 +1185,9 @@ public function order_sale(Request $request)
                 'user_name'  => $sales->user->name ?? 'walk-in-customer',
                 'user_phone' => $sales->user->phone ?? 'N/A',
                 'quotation_status ' => $sales->quotation_status  ?? 'N/A',
-                'taxes'      => $taxDetails,
+                'taxes'      => $taxDetails, 
+                'paid_amount'    => $paidAmount,
+                'pending_amount' => $pendingAmount,
                 'gst_option' => $sales->gst_option, // Add gst_option to the response
                 'total_tax_amount' => $totalTaxAmount, // Add total tax amount
             ],
@@ -1495,14 +1519,48 @@ public function order_sale(Request $request)
             $shippingCost = $request->shipping ?? 0;
             $grandTotal = $taxableAmount + $totalTax + $shippingCost;
 
+            // ✅ Calculate total paid amount from payment_store
+            $totalPaid = PaymentStore::where('order_id', $order->id)
+                ->where('isDeleted', 0)
+                ->sum('payment_amount');
+
+            // ✅ Calculate remaining amount
+            // $remainingAmount = max(0, $grandTotal - $totalPaid);
+
+            // ✅ Handle overpayment WITHOUT DB column
+            if ($totalPaid >= $grandTotal) {
+                $remainingAmount = 0;
+            } else {
+                $remainingAmount = $grandTotal - $totalPaid;
+            }
+
+            // ✅ Payment status
+            if ($remainingAmount == 0 && $totalPaid > 0) {
+                $paymentStatus = 'completed';
+            } elseif ($totalPaid > 0) {
+                $paymentStatus = 'partially';
+            } else {
+                $paymentStatus = 'pending';
+            }
+
+            // ✅ Auto determine payment status
+            if ($remainingAmount == 0 && $totalPaid > 0) {
+                $paymentStatus = 'completed';
+            } elseif ($totalPaid > 0 && $remainingAmount > 0) {
+                $paymentStatus = 'partially';
+            } else {
+                $paymentStatus = 'pending';
+            }
+
+
             // If you track payments, subtract paid_amount; if not, just set = grandTotal
-            $remainingAmount = $grandTotal;
+            // $remainingAmount = $grandTotal;
 
             // Update Order
             $order->update([
                 'user_name'        => $request->customer_id,
                 'user_phone'       => $request->customer_phone,
-                'payment_method'   => $request->payment_method ?? 'pending',
+                'payment_method'   => $order->payment_method,
                 'shipping'         => $shippingCost,
                 'discount'         => $request->discount,
                 'discount_amount'  => $discountAmount,
@@ -1512,7 +1570,8 @@ public function order_sale(Request $request)
                 'subtotal'         => $subtotal,
                 'total_amount'     => $grandTotal,
                 'remaining_amount' => $remainingAmount,
-                'payment_status'   => $request->status ?? 'pending',
+                'payment_status'   => $paymentStatus,
+                // 'payment_status'   => $request->status ?? 'pending',
                 'quotation_status' => $request->quotation_status ?? 'sales',  // Add quotation_status
                 'remarks'          => $request->remarks,  // Add remarks field
             ]);
@@ -1975,17 +2034,43 @@ public function order_sale(Request $request)
         }
     }
 
-    public function getHistory1($order_id)
-    {
-        $history = PaymentStore::where('order_id', $order_id)
-            ->orderBy('created_at', 'desc')
-            ->get();
+    // public function getHistory1($order_id)
+    // {
+    //     $history = PaymentStore::where('order_id', $order_id)
+    //         ->orderBy('created_at', 'desc')
+    //         ->get();
 
-        return response()->json([
-            'status' => 'success',
-            'data'   => $history,
-        ]);
-    }
+    //     return response()->json([
+    //         'status' => 'success',
+    //         'data'   => $history,
+    //     ]);
+    // }
+
+    public function getHistory1($order_id)
+{
+    $history = PaymentStore::where('order_id', $order_id)
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    $order = Order::findOrFail($order_id);
+
+    $totalPaid = $history->sum('payment_amount');
+
+    // ✅ Dynamic calculation (NO column)
+    $extraPaid = max(0, $totalPaid - $order->total_amount);
+    $remaining = max(0, $order->total_amount - $totalPaid);
+
+    return response()->json([
+        'status' => 'success',
+        'data'   => $history,
+        'summary' => [
+            'order_total' => $order->total_amount,
+            'total_paid'  => $totalPaid,
+            'extra_paid'  => $extraPaid,
+            'remaining'   => $remaining,
+        ]
+    ]);
+}
 
     public function exportOrders(Request $request)
     {

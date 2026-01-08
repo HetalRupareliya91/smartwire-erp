@@ -18,9 +18,10 @@
             color: #595b5d !important;
             /* Bootstrap's default placeholder/input text color */
         }
+
         .form-group {
-    margin-bottom: 8px !important;
-}
+            margin-bottom: 8px !important;
+        }
     </style>
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">
@@ -84,7 +85,7 @@
 
                         </div>
 
-                        </div>
+                    </div>
                     <div class="row w-100 align-items-center">
                         <!-- Search -->
                         <div class="col-md-2 col-12 d-flex align-items-center mb-1 mb-md-0">
@@ -133,12 +134,12 @@
 
                         <!-- Date Filter -->
                         <!-- <div class="col-md-2 col-6">
-                                                            <div class="form-group mb-0">
-                                                                <label for="filter-date" class="form-label">Date</label>
-                                                                <input type="text" id="filter-date" placeholder="Choose Date"
-                                                                    class="datetimepicker form-control form-control-sm">
-                                                            </div>
-                                                        </div> -->
+                                                                <div class="form-group mb-0">
+                                                                    <label for="filter-date" class="form-label">Date</label>
+                                                                    <input type="text" id="filter-date" placeholder="Choose Date"
+                                                                        class="datetimepicker form-control form-control-sm">
+                                                                </div>
+                                                            </div> -->
                         <!-- Date -->
                         <div class="col-md-2 col-6">
                             <!-- <div class="form-group mb-0"> -->
@@ -150,13 +151,13 @@
 
                         <!-- Staff Filter -->
                         @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                        <div class="col-md-2 col-6">
-                            <div class="mb-1">
-                                <select id="filter-staff" class="form-control form-control-sm">
-                                    <option value="">All Staff</option>
-                                </select>
+                            <div class="col-md-2 col-6">
+                                <div class="mb-1">
+                                    <select id="filter-staff" class="form-control form-control-sm">
+                                        <option value="">All Staff</option>
+                                    </select>
+                                </div>
                             </div>
-                        </div>
                         @endif
 
                         <!-- Export Buttons -->
@@ -219,8 +220,8 @@
                                 <th>Payment Status</th>
                                 <th>Delivery Status</th>
                                 <th>Payment Method</th>
-                                @if(in_array(auth()->user()->role, ['admin', 'staff']))
-                                <th class="text-center">Approved Status</th>
+                                @if (in_array(auth()->user()->role, ['admin', 'staff']))
+                                    <th class="text-center">Approved Status</th>
                                 @endif
                                 <th>Total</th>
                                 <th>Biller</th>
@@ -406,16 +407,16 @@
                         <!-- Fully Cheque Fields -->
                         <div class="mb-3 d-none" id="fullyChequeFields">
                             <label class="form-label">Cheque Amount</label>
-                            <input type="number" class="form-control" id="chequeFullAmount" name="cheque_full_amount" min="0"
-                                step="0.01" readonly>
+                            <input type="number" class="form-control" id="chequeFullAmount" name="cheque_full_amount"
+                                min="0" step="0.01" readonly>
                             <div class="text-danger" id="chequeFullAmountError"></div>
                         </div>
 
                         <!-- Partially Cheque Fields -->
                         <div class="mb-3 d-none" id="partialChequeFields">
                             <label for="chequePartialAmount" class="form-label">Cheque Amount</label>
-                            <input type="number" class="form-control mb-2" id="chequePartialAmount" name="cheque_amount"
-                                min="1" step="0.01">
+                            <input type="number" class="form-control mb-2" id="chequePartialAmount"
+                                name="cheque_amount" min="1" step="0.01">
                             <div class="text-danger" id="chequePartialAmountError"></div>
 
                             <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
@@ -460,7 +461,8 @@
     </form>
 
     <!-- Approved Status Modal -->
-    <div class="modal fade" id="approveStatusModal" tabindex="-1" aria-labelledby="approveStatusLabel" aria-hidden="true">
+    <div class="modal fade" id="approveStatusModal" tabindex="-1" aria-labelledby="approveStatusLabel"
+        aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -533,11 +535,11 @@
             // Ensure DOM is ready before fetching staff list
             setTimeout(function() {
                 @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                if ($('#filter-staff').length > 0) {
-                    fetchStaffList();
-                } else {
-                    console.error("Staff filter dropdown not found in DOM");
-                }
+                    if ($('#filter-staff').length > 0) {
+                        fetchStaffList();
+                    } else {
+                        console.error("Staff filter dropdown not found in DOM");
+                    }
                 @endif
             }, 100);
             fetchOrders();
@@ -553,7 +555,9 @@
                 $.ajax({
                     url: "/api/get_orders",
                     method: "GET",
-                    data: selectedSubAdminId ? { selectedSubAdminId: selectedSubAdminId } : {},
+                    data: selectedSubAdminId ? {
+                        selectedSubAdminId: selectedSubAdminId
+                    } : {},
                     headers: {
                         'X-CSRF-TOKEN': "{{ csrf_token() }}",
                         "Authorization": "Bearer " + authToken,
@@ -594,67 +598,73 @@
             // ============================
             function fetchStaffList() {
                 @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                // Check if dropdown exists
-                if ($('#filter-staff').length === 0) {
-                    console.error("Staff filter dropdown (#filter-staff) not found in DOM");
-                    return;
-                }
-
-                const requestData = {};
-                if (selectedSubAdminId) {
-                    requestData.selectedSubAdminId = selectedSubAdminId;
-                }
-
-                console.log("Fetching staff list...");
-                console.log("Request data:", requestData);
-                console.log("Auth token present:", authToken ? "Yes" : "No");
-
-                $.ajax({
-                    url: "/api/getAllStaff",
-                    method: "GET",
-                    data: requestData,
-                    headers: {
-                        "Authorization": "Bearer " + authToken,
-                    },
-                    success: function(response) {
-                        console.log("Staff list response:", response);
-                        console.log("Selected SubAdmin ID:", selectedSubAdminId);
-                        if (response.status && response.data) {
-                            const staffSelect = $('#filter-staff');
-                            staffSelect.empty();
-                            staffSelect.append('<option value="">All Staff</option>');
-
-                            if (response.data && response.data.length > 0) {
-                                console.log("Found " + response.data.length + " staff members");
-                                response.data.forEach(function(staff) {
-                                    staffSelect.append(`<option value="${staff.id}">${staff.name}</option>`);
-                                });
-                            } else {
-                                console.log("No staff found for this branch");
-                                staffSelect.append('<option value="" disabled>No staff found</option>');
-                            }
-                        } else {
-                            console.error("Invalid response format:", response);
-                            const staffSelect = $('#filter-staff');
-                            staffSelect.empty();
-                            staffSelect.append('<option value="">All Staff</option>');
-                            staffSelect.append('<option value="" disabled>Error loading staff</option>');
-                        }
-                    },
-                    error: function(xhr) {
-                        console.error("Failed to load staff list:", xhr);
-                        console.error("Status:", xhr.status);
-                        console.error("Response:", xhr.responseText);
-                        const staffSelect = $('#filter-staff');
-                        staffSelect.empty();
-                        staffSelect.append('<option value="">All Staff</option>');
-                        if (xhr.status === 401) {
-                            staffSelect.append('<option value="" disabled>Authentication required</option>');
-                        } else {
-                            staffSelect.append('<option value="" disabled>Failed to load staff</option>');
-                        }
+                    // Check if dropdown exists
+                    if ($('#filter-staff').length === 0) {
+                        console.error("Staff filter dropdown (#filter-staff) not found in DOM");
+                        return;
                     }
-                });
+
+                    const requestData = {};
+                    if (selectedSubAdminId) {
+                        requestData.selectedSubAdminId = selectedSubAdminId;
+                    }
+
+                    console.log("Fetching staff list...");
+                    console.log("Request data:", requestData);
+                    console.log("Auth token present:", authToken ? "Yes" : "No");
+
+                    $.ajax({
+                        url: "/api/getAllStaff",
+                        method: "GET",
+                        data: requestData,
+                        headers: {
+                            "Authorization": "Bearer " + authToken,
+                        },
+                        success: function(response) {
+                            console.log("Staff list response:", response);
+                            console.log("Selected SubAdmin ID:", selectedSubAdminId);
+                            if (response.status && response.data) {
+                                const staffSelect = $('#filter-staff');
+                                staffSelect.empty();
+                                staffSelect.append('<option value="">All Staff</option>');
+
+                                if (response.data && response.data.length > 0) {
+                                    console.log("Found " + response.data.length + " staff members");
+                                    response.data.forEach(function(staff) {
+                                        staffSelect.append(
+                                            `<option value="${staff.id}">${staff.name}</option>`
+                                            );
+                                    });
+                                } else {
+                                    console.log("No staff found for this branch");
+                                    staffSelect.append(
+                                        '<option value="" disabled>No staff found</option>');
+                                }
+                            } else {
+                                console.error("Invalid response format:", response);
+                                const staffSelect = $('#filter-staff');
+                                staffSelect.empty();
+                                staffSelect.append('<option value="">All Staff</option>');
+                                staffSelect.append(
+                                    '<option value="" disabled>Error loading staff</option>');
+                            }
+                        },
+                        error: function(xhr) {
+                            console.error("Failed to load staff list:", xhr);
+                            console.error("Status:", xhr.status);
+                            console.error("Response:", xhr.responseText);
+                            const staffSelect = $('#filter-staff');
+                            staffSelect.empty();
+                            staffSelect.append('<option value="">All Staff</option>');
+                            if (xhr.status === 401) {
+                                staffSelect.append(
+                                    '<option value="" disabled>Authentication required</option>');
+                            } else {
+                                staffSelect.append(
+                                    '<option value="" disabled>Failed to load staff</option>');
+                            }
+                        }
+                    });
                 @endif
             }
 
@@ -666,7 +676,7 @@
                 // Refresh staff list after orders are loaded to ensure it uses the same branch context
                 setTimeout(function() {
                     @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                    fetchStaffList();
+                        fetchStaffList();
                     @endif
                 }, 500);
             };
@@ -691,23 +701,28 @@
                     const isCreatedByStaff = order.creator && order.creator.role === 'staff';
                     const approvedStatus = order.approved_status || 'pending';
                     const isApproved = approvedStatus === 'approved';
-                    const isPendingOrRejected = approvedStatus === 'pending' || approvedStatus === 'rejected';
+                    const isPendingOrRejected = approvedStatus === 'pending' || approvedStatus ===
+                        'rejected';
 
                     // Staff users: see all actions only when approved
                     const canStaffSeeAllActions = userRole === 'staff' && isApproved;
                     const canStaffSeeLimitedActions = userRole === 'staff' && isPendingOrRejected;
 
                     // Admin users: see limited actions only for staff-created orders that are pending/rejected
-                    const canAdminSeeLimitedActions = (userRole === 'admin' || userRole === 'sub-admin') && isCreatedByStaff && isPendingOrRejected;
+                    const canAdminSeeLimitedActions = (userRole === 'admin' || userRole === 'sub-admin') &&
+                        isCreatedByStaff && isPendingOrRejected;
 
                     // Determine if all actions should be shown
-                    const canShowActions = (userRole === 'admin' || userRole === 'sub-admin')
-                        ? (!canAdminSeeLimitedActions) // Admin: show all unless it's staff-created and pending/rejected
-                        : (canStaffSeeAllActions); // Staff: show all only when approved
+                    const canShowActions = (userRole === 'admin' || userRole === 'sub-admin') ?
+                        (!
+                        canAdminSeeLimitedActions) // Admin: show all unless it's staff-created and pending/rejected
+                        :
+                        (canStaffSeeAllActions); // Staff: show all only when approved
 
                     // Add Convert to Sales button for quotations (admin only) - only show if approved and created by admin
                     // Check if created by admin (not staff) - only show button if created by admin/sub-admin
-                    const isCreatedByAdmin = order.creator && (order.creator.role === 'admin' || order.creator.role === 'sub-admin');
+                    const isCreatedByAdmin = order.creator && (order.creator.role === 'admin' || order
+                        .creator.role === 'sub-admin');
                     if (order.quotation_status === 'quotation' && userRole === 'admin' && isApproved) {
                         actionBtns += `
                             <a class="me-3 quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
@@ -717,15 +732,41 @@
                     }
 
                     // Payment button
-                    if (parseFloat(order.remaining_amount) > 0 && order.quotation_status !== 'quotation') {
+                    // if (parseFloat(order.remaining_amount) > 0 && order.quotation_status !== 'quotation') {
+                    //     if (canShowActions) {
+                    //         actionBtns += `<a href="javascript:void(0);" class="me-3 make-payment-btn" data-bs-toggle="modal" data-bs-target="#makePaymentModal"
+                    //                 data-id="${order.id}" data-amount="${order.remaining_amount}" data-method="${order.payment_method || ''}"
+                    //                 data-emi-months="${order.remaining_emi_months}" data-emi-duration="${order.emi_duration || 0}"
+                    //                 data-total-amount="${order.total_amount || 0}" data-remaining-amount="${order.remaining_amount}"
+                    //                 data-remaining-emi-months="${order.remaining_emi_months}" title="Make Payment">
+                    //                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#092C4C" viewBox="0 0 24 24">
+                    //                     <path d="M21 7H3V5h18v2zm0 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h18zm-2 4H5v6h14v-6zM8 12h2v2H8v-2zm6 0h2v2h-2v-2z"/>
+                    //                 </svg>
+                    //             </a>`;
+                    //     }
+                    // }
+                    if (
+                        parseFloat(order.remaining_amount) > 0 &&
+                        order.quotation_status !== 'quotation'
+                    ) {
                         if (canShowActions) {
-                            actionBtns += `<a href="javascript:void(0);" class="me-3 make-payment-btn" data-bs-toggle="modal" data-bs-target="#makePaymentModal"
-                                    data-id="${order.id}" data-amount="${order.remaining_amount}" data-method="${order.payment_method || ''}"
-                                    data-emi-months="${order.remaining_emi_months}" data-emi-duration="${order.emi_duration || 0}"
-                                    data-total-amount="${order.total_amount || 0}" data-remaining-amount="${order.remaining_amount}"
-                                    data-remaining-emi-months="${order.remaining_emi_months}" title="Make Payment">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#092C4C" viewBox="0 0 24 24">
-                                        <path d="M21 7H3V5h18v2zm0 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h18zm-2 4H5v6h14v-6zM8 12h2v2H8v-2zm6 0h2v2h-2v-2z"/>
+                            actionBtns += `
+                                <a href="javascript:void(0);"
+                                class="me-3 make-payment-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#makePaymentModal"
+                                data-id="${order.id}"
+                                data-amount="${order.remaining_amount}"
+                                data-method="${order.payment_method || ''}"
+                                data-total-amount="${order.total_amount || 0}"
+                                data-remaining-amount="${order.remaining_amount}"
+                                title="Make Payment">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                        width="24" height="24"
+                                        fill="#092C4C" viewBox="0 0 24 24">
+                                        <path d="M21 7H3V5h18v2zm0 2v10a2
+                                            2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h18z"/>
                                     </svg>
                                 </a>`;
                         }
@@ -792,20 +833,39 @@
                     }
 
                     // Edit button
+                    // @if (app('hasPermission')(2, 'edit'))
+                    //if (order.payment_status !== 'completed') {
+                    //    if (!order.has_payment || order.has_payment === 0) {
+                    //       if (canShowActions || canStaffSeeLimitedActions || canAdminSeeLimitedActions) {
+                    //           actionBtns += `
+                //                <a class="me-3" href="/edit-sales/${order.id}">
+                //                   <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                //                      <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
+                //                   </svg>
+                //              </a>`;
+                    //      }
+                    // }
+                    // }
+                    // @endif
+
+                    // In your renderOrders function in the JavaScript
+                    // Replace the edit button section with this:
+
+                    // Edit button
+                    // Edit button
                     @if (app('hasPermission')(2, 'edit'))
-                        if (order.payment_status !== 'completed') {
-                            if (!order.has_payment || order.has_payment === 0) {
-                                if (canShowActions || canStaffSeeLimitedActions || canAdminSeeLimitedActions) {
-                                    actionBtns += `
-                                        <a class="me-3" href="/edit-sales/${order.id}">
-                                            <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
-                                            </svg>
-                                        </a>`;
-                                }
-                            }
+                        if (canShowActions || canStaffSeeLimitedActions || canAdminSeeLimitedActions) {
+
+                            // ✅ ALWAYS allow edit (even if completed)
+                            actionBtns += `
+                                <a class="me-3" href="/edit-sales/${order.id}">
+                                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
+                                                </svg>
+                                            </a>`;
                         }
                     @endif
+
 
                     // Invoice and Print buttons
                     @if (app('hasPermission')(2, 'view'))
@@ -825,8 +885,8 @@
                     // Delete button
                     if (
                         (userRole !== 'sales-manager' &&
-                        userRole !== 'purchase-manager' &&
-                        userRole !== 'inventory-manager') ||
+                            userRole !== 'purchase-manager' &&
+                            userRole !== 'inventory-manager') ||
                         userRole === 'staff'
                     ) {
                         @if (app('hasPermission')(2, 'delete'))
@@ -846,51 +906,85 @@
                     // Format delivery status
                     let deliveryStatusHtml = '';
                     if (order.delivery_status === 'delivered') {
-                        deliveryStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
+                        deliveryStatusHtml =
+                            `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.delivery_status || ''}</span>`;
                     } else if (order.delivery_status === 'partially_delivered') {
-                        deliveryStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
+                        deliveryStatusHtml =
+                            `<span class="badges bg-warning" style="text-transform: capitalize;">Partially Delivered</span>`;
                     } else {
-                        deliveryStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
+                        deliveryStatusHtml =
+                            `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.delivery_status || 'pending'}</span>`;
                     }
 
                     // Format payment status
+                    // let PaymentStatusHtml = '';
+                    // if (order.payment_status === 'completed') {
+                    //     PaymentStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`;
+                    // } else if (order.payment_status === 'pending') {
+                    //     PaymentStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Pending</span>`;
+                    // } else {
+                    //     PaymentStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.payment_status || 'pending'}</span>`;
+                    // }
                     let PaymentStatusHtml = '';
+
                     if (order.payment_status === 'completed') {
-                        PaymentStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_status || ''}</span>`;
+                        PaymentStatusHtml = `
+                                <span class="badges bg-lightgreen" style="text-transform: capitalize;">
+                                    Completed
+                                </span>`;
+                    } else if (order.payment_status === 'partially') {
+                        PaymentStatusHtml = `
+                                <span class="badges bg-info" style="text-transform: capitalize;">
+                                    Partially Paid
+                                </span>`;
                     } else if (order.payment_status === 'pending') {
-                        PaymentStatusHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">Pending</span>`;
+                        PaymentStatusHtml = `
+                                <span class="badges bg-warning" style="text-transform: capitalize;">
+                                    Pending
+                                </span>`;
                     } else {
-                        PaymentStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.payment_status || 'pending'}</span>`;
+                        PaymentStatusHtml = `
+                                <span class="badges bg-lightyellow" style="text-transform: capitalize;">
+                                    Pending
+                                </span>`;
                     }
+
 
                     // Format payment method
                     let PaymentMethosdHtml = '';
                     if (order.payment_method === 'pending') {
-                        PaymentMethosdHtml = `<span class="badges bg-warning" style="text-transform: capitalize;">${order.payment_method || ''}</span>`;
+                        PaymentMethosdHtml =
+                            `<span class="badges bg-warning" style="text-transform: capitalize;">${order.payment_method || ''}</span>`;
                     } else {
-                        PaymentMethosdHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || 'pending'}</span>`;
+                        PaymentMethosdHtml =
+                            `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.payment_method || 'pending'}</span>`;
                     }
 
                     // Format quotation status
                     let quotationStatusHtml = '';
                     if (order.quotation_status === 'quotation') {
-                        quotationStatusHtml = `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                        quotationStatusHtml =
+                            `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.quotation_status}</span>`;
                     } else {
-                        quotationStatusHtml = `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                        quotationStatusHtml =
+                            `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.quotation_status}</span>`;
                     }
 
                     // Format approved status
                     let approvedStatusHtml = '';
                     if (userRole === 'admin' || userRole === 'staff') {
-                        const isCreatedByAdmin = order.creator && (order.creator.role === 'admin' || order.creator.role === 'sub-admin');
+                        const isCreatedByAdmin = order.creator && (order.creator.role === 'admin' || order
+                            .creator.role === 'sub-admin');
 
                         if (isCreatedByAdmin) {
-                            approvedStatusHtml = '<span style="color: #999; display: block; text-align: center;">--</span>';
+                            approvedStatusHtml =
+                                '<span style="color: #999; display: block; text-align: center;">--</span>';
                         } else {
                             const approvedStatus = order.approved_status || 'pending';
                             let statusClass = '';
                             let statusText = '';
-                            const isStatusFinal = approvedStatus === 'approved' || approvedStatus === 'rejected';
+                            const isStatusFinal = approvedStatus === 'approved' || approvedStatus ===
+                                'rejected';
 
                             if (approvedStatus === 'approved') {
                                 statusClass = 'bg-lightgreen';
@@ -904,9 +998,11 @@
                             }
 
                             if (userRole === 'admin' && !isStatusFinal) {
-                                approvedStatusHtml = `<span class="badges ${statusClass} approved-status-clickable" style="text-transform: capitalize; cursor: pointer;" data-order-id="${order.id}" data-current-status="${approvedStatus}" title="Click to change status">${statusText}</span>`;
+                                approvedStatusHtml =
+                                    `<span class="badges ${statusClass} approved-status-clickable" style="text-transform: capitalize; cursor: pointer;" data-order-id="${order.id}" data-current-status="${approvedStatus}" title="Click to change status">${statusText}</span>`;
                             } else {
-                                approvedStatusHtml = `<span class="badges ${statusClass}" style="text-transform: capitalize;" title="${isStatusFinal && userRole === 'admin' ? 'Status cannot be changed once approved or rejected' : ''}">${statusText}</span>`;
+                                approvedStatusHtml =
+                                    `<span class="badges ${statusClass}" style="text-transform: capitalize;" title="${isStatusFinal && userRole === 'admin' ? 'Status cannot be changed once approved or rejected' : ''}">${statusText}</span>`;
                             }
                         }
                     }
@@ -1123,7 +1219,8 @@
                             // Apply staff filter if selected
                             if (selectedStaffId) {
                                 filteredData = response.data.filter(function(order) {
-                                    return order.creator && order.creator.id == selectedStaffId;
+                                    return order.creator && order.creator.id ==
+                                        selectedStaffId;
                                 });
                             }
 
@@ -1400,7 +1497,9 @@
 
                         if (partialAmount > remainingAmount) {
                             isValid = false;
-                            $('#partialAmountError').text("Partial cash amount cannot exceed remaining amount (" + remainingAmount.toFixed(2) + ").");
+                            $('#partialAmountError').text(
+                                "Partial cash amount cannot exceed remaining amount (" + remainingAmount
+                                .toFixed(2) + ").");
                             return false;
                         }
 
@@ -1427,7 +1526,8 @@
                         return false;
                     }
 
-                    let onlineAmount = parseFloat($('#partialAmount').val()) || parseFloat($('#upiAmountInput').val()) || 0;
+                    let onlineAmount = parseFloat($('#partialAmount').val()) || parseFloat($(
+                        '#upiAmountInput').val()) || 0;
                     let remainingAmount = parseFloat($('#remainingAmountHidden').val()) || 0;
 
                     if (!onlineAmount || isNaN(onlineAmount) || onlineAmount <= 0) {
@@ -1442,7 +1542,9 @@
 
                     if (onlineType === 'online_partially' && onlineAmount > remainingAmount) {
                         isValid = false;
-                        $('#partialAmountError').text("Partial online amount cannot exceed remaining amount (" + remainingAmount.toFixed(2) + ").");
+                        $('#partialAmountError').text(
+                            "Partial online amount cannot exceed remaining amount (" + remainingAmount
+                            .toFixed(2) + ").");
                         return false;
                     }
 
@@ -1465,7 +1567,8 @@
                         let cashAmt = $('#cashOnlineFullAmount').val();
                         let onlineAmt = $('#upiOnlineFullAmount').val();
 
-                        if (!cashAmt || parseFloat(cashAmt) <= 0 || !onlineAmt || parseFloat(onlineAmt) <= 0) {
+                        if (!cashAmt || parseFloat(cashAmt) <= 0 || !onlineAmt || parseFloat(onlineAmt) <=
+                            0) {
                             isValid = false;
                             $('#cashOnlineFullAmountError').text("Enter a valid cash amount.");
                             $('#upiOnlineFullAmountError').text("Enter a valid online amount.");
@@ -1497,8 +1600,10 @@
                         let total = cashAmt + onlineAmt;
                         if (total > pendingAmt) {
                             isValid = false;
-                            $('#cashOnlinePartialAmountError').text("Total payment cannot exceed pending amount (" + pendingAmt + ").");
-                            $('#upiOnlinePartialAmountError').text("Total payment cannot exceed pending amount (" + pendingAmt + ").");
+                            $('#cashOnlinePartialAmountError').text(
+                                "Total payment cannot exceed pending amount (" + pendingAmt + ").");
+                            $('#upiOnlinePartialAmountError').text(
+                                "Total payment cannot exceed pending amount (" + pendingAmt + ").");
                             return false;
                         }
                     }
@@ -1525,15 +1630,19 @@
                         let chequePartialAmount = parseFloat($('#chequePartialAmount').val()) || 0;
                         let remainingAmount = parseFloat($('#remainingAmountHidden').val()) || 0;
 
-                        if (!chequePartialAmount || isNaN(chequePartialAmount) || chequePartialAmount <= 0) {
+                        if (!chequePartialAmount || isNaN(chequePartialAmount) || chequePartialAmount <=
+                            0) {
                             isValid = false;
-                            $('#chequePartialAmountError').text("Enter a valid positive cheque partial amount.");
+                            $('#chequePartialAmountError').text(
+                                "Enter a valid positive cheque partial amount.");
                             return false;
                         }
 
                         if (chequePartialAmount > remainingAmount) {
                             isValid = false;
-                            $('#chequePartialAmountError').text("Cheque partial amount cannot exceed remaining amount (" + remainingAmount.toFixed(2) + ").");
+                            $('#chequePartialAmountError').text(
+                                "Cheque partial amount cannot exceed remaining amount (" +
+                                remainingAmount.toFixed(2) + ").");
                             return false;
                         }
 
@@ -1665,7 +1774,8 @@
                                 }
                             },
                             error: function(xhr) {
-                                let errorMessage = "An error occurred while deleting the order";
+                                let errorMessage =
+                                    "An error occurred while deleting the order";
                                 if (xhr.responseJSON && xhr.responseJSON.error) {
                                     errorMessage = xhr.responseJSON.error;
                                 }
@@ -1721,7 +1831,8 @@
                         }
                     },
                     error: function(xhr) {
-                        alert("PDF export failed: " + (xhr.responseJSON?.message ?? "Unknown error"));
+                        alert("PDF export failed: " + (xhr.responseJSON?.message ??
+                            "Unknown error"));
                     }
                 });
             });
@@ -1734,7 +1845,8 @@
                 const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
                 let authToken = localStorage.getItem("authToken");
 
-                let url = `/api/export-order?year=${selectedYear}&month=${selectedMonth}&date=${selectedDate}&customer_id=${selectedVendorId}&selectedSubAdminId=${selectedSubAdminId}`;
+                let url =
+                    `/api/export-order?year=${selectedYear}&month=${selectedMonth}&date=${selectedDate}&customer_id=${selectedVendorId}&selectedSubAdminId=${selectedSubAdminId}`;
 
                 $.ajax({
                     url: url,
@@ -1821,11 +1933,13 @@
                                 location.reload();
                             });
                         } else {
-                            Swal.fire('Error', response.message || 'Failed to update status', 'error');
+                            Swal.fire('Error', response.message || 'Failed to update status',
+                                'error');
                         }
                     },
                     error: function(xhr) {
-                        const errorMsg = xhr.responseJSON?.message || 'Failed to update approval status';
+                        const errorMsg = xhr.responseJSON?.message ||
+                            'Failed to update approval status';
                         Swal.fire('Error', errorMsg, 'error');
                     }
                 });
@@ -1834,7 +1948,7 @@
             // ============================
             // 15. QUOTATION TO SALES CONVERSION
             // ============================
-            $(document).on('click', '.quotation', function () {
+            $(document).on('click', '.quotation', function() {
                 let orderId = $(this).data('quotation-id');
 
                 Swal.fire({
@@ -1853,7 +1967,7 @@
                             data: {
                                 _token: "{{ csrf_token() }}"
                             },
-                            success: function (response) {
+                            success: function(response) {
                                 Swal.fire(
                                     'Success!',
                                     response.message,
@@ -1862,7 +1976,7 @@
                                     location.reload();
                                 });
                             },
-                            error: function () {
+                            error: function() {
                                 Swal.fire(
                                     'Error!',
                                     'Something went wrong.',
@@ -1877,7 +1991,7 @@
             // ============================
             // 16. DELIVERY CHALLAN
             // ============================
-            $(document).on('click', '.showDeliveryChallan', function (e) {
+            $(document).on('click', '.showDeliveryChallan', function(e) {
                 e.preventDefault();
                 const orderId = $(this).data('order-id');
                 window.open(`/sales/delivery/challan/pdf/${orderId}`, '_blank');
@@ -1898,29 +2012,83 @@
                     headers: {
                         "Authorization": "Bearer " + authToken
                     },
+                    // success: function(response) {
+                    //     const history = response.data || [];
+                    //     if (history.length === 0) {
+                    //         $('#globalPaymentHistoryList').html(
+                    //             '<li class="list-group-item">No payment history found.</li>'
+                    //         );
+                    //     } else {
+                    //         const items = history.map(p => `
+                //             <li class="list-group-item d-flex justify-content-between align-items-center">
+                //                 <span>Payment Date: ${(p.payment_date || p.created_at)}</span>
+                //                 <span><strong>${parseFloat(p.payment_amount || 0).toFixed(2)}</strong> via ${p.payment_method || ''}</span>
+                //             </li>
+                //         `).join('');
+                    //         $('#globalPaymentHistoryList').html(items);
+                    //     }
+                    //     const modal = new bootstrap.Modal(document.getElementById('paymentHistoryModal'));
+                    //     modal.show();
+                    // },
                     success: function(response) {
+
                         const history = response.data || [];
+                        const summary = response.summary || {};
+
+                        let html = '';
+
                         if (history.length === 0) {
-                            $('#globalPaymentHistoryList').html(
-                                '<li class="list-group-item">No payment history found.</li>'
-                            );
+                            html = '<li class="list-group-item">No payment history found.</li>';
                         } else {
-                            const items = history.map(p => `
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <span>Payment Date: ${(p.payment_date || p.created_at)}</span>
-                                    <span><strong>${parseFloat(p.payment_amount || 0).toFixed(2)}</strong> via ${p.payment_method || ''}</span>
-                                </li>
-                            `).join('');
-                            $('#globalPaymentHistoryList').html(items);
+                            html = history.map(p => `
+            <li class="list-group-item d-flex justify-content-between">
+                <span>${p.payment_date || p.created_at}</span>
+                <span>
+                    <strong>₹${parseFloat(p.payment_amount).toFixed(2)}</strong>
+                    (${p.payment_method || ''})
+                </span>
+            </li>
+        `).join('');
                         }
-                        const modal = new bootstrap.Modal(document.getElementById('paymentHistoryModal'));
-                        modal.show();
+
+                        html += `
+        <li class="list-group-item mt-2 bg-light">
+            <strong>Order Total:</strong> ₹${parseFloat(summary.order_total).toFixed(2)}
+        </li>
+        <li class="list-group-item bg-light">
+            <strong>Total Paid:</strong> ₹${parseFloat(summary.total_paid).toFixed(2)}
+        </li>
+    `;
+
+                        if (summary.extra_paid > 0) {
+                            html += `
+            <li class="list-group-item bg-warning">
+                <strong>Extra Paid:</strong>
+                ₹${parseFloat(summary.extra_paid).toFixed(2)}
+                <span class="text-danger">(Advance / Refund)</span>
+            </li>
+        `;
+                        } else {
+                            html += `
+            <li class="list-group-item bg-light">
+                <strong>Remaining:</strong>
+                ₹${parseFloat(summary.remaining).toFixed(2)}
+            </li>
+        `;
+                        }
+
+                        $('#globalPaymentHistoryList').html(html);
+
+                        new bootstrap.Modal(document.getElementById('paymentHistoryModal'))
+                            .show();
                     },
+
                     error: function() {
                         $('#globalPaymentHistoryList').html(
                             '<li class="list-group-item text-danger">Failed to load payment history.</li>'
                         );
-                        const modal = new bootstrap.Modal(document.getElementById('paymentHistoryModal'));
+                        const modal = new bootstrap.Modal(document.getElementById(
+                            'paymentHistoryModal'));
                         modal.show();
                     }
                 });

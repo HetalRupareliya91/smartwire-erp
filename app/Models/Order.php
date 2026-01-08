@@ -33,6 +33,12 @@ class Order extends Model
         'created_at',
         'updated_at	',
     ];  
+public function getTotalPaid()
+{
+    return PaymentStore::where('order_id', $this->id)
+        ->where('isDeleted', 0)
+        ->sum('payment_amount');
+}
 
     public function order_items()
     {

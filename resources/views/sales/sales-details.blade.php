@@ -381,6 +381,20 @@
                                         </h5>
                                     </li>
 
+                                    <li style="border-top:1px dashed #ddd; padding-top:10px;">
+                                        <h4 style="color:#2E7D32;">Paid Amount</h4>
+                                        <h5 id="paidAmountText" style="color:#2E7D32;font-weight:600;">
+                                            ₹0.00
+                                        </h5>
+                                    </li>
+
+                                    <li>
+                                        <h4 style="color:#C62828;">Pending Amount</h4>
+                                        <h5 id="pendingAmountText" style="color:#C62828;font-weight:600;">
+                                            ₹0.00
+                                        </h5>
+                                    </li>
+
                                 </ul>
                             </div>
                         </div>
@@ -456,7 +470,20 @@
                         $(".payment-status").text(sale.payment_status.charAt(0).toUpperCase() + sale
                             .payment_status.slice(1));
                         $(".order-status").text("Completed"); // or dynamically from status if available
+                        const paidAmount = formatCurrency(
+                                sale.paid_amount ?? 0,
+                                response.currency_symbol,
+                                response.currency_position
+                            );
 
+                            const pendingAmount = formatCurrency(
+                                sale.pending_amount ?? 0,
+                                response.currency_symbol,
+                                response.currency_position
+                            );
+                            
+                            $("#paidAmountText").text(paidAmount);
+                            $("#pendingAmountText").text(pendingAmount);
                         // Populate product rows
                         const items = sale.order_items || [];
                         let productRows = `
