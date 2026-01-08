@@ -54,6 +54,17 @@
             word-wrap: break-word;
             max-width: 200px;
         }
+        .btn-loader {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-submit:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
     </style>
     <div class="content">
         <div class="page-header">
@@ -283,7 +294,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    {{-- <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Payment Status</label>
                             <select class="select form-control" name="status">
@@ -294,7 +305,29 @@
                                 <option value="failed" {{ $sales->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
                             </select>
                         </div>
+                    </div> --}}
+                    <div class="col-lg-3 col-sm-6 col-12">
+                        <div class="form-group">
+                            <label>Payment Status</label>
+                            <select class="select form-control" name="status" disabled>
+                                <option value="pending" {{ $sales->payment_status == 'pending' ? 'selected' : '' }}>
+                                    Pending
+                                </option>
+
+                                <option value="partially" {{ $sales->payment_status == 'partially' ? 'selected' : '' }}>
+                                    Partially Paid
+                                </option>
+
+                                <option value="completed" {{ $sales->payment_status == 'completed' ? 'selected' : '' }}>
+                                    Completed
+                                </option>
+                            </select>
+
+                            {{-- Send actual value to backend --}}
+                            <input type="hidden" name="status" value="{{ $sales->payment_status }}">
+                        </div>
                     </div>
+
                     <div class="row ">
                         <div class="col-lg-6 mb-3">
                         <div class="form-group">
@@ -440,7 +473,13 @@
                     </div>
 
                     <div class="col-lg-12">
-                        <button type="submit" class="btn btn-submit me-2">Update Order</button>
+                        {{-- <button type="submit" class="btn btn-submit me-2">Update Order</button> --}}
+                        <button type="submit" class="btn btn-submit me-2" id="updateOrderBtn">
+                            <span class="btn-text">Update Order</span>
+                            <span class="btn-loader d-none">
+                                <i class="fas fa-spinner fa-spin"></i> Updating...
+                            </span>
+                        </button>
                         <a href="{{ route('sales.list') }}" class="btn btn-cancel">Cancel</a>
                     </div>                </div>
             </div>
@@ -957,11 +996,19 @@
 
             // Form submission handler
             $(document).on("click", '.btn-submit', function(e) {
-                var authToken = localStorage.getItem("authToken");
-                const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
+               
 
                 e.preventDefault();
 
+                const $btn = $('#updateOrderBtn');
+
+    // 🔒 Disable button + show loader
+    $btn.prop('disabled', true);
+    $btn.find('.btn-text').addClass('d-none');
+    $btn.find('.btn-loader').removeClass('d-none');
+
+     var authToken = localStorage.getItem("authToken");
+                const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
                 // Collect all form data
                 const formData = {
                     customer_id: $('#customer_name').val(),
@@ -1047,25 +1094,78 @@
                             });
                         }
                     },
+                    // error: function(xhr) {
+                    //     let message = 'An error occurred while updating the order';
+                    //     try {
+                    //         const res = JSON.parse(xhr.responseText);
+                    //         if (res.message) {
+                    //             message = res.message;
+                    //         }
+                    //     } catch (e) {
+                    //         console.error('Failed to parse error message:', e);
+                    //     }
+
+                    //     Swal.fire({
+                    //         title: "Error",
+                    //         text: message,
+                    //         icon: "error",
+                    //         confirmButtonText: "OK",
+                    //         confirmButtonColor: "#2f198a"
+                    //     });
+                    // }
                     error: function(xhr) {
-                        let message = 'An error occurred while updating the order';
-                        try {
-                            const res = JSON.parse(xhr.responseText);
-                            if (res.message) {
-                                message = res.message;
+
+                            // 🔓 Re-enable button + hide loader
+                            const $btn = $('#updateOrderBtn');
+                            $btn.prop('disabled', false);
+                            $btn.find('.btn-text').removeClass('d-none');
+                            $btn.find('.btn-loader').addClass('d-none');
+
+                            let messageHtml = '';
+
+                            // ✅ Laravel validation error (422)
+                            if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+
+                                messageHtml = '<ul style="text-align:left;">';
+
+                                $.each(xhr.responseJSON.errors, function(field, messages) {
+                                    messages.forEach(function(msg) {
+                                        messageHtml += `<li>${msg}</li>`;
+                                    });
+                                });
+
+                                messageHtml += '</ul>';
+
+                                Swal.fire({
+                                    title: "Validation Error",
+                                    html: messageHtml,
+                                    icon: "warning",
+                                    confirmButtonText: "OK",
+                                    confirmButtonColor: "#2f198a"
+                                });
+
+                            } else {
+                                // ❌ Other errors (500, etc.)
+                                let message = 'An error occurred while updating the order';
+
+                                try {
+                                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                                        message = xhr.responseJSON.message;
+                                    }
+                                } catch (e) {
+                                    console.error(e);
+                                }
+
+                                Swal.fire({
+                                    title: "Error",
+                                    text: message,
+                                    icon: "error",
+                                    confirmButtonText: "OK",
+                                    confirmButtonColor: "#2f198a"
+                                });
                             }
-                        } catch (e) {
-                            console.error('Failed to parse error message:', e);
                         }
 
-                        Swal.fire({
-                            title: "Error",
-                            text: message,
-                            icon: "error",
-                            confirmButtonText: "OK",
-                            confirmButtonColor: "#2f198a"
-                        });
-                    }
                 });
             });
         });

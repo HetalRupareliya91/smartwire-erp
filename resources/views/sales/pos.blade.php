@@ -141,7 +141,7 @@
             z-index: 999;
         }
 
-        @media screen and (max-width: 768px) {
+        /* @media screen and (max-width: 768px) {
             .payment_panel {
                 position: fixed;
                 bottom: 50px;
@@ -201,10 +201,72 @@
             }
 
             a.confirm-text.remove-item {
-                /* font-size: 116px; */
+                
                 margin: 6px;
             }
-        }
+        } */
+             @media screen and (max-width: 768px) {
+    .payment_panel {
+        position: fixed;
+        bottom: 50px;
+        background-color: white;
+        width: 80%;
+        margin-left: -6px;
+    }
+
+    .productset {
+        display: flex;
+        position: relative; /* Add this line only */
+    }
+
+    .productset .productsetimg {
+        width: 30%;
+    }
+
+    .productsetimgin {
+        object-fit: cover;
+        height: 90px;
+        margin: 0;
+        max-width: 110px;
+    }
+
+    .productsetcontent {
+        text-align: left !important;
+        padding-right: 80px; /* Add this one line only */
+    }
+
+    .productsetbtn {
+        position: absolute;
+        right: 10px;
+        top: 4px; /* Change from 43px to 0 */
+    }
+
+    .productsetbtn button {
+        display: block;
+        width: 100%;
+        height: 33px;
+        background-color: #1b2850;
+        color: white !important;
+        border: none;
+        border-radius: 5px;
+    }
+
+    .productsetbtn button:active {
+        color: white;
+    }
+
+    .product-lists {
+        flex-direction: row !important;
+    }
+
+    .body_space_two {
+        margin-bottom: 4rem;
+    }
+
+    a.confirm-text.remove-item {
+        margin: 6px;
+    }
+}
     </style>
     <div class="content">
 
