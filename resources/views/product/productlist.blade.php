@@ -136,7 +136,25 @@
                 font-size: 12px !important;
                 margin-right: 4px !important;
             }
+            
         }
+         @media (min-width: 768px) and (max-width: 1024px) {
+
+   #exportAllChallan,
+    #exportPdf {
+        width: auto !important;
+        flex: unset !important;
+        max-width: none !important;
+        min-width: auto !important;
+        display: inline-flex !important;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 12px !important;
+        font-size: 14px !important;
+        white-space: nowrap;
+    }
+
+}
     </style>
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">
@@ -205,7 +223,7 @@
                     class="d-flex flex-column flex-md-row justify-content-between align-items-md-center flex-wrap mb-3 gap-2">
 
                     <!-- Left: Filters -->
-                    <div class="d-flex gap-3" style="width: 45%;">
+                    <div class="d-flex gap-3" style="width: -2%;">
                         <!-- Category Filter -->
                         <div class="form-group mb-0 w-100">
                             <label for="filterCategory" class="form-label mb-1">Category</label>
