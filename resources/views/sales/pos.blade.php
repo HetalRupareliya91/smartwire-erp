@@ -4,6 +4,15 @@
 
 @section('content')
     <style>
+        @media screen and (max-width: 767px) {
+            .labour-qty{
+                margin-top: 10px !important;
+                margin-bottom: 10px !important;
+            }
+            .labour-price{
+                margin-bottom: 10px !important;
+            }
+        }
          /* li {
             width: 100% !important;
         } */
@@ -201,7 +210,7 @@
             }
 
             a.confirm-text.remove-item {
-                
+
                 margin: 6px;
             }
         } */

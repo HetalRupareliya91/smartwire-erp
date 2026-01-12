@@ -4,8 +4,18 @@
 
 @section('content')
     <style>
-        .table-scroll-top {
-            display: none;
+        @media screen and (max-width: 767px) {
+            .page-header .page-btn {
+                margin-top: 0px !important;
+            }
+            .search-set .search-input input[type=search] {
+    background: 0 0;
+    /* height: 40px; */
+    border: 1px solid rgba(145, 158, 171, .32);
+    width: 289px;
+    border-radius: 5px;
+    padding: 0px 51px 0px 100px;
+}
         }
 
         @media screen and (max-width: 768px) {
@@ -252,6 +262,17 @@
                 <h4>All Sales</h4>
                 <!-- <h6>Manage your sales</h6> -->
             </div>
+            <!-- Top Search and Date Filter Row -->
+            <div class="col-md-2 col-6">
+                <!-- Total (only for admin/sub-admin) -->
+                @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                    <div class="d-block d-md-none"
+                        style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;font-weight: bold;">
+                        Total: <span style="color: #2f198a" class="filtered-total" id="filtered-total-mobile">₹0.00</span>
+                    </div>
+                @endif
+
+            </div>
             <div class="page-btn">
                 @if (app('hasPermission')(2, 'add'))
                     <a href="{{ route('sales.add') }}" class="btn btn-sm btn-added"><img
@@ -271,9 +292,9 @@
                         <div class="col-md-2 col-6">
                             <!-- Total (only for admin/sub-admin) -->
                             @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                                <div class="mb-1"
+                                <div class="mb-1 d-md-block d-none"
                                     style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;font-weight: bold;">
-                                    Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
+                                    Total: <span style="color: #2f198a" class="filtered-total" id="filtered-total-desktop">₹0.00</span>
                                 </div>
                             @endif
 
@@ -399,7 +420,7 @@
                     </div>
                 </div>
                 <div class="table-scroll-top"
-                    style="overflow-x: auto; overflow-y: hidden; height: 20px; margin-bottom: 5px;">
+                    style="height: 20px; margin-bottom: 5px;">
                     <div style="height: 1px;"></div> <!-- Adjust width to match your table width -->
                 </div>
                 <!-- Orders Table -->
@@ -1309,7 +1330,7 @@
                 table.clear().draw();
                 const colspan = (userRole === 'admin' || userRole === 'staff') ? '11' : '10';
                 $(".datanew tbody").html(`<tr><td colspan="${colspan}">No order found</td></tr>`);
-                $('#filtered-total').text('₹0.00');
+                $('.filtered-total').text('₹0.00');
             }
 
             // ============================
@@ -1352,7 +1373,7 @@
                     total += rawAmount;
                 });
 
-                $('#filtered-total').text(`${currencySymbol}${total.toFixed(2)}`);
+                $('.filtered-total').text(`${currencySymbol}${total.toFixed(2)}`);
             }
 
             // ============================

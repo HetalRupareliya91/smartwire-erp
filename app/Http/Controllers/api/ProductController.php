@@ -26,28 +26,94 @@ class ProductController extends Controller
     {
         $user              = Auth::guard('api')->user();
         $userId            = $user->id;
-        $lowStockThreshold = DB::table('settings')->value('low_stock');
+        $userRole     = $user->role;
+        $userBranchId = $user->branch_id;
 
         $categoryId   = $request->query('category_id');
         $productCode  = $request->query('product_code');
         $subBranchId  = $request->sub_branch_id ?? $userId;
-        $userRole     = $user->role;
-        $userBranchId = $user->branch_id;
+
+        // Determine branch_id for query
+        $branchId = null;
+        if ($userRole === 'admin') {
+            $branchId = !empty($subBranchId) ? $subBranchId : $userId;
+        } elseif ($userRole === 'sub-admin') {
+            $branchId = $userId;
+        } elseif ($userRole === 'staff') {
+            $branchId = $userBranchId ?: $userId;
+        } else {
+            $branchId = $userId;
+        }
+
+        // Ultra-fast mode for Select2 product-code dropdown (avoid loading full products)
+        if ($request->query('mode') === 'product_code_options') {
+            $term = trim((string) $request->query('term', ''));
+
+            $codes = Product::query()
+                ->where('isDeleted', 0)
+                ->where('branch_id', $branchId)
+                ->whereNotNull('product_code')
+                ->where('product_code', '!=', '')
+                ->when($term !== '', function ($q) use ($term) {
+                    $q->where('product_code', 'LIKE', "%{$term}%");
+                })
+                ->select('product_code')
+                ->distinct()
+                ->orderBy('product_code')
+                ->limit(50)
+                ->pluck('product_code');
+
+            return response()->json([
+                'status' => true,
+                'data'   => $codes,
+            ], 200);
+        }
+
+        // Branch-aware settings (small, but avoids wrong currency + keeps logic consistent)
+        $settings = DB::table('settings')->where('branch_id', $branchId)->first();
+        if (!$settings) {
+            $settings = DB::table('settings')->first();
+        }
+        $lowStockThreshold = $settings->low_stock ?? 0;
 
         $query = Product::with([
-        'category',
-        'brand',
-        'quantityType',
-        'shape',
-        'watt',
-        'bodyColor',
-        'powerConnector',
-        'surge',
-        'temparature',
-        'size',
-        ])
-        ->where('isDeleted', 0)
-        ->orderBy('id', 'desc');
+                'category:id,name',
+                'brand:id,name',
+                'quantityType:id,quantity_type',
+                'shape:id,shape_name',
+                'watt:id,wattname',
+                'bodyColor:id,color_name',
+                'powerConnector:id,power_connector_name',
+                'surge:id,surge_name',
+                'temparature:id,temparature_name',
+                'size:id,size_name',
+            ])
+            ->select([
+                'id',
+                'branch_id',
+                'product_code',
+                'name',
+                'SKU',
+                'barcode',
+                'price',
+                'quantity',
+                'images',
+                'category_id',
+                'brand_id',
+                'quantity_type_id',
+                'shape_id',
+                'watt_id',
+                'bodycolor_id',
+                'power_id',
+                'surge_id',
+                'temparature_id',
+                'size_id',
+                'product_type_id',
+                'isDeleted',
+                'created_at',
+            ])
+            ->where('isDeleted', 0)
+            ->orderBy('id', 'desc');
 
 
         // Apply branch filter
@@ -71,8 +137,12 @@ class ProductController extends Controller
         }
 
         $products = $query->get();
+        // Huge perf win: avoid computing Product::$appends (image_url, full_name) for every row
+        $products->each(function ($product) {
+            $product->setAppends([]);
+            $product->makeHidden(['image_url', 'full_name']);
+        });
         // dd($products);
-        $settings         = DB::table('settings')->first();
         $currencySymbol   = $settings->currency_symbol ?? '₹';
         $currencyPosition = $settings->currency_position ?? 'left';
 

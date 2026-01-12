@@ -136,7 +136,7 @@
                 font-size: 12px !important;
                 margin-right: 4px !important;
             }
-            
+
         }
          @media (min-width: 768px) and (max-width: 1024px) {
 
@@ -336,36 +336,20 @@
                         data: function(params) {
                             const subBranchId = localStorage.getItem('selectedSubAdminId');
                             return {
-                                product_code: params.term || '', // search term for product code
+                                mode: 'product_code_options',
+                                term: params.term || '', // search term for product code
                                 sub_branch_id: subBranchId
                             };
                         },
                         processResults: function(data, params) {
                             if (data.status && data.data) {
-                                // Extract unique product codes
-                                const productCodes = [];
-                                const seenCodes = new Set();
-                                const searchTerm = (params.term || '').toLowerCase();
-
-                                data.data.forEach(function(product) {
-                                    if (product.product_code && !seenCodes.has(product
-                                            .product_code)) {
-                                        const code = product.product_code;
-                                        // Filter by search term if provided
-                                        if (!searchTerm || code.toLowerCase().includes(
-                                                searchTerm)) {
-                                            seenCodes.add(code);
-                                            productCodes.push({
-                                                id: code,
-                                                text: code
-                                            });
-                                        }
-                                    }
+                                const results = (data.data || []).map(function(code) {
+                                    return {
+                                        id: code,
+                                        text: code
+                                    };
                                 });
-
-                                return {
-                                    results: productCodes
-                                };
+                                return { results: results };
                             }
                             return {
                                 results: []
@@ -373,7 +357,7 @@
                         },
                         cache: true
                     },
-                    minimumInputLength: 0 // Allow showing all options on focus
+                    minimumInputLength: 1 // Faster: don't load everything on focus
                 });
             }
 
