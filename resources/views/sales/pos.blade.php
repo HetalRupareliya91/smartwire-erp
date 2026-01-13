@@ -4,6 +4,12 @@
 
 @section('content')
     <style>
+       @media screen and (width: 425px) and (height: 554px) {
+            span.select2-container.select2-container--default.select2-container--open {
+                width: 333px !important;
+            }
+        }
+
         @media screen and (max-width: 767px) {
             .labour-qty{
                 margin-top: 10px !important;
@@ -150,6 +156,7 @@
             z-index: 999;
         }
 
+
         /* @media screen and (max-width: 768px) {
             .payment_panel {
                 position: fixed;
@@ -274,6 +281,18 @@
 
     a.confirm-text.remove-item {
         margin: 6px;
+    }
+}
+
+@media screen and (max-width: 764px) {
+    .mobile_responsive_pos {
+        width: 50% !important;
+    }
+}
+
+@media screen and (min-width: 765px) and (max-width: 1025px) {
+    .mobile_responsive_pos .select2-container {
+        width: -webkit-fill-available !important;
     }
 }
     </style>
@@ -1992,13 +2011,13 @@
 
     const labourItemHtml = `
         <div class="row mb-2 labour-item-row align-items-center" id="${labourItemId}">
-            <div class="col-md-4">
+            <div class="col-md-4 mobile_responsive_pos">
                 <select class="form-control labour-item-select select2-labour">
                     ${optionsHtml}
                 </select>
             </div>
 
-            <div class="col-md-3">
+            <div class="col-md-3 mobile_responsive_pos">
                 <input type="number" class="form-control labour-qty" value="1" min="1" placeholder="Qty">
             </div>
 
