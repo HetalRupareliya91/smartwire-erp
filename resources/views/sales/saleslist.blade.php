@@ -8,14 +8,7 @@
             .page-header .page-btn {
                 margin-top: 0px !important;
             }
-            .search-set .search-input input[type=search] {
-    background: 0 0;
-    /* height: 40px; */
-    border: 1px solid rgba(145, 158, 171, .32);
-    width: 289px;
-    border-radius: 5px;
-    padding: 0px 51px 0px 100px;
-}
+
         }
 
         @media screen and (max-width: 768px) {
