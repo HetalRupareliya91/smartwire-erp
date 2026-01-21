@@ -1202,6 +1202,8 @@ class SalesController extends Controller
                 'created_at'        => $formattedCreatedAt,
                 'user_name'         => $sales->user->name ?? 'walk-in-customer',
                 'user_phone'        => $sales->user->phone ?? 'N/A',
+                'user_gst'          => $sales->user->gst_number ?? 'N/A',
+                'user_pan'          => $sales->user->pan_number ?? 'N/A',
                 'quotation_status ' => $sales->quotation_status ?? 'N/A',
                 'taxes'             => $taxDetails,
                 'paid_amount'       => $paidAmount,
