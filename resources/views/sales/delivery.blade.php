@@ -682,12 +682,12 @@ $(document).ready(function() {
                                     </font><br>
                                     <font style="vertical-align: inherit;">
                                         <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="gst-no">
-                                            <strong>GST No:</strong> ${sale.user && sale.user.gst_number ? sale.user.gst_number : "--"}
+                                            <strong>GST No:</strong> ${sale.user && sale.user.gst_number ? sale.user.gst_number : "N/A"}
                                         </font>
                                     </font><br>
                                     <font style="vertical-align: inherit;">
                                         <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="pan-no">
-                                            <strong>PAN No:</strong> ${sale.user && sale.user.pan_number ? sale.user.pan_number : "--"}
+                                            <strong>PAN No:</strong> ${sale.user && sale.user.pan_number ? sale.user.pan_number : "N/A"}
                                         </font>
                                     </font><br>
                                 </td>

@@ -402,8 +402,8 @@ public function quotation($id)
             $sales->customer_address    = optional($user->userDetail)->address ?? '';
             $sales->customer_city       = optional($user->userDetail)->city ?? '';
             $sales->customer_country    = optional($user->userDetail)->country ?? '';
-            $sales->customer_gst_number = optional($user->userDetail)->gst_number ?? '';
-            $sales->customer_pan_number = optional($user->userDetail)->pan_number ?? '';
+            $sales->customer_gst_number = $user->gst_number ?? '';
+            $sales->customer_pan_number = $user->pan_number ?? '';
         } else {
             // default values if no user is linked
             $sales->customer_role       = 'Customer';
@@ -500,8 +500,8 @@ public function quotation($id)
             $sales->customer_address    = optional($user->userDetail)->address ?? '';
             $sales->customer_city       = optional($user->userDetail)->city ?? '';
             $sales->customer_country    = optional($user->userDetail)->country ?? '';
-            $sales->customer_gst_number = optional($user->userDetail)->gst_number ?? '';
-            $sales->customer_pan_number = optional($user->userDetail)->pan_number ?? '';
+            $sales->customer_gst_number = $user->gst_number ?? '';
+            $sales->customer_pan_number = $user->pan_number ?? '';
         } else {
             // default values if no user is linked
             $sales->customer_role       = 'Customer';
@@ -600,8 +600,8 @@ public function quotation($id)
             $sales->customer_address    = optional($user->userDetail)->address ?? '';
             $sales->customer_city       = optional($user->userDetail)->city ?? '';
             $sales->customer_country    = optional($user->userDetail)->country ?? '';
-            $sales->customer_gst_number = optional($user->userDetail)->gst_number ?? '';
-            $sales->customer_pan_number = optional($user->userDetail)->pan_number ?? '';
+            $sales->customer_gst_number = $user->gst_number ?? '';
+            $sales->customer_pan_number = $user->pan_number ?? '';
         } else {
             // default values if no user is linked
             $sales->customer_role       = 'Customer';

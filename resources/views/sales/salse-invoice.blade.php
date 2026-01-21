@@ -462,12 +462,12 @@
 
                                                                         <font style="vertical-align: inherit;">
                                                                             <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-phone">
-                                                                              <strong>GST No :</strong>  ${sale.user.gst_number ?? '--'}
+                                                                              <strong>GST No :</strong>  ${sale.user.gst_number ?? 'N/A'}
                                                                             </font>
                                                                         </font><br>
                                                                         <font style="vertical-align: inherit;">
                                                                             <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-phone">
-                                                                              <strong>PAN No :</strong>  ${sale.user.pan_number ?? '--'}
+                                                                              <strong>PAN No :</strong>  ${sale.user.pan_number ?? 'N/A'}
                                                                             </font>
                                                                         </font><br>
                                                                 </td>
