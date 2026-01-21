@@ -872,6 +872,8 @@ public function quotation($id)
                 'email' => $user->email ?? '',
                 'phone' => $user->phone ?? '',
                 'address' => optional($user->userDetail)->address ?? 'arga',
+                'gst_num' => $user->gst_number ?? '',
+                'pan_num' => $user->pan_number ?? '',
             ],
             'user' => $user ? $user->toArray() : null,
             'subtotal' => $formattedSubtotal,

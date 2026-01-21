@@ -269,6 +269,20 @@
                                 <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $customer['address'] }}</td>
                             </tr>
                         @endif
+                        @if (!empty($customer['gst_num']))
+                            <tr>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">GST</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $customer['gst_num'] }}</td>
+                            </tr>
+                        @endif
+                        @if (!empty($customer['pan_num']))
+                            <tr>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">PAN</td>
+                                <td style="padding: 0 0 4px 0; vertical-align: top;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0; vertical-align: top;">{{ $customer['pan_num'] }}</td>
+                            </tr>
+                        @endif
                     </table>
 
                     <!-- Half vertical line -->
