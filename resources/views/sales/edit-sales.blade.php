@@ -152,7 +152,7 @@
                             <label>Order Date</label>
                             <div class="input-groupicon">
                                 <input type="date" class="form-control" name="order_date" 
-                                    value="{{ \Carbon\Carbon::parse($sales->created_at)->format('Y-m-d') }}" required>
+                                    value="{{ \Carbon\Carbon::now()->format('Y-m-d') }}" required>
                             </div>
                         </div>
                     </div>
