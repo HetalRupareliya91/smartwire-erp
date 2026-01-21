@@ -773,7 +773,8 @@ class SalesController extends Controller
             }
 
             // Order number
-            $orderNumber = now()->format('Ymd') . str_pad((Order::max('id') ?? 0) + 1, 5, '0', STR_PAD_LEFT);
+            $maxOrderNumber = Order::where('isDeleted', 0)->max('order_number');
+            $orderNumber    = ($maxOrderNumber ?? 0) + 1;
 
             // Tax JSON
             $taxJson = json_encode([]);
