@@ -286,7 +286,7 @@
                     </table>
 
                     <!-- Half vertical line -->
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 11%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 

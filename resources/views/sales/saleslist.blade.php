@@ -422,7 +422,7 @@
                         <thead>
                             <tr>
                                 <th>Order Number</th>
-                                <th>Date</th>
+                                <th>Order Date</th>
                                 <th>Customer Name</th>
                                 <th>Quotation/Sales</th>
                                 <th>Payment Status</th>

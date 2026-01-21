@@ -82,8 +82,12 @@ public function getTotalPaid()
         parent::boot();
 
         static::creating(function ($model) {
-            $model->created_at = Carbon::now('Asia/Kolkata');
-            $model->updated_at = Carbon::now('Asia/Kolkata');
+            if (!$model->created_at) {
+                $model->created_at = Carbon::now('Asia/Kolkata');
+            }
+            if (!$model->updated_at) {
+                $model->updated_at = Carbon::now('Asia/Kolkata');
+            }
         });
 
         static::updating(function ($model) {
