@@ -204,47 +204,47 @@
                     style="width:33%; position: relative; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                     <strong style="text-transform: uppercase; display: block; margin-bottom: 1rem;">Customer
                         Details:</strong>
-                    <table style="width:100%; border-collapse: collapse; font-size: 10px; color: inherit;">
+                    <table style="width:100%; border-collapse: collapse; font-size: 10px; color: inherit; table-layout: fixed;">
                         <tr>
-                            <td style="padding: 0 0 8px 0;">Name :</td>
-                            <td style="text-align: right; padding: 0 0 8px 0;">
+                            <td style="padding: 0 0 8px 0; width: 40%;">Name :</td>
+                            <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">
                                 {{ $sales->customer_name ?? 'walk-in-customer' }}
                             </td>
                         </tr>
                         @if (!empty($sales->customer_phone))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Phone :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $sales->customer_phone }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">Phone :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $sales->customer_phone }}</td>
                             </tr>
                         @endif
                         @if (!empty($sales->customer_email))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Email :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $sales->customer_email }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">Email :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $sales->customer_email }}</td>
                             </tr>
                         @endif
                         @if (!empty($sales->customer_address))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Address :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $sales->customer_address }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">Address :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $sales->customer_address }}</td>
                             </tr>
                         @endif
                         @if (!empty($sales->customer_gst_number))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">GST No :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $sales->customer_gst_number }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">GST No :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $sales->customer_gst_number }}</td>
                             </tr>
                         @endif
                         @if (!empty($sales->customer_pan_number))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">PAN No :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $sales->customer_pan_number }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">PAN No :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $sales->customer_pan_number }}</td>
                             </tr>
                         @endif
                     </table>
 
                     <!-- Half vertical line -->
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 16%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -253,44 +253,44 @@
                     style="width:33%; position: relative; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                     <strong style="text-transform: uppercase; display: block; margin-bottom: 1rem;">Company
                         Details:</strong>
-                    <table style="width:100%; border-collapse: collapse; font-size: 10px; color: inherit;">
+                    <table style="width:100%; border-collapse: collapse; font-size: 10px; color: inherit; table-layout: fixed;">
                         @if (!empty($setting->name))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Name :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->name }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">Name :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $setting->name }}</td>
                             </tr>
                         @endif
 
                         @if (!empty($setting->email))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Email :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->email }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">Email :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $setting->email }}</td>
                             </tr>
                         @endif
 
                         @if (!empty($setting->phone))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Phone :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->phone }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">Phone :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $setting->phone }}</td>
                             </tr>
                         @endif
 
                         @if (!empty($setting->address))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">Address :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->address }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">Address :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $setting->address }}</td>
                             </tr>
                         @endif
 
                         @if (!empty($setting->gst_num))
                             <tr>
-                                <td style="padding: 0 0 8px 0;">GST :</td>
-                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $setting->gst_num }}</td>
+                                <td style="padding: 0 0 8px 0; width: 40%;">GST :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0; width: 60%; word-wrap: break-word;">{{ $setting->gst_num }}</td>
                             </tr>
                         @endif
                     </table>
 
-                    <div style="position: absolute; right: 0; top: 2%; height: 10%; border-right: 1px solid #2f198a;">
+                    <div style="position: absolute; right: 0; top: 2%; height: 16%; border-right: 1px solid #2f198a;">
                     </div>
                 </td>
 
@@ -308,7 +308,7 @@
                         <tr>
                             <td style="padding: 0 0 8px 0;">Order Date :</td>
                             <td style="text-align: right; padding: 0 0 8px 0;">
-                                {{ !empty($sales->created_at) ? date('d M Y, h:i a', strtotime($sales->created_at)) : '-' }}
+                                {{ !empty($sales->created_at) ? date('d M Y', strtotime($sales->created_at)) : '-' }}
                             </td>
                         </tr>
                         <tr>
@@ -353,7 +353,7 @@
                             {{ $delivery->delivered_quantity }}
                         </td>
                         <td style="padding:8px; text-align:center;">
-                            {{ !empty($delivery->created_at) ? date('d M Y, h:i a', strtotime($delivery->created_at)) : '-' }}
+                            {{ !empty($delivery->created_at) ? date('d M Y', strtotime($delivery->created_at)) : '-' }}
                         </td>
                     </tr>
                 @empty

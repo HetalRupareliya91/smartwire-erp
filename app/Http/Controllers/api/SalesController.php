@@ -700,6 +700,29 @@ class SalesController extends Controller
     //         ], 500);
     //     }
     // }
+    private function getNextOrderNumber()
+    {
+        $orderNumbers = Order::where('isDeleted', 0)
+            ->orderBy('order_number')
+            ->pluck('order_number')
+            ->toArray();
+
+        if (empty($orderNumbers)) {
+            return 27; // your business start number
+        }
+
+        $expected = $orderNumbers[0];
+
+        foreach ($orderNumbers as $number) {
+            if ($number != $expected) {
+                return $expected;
+            }
+            $expected++;
+        }
+
+        return $expected;
+    }
+
     public function order_sale(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -722,6 +745,7 @@ class SalesController extends Controller
             'total'                         => 'required|numeric|min:0',
             'shipping'                      => 'nullable|numeric|min:0',
             'quotation_status'              => 'nullable|string',
+            'order_date'                    => 'nullable|date',
         ]);
 
         // Custom validation: At least one of items or labour_items must be provided
@@ -773,8 +797,9 @@ class SalesController extends Controller
             }
 
             // Order number
-            $maxOrderNumber = Order::where('isDeleted', 0)->max('order_number');
-            $orderNumber    = ($maxOrderNumber ?? 0) + 1;
+            // $maxOrderNumber = Order::where('isDeleted', 0)->max('order_number');
+            // $orderNumber    = ($maxOrderNumber ?? 0) + 1;
+            $orderNumber = $this->getNextOrderNumber();
 
             // Tax JSON
             $taxJson = json_encode([]);
@@ -839,6 +864,7 @@ class SalesController extends Controller
                 'branch_id'        => $branchIdToUse,
                 'created_by'       => $userData->id,
                 'approved_status'  => $approvedStatus,
+                'created_at'       => $request->order_date ? \Carbon\Carbon::parse($request->order_date) : \Carbon\Carbon::now('Asia/Kolkata'),
             ]);
 
             // Determine if stock should be deducted now
@@ -998,7 +1024,7 @@ class SalesController extends Controller
         }
 
         // ✅ Apply sorting
-        $query->orderBy('created_at', 'desc');
+        $query->orderBy('id', 'desc');
 
         // ✅ Now get the results
         $get_orders = $query->get();
@@ -1031,11 +1057,7 @@ class SalesController extends Controller
             return $order;
         });
 
-        // ✅ Add created_date (formatted date from orders.created_at)
-        $get_orders->transform(function ($order) {
-            $order->created_date = $order->created_at ? $order->created_at->format('Y-m-d H:i:s') : null;
-            return $order;
-        });
+
         if ($role === 'staff') {
             $userId = $user->branch_id;
         }
@@ -1051,9 +1073,9 @@ class SalesController extends Controller
         // });
 
         $get_orders->transform(function ($order) {
-            // Convert UTC timestamp to IST and format
+            // Convert UTC timestamp to IST and format (Date Only)
             $order->created_date = $order->created_at
-                ? $order->created_at->format('d-M-Y h:i A')
+                ? $order->created_at->format('d-M-Y')
                 : null;
 
             $order->invoice_pdf_url = url("/sales/invoice/pdf/" . $order->id);
@@ -1153,8 +1175,8 @@ class SalesController extends Controller
 
             // Calculate tax amounts
             foreach ($taxRates as $tax) {
-                $taxAmount    = $taxableAmount * ($tax->tax_rate / 100);
-                $taxDetails[] = [
+                $taxAmount     = $taxableAmount * ($tax->tax_rate / 100);
+                $taxDetails[]  = [
                     'name'   => $tax->tax_name,
                     'rate'   => $tax->tax_rate,
                     'amount' => $taxAmount,
@@ -1423,6 +1445,7 @@ class SalesController extends Controller
             // 'status' => 'required|in:completed,pending,failed',
             'grand_total'    => 'required|numeric|min:0',
             'remarks'        => 'nullable|string|max:500',
+            'order_date'     => 'nullable|date',
             // Add validation for labour items
             // 'labour_items'   => 'nullable|array',
             // 'labour_items.*.labour_item_id' => 'required|integer|exists:labour_items,id',
@@ -1525,7 +1548,7 @@ class SalesController extends Controller
                 }
             }
 
-            $subtotal += $labourCost;
+            $subtotal      += $labourCost;
             $taxableAmount = $subtotal - $discountAmount;
 
             // Recalculate tax if applicable
@@ -1594,6 +1617,7 @@ class SalesController extends Controller
                                                                              // 'payment_status'   => $request->status ?? 'pending',
                 'quotation_status' => $request->quotation_status ?? 'sales', // Add quotation_status
                 'remarks'          => $request->remarks,                     // Add remarks field
+                'created_at'       => $request->order_date ? \Carbon\Carbon::parse($request->order_date) : $order->created_at,
             ]);
             // dd($order);
             // Remove old order items
@@ -2028,7 +2052,7 @@ class SalesController extends Controller
 
             // Add formatted date
             $orders->transform(function ($order) {
-                $order->created_date = optional($order->created_at)->format('d-M-Y h:i A');
+                $order->created_date = optional($order->created_at)->format('d-M-Y');
                 return $order;
             });
 
@@ -2421,7 +2445,7 @@ class SalesController extends Controller
                 ];
             }
             $deliverySummary[$productId]['total_delivered'] += $delivery->delivered_quantity;
-            $deliverySummary[$productId]['deliveries'][] = $delivery;
+            $deliverySummary[$productId]['deliveries'][]     = $delivery;
         }
 
         $view_id = $id; // define view_id for blade
@@ -2728,12 +2752,12 @@ class SalesController extends Controller
             // 🔹 Discount calculation
             foreach ($sales as $sale) {
                 if ($sale->invoice && $sale->invoice->discount) {
-                    $discountPercent = $sale->invoice->discount;
-                    $discountAmount += ($sale->total_amount * $discountPercent) / 100;
+                    $discountPercent  = $sale->invoice->discount;
+                    $discountAmount  += ($sale->total_amount * $discountPercent) / 100;
                 }
             }
 
-            $subtotalAfterDiscount = $subtotal - $discountAmount;
+            $subtotalAfterDiscount  = $subtotal - $discountAmount;
 
             // 🔹 Tax calculation
             $taxDetails     = [];
@@ -2759,8 +2783,8 @@ class SalesController extends Controller
 
                 // Apply discount per unit
                 if ($sale->invoice && $sale->invoice->discount) {
-                    $discountPercent = $sale->invoice->discount;
-                    $unitPrice -= ($unitPrice * $discountPercent) / 100;
+                    $discountPercent  = $sale->invoice->discount;
+                    $unitPrice       -= ($unitPrice * $discountPercent) / 100;
                 }
 
                 foreach ($rowTaxRates as $tax) {
@@ -2785,8 +2809,8 @@ class SalesController extends Controller
                     $taxDetails[$tax->id]['amount'] += $amount;
                 }
 
-                $sale->rowFinalTotal = ($unitPrice * $sale->quantity) + $rowTaxAmount;
-                $totalTaxAmount += $rowTaxAmount;
+                $sale->rowFinalTotal  = ($unitPrice * $sale->quantity) + $rowTaxAmount;
+                $totalTaxAmount      += $rowTaxAmount;
             }
 
             $totalAmount = $sales->sum('rowFinalTotal');

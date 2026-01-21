@@ -106,7 +106,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-lg-6 col-sm-6 col-6">
+                    <div class="col-lg-4 col-sm-6 col-6">
                         <input type="hidden" name="update_selse_id" id="update_selse_id" value="{{ $update_id }}">
                         <div class="form-group">
                             <label>Customer</label>
@@ -137,13 +137,22 @@
                             <!-- </div> -->
                         </div>
                     </div>
-                    <div class="col-lg-6 col-sm-6 col-6">
+                    <div class="col-lg-4 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Customer Number</label>
                             <div class="input-groupicon">
                                 <input type="tel" id="customer_phone" class="form-control" placeholder="Customer number"
                                     name="customer_phone" value="{{ $sales->user->phone ?? '' }}" readonly>
                                 <span class="error_customerphone"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-sm-6 col-6">
+                        <div class="form-group">
+                            <label>Order Date</label>
+                            <div class="input-groupicon">
+                                <input type="date" class="form-control" name="order_date" 
+                                    value="{{ \Carbon\Carbon::parse($sales->created_at)->format('Y-m-d') }}" required>
                             </div>
                         </div>
                     </div>
@@ -1058,6 +1067,7 @@ $(document).ready(function () {
                     shipping: $('#shipping-input').val(),
                     payment_method: $('select[name="payment_method"]').val(),
                     status: $('select[name="status"]').val(),
+                    order_date: $('input[name="order_date"]').val(),
                     grand_total: $('#grand-total').text().replace('$', '').trim(),
                     gst_option: $('input[name="gst_option"]:checked').val(),
                     selectedSubAdminId: selectedSubAdminId || null,

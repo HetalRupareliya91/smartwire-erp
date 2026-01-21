@@ -363,12 +363,17 @@
                         "Authorization": "Bearer " + authToken,
                     },
                     success: function(response) {
-                        // Get date from order_items if available, otherwise use sale created_at
+                        // Get date from sale created_at, otherwise fallback to order_items
                         let dateStr = null;
-                        if (response.order_items && response.order_items.length > 0 && response.order_items[0].date) {
-                            dateStr = response.order_items[0].date;
-                        } else if (response.sales && response.sales.created_at) {
+                        if (response.sales && response.sales.created_at) {
                             dateStr = response.sales.created_at;
+                        } else if (response.order_items && response.order_items.length > 0 && response.order_items[0].date) {
+                            dateStr = response.order_items[0].date;
+                        }
+
+                        // Extract only date (YYYY-MM-DD)
+                        if (dateStr) {
+                            dateStr = dateStr.split(' ')[0];
                         }
 
                         // Options for the formatter
@@ -414,13 +419,13 @@
                                                                 </div>
                                                                 <div class="col-6 mt-4" style=" text-align: end; ">
                                                                     <h1>${quotation_status === 'quotation' ? 'Quotation' : 'Invoice'}</h1>
-                                                                    <h4 class="mt-3">#${sale.order_number}</h4>
+                                                                    <h4 class="mt-3">${sale.order_number}</h4>
                                                                 </div>
                                                             </div>
                                                             <hr>
                                                         <tbody>
                                                                 <tr>
-                                                                   <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px">
+                                                                   <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px; width: 30%; white-space: normal;">
                                                                     <font style="vertical-align: inherit; margin-bottom:25px;">
                                                                         <font style="vertical-align: inherit; font-size:14px; color:#7367F0; font-weight:600; line-height:35px;">
                                                                             Customer Info
@@ -429,7 +434,7 @@
 
                                                                     <!-- Name (with fallback) -->
                                                                     <font style="vertical-align: inherit;">
-                                                                        <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-name">
+                                                                        <font style="vertical-align: inherit; font-size: 14px; font-weight: 400; word-wrap: break-word; word-break: break-word; white-space: normal; max-width: 100%;" class="customer-name">
                                                                             ${sale.user_name || "walk-in-customer"}
                                                                         </font>
                                                                     </font><br>
@@ -437,7 +442,7 @@
                                                                     <!-- Email (show only if exists) -->
                                                                     ${sale.user_email ? `
                                                                                 <font style="vertical-align: inherit;">
-                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-email">
+                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400; word-wrap: break-word; word-break: break-word; white-space: normal; max-width: 100%;" class="customer-email">
                                                                                         ${sale.user_email}
                                                                                     </font>
                                                                                 </font><br>` : ''}
@@ -445,7 +450,7 @@
                                                                     <!-- Address (show only if exists) -->
                                                                     ${userAddress ? `
                                                                                 <font style="vertical-align: inherit;">
-                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;" class="customer-address">
+                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400; word-wrap: break-word; word-break: break-word; white-space: normal; max-width: 100%;" class="customer-address">
                                                                                         ${userAddress}
                                                                                     </font>
                                                                                 </font><br>` : ''
@@ -472,7 +477,7 @@
                                                                         </font><br>
                                                                 </td>
 
-                                                                   <td style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px">
+                                                                   <td style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px; width: 30%; white-space: normal;">
                                                                     <font style="vertical-align: inherit; margin-bottom:25px;">
                                                                         <font style="vertical-align: inherit; font-size:14px; color:#7367F0; font-weight:600; line-height: 35px;">
                                                                             Company Info
@@ -481,7 +486,7 @@
 
                                                                     ${company_info.name ? `
                                                                                 <font style="vertical-align: inherit;">
-                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400; word-wrap: break-word; word-break: break-word; white-space: normal; max-width: 100%;">
                                                                                         ${company_info.name}
                                                                                     </font>
                                                                                 </font><br>` : ''}
@@ -489,7 +494,7 @@
                                                                     <!-- Email (only if exists) -->
                                                                     ${company_info.email ? `
                                                                                 <font style="vertical-align: inherit;">
-                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400; word-wrap: break-word; word-break: break-word; white-space: normal; max-width: 100%;">
                                                                                         ${company_info.email}
                                                                                     </font>
                                                                                 </font><br>` : ''}
@@ -505,7 +510,7 @@
                                                                     <!-- Address (only if exists) -->
                                                                     ${company_info.address ? `
                                                                                 <font style="vertical-align: inherit;">
-                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                                    <font style="vertical-align: inherit; font-size: 14px; font-weight: 400; word-wrap: break-word; word-break: break-word; white-space: normal; max-width: 100%;">
                                                                                         ${company_info.address}
                                                                                     </font>
                                                                                 </font><br>` : ''}
@@ -518,7 +523,7 @@
                                                                                 </font><br>` : ''}
                                                                 </td>
 
-                                                                    <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px">
+                                                                    <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px; width: 20%;">
                                                                         <font style="vertical-align: inherit;margin-bottom:25px;">
                                                                             <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">Order Info</font>
                                                                         </font><br>
@@ -535,15 +540,15 @@
                                                                             <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;">Payment Method</font>
                                                                         </font><br>
                                                                     </td>
-                                                                    <td style="padding:5px;vertical-align:top;text-align:right;padding-bottom:20px">
+                                                                    <td style="padding:5px;vertical-align:top;text-align:right;padding-bottom:20px; width: 20%;">
                                                                         <font style="vertical-align: inherit;margin-bottom:25px;">
                                                                             <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">&nbsp;</font>
                                                                         </font><br>
                                                                         <font style="vertical-align: inherit;">
-                                                                            <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">#${sale.order_number}</font>
+                                                                            <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">${sale.order_number}</font>
                                                                         </font><br>
                                                                         <font style="vertical-align: inherit;">
-                                                                            <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">${sale.created_at}</font>
+                                                                            <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">${dateStr}</font>
                                                                         </font><br>
                                                                         <font style="vertical-align: inherit;">
                                                                             <font style="vertical-align: inherit;font-size: 14px;color:#2E7D32;font-weight: 400;" class="payment-status">${sale.payment_status.charAt(0).toUpperCase() + sale.payment_status.slice(1)}</font>
