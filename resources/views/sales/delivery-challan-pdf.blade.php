@@ -229,6 +229,18 @@
                                 <td style="text-align: right; padding: 0 0 8px 0;">{{ $sales->customer_address }}</td>
                             </tr>
                         @endif
+                        @if (!empty($sales->customer_gst_number))
+                            <tr>
+                                <td style="padding: 0 0 8px 0;">GST No :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $sales->customer_gst_number }}</td>
+                            </tr>
+                        @endif
+                        @if (!empty($sales->customer_pan_number))
+                            <tr>
+                                <td style="padding: 0 0 8px 0;">PAN No :</td>
+                                <td style="text-align: right; padding: 0 0 8px 0;">{{ $sales->customer_pan_number }}</td>
+                            </tr>
+                        @endif
                     </table>
 
                     <!-- Half vertical line -->

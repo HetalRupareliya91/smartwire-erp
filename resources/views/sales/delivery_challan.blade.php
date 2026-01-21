@@ -234,6 +234,18 @@
                                                                 ${sale.customer_phone}
                                                             </font>
                                                         </font><br>` : ''}
+                                                    ${sale.user_gst && sale.user_gst !== 'N/A' ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                <strong>GST No :</strong> ${sale.user_gst}
+                                                            </font>
+                                                        </font><br>` : ''}
+                                                    ${sale.user_pan && sale.user_pan !== 'N/A' ? `
+                                                        <font style="vertical-align: inherit;">
+                                                            <font style="vertical-align: inherit; font-size: 14px; font-weight: 400;">
+                                                                <strong>PAN No :</strong> ${sale.user_pan}
+                                                            </font>
+                                                        </font><br>` : ''}
                                                 </td>
 
                                                 <td style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px">
