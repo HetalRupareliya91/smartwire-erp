@@ -219,13 +219,15 @@ class SalesController extends Controller
 
                     // Normalize to proper values
                     if (strtolower($method) === 'online' || strtolower($method) === 'upi') {
-                        $method = 'Online';
+                        $method = 'online';
                     } elseif (strtolower($method) === 'cash') {
-                        $method = 'Cash';
+                        $method = 'cash';
                     } elseif (strtolower($method) === 'emi') {
-                        $method = 'EMI';
+                        $method = 'emi';
                     } elseif (strtolower($method) === 'cheque') {
-                        $method = 'Cheque';
+                        $method = 'cheque';
+                    } elseif (strtolower($method) === 'cash+online' || strtolower($method) === 'cash_online') {
+                        $method = 'cash+online';
                     } else {
                         $method = ucfirst($method);
                     }
