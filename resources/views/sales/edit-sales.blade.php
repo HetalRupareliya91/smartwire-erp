@@ -153,6 +153,7 @@
                             <div class="input-groupicon">
                                 <input type="date" class="form-control" name="order_date" 
                                     value="{{ \Carbon\Carbon::now()->format('Y-m-d') }}" required>
+                                    {{-- value="{{ \Carbon\Carbon::parse($sales->created_at)->format('Y-m-d') }}" required> --}}
                             </div>
                         </div>
                     </div>
@@ -300,10 +301,12 @@
                             <div id="shipping-error" class="text-danger mt-1" style="display:none;"></div>
                         </div>
                     </div>
-                    {{-- <div class="col-lg-3 col-sm-6 col-6">
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Payment Method</label>
                             <select class="select form-control" name="payment_method">
+                                <option value="pending" {{ $sales->payment_method == 'pending' ? 'selected' : '' }}>Pending
+                                </option>
                                 <option value="cash" {{ $sales->payment_method == 'cash' ? 'selected' : '' }}>Cash
                                 </option>
                                 <option value="debit" {{ $sales->payment_method == 'debit' ? 'selected' : '' }}>Debit
@@ -312,13 +315,17 @@
                                 </option>
                                  <option value="cheque" {{ $sales->payment_method == 'cheque' ? 'selected' : '' }}>Cheque
                                 </option>
+                                <option value="cash+online" {{ $sales->payment_method == 'cash+online' ? 'selected' : '' }}>Cash+Online
+                                </option>
+                                <option value="online" {{ $sales->payment_method == 'online' ? 'selected' : '' }}>Online
+                                </option>
                             </select>
                         </div>
-                    </div> --}}
-                    <div class="col-lg-3 col-sm-6 col-6">
+                    </div>
+                    {{-- <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Payment Method</label>
-                            <select class="select form-control" name="payment_method" disabled>
+                            <select class="select form-control" name="payment_method">
                                 @if($sales->payment_method)
                                     <option value="{{ $sales->payment_method }}" selected>
                                         {{ ucfirst($sales->payment_method) }}
@@ -326,7 +333,7 @@
                                 @endif
                             </select>
                         </div>
-                    </div>
+                    </div> --}}
 
                     {{-- <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
@@ -343,7 +350,7 @@
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Payment Status</label>
-                            <select class="select form-control" name="status" disabled>
+                            <select class="select form-control" name="status">
                                 <option value="pending" {{ $sales->payment_status == 'pending' ? 'selected' : '' }}>
                                     Pending
                                 </option>
@@ -356,9 +363,6 @@
                                     Completed
                                 </option>
                             </select>
-
-                            {{-- Send actual value to backend --}}
-                            <input type="hidden" name="status" value="{{ $sales->payment_status }}">
                         </div>
                     </div>
 

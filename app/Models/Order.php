@@ -31,7 +31,7 @@ class Order extends Model
         'remarks',
         'isDeleted',
         'created_at',
-        'updated_at	',
+        'updated_at',
     ];  
 public function getTotalPaid()
 {

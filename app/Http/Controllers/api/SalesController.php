@@ -1603,7 +1603,7 @@ class SalesController extends Controller
             $order->update([
                 'user_id'          => $request->customer_id,
                 'user_phone'       => $request->customer_phone,
-                'payment_method'   => $order->payment_method,
+                'payment_method'   => $request->payment_method ?? $order->payment_method,
                 'shipping'         => $shippingCost,
                 'discount'         => $request->discount,
                 'discount_amount'  => $discountAmount,
@@ -1613,7 +1613,7 @@ class SalesController extends Controller
                 'subtotal'         => $subtotal,
                 'total_amount'     => $grandTotal,
                 'remaining_amount' => $remainingAmount,
-                'payment_status'   => $paymentStatus,
+                'payment_status'   => $request->status ?? $paymentStatus,
                                                                              // 'payment_status'   => $request->status ?? 'pending',
                 'quotation_status' => $request->quotation_status ?? 'sales', // Add quotation_status
                 'remarks'          => $request->remarks,                     // Add remarks field
