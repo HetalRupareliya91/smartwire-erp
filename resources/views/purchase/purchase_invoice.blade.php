@@ -123,7 +123,7 @@
                                                 <tbody>
                                                     <tr>
                                                         <td
-                                                            style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px">
+                                                            style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px; white-space: normal; width: 25%;">
                                                             <font style="vertical-align: inherit; margin-bottom:25px;">
                                                                 <font
                                                                     style="vertical-align: inherit; font-size:14px; color:#7367F0; font-weight:600; line-height: 35px;">
@@ -133,7 +133,7 @@
 
                                                             @if (!empty($vendor->name))
                                                             <font>
-                                                                <font class="vendor-name">{{ $vendor->name }}</font>
+                                                                <font class="vendor-name" style="font-weight: 600;">{{ $vendor->name }}</font>
                                                             </font><br>
                                                             @endif
 
@@ -164,7 +164,7 @@
 
 
                                                         <td
-                                                            style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px">
+                                                            style="padding:5px; vertical-align:top; text-align:left; padding-bottom:20px; white-space: normal; width: 40%;">
                                                             <font style="vertical-align: inherit; margin-bottom:25px;">
                                                                 <font
                                                                     style="vertical-align: inherit; font-size:14px; color:#7367F0; font-weight:600; line-height: 35px;">
@@ -174,39 +174,40 @@
 
                                                             @if (!empty($compenyinfo->name))
                                                             <font>
-                                                                <font>{{ $compenyinfo->name }}</font>
+                                                                <font style="font-weight: 600;">{{ $compenyinfo->name }}</font>
                                                             </font><br>
                                                             @endif
 
                                                             @if (!empty($compenyinfo->email))
                                                             <font>
                                                                 <font>{{ $compenyinfo->email }}</font>
-                                                                @endif
+                                                            </font>
+                                                            @endif
 
-                                                                @if (!empty($compenyinfo->phone))
-                                                                <font>
-                                                                    <font>{{ $compenyinfo->phone }}</font>
-                                                                </font><br>
-                                                                @endif
+                                                            @if (!empty($compenyinfo->phone))
+                                                            <font>
+                                                                <font>{{ $compenyinfo->phone }}</font>
+                                                            </font><br>
+                                                            @endif
 
-                                                                @if (!empty($compenyinfo->address))
-                                                                <font>
-                                                                    <font>{{ $compenyinfo->address }}</font>
-                                                                </font><br>
-                                                                @endif
+                                                            @if (!empty($compenyinfo->address))
+                                                            <font>
+                                                                <font>{{ $compenyinfo->address }}</font>
+                                                            </font><br>
+                                                            @endif
 
-                                                                @if (!empty($compenyinfo->gst_num))
-                                                                <font>
-                                                                    <font><strong>GST No : </strong>
-                                                                        {{ $compenyinfo->gst_num }}
-                                                                    </font>
-                                                                </font><br>
-                                                                @endif
+                                                            @if (!empty($compenyinfo->gst_num))
+                                                            <font>
+                                                                <font><strong>GST No : </strong>
+                                                                    {{ $compenyinfo->gst_num }}
+                                                                </font>
+                                                            </font><br>
+                                                            @endif
                                                         </td>
 
 
                                                         <td
-                                                            style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px">
+                                                            style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px; white-space: normal; width: 20%;">
                                                             <font style="vertical-align: inherit;margin-bottom:25px;">
                                                                 <font
                                                                     style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px;">
@@ -227,7 +228,7 @@
                                                         </td>
 
                                                         <td
-                                                            style="padding:5px;vertical-align:top;text-align:right;padding-bottom:20px">
+                                                            style="padding:5px;vertical-align:top;text-align:right;padding-bottom:20px; white-space: normal; width: 15%;">
                                                             <font style="vertical-align: inherit;margin-bottom:25px;">
                                                                 <font
                                                                     style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px;">
