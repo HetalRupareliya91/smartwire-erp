@@ -408,6 +408,13 @@
                         var filteredProducts = products.filter(p => p.category_id ==
                             selectedCategory);
 
+                        if (filteredProducts.length === 0) {
+                            $productDropdown.closest('.form-group').find('.error').text(
+                                'No products found in this category');
+                        } else {
+                            $productDropdown.closest('.form-group').find('.error').text('');
+                        }
+
                         filteredProducts.forEach(function(product) {
                             $productDropdown.append(
                                 `<option value="${product.id}" data-price="${product.price}">${product.name}</option>`
@@ -456,12 +463,20 @@
                         var filteredProducts = products.filter(p => p.category_id ==
                             selectedCategory);
 
+                        if (filteredProducts.length === 0) {
+                            $productDropdown.closest('.form-group').find('.error').text(
+                                'No products found in this category');
+                        } else {
+                            $productDropdown.closest('.form-group').find('.error').text('');
+                        }
+
                         filteredProducts.forEach(function(product) {
                             $productDropdown.append(
                                 `<option value="${product.id}" data-price="${product.price}">${product.name}</option>`
                             );
                         });
                     } else {
+                        $productDropdown.closest('.form-group').find('.error').text('');
                         $productDropdown.prop('disabled', true);
                         $productDropdown.append('<option value="">Product Name</option>');
                     }
