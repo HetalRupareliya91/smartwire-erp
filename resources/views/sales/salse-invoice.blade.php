@@ -44,6 +44,33 @@
 
         /* Adjust columns for mobile, keep same layout */
         @media (max-width: 767px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+
+            .page-btn {
+                display: grid !important;
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 5px !important;
+                width: 100% !important;
+                margin-top: 10px !important;
+            }
+
+            .page-btn a,
+            .page-btn button {
+                margin: 0 !important;
+                padding: 8px 2px !important;
+                font-size: 11px !important;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                width: 100% !important;
+                white-space: normal !important;
+                line-height: 1.1;
+            }
+
             .invoice-box {
                 overflow-x: auto;
             }
@@ -74,6 +101,12 @@
             .invoice-box h5 {
                 font-size: 12px;
                 line-height: 1.2;
+            }
+
+            /* Ensure Product Name column has enough space on mobile */
+            .invoice-box table tr.heading td:first-child,
+            .invoice-box table tr.details td:first-child {
+                min-width: 200px !important;
             }
 
             .logo_img {

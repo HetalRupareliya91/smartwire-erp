@@ -462,6 +462,9 @@ class PurchaseController extends Controller
                 $remainingAmount = $request->grand_total - $paidAmount;
             }
 
+            $gst_option = ($request->gst_option === 'with' || $request->gst_option === 'with_gst') ? 'with_gst' : 'without_gst';
+            $finalTaxes = ($gst_option === 'with_gst') ? $request->taxes : [];
+
             // ✅ Store purchase invoice
             $purchaseInvoice = PurchaseInvoice::create([
                 'invoice_number'   => $invoice_number,
@@ -472,9 +475,9 @@ class PurchaseController extends Controller
                 'shipping'         => $request->shipping,
                 'grand_total'      => $request->grand_total,
                 'remaining_amount' => $remainingAmount,
-                'gst_option'       => $request->gst_option === 'with' ? 'with_gst' : 'without_gst',
+                'gst_option'       => $gst_option,
                 'status'           => $request->status,
-                'taxes'            => json_encode($request->taxes),
+                'taxes'            => json_encode($finalTaxes),
                 'branch_id'        => $userBranchId ?? $userId,
                 'created_by'       => $userId,
                 'bill_no'          => $request->bill_no,
@@ -1287,12 +1290,14 @@ class PurchaseController extends Controller
         =============================== */
             $totalAmount = collect($processedProducts)->sum('total');
             $shipping    = $request->shipping;
+            $taxes       = $request->taxes ?? [];
+            $totalTaxAmount = collect($taxes)->sum('amount');
 
             $totalPaid = PaymentStore::where('purchase_id', $invoice_id)
                 ->where('isDeleted', 0)
                 ->sum('payment_amount');
 
-            $grandTotal = $totalAmount + $shipping;
+            $grandTotal = $totalAmount + $shipping + $totalTaxAmount;
             $remaining  = max(0, $grandTotal - $totalPaid);
 
             if ($remaining <= 0 && $totalPaid > 0) {
@@ -1309,6 +1314,9 @@ class PurchaseController extends Controller
             /* ===============================
            5️⃣ UPDATE INVOICE & ITEMS
         =============================== */
+            $gst_option = ($request->gst_option === 'with' || $request->gst_option === 'with_gst') ? 'with_gst' : 'without_gst';
+            $finalTaxes = ($gst_option === 'with_gst') ? $request->taxes : [];
+
             $purchaseInvoice->update([
                 'products'         => json_encode($processedProducts),
                 'total_amount'     => $totalAmount,
@@ -1316,6 +1324,8 @@ class PurchaseController extends Controller
                 'grand_total'      => $grandTotal,
                 'remaining_amount' => $remaining,
                 'status'           => $purchaseStatus,
+                'gst_option'       => $gst_option,
+                'taxes'            => json_encode($finalTaxes),
             ]);
 
             Purchases::where('invoice_id', $invoice_id)->update([

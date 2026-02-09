@@ -196,8 +196,8 @@
                             <div class="form-group">
                                 <label>Product Price</label>
                                 <input type="number" name="price[]" class="form-control price-input"
-                                    placeholder="Enter Price" min="0"
-                                    oninput="this.value = this.value < 0 ? 0 : this.value">
+                                    placeholder="Enter Price" min="0" step="any"
+                                    oninput="if(this.value < 0) this.value = 0">
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
@@ -206,7 +206,7 @@
                                 <label>Product Quantity</label>
                                 <input type="number" name="quantity[]" class="form-control quantity-input"
                                     placeholder="Enter Quantity" value="1" min="0"
-                                    oninput="this.value = this.value < 0 ? 0 : this.value">
+                                    oninput="if(this.value < 0) this.value = 0">
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
@@ -394,7 +394,6 @@
             var authToken = localStorage.getItem("authToken");
             // Initialize Select2
             $(".vendor-select,.product-select,.category-select").select2({
-                tags: true,
             });
             //  $(".select2, .category-select").select2({
             //     tags: true,
@@ -698,14 +697,14 @@
                                                 <div class="col-lg-2 col-sm-12 col-6">
                                                     <div class="form-group">
                                                         <label>Product Price</label>
-                                                        <input type="number" name="price[]" class="form-control price-input" placeholder="Enter Price" min="0" oninput="this.value = this.value < 0 ? 0 : this.value">
+                                                        <input type="number" name="price[]" class="form-control price-input" placeholder="Enter Price" min="0" step="any" oninput="if(this.value < 0) this.value = 0">
                                                         <span class="error text-danger"></span>
                                                     </div>
                                                 </div>
                                                 <div class="col-lg-2 col-sm-12 col-6">
                                                     <div class="form-group">
                                                         <label>Product Quantity</label>
-                                                        <input type="number" name="quantity[]" class="form-control quantity-input" placeholder="Enter Quantity" value="0" min="0" oninput="this.value = this.value < 0 ? 0 : this.value">
+                                                        <input type="number" name="quantity[]" class="form-control quantity-input" placeholder="Enter Quantity" value="0" min="0" oninput="if(this.value < 0) this.value = 0">
                                                         <span class="error text-danger"></span>
                                                     </div>
                                                 </div>
@@ -724,7 +723,6 @@
 
                 // Reinitialize Select2 for dynamically added elements
                 newRow.find(".select2, .category-select").select2({
-                    tags: true
                 });
             });
 
@@ -788,7 +786,7 @@
                 let row = $(this).closest(".form-row");
 
                 // Set price in input field
-                row.find(".price-input").val(parseInt(price)).trigger("input");
+                row.find(".price-input").val(parseFloat(price)).trigger("input");
 
             });
 
@@ -832,7 +830,7 @@
                     let price = selectedOption.data("price") || 0;
 
                     let $row = $(this).closest('.form-row');
-                    $row.find(".price-input").val(parseInt(price)).trigger("input");
+                    $row.find(".price-input").val(parseFloat(price)).trigger("input");
                 });
             });
 

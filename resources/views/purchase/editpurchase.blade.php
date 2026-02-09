@@ -159,7 +159,7 @@
                             <div class="form-group">
                                 <label>Product Price</label>
                                 <input type="number" name="price[]" class="form-control price-input"
-                                    placeholder="Enter Price" min="0">
+                                    placeholder="Enter Price" min="0" step="any" oninput="if(this.value < 0) this.value = 0">
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
@@ -168,7 +168,7 @@
                                 <label>Product Quantity</label>
                                 <input type="number" name="quantity[]" class="form-control quantity-input"
                                     placeholder="Enter Quantity" value="0" min="0"
-                                    oninput="this.value = this.value < 0 ? 0 : this.value">
+                                    oninput="if(this.value < 0) this.value = 0">
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
@@ -252,11 +252,11 @@
                                             <h5 style="color: green;">
                                                 @if ($currencyPosition === 'right')
                                                     <span class="tax-amount" id="tax-{{ $tax->id }}"
-                                                        data-rate="{{ $tax->tax_rate }}">0.00</span>{{ $currencySymbol }}
+                                                        data-rate="{{ $tax->tax_rate }}" data-name="{{ $tax->tax_name }}">0.00</span>{{ $currencySymbol }}
                                                 @else
                                                     {{ $currencySymbol }}<span class="tax-amount"
                                                         id="tax-{{ $tax->id }}"
-                                                        data-rate="{{ $tax->tax_rate }}">0.00</span>
+                                                        data-rate="{{ $tax->tax_rate }}" data-name="{{ $tax->tax_name }}">0.00</span>
                                                 @endif
                                                 ({{ $tax->tax_rate }}%)
                                             </h5>
@@ -319,7 +319,6 @@
             //     tags: true,
             // });
             $(".vendor-select,.product-select,.category-select").select2({
-                tags: true,
             });
             // Add new form row dynamically
             $(document).on("click", ".add-row", function() {
@@ -353,14 +352,14 @@
                                                                                     <div class="col-lg-2 col-sm-12 col-6">
                                                                                         <div class="form-group">
                                                                                             <label>Product Price</label>
-                                                                                            <input type="number" name="price[]" class="form-control price-input" placeholder="Enter Price" min="0">
+                                                                                            <input type="number" name="price[]" class="form-control price-input" placeholder="Enter Price" min="0" step="any" oninput="if(this.value < 0) this.value = 0">
                                                                                             <span class="error text-danger"></span>
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="col-lg-2 col-sm-12 col-6">
                                                                                         <div class="form-group">
                                                                                             <label>Product Quantity</label>
-                                                                                            <input type="number" name="quantity[]" class="form-control quantity-input" placeholder="Enter Quantity" value="0" min="0" oninput="this.value = this.value < 0 ? 0 : this.value">
+                                                                                            <input type="number" name="quantity[]" class="form-control quantity-input" placeholder="Enter Quantity" value="0" min="0" oninput="if(this.value < 0) this.value = 0">
                                                                                             <span class="error text-danger"></span>
                                                                                         </div>
                                                                                     </div>
@@ -379,7 +378,6 @@
 
                 // Reinitialize Select2 for dynamically added elements
                 newRow.find(".select2, .category-select").select2({
-                    tags: true
                 });
             });
 
@@ -434,7 +432,7 @@
                 let row = $(this).closest(".form-row");
 
                 // Set price in input field
-                row.find(".price-input").val(parseInt(price)).trigger("input");
+                row.find(".price-input").val(parseFloat(price)).trigger("input");
 
             });
 
@@ -478,7 +476,7 @@
                     let price = selectedOption.data("price") || 0;
 
                     let $row = $(this).closest('.form-row');
-                    $row.find(".price-input").val(parseInt(price)).trigger("input");
+                    $row.find(".price-input").val(parseFloat(price)).trigger("input");
                 });
             });
 
@@ -544,7 +542,7 @@
                     // ✅ Hide tax section & reset values
                     $('.tax-section').hide();
                     totalTaxAmount = 0;
-                    // $('.tax-amount').text("0.00");
+                    $('.tax-amount').text("0.00");
                 }
 
                 let grandTotal = afterDiscount + shipping + totalTaxAmount;
@@ -658,11 +656,12 @@
                         if (response.success) {
                             let taxes = response.taxes; // ✅ Get taxes from API response
                             let data = response.data;
+                            let invoice = response.invoice; // ✅ Extract invoice from response
 
                             $("#vendor_phone").val(data.vendor_phone);
 
                             // ✅ Set Shipping Cost
-                            $("#shipping").val(parseInt(data.shipping));
+                            $("#shipping").val(parseFloat(data.shipping));
                             $("#shipping-amount").text(data.shipping);
 
                             // ✅ Set Purchase Status
@@ -711,6 +710,7 @@
                                     if ($el.length) {
                                         $el.text(parseFloat(tax.amount).toFixed(2));
                                         $el.attr("data-rate", tax.rate); // keep rate synced
+                                        $el.attr("data-name", tax.name); // keep name synced
                                     }
                                 });
                             } else {
@@ -722,19 +722,33 @@
                             $("#grand-total").text(parseFloat(data.grand_total).toFixed(2));
 
 
-                            // ✅ Split product data
-                            let productIds = data.product_ids.split(", ");
-                            let productNames = data.product_names.split(", ");
-                            let productPrices = data.product_prices.split(", ");
-                            let productQuantities = data.product_quantities.split(", ");
+                            // ✅ Parse product data from invoice JSON (contains historical prices)
+                            let invoiceProducts = [];
+                            try {
+                                invoiceProducts = JSON.parse(invoice.products);
+                            } catch (e) {
+                                console.error("Error parsing invoice products", e);
+                            }
+
+                            // ✅ Extract category information from data object as fallback/lookup
                             let categoryIds = data.category_ids.split(", ");
                             let categoryNames = data.category_names.split(", ");
+                            let productNames = data.product_names.split(", ");
 
                             // ✅ Clear previous product rows
                             $("#form-container").empty();
 
                             // ✅ Loop through products & add rows
-                            for (let i = 0; i < productIds.length; i++) {
+                            invoiceProducts.forEach(function(item, i) {
+                                let productId = item.product_id;
+                                let categoryId = item.category_id;
+                                let price = parseFloat(item.price) || 0;
+                                let quantity = parseInt(item.quantity) || 0;
+
+                                // Find names from fallback arrays if possible, else use ID/Placeholder
+                                let productName = productNames[i] || "Product " + productId;
+                                let categoryName = categoryNames[i] || "Category " + categoryId;
+
                                 let rowHtml = `
                                                             <div class="row form-row">
 
@@ -742,7 +756,7 @@
                                                                     <div class="form-group">
                                                                         <label>Category Name</label>
                                                                         <select name="category_name[]" class="form-control select2 category-select" disabled>
-                                                                            <option value="${categoryIds[i]}" selected>${categoryNames[i]}</option>
+                                                                            <option value="${categoryId}" selected>${categoryName}</option>
                                                                         </select>
                                                                     </div>
                                                                 </div>
@@ -750,7 +764,7 @@
                                                                     <div class="form-group">
                                                                         <label>Product Name</label>
                                                                         <select name="product_name[]" class="form-control select2 product-select" disabled>
-                                                                            <option value="${productIds[i]}" selected>${productNames[i]}</option>
+                                                                            <option value="${productId}" selected>${productName}</option>
                                                                         </select>
                                                                     </div>
                                                                 </div>
@@ -758,21 +772,21 @@
                                                                     <div class="form-group">
                                                                         <label>Product Price</label>
                                                                         <input type="number" name="price[]" class="form-control price-input"
-                                                                            value="${parseInt(productPrices[i])}" min="0">
+                                                                            value="${price}" min="0" step="any" oninput="if(this.value < 0) this.value = 0">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-lg-2 col-sm-12 col-6">
                                                                     <div class="form-group">
                                                                         <label>Product Quantity</label>
                                                                         <input type="number" name="quantity[]" class="form-control quantity-input"
-                                                                            value="${productQuantities[i]}" min="0" oninput="this.value = this.value < 0 ? 0 : this.value">
+                                                                            value="${quantity}" min="0" oninput="if(this.value < 0) this.value = 0">
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-lg-2 col-sm-12 col-12">
                                                                     <div class="form-group">
                                                                         <label>Total Amount</label>
                                                                         <input type="text" name="total[]" class="form-control total-input"
-                                                                            value="${(productPrices[i] * productQuantities[i]).toFixed(2)}" readonly>
+                                                                            value="${(price * quantity).toFixed(2)}" readonly>
                                                                     </div>
                                                                 </div>
                                                                  <div class="col-lg-1 col-sm-12 d-flex align-items-end justify-content-center">
@@ -787,7 +801,7 @@
                                                             </div>`;
 
                                 $("#form-container").append(rowHtml);
-                            }
+                            });
                             calculateTotal();
 
                         } else {
@@ -831,10 +845,12 @@
                 $(".tax-amount").each(function() {
                     let taxId = $(this).attr("id").split("-")[1];
                     let taxRate = parseFloat($(this).data("rate"));
+                    let taxName = $(this).data("name");
                     let taxAmount = parseFloat($(this).text());
 
                     taxArray.push({
                         id: taxId,
+                        name: taxName,
                         rate: taxRate,
                         amount: taxAmount,
                     });
@@ -895,11 +911,11 @@
 
 
 
-            $(document).on("input", ".price-input, .quantity-input", function() {
-                let value = parseInt($(this).val()) || 0;
-                if (value < 0) value = 0; // no negatives
-                $(this).val(value);
-            });
+            // $(document).on("input", ".price-input, .quantity-input", function() {
+            //     let value = parseInt($(this).val()) || 0;
+            //     if (value < 0) value = 0; // no negatives
+            //     $(this).val(value);
+            // });
 
             calculateTotal();
         });
