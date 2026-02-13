@@ -101,7 +101,7 @@
                     <div class="col-lg-6 col-sm-12">
                         <div class="form-group">
                             <label>Vendor Name</label>
-                            <select id="vendor_name" name="vendor_id" class="form-control select2 vendor-select" disabled>
+                            <select id="vendor_name" name="vendor_id" class="form-control select2 vendor-select">
                                 <option value="">Select Vendor</option>
                                 @foreach ($vendors as $vendor)
                                     <option value="{{ $vendor->id }}" data-phone="{{ $vendor->phone }}">
@@ -141,8 +141,7 @@
                         <div class="col-lg-2 col-sm-12 col-6">
                             <div class="form-group">
                                 <label>Product Name</label>
-                                <select id="product_name" name="product_name[]" class="form-control select2 product-select"
-                                    disabled>
+                                <select id="product_name" name="product_name[]" class="form-control select2 product-select">
                                     <option value="">Product Name</option>
                                     @foreach ($products as $product)
                                         <option value="{{ $product->id }}" data-price="{{ $product->price }}"
@@ -207,7 +206,7 @@
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Purchase Status</label>
-                            <select name="purchase_status" id="purchase_status" class="form-control" disabled>
+                            <select name="purchase_status" id="purchase_status" class="form-control">
                                 <option value="">Choose Status</option>
                                 <option value="completed">Completed</option>
                                 <option value="partially">Partially</option>
@@ -219,7 +218,7 @@
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>Payment Status</label>
-                            <select name="payment_status" class="form-control payment_status" disabled>
+                            <select name="payment_status" class="form-control payment_status">
                                 <option value="">Choose Status</option>
                                 <option value="completed">Completed</option>
                                 <option value="partially">Partially</option>
@@ -301,6 +300,7 @@
 @push('js')
     <script>
         const products = @json($productsArray);
+        const categories = @json($categories);
     </script>
     <script>
         $(document).ready(function() {
@@ -340,7 +340,7 @@
                                                                                     <div class="col-lg-2 col-sm-12 col-6">
                                                                                         <div class="form-group">
                                                                                             <label>Product Name</label>
-                                                                                            <select name="product_name[]" class="form-control select2 product-select" disabled>
+                                                                                            <select name="product_name[]" class="form-control select2 product-select">
                                                                                                 <option value="">Product Name</option>
                                                                                                 @foreach ($products as $product)
                                                                                                     <option value="{{ $product->id }}" data-price="{{ $product->price }}" data-category="{{ $product->category_id }}">{{ $product->full_name }}</option>
@@ -518,6 +518,7 @@
                     if (productId) {
                         products.push({
                             id: productId,
+                            product_id: productId,
                             category_id: categoryId,
                             price: price,
                             quantity: quantity,
@@ -756,13 +757,24 @@
                             // ✅ Loop through products & add rows
                             invoiceProducts.forEach(function(item, i) {
                                 let productId = item.product_id;
-                                let categoryId = item.category_id;
+                                // Find product info from the global products array to get the category_id
+                                let productInfo = products.find(p => p.id == productId);
+                                let categoryId = item.category_id || (productInfo ? productInfo.category_id : null);
+                                
                                 let price = parseFloat(item.price) || 0;
                                 let quantity = parseInt(item.quantity) || 0;
 
-                                // Find names from fallback arrays if possible, else use ID/Placeholder
-                                let productName = productNames[i] || "Product " + productId;
-                                let categoryName = categoryNames[i] || "Category " + categoryId;
+                                let categoryOptions = `<option value="">Category Name</option>`;
+                                categories.forEach(cat => {
+                                    categoryOptions += `<option value="${cat.id}" ${cat.id == categoryId ? 'selected' : ''}>${cat.name}</option>`;
+                                });
+
+                                let productOptions = `<option value="">Product Name</option>`;
+                                if (categoryId) {
+                                    products.filter(p => p.category_id == categoryId).forEach(p => {
+                                        productOptions += `<option value="${p.id}" ${p.id == productId ? 'selected' : ''} data-price="${p.price}">${p.name}</option>`;
+                                    });
+                                }
 
                                 let rowHtml = `
                                                             <div class="row form-row">
@@ -770,16 +782,16 @@
                                                                 <div class="col-lg-3 col-sm-12 col-6">
                                                                     <div class="form-group">
                                                                         <label>Category Name</label>
-                                                                        <select name="category_name[]" class="form-control select2 category-select" disabled>
-                                                                            <option value="${categoryId}" selected>${categoryName}</option>
+                                                                        <select name="category_name[]" class="form-control select2 category-select">
+                                                                            ${categoryOptions}
                                                                         </select>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-lg-2 col-sm-12 col-6">
                                                                     <div class="form-group">
                                                                         <label>Product Name</label>
-                                                                        <select name="product_name[]" class="form-control select2 product-select" disabled>
-                                                                            <option value="${productId}" selected>${productName}</option>
+                                                                        <select name="product_name[]" class="form-control select2 product-select">
+                                                                            ${productOptions}
                                                                         </select>
                                                                     </div>
                                                                 </div>
@@ -817,6 +829,7 @@
 
                                 $("#form-container").append(rowHtml);
                             });
+                            $(".select2").select2();
                             calculateTotal();
 
                         } else {

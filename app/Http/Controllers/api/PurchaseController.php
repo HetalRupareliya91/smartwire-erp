@@ -665,23 +665,23 @@ class PurchaseController extends Controller
                 }
 
                 // ✅ CASE 4: Pending (no immediate payment)
-                elseif ($paymentMode === 'pending') {
-                    PaymentStore::create([
-                        'user_id'          => $vendor_id,
-                        'purchase_id'      => $purchaseInvoice->id,
-                        'payment_amount'   => 0,
-                        'payment_date'     => now(),
-                        'payment_method'   => 'Pending',
-                        'payment_type'     => 'none',
-                        'cash_amount'      => 0,
-                        'upi_amount'       => 0,
-                        'remaining_amount' => $request->grand_total ?? 0,
-                        'emi_month'        => null,
-                        'order_id'         => null,
-                        'jobcard_id'       => 0,
-                        'isDeleted'        => 0,
-                    ]);
-                }
+                // elseif ($paymentMode === 'pending') {
+                //     PaymentStore::create([
+                //         'user_id'          => $vendor_id,
+                //         'purchase_id'      => $purchaseInvoice->id,
+                //         'payment_amount'   => 0,
+                //         'payment_date'     => now(),
+                //         'payment_method'   => 'Pending',
+                //         'payment_type'     => 'none',
+                //         'cash_amount'      => 0,
+                //         'upi_amount'       => 0,
+                //         'remaining_amount' => $request->grand_total ?? 0,
+                //         'emi_month'        => null,
+                //         'order_id'         => null,
+                //         'jobcard_id'       => 0,
+                //         'isDeleted'        => 0,
+                //     ]);
+                // }
                 // ✅ CASE 5: Cheque (Full Payment)
                 elseif ($paymentMode === 'cheque') {
 
