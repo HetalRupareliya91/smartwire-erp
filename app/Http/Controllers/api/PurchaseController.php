@@ -921,6 +921,7 @@ class PurchaseController extends Controller
                     'purchase_invoice.taxes', // ✅ Fetch taxes as JSON
                     'purchase_invoice.gst_option',
                     'purchase_invoice.grand_total',
+                    'purchase_invoice.created_at',
                     DB::raw("GROUP_CONCAT(products.id ORDER BY products.id SEPARATOR ', ') as product_ids"),
                     DB::raw("GROUP_CONCAT(products.name ORDER BY products.id SEPARATOR ', ') as product_names"),
                     DB::raw("GROUP_CONCAT(products.price ORDER BY products.id SEPARATOR ', ') as product_prices"),
@@ -949,6 +950,7 @@ class PurchaseController extends Controller
                     'purchase_invoice.taxes', // ✅ Include taxes in grouping
                     'purchase_invoice.gst_option',
                     'purchase_invoice.grand_total',
+                    'purchase_invoice.created_at',
                 )
                 ->first();
 // 1️⃣ Convert product_ids string to array
@@ -1156,6 +1158,7 @@ class PurchaseController extends Controller
         $validator = Validator::make($request->all(), [
             'vendor_id'              => 'required',
             // 'status' => 'required',
+            'purchase_date'          => 'nullable|date',
             'shipping'               => 'required|numeric',
             'products'               => 'required|array|min:1',
             'products.*.id'          => 'required',
@@ -1248,6 +1251,7 @@ class PurchaseController extends Controller
                         'vendor_id'    => $request->vendor_id,
                         'branch_id'    => $userBranchId,
                         'created_by'   => $userId,
+                        'created_at'   => $request->purchase_date ? Carbon::parse($request->purchase_date) : now(),
                     ]
                 );
 
@@ -1326,11 +1330,13 @@ class PurchaseController extends Controller
                 'status'           => $purchaseStatus,
                 'gst_option'       => $gst_option,
                 'taxes'            => json_encode($finalTaxes),
+                'created_at'       => $request->purchase_date ? Carbon::parse($request->purchase_date) : $purchaseInvoice->created_at,
             ]);
 
             Purchases::where('invoice_id', $invoice_id)->update([
                 'purchase_status' => $purchaseStatus,
                 'payment_status'  => $paymentStatus,
+                'created_at'      => $request->purchase_date ? Carbon::parse($request->purchase_date) : DB::raw('created_at'),
                 'updated_at'      => now(),
             ]);
 
