@@ -52,6 +52,11 @@ class PurchaseInvoice extends Model
         return $this->hasMany(PaymentStore::class, 'purchase_id')
             ->where('isDeleted', 0);
     }
+
+    public function getPaymentStatusAttribute()
+    {
+        return $this->purchases()->first()->payment_status ?? 'pending';
+    }
     protected static function boot()
     {
         parent::boot();

@@ -115,8 +115,7 @@
             <div class="page-title">
                 <h4>Add Purchase</h4>
             </div>
-        </div>
-        <div class="gst-header">
+            <div class="gst-header">
 
             <label class="custom-radio-label">
                 <input type="radio" name="gst_option" id="without_gst" value="without" checked />
@@ -129,6 +128,8 @@
             </label>
 
         </div>
+        </div>
+        
         <div class="card">
 
             <div class="card-body">
