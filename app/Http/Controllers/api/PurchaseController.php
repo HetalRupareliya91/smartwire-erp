@@ -1832,7 +1832,7 @@ class PurchaseController extends Controller
             // Find the purchase invoice
             $purchase = PurchaseInvoice::find($request->id);
             if (! $purchase) {
-                return response()->json(['status' => false, 'message' => 'Purchase order not found.'], 404);
+                return response()->json(['success' => false, 'status' => false, 'message' => 'Purchase order not found.'], 404);
             }
 
             // Check if all related purchases have status 'completed'
@@ -1843,6 +1843,7 @@ class PurchaseController extends Controller
 
             if ($nonCompletedCount > 0) {
                 return response()->json([
+                    'success' => false,
                     'status'  => false,
                     'message' => 'Cannot delete. This purchases are not completed.',
                 ], 422);
@@ -1860,12 +1861,14 @@ class PurchaseController extends Controller
             DB::commit(); // Commit transaction
 
             return response()->json([
+                'success' => true,
                 'status'  => true,
                 'message' => 'Purchase order deleted successfully.',
             ]);
         } catch (\Exception $e) {
             DB::rollBack(); // Rollback on error
             return response()->json([
+                'success' => false,
                 'status'  => false,
                 'message' => 'Error: ' . $e->getMessage(),
             ], 500);
