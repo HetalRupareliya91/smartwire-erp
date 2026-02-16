@@ -460,7 +460,7 @@ class PurchaseController extends Controller
         // $invoice = PurchaseInvoice::find($id);
         // $setting    = Setting::where('branch_id', $subAdminId)->first();
         // dd($setting);
-        $invoice = PurchaseInvoice::find($id);
+        $invoice = PurchaseInvoice::with('purchases')->find($id);
 
         if (! $invoice) {
             return redirect()->route('purchase.lists')->with('error', 'Purchase invoice not found.');

@@ -222,9 +222,9 @@
                                                             <font>
                                                                 <font>Payment Status</font>
                                                             </font><br>
-                                                            <font>
+                                                            {{-- <font>
                                                                 <font>Order Status</font>
-                                                            </font><br>
+                                                            </font><br> --}}
                                                         </td>
 
                                                         <td
@@ -244,14 +244,14 @@
                                                             </font><br>
                                                             <font>
                                                                 <font class="payment-status">
-                                                                    {{ $invoice->paid ? 'Paid' : 'Unpaid' }}
+                                                                    {{ ucfirst($invoice->payment_status) }}
                                                                 </font>
                                                             </font><br>
-                                                            <font>
+                                                            {{-- <font>
                                                                 <font class="order-status">
                                                                     {{ ucfirst($invoice->status) }}
                                                                 </font>
-                                                            </font><br>
+                                                            </font><br> --}}
                                                         </td>
                                                     </tr>
                                                 </tbody>
