@@ -801,7 +801,7 @@
                                     historyHtml += `
                                                                             <li class="mb-2">
                                                                                 <strong>Amount:</strong> ₹${parseFloat(payment.payment_amount).toFixed(2)}<br>
-                                                                                <strong>Date:</strong> ${payment.payment_date}<br>
+                                                                                <strong>Date:</strong> ${formatDate(payment.payment_date)}<br>
                                                                                 <strong>Method:</strong> ${payment.payment_method}<br>
                                                                                 <strong>Payment Type:</strong> ${payment.payment_type ? payment.payment_type : 'N/A'}<br>
                                                                                 ${payment.payment_type === 'emi' ? `<strong>EMI Months:</strong> ${payment.emi_month || 0}<br>` : ''}
@@ -1398,11 +1398,7 @@
                     ];
                     const month = months[d.getMonth()];
                     const year = d.getFullYear();
-                    let hours = d.getHours();
-                    const minutes = String(d.getMinutes()).padStart(2, '0');
-                    const ampm = hours >= 12 ? 'PM' : 'AM';
-                    hours = hours % 12 || 12;
-                    return `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
+                    return `${day}-${month}-${year}`;
                 }
 
                 function badge(text, okClass, warnClass) {
@@ -1806,7 +1802,7 @@ else {
     } else {
         html = history.map(p => `
             <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span>${p.payment_date || p.created_at}</span>
+                <span>${formatDate(p.payment_date || p.created_at)}</span>
                 <span>
                     <strong>₹${parseFloat(p.payment_amount).toFixed(2)}</strong>
                     (${p.payment_method || '-'})

@@ -239,7 +239,7 @@
                                                                 </font>
                                                             </font><br>
                                                             <font>
-                                                                <font class="invoice-id">{{ $invoice->created_at }}
+                                                                <font class="invoice-id">{{ \Carbon\Carbon::parse($invoice->created_at)->format('Y-m-d') }}
                                                                 </font>
                                                             </font><br>
                                                             <font>

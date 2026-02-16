@@ -112,6 +112,13 @@
                             <span class="error text-danger"></span>
                         </div>
                     </div>
+                    <div class="col-lg-6 col-sm-12">
+                        <div class="form-group">
+                            <label>Purchase Date</label>
+                            <input type="date" id="purchase_date" name="purchase_date" class="form-control">
+                            <span class="error text-danger"></span>
+                        </div>
+                    </div>
                     <div class="col-lg-6 col-sm-12 d-none">
                         <div class="form-group">
                             <label>Vendor Phone</label>
@@ -212,8 +219,8 @@
                                 <option value="partially">Partially</option>
                                 <option value="pending">Pending</option>
                             </select>
-                            <span class="error text-danger"></span>
-                        </div>
+                            <span class="error text-danger"></span> 
+                        </div>  
                     </div>
                     <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
@@ -686,6 +693,12 @@
                             // ✅ Set Total Product Amount
                             $("#total-product-amount").text(data.total_amount);
 
+                            // ✅ Set Purchase Date
+                            if (data.created_at) {
+                                let formattedDate = data.created_at.split(' ')[0];
+                                $("#purchase_date").val(formattedDate);
+                            }
+
                             // ✅ Populate vendor details
                             $("#vendor_name").val(data.vendor_id).trigger("change");
                             $(".payment_status").val(data.payment_status).trigger("change");
@@ -829,7 +842,7 @@
 
                                 $("#form-container").append(rowHtml);
                             });
-                            $(".select2").select2();
+                            $(".product-select,.category-select").select2();
                             calculateTotal();
 
                         } else {
@@ -864,6 +877,7 @@
 
                 let formData = calculateTotal();
                 formData.vendor_id = $("#vendor_name").val();
+                formData.purchase_date = $("#purchase_date").val();
                 formData.vendor_phone = $("#vendor_phone").val();
                 formData.status = $("select[name='status']").val();
                 formData.payment_status = $("select[name='payment_status']").val();
@@ -896,6 +910,7 @@
                     contentType: "application/json",
                     data: JSON.stringify({
                         vendor_id: formData.vendor_id,
+                        purchase_date: formData.purchase_date,
                         vendor_phone: formData.vendor_phone,
                         status: formData.status,
                         payment_status: formData.payment_status,
