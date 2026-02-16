@@ -637,6 +637,100 @@
 
 @push('js')
     <script>
+        function formatDate(dateStr) {
+            if (!dateStr) return 'N/A';
+            const d = new Date(dateStr);
+            const day = String(d.getDate()).padStart(2, '0');
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
+                "Nov", "Dec"
+            ];
+            const month = months[d.getMonth()];
+            const year = d.getFullYear();
+            return `${day}-${month}-${year}`;
+        }
+
+        function badge(text, okClass, warnClass) {
+            const positiveStatuses = ['paid', 'completed', 'delivered', 'success'];
+            const isPositive = positiveStatuses.includes(String(text).toLowerCase());
+            const cls = isPositive ? okClass : warnClass;
+            return `<span class="badges ${cls}" style="text-transform:capitalize;">${text}</span>`;
+        }
+
+        function actionLinks(o, isMobile = false) {
+            let buttons = '';
+            const marginClass = 'me-3';
+
+            // Show "Make Payment" button only if remaining amount > 0
+            if (parseFloat(o.remaining_amount) > 0) {
+                buttons += `
+                            <button type="button"
+                                class="btn btn-sm btn-primary ${marginClass} make-payment-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#makePaymentModal"
+                                data-id="${o.id}"
+                                data-amount="${parseFloat(o.remaining_amount).toFixed(2)}"
+                                data-method="${o.payment_mode || ''}"
+                                data-total-amount="${o.grand_total || 0}"
+                                data-remaining-amount="${parseFloat(o.remaining_amount).toFixed(2)}">
+                                Make Payment
+                            </button>
+                        `;
+            }
+
+            // Other actions
+            buttons += `
+                                    <button class="btn open-history" data-id="${o.id}" title="Payment History">
+                                                <i class="fas fa-history" style="font-size: 16px;"></i>
+                                            </button>
+                                                                            <a class="me-3" href="/print-purchase/${o.id}">
+                                                                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 32 32"><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" fill="#092C4C"></path></svg>
+                                                                            </a>`;
+
+            @if (app('hasPermission')(3, 'edit'))
+                buttons += `
+                            <a class="me-3" href="/edit-purchase/${o.id}" title="Edit Purchase">
+                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521
+                                        15.631 3.987C15.631 3.453 15.423 2.951
+                                        15.045 2.573L13.459 0.987001C13.081
+                                        0.609001 12.579 0.401001 12.045
+                                        0.401001C11.511 0.401001 11.009
+                                        0.609001 10.632 0.986001L0
+                                        11.585V16H4.413L15.045 5.401Z"
+                                        fill="#092C4C"/>
+                                </svg>
+                            </a>`;
+            @endif
+
+
+            @if (app('hasPermission')(3, 'view'))
+                buttons += `
+                            <a class="${marginClass}" href="javascript:void(0);" onclick="window.open('/purchase/invoice/pdf/' + ${o.id});" title="View PDF">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
+                                    <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
+                                </svg>
+                            </a>
+                        `;
+            @endif
+
+            @if (app('hasPermission')(3, 'delete'))
+                buttons += `
+                            <a class="${marginClass} confirm-text delete-order" data-id="${o.id}" href="javascript:void(0);" title="Delete Purchase">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
+                                    <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
+                                </svg>
+                            </a>
+                        `;
+            @endif
+
+            if (isMobile) {
+                return `<div class="mobile-actions">${buttons}</div>`;
+            }
+            return buttons;
+        }
+
         $(document).ready(function() {
             var table = $('.datanew').DataTable();
             let currentYear = new Date().getFullYear();
@@ -766,6 +860,7 @@
                 let totalAmount = $(this).data('total-amount');
                 let remainingAmount = $(this).data('remaining-amount');
                 let method = $(this).data('method') || '';
+                let authToken = localStorage.getItem("authToken");
 
                 // ✅ Fill modal hidden inputs + text spans
                 $('#paymentJobCardId').val(jobCardId);
@@ -1387,200 +1482,95 @@
             });
 
 
-            $(function() {
+            function loadPurchases() {
+                const rawDate = $('#filter-date').val();
+                const [day, month, year] = rawDate ? rawDate.split('-') : [null, null, null];
+                const formattedDate = rawDate ? `${year}-${month}-${day}` : '';
 
-                function formatDate(dateStr) {
-                    if (!dateStr) return 'N/A';
-                    const d = new Date(dateStr);
-                    const day = String(d.getDate()).padStart(2, '0');
-                    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
-                        "Nov", "Dec"
-                    ];
-                    const month = months[d.getMonth()];
-                    const year = d.getFullYear();
-                    return `${day}-${month}-${year}`;
-                }
+                const filters = {
+                    date: formattedDate,
+                    selectedSubAdminId: selectedSubAdminId || null,
+                    vendor_name: $('#filter_inputs input[placeholder="Enter Name"]').val().trim(),
+                    reference_no: $('#filter_inputs input[placeholder="Enter Reference No"]').val()
+                        .trim(),
+                    status: $('#filter_inputs select').val()
+                };
 
-                function badge(text, okClass, warnClass) {
-                    const positiveStatuses = ['paid', 'completed', 'delivered', 'success'];
-                    const isPositive = positiveStatuses.includes(String(text).toLowerCase());
-                    const cls = isPositive ? okClass : warnClass;
-                    return `<span class="badges ${cls}" style="text-transform:capitalize;">${text}</span>`;
-                }
+                $.ajax({
+                    url: "/api/purchase_list",
+                    type: "GET",
+                    dataType: "json",
+                    data: filters,
+                    headers: {
+                        "Authorization": "Bearer " + authToken
+                    },
+                    success: res => {
+                        const rows = [];
 
-                function actionLinks(o, isMobile = false) {
-                    let buttons = '';
-                    const marginClass = 'me-3';
+                        if (res.success && Array.isArray(res.data)) {
+                            const currencySymbol = res.currency_symbol || '₹';
+                            const currencyPosition = res.currency_position || 'left';
 
-                    // Show "Make Payment" button only if remaining amount > 0
-                    if (parseFloat(o.remaining_amount) > 0) {
-                        buttons += `
-                            <button type="button"
-                                class="btn btn-sm btn-primary ${marginClass} make-payment-btn"
-                                data-bs-toggle="modal"
-                                data-bs-target="#makePaymentModal"
-                                data-id="${o.id}"
-                                data-amount="${parseFloat(o.remaining_amount).toFixed(2)}"
-                                data-method="${o.payment_mode || ''}"
-                                data-total-amount="${o.grand_total || 0}"
-                                data-remaining-amount="${parseFloat(o.remaining_amount).toFixed(2)}">
-                                Make Payment
-                            </button>
-                        `;
-                    }
+                            res.data.forEach(o => {
+                                const amount = parseFloat(o.grand_total || 0)
+                                    .toFixed(2);
+                                const formattedAmount = currencyPosition ===
+                                    'right' ?
+                                    `${amount}${currencySymbol}` :
+                                    `${currencySymbol}${amount}`;
 
-                    // Other actions
-                    buttons += `
-                                    <button class="btn open-history" data-id="${o.id}" title="Payment History">
-                                                <i class="fas fa-history" style="font-size: 16px;"></i>
-                                            </button>
-                                                                            <a class="me-3" href="/print-purchase/${o.id}">
-                                                                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 32 32"><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" fill="#092C4C"></path></svg>
-                                                                            </a>`;
-                    // if (!o.has_payment || o.has_payment === 0) {
-                    //     @if (app('hasPermission')(3, 'edit'))
-                    //         buttons += `
-                    //     <a class="me-3" href="/edit-purchase/${o.id}">
-                    //             <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    //                 <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"></path>
-                    //                 </svg>
-                    //         </a>`;
-                    //     @endif
-                    // }
-                    @if (app('hasPermission')(3, 'edit'))
-                        buttons += `
-                            <a class="me-3" href="/edit-purchase/${o.id}" title="Edit Purchase">
-                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521
-                                        15.631 3.987C15.631 3.453 15.423 2.951
-                                        15.045 2.573L13.459 0.987001C13.081
-                                        0.609001 12.579 0.401001 12.045
-                                        0.401001C11.511 0.401001 11.009
-                                        0.609001 10.632 0.986001L0
-                                        11.585V16H4.413L15.045 5.401Z"
-                                        fill="#092C4C"/>
-                                </svg>
-                            </a>`;
-                    @endif
-
-
-                    @if (app('hasPermission')(3, 'view'))
-                        buttons += `
-                            <a class="${marginClass}" href="javascript:void(0);" onclick="window.open('/purchase/invoice/pdf/' + ${o.id});" title="View PDF">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
-                                    <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
-                                </svg>
-                            </a>
-                        `;
-                    @endif
-
-                    @if (app('hasPermission')(3, 'delete'))
-                        buttons += `
-                            <a class="${marginClass} confirm-text delete-order" data-id="${o.id}" href="javascript:void(0);" title="Delete Purchase">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
-                                    <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
-                                </svg>
-                            </a>
-                        `;
-                    @endif
-
-                    if (isMobile) {
-                        return `<div class="mobile-actions">${buttons}</div>`;
-                    }
-                    return buttons;
-                }
-
-                function loadPurchases() {
-                    const rawDate = $('#filter-date').val();
-                    const [day, month, year] = rawDate ? rawDate.split('-') : [null, null, null];
-                    const formattedDate = rawDate ? `${year}-${month}-${day}` : '';
-
-                    const filters = {
-                        date: formattedDate,
-                        selectedSubAdminId: selectedSubAdminId || null,
-                        vendor_name: $('#filter_inputs input[placeholder="Enter Name"]').val().trim(),
-                        reference_no: $('#filter_inputs input[placeholder="Enter Reference No"]').val()
-                            .trim(),
-                        status: $('#filter_inputs select').val()
-                    };
-
-                    $.ajax({
-                        url: "/api/purchase_list",
-                        type: "GET",
-                        dataType: "json",
-                        data: filters,
-                        headers: {
-                            "Authorization": "Bearer " + authToken
-                        },
-                        success: res => {
-                            const rows = [];
-
-                            if (res.success && Array.isArray(res.data)) {
-                                const currencySymbol = res.currency_symbol || '₹';
-                                const currencyPosition = res.currency_position || 'left';
-
-                                res.data.forEach(o => {
-                                    const amount = parseFloat(o.grand_total || 0)
-                                        .toFixed(2);
-                                    const formattedAmount = currencyPosition ===
-                                        'right' ?
-                                        `${amount}${currencySymbol}` :
-                                        `${currencySymbol}${amount}`;
-
-                                    // Details toggle for mobile
-                                    let detailsToggle = `
+                                // Details toggle for mobile
+                                let detailsToggle = `
                                         <a href="#details-${o.id}" class="toggle-details" data-bs-toggle="collapse">
                                             <i class="fas fa-plus-circle" style="color: #2f198a;"></i>
                                         </a>
                                     `;
 
-                                    let purchaseDate = formatDate(o.invoice_date || o
-                                        .date || o.created_at);
-                                    let purchaseStatus = badge((o.purchase_status || o
-                                            .status || ''), 'bg-lightgreen',
-                                        'bg-lightyellow');
-                                    let paymentStatus = '';
+                                let purchaseDate = formatDate(o.invoice_date || o
+                                    .date || o.created_at);
+                                let purchaseStatus = badge((o.purchase_status || o
+                                        .status || ''), 'bg-lightgreen',
+                                    'bg-lightyellow');
+                                let paymentStatus = '';
 
-// ✅ EXTRA PAID (HIGHEST PRIORITY)
-if (parseFloat(o.extra_paid) > 0) {
-    paymentStatus = `
+                                // ✅ EXTRA PAID (HIGHEST PRIORITY)
+                                if (parseFloat(o.extra_paid) > 0) {
+                                    paymentStatus = `
         <span class="badges bg-danger">
             Extra Paid
         </span>`;
-}
+                                }
 
-// ✅ COMPLETED (only if NO extra)
-else if (o.payment_status === 'completed') {
-    paymentStatus = `
+                                // ✅ COMPLETED (only if NO extra)
+                                else if (o.payment_status === 'completed') {
+                                    paymentStatus = `
         <span class="badges bg-lightgreen">
             Completed
         </span>`;
-}
+                                }
 
-// ✅ PARTIALLY PAID
-else if (o.payment_status === 'partially') {
-    paymentStatus = `
+                                // ✅ PARTIALLY PAID
+                                else if (o.payment_status === 'partially') {
+                                    paymentStatus = `
         <span class="badges bg-info">
             Partially Paid
         </span>`;
-}
+                                }
 
-// ✅ PENDING
-else {
-    paymentStatus = `
+                                // ✅ PENDING
+                                else {
+                                    paymentStatus = `
         <span class="badges bg-warning">
             Pending
         </span>`;
-}
+                                }
 
-                                    let desktopActions = actionLinks(o, false);
-                                    let mobileActions = actionLinks(o, true);
+                                let desktopActions = actionLinks(o, false);
+                                let mobileActions = actionLinks(o, true);
 
-                                    rows.push([
-                                        // Column 1: Invoice Number with collapsible details
-                                        `<div>
+                                rows.push([
+                                    // Column 1: Invoice Number with collapsible details
+                                    `<div>
                                             <div style="display: flex; align-items: center;">
                                                 <a href="/purchase-view/${o.id}" style="text-decoration: none;">
                                                     <span class="invoice-no truncated">${o.invoice_number || ''}</span>
@@ -1619,188 +1609,191 @@ else {
                                                 </div>
                                             </div>
                                         </div>`,
-                                        purchaseDate,
-                                        `<span style="text-transform:capitalize;">${o.vendor_name || ''}</span>`,
-                                        formattedAmount,
-                                        purchaseStatus,
-                                        paymentStatus,
-                                        desktopActions,
-                                        detailsToggle
-                                    ]);
+                                    purchaseDate,
+                                    `<span style="text-transform:capitalize;">${o.vendor_name || ''}</span>`,
+                                    formattedAmount,
+                                    purchaseStatus,
+                                    paymentStatus,
+                                    desktopActions,
+                                    detailsToggle
+                                ]);
+                            });
+
+                            const $tbl = $('#order-table');
+
+                            function updateTotal(dt) {
+                                let total = 0;
+                                dt.rows({
+                                    filter: 'applied'
+                                }).every(function() {
+                                    const amountText = this.data()[3];
+                                    const raw = parseFloat(amountText.replace(
+                                        /[^0-9.-]+/g, '')) || 0;
+                                    total += raw;
                                 });
 
-                                const $tbl = $('#order-table');
-
-                                function updateTotal(dt) {
-                                    let total = 0;
-                                    dt.rows({
-                                        filter: 'applied'
-                                    }).every(function() {
-                                        const amountText = this.data()[3];
-                                        const raw = parseFloat(amountText.replace(
-                                            /[^0-9.-]+/g, '')) || 0;
-                                        total += raw;
-                                    });
-
-                                    const formatted = currencyPosition === 'right' ?
-                                        `${total.toFixed(2)}${currencySymbol}` :
-                                        `${currencySymbol}${total.toFixed(2)}`;
-                                    $('#filtered-total').text(`${formatted}`);
-                                }
-
-                                if ($.fn.DataTable.isDataTable($tbl)) {
-                                    const dt = $tbl.DataTable();
-                                    dt.clear().rows.add(rows).draw();
-                                    dt.off('draw').on('draw', () => updateTotal(dt));
-                                    updateTotal(dt);
-                                } else {
-                                    const dt = $tbl.DataTable({
-                                        data: rows,
-                                        responsive: false,
-                                        autoWidth: false,
-                                        pageLength: 10,
-                                        ordering: true,
-                                        searching: true,
-                                        language: {
-                                            searchPlaceholder: "Search purchases...",
-                                            search: ""
-                                        }
-                                    });
-                                    dt.on('draw', () => updateTotal(dt));
-                                    updateTotal(dt);
-                                }
-
-                                // Scroll sync
-                                const topScroll = document.querySelector('.table-scroll-top');
-                                const tableResponsive = document.querySelector(
-                                    '.table-responsive');
-                                const table = document.getElementById('order-table');
-                                topScroll.querySelector('div').style.width = table.scrollWidth +
-                                    'px';
-
-                                topScroll.onscroll = () => {
-                                    tableResponsive.scrollLeft = topScroll.scrollLeft;
-                                };
-                                tableResponsive.onscroll = () => {
-                                    topScroll.scrollLeft = tableResponsive.scrollLeft;
-                                };
+                                const formatted = currencyPosition === 'right' ?
+                                    `${total.toFixed(2)}${currencySymbol}` :
+                                    `${currencySymbol}${total.toFixed(2)}`;
+                                $('#filtered-total').text(`${formatted}`);
                             }
-                        },
-                        error: xhr => console.error('purchase_list error:', xhr.responseText)
-                    });
+
+                            if ($.fn.DataTable.isDataTable($tbl)) {
+                                const dt = $tbl.DataTable();
+                                dt.clear().rows.add(rows).draw();
+                                dt.off('draw').on('draw', () => updateTotal(dt));
+                                updateTotal(dt);
+                            } else {
+                                const dt = $tbl.DataTable({
+                                    data: rows,
+                                    responsive: false,
+                                    autoWidth: false,
+                                    pageLength: 10,
+                                    ordering: true,
+                                    searching: true,
+                                    language: {
+                                        searchPlaceholder: "Search purchases...",
+                                        search: ""
+                                    }
+                                });
+                                dt.on('draw', () => updateTotal(dt));
+                                updateTotal(dt);
+                            }
+
+                            // Scroll sync
+                            const topScroll = document.querySelector('.table-scroll-top');
+                            const tableResponsive = document.querySelector(
+                                '.table-responsive');
+                            const table = document.getElementById('order-table');
+                            topScroll.querySelector('div').style.width = table.scrollWidth +
+                                'px';
+
+                            topScroll.onscroll = () => {
+                                tableResponsive.scrollLeft = topScroll.scrollLeft;
+                            };
+                            tableResponsive.onscroll = () => {
+                                topScroll.scrollLeft = tableResponsive.scrollLeft;
+                            };
+                        }
+                    },
+                    error: xhr => console.error('purchase_list error:', xhr.responseText)
+                });
+            }
+
+            // Init
+            loadPurchases();
+
+            // Toggle details icon
+            $(document).on('click', '.toggle-details', function() {
+                let icon = $(this).find('i');
+                if (icon.hasClass('fa-plus-circle')) {
+                    icon.removeClass('fa-plus-circle')
+                        .addClass('fa-minus-circle')
+                        .css('color', 'red');
+                } else {
+                    icon.removeClass('fa-minus-circle')
+                        .addClass('fa-plus-circle')
+                        .css('color', '#2f198a');
                 }
-
-                // Init
-                loadPurchases();
-
-                // Toggle details icon
-                $(document).on('click', '.toggle-details', function() {
-                    let icon = $(this).find('i');
-                    if (icon.hasClass('fa-plus-circle')) {
-                        icon.removeClass('fa-plus-circle')
-                            .addClass('fa-minus-circle')
-                            .css('color', 'red');
-                    } else {
-                        icon.removeClass('fa-minus-circle')
-                            .addClass('fa-plus-circle')
-                            .css('color', '#2f198a');
-                    }
-                });
-
-                $('#filter-date').on('dp.change', loadPurchases);
-                $('.btn-filters').on('click', e => {
-                    e.preventDefault();
-                    loadPurchases();
-                });
             });
 
+            $('#filter-date').on('dp.change', loadPurchases);
+            $('.btn-filters').on('click', e => {
+                e.preventDefault();
+                loadPurchases();
+            });
+        });
 
-            // Handle delete action
-            $(document).on("click", ".delete-order", function() {
-                let orderId = $(this).data("id");
 
-                Swal.fire({
-                    title: "Are you sure?",
-                    text: "You won't be able to revert this!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#2f198a", // Orange confirm button
-                    cancelButtonColor: "#6c757d",
-                    confirmButtonText: "Yes, delete it!"
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: "/api/purchase_delete",
-                            type: "POST",
-                            data: {
-                                id: orderId,
-                                _token: "{{ csrf_token() }}"
-                            },
-                            headers: {
-                                "Authorization": "Bearer " + authToken,
-                            },
-                            success: function(response) {
-                                if (response.success) {
-                                    Swal.fire({
-                                        title: "Deleted!",
-                                        text: response.message,
-                                        icon: "success",
-                                        confirmButtonColor: "#2f198a"
-                                    }).then(() => {
-                                        location
-                                            .reload(); // ✅ Reload page after user clicks OK
-                                    });
-                                } else {
-                                    // ❌ Show backend error if success = false
-                                    Swal.fire({
-                                        title: "Error!",
-                                        text: response.message,
-                                        icon: "error",
-                                        confirmButtonColor: "#2f198a"
-                                    });
-                                }
-                            },
-                            error: function(xhr) {
-                                // Try to show backend message from response JSON
-                                let errorMessage = "Something went wrong. Try again.";
-                                if (xhr.responseJSON && xhr.responseJSON.message) {
-                                    errorMessage = xhr.responseJSON.message;
-                                }
+        // Handle delete action
+        $(document).on("click", ".delete-order", function() {
+            let orderId = $(this).data("id");
+            let authToken = localStorage.getItem("authToken");
 
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#2f198a", // Orange confirm button
+                cancelButtonColor: "#6c757d",
+                confirmButtonText: "Yes, delete it!"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: "/api/purchase_delete",
+                        type: "POST",
+                        data: {
+                            id: orderId,
+                            _token: "{{ csrf_token() }}"
+                        },
+                        headers: {
+                            "Authorization": "Bearer " + authToken,
+                        },
+                        success: function(response) {
+                            if (response.success || response.status) {
+                                Swal.fire({
+                                    title: "Deleted!",
+                                    text: response.message,
+                                    icon: "success",
+                                    confirmButtonColor: "#2f198a"
+                                }).then(() => {
+                                    location
+                                        .reload(); // ✅ Reload page after user clicks OK
+                                });
+                            } else {
+                                // ❌ Show backend error if success = false
                                 Swal.fire({
                                     title: "Error!",
-                                    text: errorMessage,
+                                    text: response.message,
                                     icon: "error",
                                     confirmButtonColor: "#2f198a"
                                 });
-
-                                console.error(xhr.responseText); // For debugging
                             }
-                        });
-                    }
-                });
+                        },
+                        error: function(xhr) {
+                            // Try to show backend message from response JSON
+                            let errorMessage = "Something went wrong. Try again.";
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                errorMessage = xhr.responseJSON.message;
+                            }
+
+                            Swal.fire({
+                                title: "Error!",
+                                text: errorMessage,
+                                icon: "error",
+                                confirmButtonColor: "#2f198a"
+                            });
+
+                            console.error(xhr.responseText); // For debugging
+                        }
+                    });
+                }
             });
+        });
 
-            // Global history modal open
-            $(document).on('click', '.open-history', function() {
-                const jobCardId = $(this).data('id');
-                $('#globalPaymentHistoryList').html('<li class="list-group-item">Loading...</li>');
-                $.ajax({
-                    url: '/api/purchase/payment-history/' + jobCardId,
-                    method: 'GET',
-                    headers: {
-                        "Authorization": "Bearer " + authToken
-                    },
-                    success: function(response) {
+        // Global history modal open
+        $(document).on('click', '.open-history', function() {
+            const jobCardId = $(this).data('id');
+            let authToken = localStorage.getItem("authToken");
+            
+            $('#globalPaymentHistoryList').html('<li class="list-group-item">Loading...</li>');
+            $.ajax({
+                url: '/api/purchase/payment-history/' + jobCardId,
+                method: 'GET',
+                headers: {
+                    "Authorization": "Bearer " + authToken
+                },
+                success: function(response) {
 
-    const history = response.data || [];
-    const summary = response.summary || {};
-    let html = '';
+                    const history = response.data || [];
+                    const summary = response.summary || {};
+                    let html = '';
 
-    if (history.length === 0) {
-        html = `<li class="list-group-item">No payment history found.</li>`;
-    } else {
-        html = history.map(p => `
+                    if (history.length === 0) {
+                        html = `<li class="list-group-item">No payment history found.</li>`;
+                    } else {
+                        html = history.map(p => `
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <span>${formatDate(p.payment_date || p.created_at)}</span>
                 <span>
@@ -1809,10 +1802,10 @@ else {
                 </span>
             </li>
         `).join('');
-    }
+                    }
 
-    // 🔹 Summary section (same as sales)
-    html += `
+                    // 🔹 Summary section (same as sales)
+                    html += `
         <li class="list-group-item mt-2 bg-light">
             <strong>Purchase Total:</strong>
             ₹${parseFloat(summary.order_total || 0).toFixed(2)}
@@ -1824,40 +1817,38 @@ else {
         </li>
     `;
 
-    if (parseFloat(summary.extra_paid) > 0) {
-        html += `
+                    if (parseFloat(summary.extra_paid) > 0) {
+                        html += `
             <li class="list-group-item bg-warning">
                 <strong>Extra Paid:</strong>
                 ₹${parseFloat(summary.extra_paid).toFixed(2)}
                 <span class="text-danger">(Advance / Refund)</span>
             </li>
         `;
-    } else {
-        html += `
+                    } else {
+                        html += `
             <li class="list-group-item bg-light">
                 <strong>Remaining:</strong>
                 ₹${parseFloat(summary.remaining || 0).toFixed(2)}
             </li>
         `;
-    }
-
-    $('#globalPaymentHistoryList').html(html);
-
-    new bootstrap.Modal(
-        document.getElementById('paymentHistoryModal')
-    ).show();
-},
-                    error: function() {
-                        $('#globalPaymentHistoryList').html(
-                            '<li class="list-group-item text-danger">Failed to load payment history.</li>'
-                        );
-                        const modal = new bootstrap.Modal(document.getElementById(
-                            'paymentHistoryModal'));
-                        modal.show();
                     }
-                });
-            });
 
+                    $('#globalPaymentHistoryList').html(html);
+
+                    new bootstrap.Modal(
+                        document.getElementById('paymentHistoryModal')
+                    ).show();
+                },
+                error: function() {
+                    $('#globalPaymentHistoryList').html(
+                        '<li class="list-group-item text-danger">Failed to load payment history.</li>'
+                    );
+                    const modal = new bootstrap.Modal(document.getElementById(
+                        'paymentHistoryModal'));
+                    modal.show();
+                }
+            });
         });
         const topScroll = document.querySelector('.table-scroll-top');
         const tableResponsive = document.querySelector('.table-responsive');
