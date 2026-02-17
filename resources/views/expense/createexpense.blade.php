@@ -49,7 +49,7 @@
                         <div class="form-group">
                             <label>Amount</label>
                             <div class="input-groupicon">
-                                <input type="number" class="form-control" name="amount" placeholder="Enter Amount">
+                                <input type="number" class="form-control" name="amount" placeholder="Enter Amount" step="any">
                                 <span class="text-danger error" id="amount_error"></span>
                                 <!-- <div class="addonset">
                                     <img src="admin/assets/img/icons/dollar.svg" alt="img">

@@ -48,7 +48,7 @@
                     <div class="form-group">
                         <label>Amount</label>
                         <div class="input-groupicon">
-                            <input type="text" id="amount">
+                            <input type="number" id="amount" class="form-control" step="any">
 
                         </div>
                     </div>
