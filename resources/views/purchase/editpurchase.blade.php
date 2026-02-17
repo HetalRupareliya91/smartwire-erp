@@ -98,7 +98,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-lg-6 col-sm-12">
+                    <div class="col-lg-6 col-sm-12 col-6">
                         <div class="form-group">
                             <label>Vendor Name</label>
                             <select id="vendor_name" name="vendor_id" class="form-control select2 vendor-select">
@@ -112,7 +112,7 @@
                             <span class="error text-danger"></span>
                         </div>
                     </div>
-                    <div class="col-lg-6 col-sm-12">
+                    <div class="col-lg-6 col-sm-12 col-6">
                         <div class="form-group">
                             <label>Purchase Date</label>
                             <input type="date" id="purchase_date" name="purchase_date" class="form-control">
