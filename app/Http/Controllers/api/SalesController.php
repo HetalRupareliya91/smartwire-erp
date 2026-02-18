@@ -1508,6 +1508,28 @@ class SalesController extends Controller
                 }
             }
 
+            // Restore stock for products removed from the order
+            foreach ($oldQuantities as $oldProductId => $oldQty) {
+                if (! in_array($oldProductId, $request->product_ids)) {
+                    $p = Product::find($oldProductId);
+                    if ($p) {
+                        $p->increment('quantity', $oldQty);
+
+                        // Log inventory for removal
+                        $lastInv = ProductInventory::where('product_id', $oldProductId)->orderBy('id', 'desc')->first();
+                        ProductInventory::create([
+                            'product_id'    => $oldProductId,
+                            'initial_stock' => $lastInv ? $lastInv->current_stock : $p->quantity,
+                            'current_stock' => $p->quantity,
+                            'branch_id'     => $order->branch_id,
+                            'create_by'     => Auth::id(),
+                            'type'          => 'Update Sale (Product Removed)',
+                            'date'          => now(),
+                        ]);
+                    }
+                }
+            }
+
             $userData = Auth::guard('api')->user();
             $userRole = $userData->role;
             if ($userRole == 'staff') {
@@ -1550,20 +1572,11 @@ class SalesController extends Controller
                 }
             }
 
-            $subtotal      += $labourCost;
-            $taxableAmount = $subtotal - $discountAmount;
-
-            // Recalculate tax if applicable
-            if ($request->gst_option === 'with_gst') {
-                $totalTax = 0;
-                foreach ($taxRates as $tax) {
-                    $totalTax += $taxableAmount * ($tax->tax_rate / 100);
-                }
-            }
+            $subtotal += $labourCost;
 
             // Add shipping cost to grand total
             $shippingCost = $request->shipping ?? 0;
-            $grandTotal   = $taxableAmount + $totalTax + $shippingCost;
+            $grandTotal   = $taxableAmount + $totalTax + $labourCost + $shippingCost;
 
             // ✅ Calculate total paid amount from payment_store
             $totalPaid = PaymentStore::where('order_id', $order->id)

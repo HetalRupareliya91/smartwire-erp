@@ -375,21 +375,34 @@
                     </div>
                         <div class="col-lg-6 justify-content-end">
                             @php
-                                $subtotal = $sales->order_items->sum('total_amount');
+                                // 1. Calculate Product Subtotal
+                                $productsSubtotal = $sales->order_items->sum('total_amount');
+                                
+                                // 2. Calculate Discount on Products only
                                 $discountPercent = $sales->discount ?? 0;
-                                $discountAmount = ($subtotal * $discountPercent) / 100;
-
-                                // ✅ Apply discount first
-                                $discountedSubtotal = $subtotal - $discountAmount;
-
+                                $discountAmount = ($productsSubtotal * $discountPercent) / 100;
+                                
+                                // 3. After Discount (Products only)
+                                $productsAfterDiscount = $productsSubtotal - $discountAmount;
+                                
+                                // 4. Calculate Labour Subtotal
+                                $labourSubtotal = 0;
+                                if (isset($sales) && $sales->labour_items) {
+                                    $labourSubtotal = $sales->labour_items->sum(function($item) {
+                                        return $item->qty * $item->price;
+                                    });
+                                }
+                                
+                                // 5. Calculate Shipping
+                                $shippingCost = $sales->shipping ?? 0;
+                                
+                                // 6. Calculate Taxes on (Products After Discount) only
                                 $taxRates = $TaxRate;
-
-                                // Calculate tax on discounted subtotal
                                 $totalTaxAmount = 0;
                                 $taxDetails = [];
-
+                                
                                 foreach ($taxRates as $tax) {
-                                    $taxAmount = ($discountedSubtotal * $tax->tax_rate) / 100;
+                                    $taxAmount = ($productsAfterDiscount * $tax->tax_rate) / 100;
                                     $taxDetails[] = [
                                         'name' => $tax->tax_name,
                                         'rate' => $tax->tax_rate,
@@ -397,9 +410,9 @@
                                     ];
                                     $totalTaxAmount += $taxAmount;
                                 }
-
-                                // ✅ Grand total = discounted subtotal + tax
-                                $grandTotal = $discountedSubtotal + $totalTaxAmount;
+                                
+                                // 7. Grand Total
+                                $grandTotal = $productsAfterDiscount + $labourSubtotal + $shippingCost + $totalTaxAmount;
                             @endphp
 
                             <!-- Labour Items Section -->
@@ -422,14 +435,14 @@
                             <div class="total-order w-100 max-widthauto m-auto mb-4">
                                 <ul>
                                     <li class="subtotal">
-                                        <h4>Subtotal</h4>
+                                        <h4>Subtotal (Products)</h4>
                                         <h5>
                                             @if ($setting->currency_position === 'right')
                                                 <span
-                                                    id="subtotal-display">{{ number_format($sales->order_items->sum('total_amount'), 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
+                                                    id="subtotal-display">{{ number_format($productsSubtotal, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
                                             @else
                                                 {{ $setting->currency_symbol ?? '₹' }}<span
-                                                    id="subtotal-display">{{ number_format($sales->order_items->sum('total_amount'), 2) }}</span>
+                                                    id="subtotal-display">{{ number_format($productsSubtotal, 2) }}</span>
                                             @endif
                                         </h5>
                                     </li>
@@ -438,14 +451,14 @@
                                         <h4>Discount</h4>
                                         <h5>
                                             <span
-                                                id="discount-percent">{{ number_format($sales->discount ?? 0, 2) }}</span>%
+                                                id="discount-percent">{{ number_format($discountPercent, 2) }}</span>%
                                             (
                                             @if ($setting->currency_position === 'right')
                                                 <span
-                                                    id="discount-amount">0.00</span>{{ $setting->currency_symbol ?? '₹' }}
+                                                    id="discount-amount">{{ number_format($discountAmount, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
                                             @else
                                                 {{ $setting->currency_symbol ?? '₹' }}<span
-                                                    id="discount-amount">0.00</span>
+                                                    id="discount-amount">{{ number_format($discountAmount, 2) }}</span>
                                             @endif
                                             )
                                         </h5>
@@ -456,25 +469,15 @@
                                         <h5>
                                             @if ($setting->currency_position === 'right')
                                                 <span
-                                                    id="after-discount-display">0.00</span>{{ $setting->currency_symbol ?? '₹' }}
+                                                    id="after-discount-display">{{ number_format($productsAfterDiscount, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
                                             @else
                                                 {{ $setting->currency_symbol ?? '₹' }}<span
-                                                    id="after-discount-display">0.00</span>
+                                                    id="after-discount-display">{{ number_format($productsAfterDiscount, 2) }}</span>
                                             @endif
                                         </h5>
                                     </li>
-                                    <li class="shipping-cost">
-                                        <h4>Shipping Cost</h4>
-                                        <h5>
-                                            @if ($setting->currency_position === 'right')
-                                                <span
-                                                    id="shipping-cost-display">{{ number_format($sales->shipping ?? 0, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
-                                            @else
-                                                {{ $setting->currency_symbol ?? '₹' }}<span
-                                                    id="shipping-cost-display">{{ number_format($sales->shipping ?? 0, 2) }}</span>
-                                            @endif
-                                        </h5>
-                                    </li>
+
+                                    
 
                                     <div class="tax-section">
                                         @foreach ($TaxRate as $tax)
@@ -493,7 +496,31 @@
                                             </li>
                                         @endforeach
                                     </div>
+<li class="labour-cost">
+                                        <h4>Labour Cost</h4>
+                                        <h5>
+                                            @if ($setting->currency_position === 'right')
+                                                <span
+                                                    id="labour-cost-display">{{ number_format($labourSubtotal, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
+                                            @else
+                                                {{ $setting->currency_symbol ?? '₹' }}<span
+                                                    id="labour-cost-display">{{ number_format($labourSubtotal, 2) }}</span>
+                                            @endif
+                                        </h5>
+                                    </li>
 
+                                    <li class="shipping-cost">
+                                        <h4>Shipping Cost</h4>
+                                        <h5>
+                                            @if ($setting->currency_position === 'right')
+                                                <span
+                                                    id="shipping-cost-display">{{ number_format($shippingCost, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
+                                            @else
+                                                {{ $setting->currency_symbol ?? '₹' }}<span
+                                                    id="shipping-cost-display">{{ number_format($shippingCost, 2) }}</span>
+                                            @endif
+                                        </h5>
+                                    </li>
 
                                     <li class="total">
                                         <h4>Grand Total</h4>
@@ -849,9 +876,7 @@ $(document).ready(function () {
 
             // Calculate all totals including discount and taxes
             window.calculateAllTotals = function() {
-                let subtotal = 0;
-
-                // Calculate products subtotal
+                // 1. Calculate products subtotal
                 let productsSubtotal = 0;
                 $('tbody tr[data-product-id]').each(function() {
                     const $row = $(this);
@@ -863,9 +888,15 @@ $(document).ready(function () {
                     $row.find('.total-amount').text(rowTotal.toFixed(2));
                     productsSubtotal += rowTotal;
                 });
-                subtotal += productsSubtotal;
 
-                // Calculate labour items subtotal - only for subAdminId == 1 and userRole == 'admin'
+                // 2. Calculate Discount on Products only
+                const discountPercentage = parseFloat($('#discount-input').val()) || 0;
+                const discountAmount = productsSubtotal * (discountPercentage / 100);
+                
+                // 3. Products after discount
+                const productsAfterDiscount = productsSubtotal - discountAmount;
+
+                // 4. Calculate labour items subtotal
                 let labourSubtotal = 0;
                 if (subAdminId == 1 && userRole == 'admin') {
                     const labourItemsContainer = $('#labour-items-container');
@@ -873,67 +904,43 @@ $(document).ready(function () {
                         const qty = parseInt($(this).find('.labour-qty').val()) || 0;
                         const price = parseFloat($(this).find('.labour-price').val()) || 0;
                         if (qty > 0 && price > 0) {
-                            const labourCost = qty * price;
-                            labourSubtotal += labourCost;
+                            labourSubtotal += qty * price;
                         }
                     });
-                    subtotal += labourSubtotal;
+                } else {
+                    labourSubtotal = parseFloat("{{ $labourSubtotal }}") || 0;
                 }
 
-                // Update subtotal display with breakdown in green color
-                let subtotalDisplay = subtotal.toFixed(2);
-                if (labourSubtotal > 0) {
-                    // Get currency symbol and position from existing elements
-                    const currencyText = $('#subtotal-display').siblings().first().text();
-                    let currencySymbol = '₹'; // default
-
-                    // Extract currency symbol from the text
-                    if (currencyText.includes('₹')) currencySymbol = '₹';
-                    else if (currencyText.includes('$')) currencySymbol = '$';
-                    else if (currencyText.includes('€')) currencySymbol = '€';
-                    else if (currencyText.includes('£')) currencySymbol = '£';
-
-                    subtotalDisplay = `${subtotal.toFixed(2)} <small style="color: green;">(Products: ${currencySymbol}${productsSubtotal.toFixed(2)}, Labour: ${currencySymbol}${labourSubtotal.toFixed(2)})</small>`;
-                }
-                $('#subtotal-display').html(subtotalDisplay);
-
-                // Discount
-                const discountPercentage = parseFloat($('#discount-input').val()) || 0;
-                const discountAmount = subtotal * (discountPercentage / 100);
+                // 5. Update UI displays
+                $('#subtotal-display').text(productsSubtotal.toFixed(2));
                 $('#discount-percent').text(discountPercentage.toFixed(2));
                 $('#discount-amount').text(discountAmount.toFixed(2));
+                $('#after-discount-display').text(productsAfterDiscount.toFixed(2));
+                $('#labour-cost-display').text(labourSubtotal.toFixed(2));
 
-                // After discount
-                const afterDiscount = subtotal - discountAmount;
-                $('#after-discount-display').text(afterDiscount.toFixed(2));
-
-                // Shipping cost
+                // 6. Shipping cost
                 const shippingCost = parseFloat($('#shipping-input').val()) || 0;
                 $('#shipping-cost-display').text(shippingCost.toFixed(2));
 
-                // GST Option
+                // 7. Taxes (calculated on products after discount)
                 const gstOption = $('input[name="gst_option"]:checked').val();
                 let totalTax = 0;
 
                 if (gstOption === 'with_gst') {
-                    // ✅ Show tax section
                     $('.tax-section').show();
-
-                    // Calculate tax on after-discount
                     $('.tax-amount').each(function() {
                         const taxRate = parseFloat($(this).data('rate')) || 0;
-                        const taxAmount = afterDiscount * (taxRate / 100);
+                        const taxAmount = productsAfterDiscount * (taxRate / 100);
                         $(this).text(taxAmount.toFixed(2));
                         totalTax += taxAmount;
                     });
                 } else {
-                    // ✅ Hide tax section & reset values
                     $('.tax-section').hide();
                     totalTax = 0;
                 }
 
-                // ✅ Grand Total (including shipping)
-                const grandTotal = afterDiscount + totalTax + shippingCost;
+                // 8. Grand Total
+                const grandTotal = productsAfterDiscount + labourSubtotal + totalTax + shippingCost;
                 $('#grand-total').text(grandTotal.toFixed(2));
             };
 

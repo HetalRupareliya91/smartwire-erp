@@ -541,6 +541,8 @@
                                         <input type="hidden" name="price_after_discount" value="0.00" class="tax-hidden">
                                     </li>
 
+                                    
+
                                     @foreach ($taxRates as $tax)
                                         <li class="taxList">
                                             <h5>{{ $tax->tax_name }} ({{ $tax->tax_rate }}%) Tax</h5>
@@ -555,6 +557,16 @@
                                             </h6>
                                         </li>
                                     @endforeach
+                                    <li class="labour-cost-row" style="display: none;">
+                                        <h5>Labour Cost</h5>
+                                        <h6 class="labour-cost-value">
+                                            @if ($currency_position === 'right')
+                                                <span>0.00</span>{{ $currency_symbol }}
+                                            @else
+                                                {{ $currency_symbol }}<span>0.00</span>
+                                            @endif
+                                        </h6>
+                                    </li>
 
                                     <li class="shipping-cost">
                                         <h5>Shipping Cost</h5>
@@ -966,19 +978,28 @@
                         });
                     }
 
-                    // Update subtotal display with breakdown
-                    let subtotalDisplay = formatCurrency(subtotal.toFixed(2), currencySymbol, currencyPosition);
-                    if (labourSubtotal > 0) {
-                        subtotalDisplay += ` <small>(Products: ${formatCurrency(productsSubtotal.toFixed(2), currencySymbol, currencyPosition)}, Labour: ${formatCurrency(labourSubtotal.toFixed(2), currencySymbol, currencyPosition)})</small>`;
-                    }
-                    $(".setvalue li:nth-child(1) h6").html(subtotalDisplay);
-                    $("input[name='subtotal']").val(subtotal.toFixed(2));
+                    // Update subtotal display
+                    $(".setvalue li:nth-child(1) h5").text("Subtotal (Products)");
+                    $(".setvalue li:nth-child(1) h6").html(formatCurrency(productsSubtotal.toFixed(2), currencySymbol, currencyPosition));
+                    $("input[name='subtotal']").val(productsSubtotal.toFixed(2));
 
                     if (subtotal > 0) {
                         // ✅ Calculate discount & price after discount FIRST
                         const discountPercentage = parseFloat($("#discount").val()) || 0;
-                        const discountAmount = subtotal * (discountPercentage / 100);
-                        const priceAfterDiscount = subtotal - discountAmount;
+                        // ✅ Discount applies ONLY to products
+                        const discountAmount = productsSubtotal * (discountPercentage / 100);
+                        const productsAfterDiscount = productsSubtotal - discountAmount;
+
+                        // "Price After Discount" label in UI will show products portion
+                        const priceAfterDiscount = productsAfterDiscount;
+
+                        // Update Labour Cost display
+                        if (labourSubtotal > 0) {
+                            $(".labour-cost-row").show();
+                            $(".labour-cost-value span").text(labourSubtotal.toFixed(2));
+                        } else {
+                            $(".labour-cost-row").hide();
+                        }
 
                         let totalTax = 0;
                         const gstOption = $("input[name='gst_option']:checked").val();
@@ -987,8 +1008,8 @@
                             $(".taxList").each(function() {
                                 const taxRate = parseFloat($(this).find(".tax-value").data("rate")) / 100;
 
-                                // ✅ Tax on price after discount
-                                const taxAmount = priceAfterDiscount * taxRate;
+                                // ✅ Tax ONLY on product price after discount
+                                const taxAmount = productsAfterDiscount * taxRate;
 
                                 const taxEl = $(this).find(".tax-value");
                                 const symbol = taxEl.data("symbol") || currencySymbol;
@@ -1008,9 +1029,9 @@
                             totalTax = 0;
                         }
 
-                        // ✅ Final total (price after discount + tax + shipping)
+                        // ✅ Final total: (Products After Discount) + Labour + Tax + Shipping
                         const shipping = parseFloat($("#shipping").val()) || 0;
-                        const total = priceAfterDiscount + totalTax + shipping;
+                        const total = productsAfterDiscount + labourSubtotal + totalTax + shipping;
 
                         // Update shipping cost display
                         $(".shipping-amount").text(shipping.toFixed(2));
@@ -1034,7 +1055,9 @@
                                 $("#onlineAmount").val(remaining.toFixed(2));
                             }
                         });
-                        // Update values
+                        // Update discount label with percentage
+                        $(".setvalue li:nth-child(2) h5").text(`Discount (${discountPercentage}%)`);
+
                         $(".discount-amount").html(formatCurrency(discountAmount.toFixed(2), currencySymbol,
                             currencyPosition));
                         $("input[name='discount_amount']").val(discountAmount.toFixed(2));

@@ -474,15 +474,15 @@
         @endif
 
         @php
-            // ✅ Calculate total amount from order items
-            $totalAmount = 0;
+            // 1. Calculate Products Subtotal
+            $productsSubtotal = 0;
             if (isset($orderItems) && !empty($orderItems)) {
                 foreach ($orderItems as $item) {
-                    $totalAmount += ($item->total_amount ?? 0);
+                    $productsSubtotal += ($item->total_amount ?? 0);
                 }
             }
 
-            // ✅ Calculate labor cost
+            // 2. Calculate labor cost
             $labourCost = 0;
             if (isset($labourItems) && $labourItems->isNotEmpty()) {
                 foreach ($labourItems as $item) {
@@ -490,38 +490,30 @@
                 }
             }
 
-            // Calculate subtotal including products and labour
-            $subtotal = $totalAmount + $labourCost;
+            // 3. Discount (on Products only)
             $discountPercentage = $sales->discount ?? 0;
-            $discountAmount = ($subtotal * $discountPercentage) / 100;
+            $discountAmount = ($productsSubtotal * $discountPercentage) / 100;
 
-            // ✅ Apply discount before tax
-            $taxableAmount = $subtotal - $discountAmount;
+            // 4. Products After Discount
+            $productsAfterDiscount = $productsSubtotal - $discountAmount;
 
-            $taxDetails = [];
+            // 5. Taxes (calculated on products after discount)
             $totalTaxAmount = 0;
-
-            // ✅ Add GST only if gst_option is NOT 'without_gst'
+            // We use taxDetails1 if available, but we should ensure it reflects the calculation on productsAfterDiscount
+            // For the PDF, if it's already calculated in the controller, we might just sum it.
+            // But if we want to be safe and match the requested logic exactly:
             if (isset($taxDetails1) && !empty($taxDetails1)) {
-                foreach ($taxDetails1 as $tax) {
-                    // Extract numeric value from formatted tax amount
-                    $taxAmountValue = 0;
-                    if (isset($tax['formatted_amount'])) {
-                        $taxAmountValue = preg_replace('/[^0-9.]/', '', $tax['formatted_amount']);
-                        $taxAmountValue = is_numeric($taxAmountValue) ? (float)$taxAmountValue : 0;
-                    }
-                    $totalTaxAmount += $taxAmountValue;
+                foreach ($taxDetails1 as $key => $tax) {
+                    $taxAmount = ($productsAfterDiscount * $tax['rate']) / 100;
+                    $taxDetails1[$key]['amount'] = $taxAmount;
+                    $taxDetails1[$key]['formatted_amount'] = ($setting->currency_symbol ?? '₹') . number_format($taxAmount, 2);
+                    $totalTaxAmount += $taxAmount;
                 }
             }
 
-            // ✅ Add shipping only if shipping is not 0
+            // 6. Final total
             $shippingCharge = ($sales->shipping ?? 0);
-            if ($shippingCharge != 0) {
-                $taxableAmount += $shippingCharge;
-            }
-
-            // ✅ Final total
-            $grandTotal = $taxableAmount + $totalTaxAmount;
+            $grandTotal = $productsAfterDiscount + $labourCost + $shippingCharge + $totalTaxAmount;
 
             function convertNumberToWords($number)
             {
@@ -655,25 +647,7 @@
                                 <td style="padding: 0 0 4px 0; width: 120px;">Subtotal (Products)</td>
                                 <td style="padding: 0 0 4px 0; width: 10px;">:</td>
                                 <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($totalAmount ?? 0), 2) }}
-                                </td>
-                            </tr>
-
-                            @if($labourCost > 0)
-                            <tr>
-                                <td style="padding: 0 0 4px 0;">Labour Cost</td>
-                                <td style="padding: 0 0 4px 0;">:</td>
-                                <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)$labourCost, 2) }}
-                                </td>
-                            </tr>
-                            @endif
-
-                            <tr>
-                                <td style="padding: 0 0 4px 0;">Total Amount</td>
-                                <td style="padding: 0 0 4px 0;">:</td>
-                                <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($subtotal ?? 0), 2) }}
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($productsSubtotal ?? 0), 2) }}
                                 </td>
                             </tr>
 
@@ -690,19 +664,11 @@
                                 <td style="padding: 0 0 4px 0;">After Discount</td>
                                 <td style="padding: 0 0 4px 0;">:</td>
                                 <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($subtotal - $discountAmount ?? 0), 2) }}
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($productsAfterDiscount ?? 0), 2) }}
                                 </td>
                             </tr>
 
-                            @if(isset($sales->shipping) && $sales->shipping > 0)
-                            <tr>
-                                <td style="padding: 0 0 4px 0;">Shipping Cost</td>
-                                <td style="padding: 0 0 4px 0;">:</td>
-                                <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($sales->shipping ?? 0), 2) }}
-                                </td>
-                            </tr>
-                            @endif
+                           
 
                             @if (isset($sales->gst_option) && $sales->gst_option === 'with_gst' && isset($taxDetails1) && !empty($taxDetails1))
                                 @foreach ($taxDetails1 as $tax)
@@ -715,7 +681,23 @@
                                     </tr>
                                 @endforeach
                             @endif
+ <tr>
+                                <td style="padding: 0 0 4px 0;">Labour Cost</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)$labourCost, 2) }}
+                                </td>
+                            </tr>
 
+                            @if(isset($sales->shipping) && $sales->shipping > 0)
+                            <tr>
+                                <td style="padding: 0 0 4px 0;">Shipping Cost</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($sales->shipping ?? 0), 2) }}
+                                </td>
+                            </tr>
+                            @endif
                             <tr>
                                 <td style="padding: 0 0 4px 0;"><strong>Grand Total</strong></td>
                                 <td style="padding: 0 0 4px 0;"><strong>:</strong></td>
