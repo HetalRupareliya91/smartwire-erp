@@ -804,7 +804,7 @@ public function quotation($id)
 
         // ✅ Subtotal (includes both products and labour items)
         $orderItems = OrderItem::where('order_id', $view_id)->get();
-        $subtotal = $orderItems->sum('total_amount');
+        $totalProductAmount = $orderItems->sum('total_amount');
 
         // ✅ Labour items
         $labourItems = Sales_Labour_Items::where('order_id', $view_id)
@@ -815,12 +815,16 @@ public function quotation($id)
         $labourCost = $labourItems->sum(function ($item) {
             return ($item->qty ?? 0) * ($item->price ?? 0);
         });
-        $subtotal += $labourCost;
+        $subtotal = $totalProductAmount + $labourCost;
 
         // ✅ Discount
         $discountPercent = $sales->discount ?? 0;
         $discountAmount = ($discountPercent / 100) * $subtotal;
         $afterDiscount = $subtotal - $discountAmount;
+
+        // ✅ Taxable amount for products only
+        $productDiscount = ($discountPercent / 100) * $totalProductAmount;
+        $taxableProductAmount = $totalProductAmount - $productDiscount;
 
         // ✅ Tax calculation only if gst_option = 'with'
         $taxDetails = [];
@@ -829,7 +833,7 @@ public function quotation($id)
             if (!empty($taxIds)) {
                 $taxes = TaxRate::whereIn('id', $taxIds)->get();
                 foreach ($taxes as $tax) {
-                    $taxAmount = ($tax->tax_rate / 100) * $afterDiscount;
+                    $taxAmount = ($tax->tax_rate / 100) * $taxableProductAmount;
                     $taxDetails[] = [
                         'name' => $tax->tax_name,
                         'rate' => $tax->tax_rate,
@@ -841,7 +845,8 @@ public function quotation($id)
         }
 
         // ✅ Final total
-        $finalTotal = $afterDiscount + collect($taxDetails)->sum('amount');
+        $shippingCharge = ($sales->shipping ?? 0);
+        $finalTotal = $afterDiscount + collect($taxDetails)->sum('amount') + $shippingCharge;
 
         // ✅ Prepare formatted values
         $formattedSubtotal = $formatCurrency($subtotal);

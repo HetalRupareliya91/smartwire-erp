@@ -272,7 +272,7 @@
                             </div>
                         </div>
                         @php
-                            // ✅ Calculate labor cost
+                            // 1. Calculate labor cost
                             $labourCost = 0;
                             if (isset($labourItems) && $labourItems->isNotEmpty()) {
                                 foreach ($labourItems as $item) {
@@ -280,20 +280,25 @@
                                 }
                             }
 
-                            $subtotal = $totalAmount + $labourCost;
+                            // 2. Products Subtotal
+                            $productsSubtotal = $totalAmount;
+
+                            // 3. Discount Percentage
                             $discountPercentage = $sales->discount ?? 0;
-                            $discountAmount = ($subtotal * $discountPercentage) / 100;
 
-                            // ✅ Apply discount before tax
-                            $taxableAmount = $subtotal - $discountAmount;
+                            // 4. Discount Amount (on Products only)
+                            $discountAmount = ($productsSubtotal * $discountPercentage) / 100;
 
+                            // 5. Products After Discount
+                            $productsAfterDiscount = $productsSubtotal - $discountAmount;
+
+                            // 6. Taxes (calculated on products after discount)
                             $taxDetails = [];
                             $totalTaxAmount = 0;
 
-                            // ✅ Add GST only if gst_option is NOT 'without_gst'
                             if ($sales->gst_option !== 'without_gst') {
                                 foreach ($taxes as $tax) {
-                                    $taxAmount = ($taxableAmount * $tax->tax_rate) / 100;
+                                    $taxAmount = ($productsAfterDiscount * $tax->tax_rate) / 100;
                                     $taxDetails[] = [
                                         'name'   => $tax->tax_name,
                                         'rate'   => $tax->tax_rate,
@@ -303,17 +308,10 @@
                                 }
                             }
 
-                            // ✅ Add shipping only if shipping is not 0
+                            // 7. Final total calculation
                             $shippingCharge = ($sales->shipping ?? 0);
-                            if ($shippingCharge != 0) {
-                                $taxableAmount += $shippingCharge;
-                            }
-
-                            // ✅ Final total
-                            $finalTotal = $taxableAmount + $totalTaxAmount;
+                            $finalTotal = $productsAfterDiscount + $labourCost + $shippingCharge + $totalTaxAmount;
                         @endphp
-
-
 
                         <div class="col-lg-6">
                             <div class="total-order w-100 max-widthauto m-auto mb-4">
@@ -322,33 +320,9 @@
                                         <h4>Subtotal (Products)</h4>
                                         <h5>
                                             @if ($currencyPosition === 'left')
-                                                {{ $currencySymbol }}{{ number_format($totalAmount, 2) }}
+                                                {{ $currencySymbol }}{{ number_format($productsSubtotal, 2) }}
                                             @else
-                                                {{ number_format($totalAmount, 2) }}{{ $currencySymbol }}
-                                            @endif
-                                        </h5>
-                                    </li>
-
-                                    @if($labourCost > 0)
-                                    <li>
-                                        <h4>Labour Cost</h4>
-                                        <h5>
-                                            @if ($currencyPosition === 'left')
-                                                {{ $currencySymbol }}{{ number_format($labourCost, 2) }}
-                                            @else
-                                                {{ number_format($labourCost, 2) }}{{ $currencySymbol }}
-                                            @endif
-                                        </h5>
-                                    </li>
-                                    @endif
-
-                                    <li>
-                                        <h4>Total Amount</h4>
-                                        <h5>
-                                            @if ($currencyPosition === 'left')
-                                                {{ $currencySymbol }}{{ number_format($subtotal, 2) }}
-                                            @else
-                                                {{ number_format($subtotal, 2) }}{{ $currencySymbol }}
+                                                {{ number_format($productsSubtotal, 2) }}{{ $currencySymbol }}
                                             @endif
                                         </h5>
                                     </li>
@@ -371,22 +345,15 @@
                                         <h4>After Discount</h4>
                                         <h5>
                                             @if ($currencyPosition === 'left')
-                                                {{ $currencySymbol }}{{ number_format($subtotal - $discountAmount, 2) }}
+                                                {{ $currencySymbol }}{{ number_format($productsAfterDiscount, 2) }}
                                             @else
-                                                {{ number_format($subtotal - $discountAmount, 2) }}{{ $currencySymbol }}
+                                                {{ number_format($productsAfterDiscount, 2) }}{{ $currencySymbol }}
                                             @endif
                                         </h5>
                                     </li>
-                                    <li>
-                                        <h4>Shipping</h4>
-                                        <h5>
-                                            @if ($currencyPosition === 'left')
-                                                {{ $currencySymbol }}{{ number_format($sales->shipping ?? 0, 2) }}
-                                            @else
-                                                {{ number_format($sales->shipping ?? 0, 2) }}{{ $currencySymbol }}
-                                            @endif
-                                        </h5>
-                                    </li>
+
+                                    
+
                                     @if (isset($sales->gst_option) && $sales->gst_option === 'with_gst')
                                         @foreach ($taxDetails as $tax)
                                             <li>
@@ -402,9 +369,29 @@
                                             </li>
                                         @endforeach
                                     @endif
+<li>
+                                        <h4>Labour Cost</h4>
+                                        <h5>
+                                            @if ($currencyPosition === 'left')
+                                                {{ $currencySymbol }}{{ number_format($labourCost, 2) }}
+                                            @else
+                                                {{ number_format($labourCost, 2) }}{{ $currencySymbol }}
+                                            @endif
+                                        </h5>
+                                    </li>
 
+                                    <li>
+                                        <h4>Shipping</h4>
+                                        <h5>
+                                            @if ($currencyPosition === 'left')
+                                                {{ $currencySymbol }}{{ number_format($shippingCharge, 2) }}
+                                            @else
+                                                {{ number_format($shippingCharge, 2) }}{{ $currencySymbol }}
+                                            @endif
+                                        </h5>
+                                    </li>
                                     <li class="total">
-                                        <h4>Total</h4>
+                                        <h4>Grand Total</h4>
                                         <h5>
                                             @if ($currencyPosition === 'left')
                                                 {{ $currencySymbol }}{{ number_format($finalTotal, 2) }}
@@ -427,7 +414,6 @@
                                             ₹0.00
                                         </h5>
                                     </li>
-
                                 </ul>
                             </div>
                         </div>
