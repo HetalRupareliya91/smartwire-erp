@@ -702,27 +702,34 @@ class SalesController extends Controller
     //         ], 500);
     //     }
     // }
-    private function getNextOrderNumber()
+    private function getNextOrderNumber($isQuotation = false)
     {
-        $orderNumbers = Order::where('isDeleted', 0)
-            ->orderBy('order_number')
-            ->pluck('order_number')
-            ->toArray();
+        if ($isQuotation) {
 
-        if (empty($orderNumbers)) {
-            return 27; // your business start number
-        }
+            // Get last quotation number (Q-x)
+            $lastQuotation = Order::where('quotation_status', 'quotation')
+                ->where('isDeleted', 0)
+                ->lockForUpdate()
+                ->orderByDesc('id')
+                ->value('order_number');
 
-        $expected = $orderNumbers[0];
-
-        foreach ($orderNumbers as $number) {
-            if ($number != $expected) {
-                return $expected;
+            if (!$lastQuotation) {
+                return 'Q-1';
             }
-            $expected++;
+
+            // extract numeric part
+            $lastNumber = (int) str_replace('Q-', '', $lastQuotation);
+
+            return 'Q-' . ($lastNumber + 1);
         }
 
-        return $expected;
+        // SALES NUMBERING (normal numbers)
+        $lastSale = Order::where('quotation_status', 'sales')
+            ->where('isDeleted', 0)
+            ->lockForUpdate()
+            ->max('order_number');
+
+        return $lastSale ? ((int)$lastSale + 1) : 27; // your starting number
     }
 
     public function order_sale(Request $request)
@@ -801,7 +808,10 @@ class SalesController extends Controller
             // Order number
             // $maxOrderNumber = Order::where('isDeleted', 0)->max('order_number');
             // $orderNumber    = ($maxOrderNumber ?? 0) + 1;
-            $orderNumber = $this->getNextOrderNumber();
+            $isQuotation = ($request->quotation_status === 'quotation');
+
+            $orderNumber = $this->getNextOrderNumber($isQuotation);
+            // $orderNumber = $this->getNextOrderNumber();
 
             // Tax JSON
             $taxJson = json_encode([]);

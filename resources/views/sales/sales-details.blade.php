@@ -560,20 +560,21 @@
                                                         </td>
                                                         <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px; width: 20%;">
                                                             <font style="vertical-align: inherit;margin-bottom:25px;">
-                                                                <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">Order Info</font>
+                                                                <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">${sale.quotation_status === 'quotation' ? 'Quotation Info' : 'Order Info'}</font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
-                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> Order Number  </font>
+                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Number' : 'Order Number'}  </font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
-                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> Order Date  </font>
+                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Date' : 'Order Date'}  </font>
                                                             </font><br>
+                                                            ${sale.quotation_status !== 'quotation' ? `
                                                             <font style="vertical-align: inherit;">
                                                                 <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> Payment Status</font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
                                                                 <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;">Payment Method</font>
-                                                            </font><br>
+                                                            </font><br>` : ''}
                                                         </td>
                                                         <td style="padding:5px;vertical-align:top;text-align:right;padding-bottom:20px; width: 20%;">
                                                             <font style="vertical-align: inherit;margin-bottom:25px;">
@@ -585,12 +586,13 @@
                                                             <font style="vertical-align: inherit;">
                                                                 <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">${dateStr}</font>
                                                             </font><br>
+                                                            ${sale.quotation_status !== 'quotation' ? `
                                                             <font style="vertical-align: inherit;">
                                                                 <font style="vertical-align: inherit;font-size: 14px;color:#2E7D32;font-weight: 400;" class="payment-status">${sale.payment_status.charAt(0).toUpperCase() + sale.payment_status.slice(1)}</font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
                                                                 <font style="text-transform: capitalize; vertical-align: inherit;font-size: 14px;color:#2E7D32;font-weight: 400;" class="order-method">${sale.payment_method}</font>
-                                                            </font><br>
+                                                            </font><br>` : ''}
                                                         </td>
                                                     </tr>
                                                 </tbody>
