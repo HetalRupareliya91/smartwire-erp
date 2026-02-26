@@ -12,11 +12,6 @@
             font-weight: 600;
         }
 
-        tbody#purchase-data tr td:nth-child(2) {
-            display: flex;
-            align-items: center;
-        }
-
         .table-scroll-top {
             display: none;
         }
@@ -37,7 +32,6 @@
             width: 100% !important;
             height: 100% !important;
             max-height: 320px;
-            /* Keeps it nicely fixed inside the card */
         }
 
         .total_expense {
@@ -46,64 +40,295 @@
             border: 1px solid #1b2850;
         }
 
+        /* Force hide toggle-details by default */
+        .toggle-details {
+            display: none !important;
+        }
+
+        /* Desktop: show all columns normally, HIDE details column */
+        @media (min-width: 769px) {
+
+            table.datanew thead th,
+            table.datanew tbody td {
+                display: table-cell !important;
+            }
+
+            /* Hide the Details toggle column on desktop */
+            table.datanew thead th.details-column,
+            table.datanew tbody td.details-column {
+                display: none !important;
+            }
+
+            /* Ensure checkbox column is visible */
+            table.datanew thead th:first-child,
+            table.datanew tbody td:first-child {
+                display: table-cell !important;
+            }
+        }
+
+        /* Mobile: hide non-essential columns, show Details toggle */
+        @media (max-width: 768px) {
+
+            /* Override DataTables responsive classes */
+            table.datanew th.dt-control,
+            table.datanew td.dt-control {
+                display: none !important;
+            }
+
+            /* Hide columns 3, 4, 5 on mobile (Amount, Date, Expense For) */
+            table.datanew thead th:nth-child(3),
+            table.datanew tbody td:nth-child(3),
+            table.datanew thead th:nth-child(4),
+            table.datanew tbody td:nth-child(4),
+            table.datanew thead th:nth-child(5),
+            table.datanew tbody td:nth-child(5) {
+                display: none !important;
+            }
+
+            /* Show checkbox column on mobile */
+            table.datanew thead th:first-child,
+            table.datanew tbody td:first-child {
+                display: table-cell !important;
+                width: 40px;
+                min-width: 40px;
+                max-width: 40px;
+            }
+
+            /* Show Expense Name column on mobile */
+            table.datanew thead th:nth-child(2),
+            table.datanew tbody td:nth-child(2) {
+                display: table-cell !important;
+                min-width: calc(100vw - 140px) !important;
+                max-width: calc(100vw - 140px) !important;
+            }
+
+            /* Show details column on mobile */
+            table.datanew thead th.details-column,
+            table.datanew tbody td.details-column {
+                display: table-cell !important;
+                text-align: center;
+                vertical-align: middle;
+                width: 50px;
+                min-width: 50px;
+                max-width: 50px;
+            }
+
+            /* Show toggle-details only on mobile */
+            .toggle-details {
+                display: inline-block !important;
+            }
+
+            .toggle-details i {
+                font-size: 18px;
+            }
+
+            /* Style for expense name wrapping */
+            table.datanew tbody td:nth-child(2) {
+                display: flex !important;
+                align-items: center !important;
+            }
+
+            table.datanew tbody td:nth-child(2) a {
+                align-items: center !important;
+                text-align: left !important;
+                word-wrap: break-word !important;
+                word-break: break-word !important;
+                overflow-wrap: break-word !important;
+                white-space: normal !important;
+                line-height: 1.3 !important;
+                text-decoration: none !important;
+                color: #212529 !important;
+                font-weight: 500;
+                width: 100%;
+            }
+
+            .expense-name {
+                display: inline-block !important;
+                font-size: 14px !important;
+                word-break: break-word !important;
+                hyphens: auto !important;
+                -webkit-hyphens: auto !important;
+                -ms-hyphens: auto !important;
+                width: 100%;
+            }
+
+            /* Limit to 2 lines with ellipsis */
+            .expense-name.truncated {
+                display: -webkit-box !important;
+                -webkit-line-clamp: 2 !important;
+                -webkit-box-orient: vertical !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+
+            /* Make sure checkbox is visible and properly aligned */
+            table.datanew tbody td:first-child .checkboxs {
+                display: block;
+                margin: 0 auto;
+                text-align: center;
+            }
+
+            table.datanew tbody td:first-child {
+                padding: 8px 5px !important;
+            }
+        }
+
         @media screen and (max-width: 768px) {
             .table-scroll-top {
                 display: block;
+                -webkit-overflow-scrolling: touch !important;
             }
 
-            .table-top {
-                flex-direction: row;
-                margin-bottom: 0 !important;
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch !important;
             }
 
-            .table-top .wordset {
-                margin-top: 0 !important;
+            .search-set {
+                margin-right: 1rem !important;
             }
 
-            .dataTables_length {
-                margin-left: .8rem !important;
-                margin-bottom: 1rem !important;
+            /* Adjust filter layout for mobile */
+            .table-top .search-set {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: flex-start !important;
+                width: 100%;
             }
 
-            .dataTables_filter {
-                text-align: left !important;
+            .search-set .form-select-sm {
+                flex: 1;
+                min-width: 120px;
+            }
+
+             .wordset {
+                width: 100%;
+                margin-top: 10px !important;
+            }
+
+            .wordset ul {
+                width: 100%;
+            }
+
+            .wordset ul li {
+                width: 100%;
+            }
+
+            .wordset ul li a button {
+                width: 100%;
+            }
+
+            #expenseType-filter {
+                min-width: 150px !important;
             }
         }
+
+        /* Tablet specific fixes */
+        @media screen and (width: 768px) {
+            .table-responsive {
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+
+            table.datanew thead th.details-column,
+            table.datanew tbody td.details-column {
+                display: table-cell !important;
+                width: 60px !important;
+                min-width: 60px !important;
+                max-width: 60px !important;
+            }
+
+            .toggle-details {
+                display: inline-block !important;
+                padding: 8px !important;
+                z-index: 10 !important;
+            }
+
+            .toggle-details i {
+                font-size: 20px !important;
+                width: 24px !important;
+                height: 24px !important;
+                line-height: 24px !important;
+            }
+        }
+
+        /* Fade out animation for error messages */
+        .fade-out {
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .fade-out.hidden {
+            opacity: 0;
+        }
+
+        /* Collapsible details styling */
+        .collapse-details {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 3px solid #ff9f43;
+        }
+
+        .detail-item {
+            display: flex;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            min-width: 100px;
+            color: #495057;
+        }
+
+        .detail-value {
+            color: #212529;
+            flex: 1;
+        }
+
+        /* Mobile view for total expense */
+        @media (max-width: 768px) {
+            .page-header {
+                flex-wrap: wrap;
+            }
+
+            .total-expense-summary {
+                /* width: 100%; */
+                margin-top: 10px;
+            }
+
+            #total-expense-amount {
+                display: inline-block;
+                margin-left: 0 !important;
+            }
+        }
+
+        /* Expense specific styling */
+        .expense-amount-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            margin-left: 8px;
+        }
     </style>
+
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">
             {{ session('error') }}
         </div>
-
-        <style>
-            .fade-out {
-                opacity: 1;
-                transition: opacity 0.5s ease-out;
-            }
-
-            .fade-out.hidden {
-                opacity: 0;
-            }
-        </style>
-
-        <script>
-            setTimeout(function() {
-                let alert = document.getElementById('error-message');
-                if (alert) {
-                    alert.classList.add('hidden'); // Triggers the fade-out transition
-                    // Remove the element from DOM after fadeout (optional)
-                    setTimeout(function() {
-                        alert.style.display = 'none';
-                    }, 500); // match the CSS transition duration (0.5s)
-                }
-            }, 4000);
-        </script>
     @endif
+
     <div class="content">
         <div class="page-header">
             <div class="page-title">
                 <h4>Expense Report</h4>
-                <!-- <h6>Manage your Expense Report</h6> -->
             </div>
             <div class="total-expense-summary">
                 <h5 id="total-expense-amount" class="mb-0 px-3 py-1 mx-3 rounded bg-light total_expense">
@@ -112,17 +337,6 @@
             </div>
         </div>
 
-        {{-- <div class="col-md-12">
-            <div class="card">
-                <div class="card-body" style="height: 500px;">
-                    <h5 class="card-title mb-3">Expense Summary</h5>
-                    <div style="position: relative; height: 100%; width: 100%;">
-                        <canvas id="expenseChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div> --}}
-
         <div class="card mb-4 shadow-sm border-0">
             <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between flex-wrap">
                 <h6 class="fw-bold mb-0 text-secondary d-flex align-items-center">
@@ -130,25 +344,23 @@
                     Expense Summary
                 </h6>
 
-                <!-- 🔹 Summary inline with title -->
                 <div id="expense-filter-summary"
                     style="
-        display:none;
-        background:#f9fafb;
-        border:1px solid #e5e7eb;
-        border-radius:6px;
-        padding:6px 10px;
-        font-size:14px;
-        font-weight:500;
-        color:#374151;
-        align-items:center;
-        justify-content:center;
-        gap:6px;
-        white-space:nowrap;
-        transition:all 0.3s ease;
-    ">
+                        display:none;
+                        background:#f9fafb;
+                        border:1px solid #e5e7eb;
+                        border-radius:6px;
+                        padding:6px 10px;
+                        font-size:14px;
+                        font-weight:500;
+                        color:#374151;
+                        align-items:center;
+                        justify-content:center;
+                        gap:6px;
+                        white-space:nowrap;
+                        transition:all 0.3s ease;
+                    ">
                 </div>
-
             </div>
 
             <div class="card-body d-flex align-items-center justify-content-center" style="height: 350px;">
@@ -221,6 +433,7 @@
                                 <th>Amount</th>
                                 <th>Date</th>
                                 <th>Expense For</th>
+                                <th class="details-column">Details</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -230,8 +443,8 @@
             </div>
         </div>
     </div>
-
 @endsection
+
 @push('js')
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
@@ -289,24 +502,76 @@
                         table.clear().draw();
                         let totalAmount = 0;
 
+                        // Get currency settings
+                        const currencySymbol = response.currency_symbol || '₹';
+                        const currencyPosition = response.currency_position || 'left';
+
                         // ✅ Build rows & sum total
                         $.each(response.data, function(index, expense) {
                             totalAmount += parseFloat(expense.amount || 0);
+
+                            // Details toggle for mobile
+                            let detailsToggle = `
+                                <a href="#expense-details-${expense.id}" class="toggle-details" data-bs-toggle="collapse">
+                                    <i class="fas fa-plus-circle" style="color: #ff9f43;"></i>
+                                </a>
+                            `;
+
+                            // Format amount with currency
+                            const amountValue = parseFloat(expense.amount || 0).toFixed(2);
+                            const formattedAmount = currencyPosition === 'left' ?
+                                `${currencySymbol}${amountValue}` :
+                                `${amountValue}${currencySymbol}`;
+
                             table.row.add([
+                                // Column 1: Checkbox
                                 `<label class="checkboxs">
-                        <input type="checkbox" class="expense-check" name="item_ids[]" value="${expense.id}">
-                        <span class="checkmarks"></span>
-                    </label>`,
-                                `<a href="{{ route('expense.list') }}" style="text-decoration: none;">${expense.expense_name ?? 'N/A'}</a>`,
-                                expense.formatted_amount,
+                                    <input type="checkbox" class="expense-check" name="item_ids[]" value="${expense.id}">
+                                    <span class="checkmarks"></span>
+                                </label>`,
+
+                                // Column 2: Expense Name with collapsible details
+                                `<div>
+                                    <div style="display: flex; align-items: center;">
+                                        <a href="{{ route('expense.list') }}" class="d-flex align-items-center" style="text-decoration: none; color: inherit;">
+                                            <span class="expense-name truncated">${expense.expense_name ?? 'N/A'}</span>
+                                        </a>
+                                    </div>
+                                    
+                                    <!-- Collapsible Details (visible only on mobile) -->
+                                    <div class="collapse mt-2 d-lg-none" id="expense-details-${expense.id}">
+                                        <div class="collapse-details">
+                                            <div class="detail-item">
+                                                <span class="detail-label">Amount:</span>
+                                                <span class="detail-value">${formattedAmount}</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Date:</span>
+                                                <span class="detail-value">${formatDate(expense.expense_date)}</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Expense For:</span>
+                                                <span class="detail-value">${expense.description ?? 'N/A'}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>`,
+
+                                // Column 3: Amount
+                                `<span class="fw-semibold" style="color: #2e7d32;">${formattedAmount}</span>`,
+
+                                // Column 4: Date
                                 formatDate(expense.expense_date),
+
+                                // Column 5: Description
                                 `<div style="white-space: normal; word-break: break-word; max-width: 400px;">${expense.description ?? 'N/A'}</div>`,
+
+                                // Column 6: Details Toggle (only for mobile)
+                                detailsToggle
                             ]).draw(false);
                         });
 
                         // ✅ Update total expense
-                        const currencySymbol = response.currency_symbol || '₹';
-                        const currencyPosition = response.currency_position || 'left';
                         const formattedTotal = totalAmount.toFixed(2);
                         const totalText = currencyPosition === 'left' ?
                             `${currencySymbol}${formattedTotal}` : `${formattedTotal}${currencySymbol}`;
@@ -383,6 +648,19 @@
                 console.log("🟢 Currently Selected IDs (All Pages):", allSelectedIds);
             });
 
+            // Toggle details icon
+            $(document).on('click', '.toggle-details', function() {
+                let icon = $(this).find('i');
+                if (icon.hasClass('fa-plus-circle')) {
+                    icon.removeClass('fa-plus-circle')
+                        .addClass('fa-minus-circle')
+                        .css('color', 'red');
+                } else {
+                    icon.removeClass('fa-minus-circle')
+                        .addClass('fa-plus-circle')
+                        .css('color', '#ff9f43');
+                }
+            });
 
             function showExpenseFilterSummary(filter, month, year, expenseTypeId) {
                 let message = "All Expenses";
@@ -478,7 +756,6 @@
                                         color: #6b7280;
                                         font-size: 16px;
                                         text-align: center;
-                                        margin-left: -1212px
                                     ">
                                     No expense data found.
                                 </div>
@@ -508,7 +785,7 @@
                             data: {
                                 labels,
                                 datasets: [{
-                                    label: 'Total Expense (₹)',
+                                    label: 'Total Expense',
                                     data: values,
                                     backgroundColor: [
                                         '#4e73df', '#1cc88a', '#36b9cc',
@@ -562,38 +839,14 @@
                     }
                 });
             }
-            // document.getElementById('generate-pdf').addEventListener('click', function() {
-            //     let selectedIds = [];
-            //     document.querySelectorAll('input[name="item_ids[]"]:checked').forEach(function(checkbox) {
-            //         console.log("Checked ID:", checkbox.value); // ✅ Check this
 
-            //         selectedIds.push(checkbox.value);
-            //         console.log("Selected IDs:", selectedIds);
-
-            //     });
-
-            //     if (selectedIds.length === 0) {
-            //         Swal.fire({
-            //             icon: 'warning',
-            //             title: 'No Selection',
-            //             text: 'Please select at least one expense to generate the PDF.',
-            //             confirmButtonColor: '#2f198a',
-            //             confirmButtonText: 'OK'
-            //         });
-            //         return;
-            //     }
-
-            //     // Construct the URL using slashes
-            //     const url = `/expense/report/${selectedIds.join(',')}`;
-            //     window.open(url, '_blank');
-            // });
             document.getElementById('generate-pdf').addEventListener('click', function() {
                 if (allSelectedIds.length === 0) {
                     Swal.fire({
                         icon: 'warning',
                         title: 'No Selection',
                         text: 'Please select at least one expense to generate the PDF.',
-                        confirmButtonColor: '#2f198a',
+                        confirmButtonColor: '#ff9f43',
                         confirmButtonText: 'OK'
                     });
                     return;
@@ -603,6 +856,16 @@
                 window.open(url, '_blank');
             });
 
+            // Auto-hide error message after 4 seconds
+            setTimeout(function() {
+                let alert = document.getElementById('error-message');
+                if (alert) {
+                    alert.classList.add('hidden');
+                    setTimeout(function() {
+                        alert.style.display = 'none';
+                    }, 500);
+                }
+            }, 4000);
         });
     </script>
 @endpush

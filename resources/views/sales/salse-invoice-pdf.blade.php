@@ -199,13 +199,15 @@
                     </div>
                     <div style="font-size: 11px; color: #555;">
                         <table style="width: 100%; border-collapse: collapse;">
+                            @if ($sales->quotation_status != 'quotation')
                             <tr>
                                 <td style="width: 80px; padding: 0 0 4px 0;">Order Number</td>
                                 <td style="width: 10px; padding: 0 0 4px 0;">:</td>
                                 <td style="padding: 0 0 4px 0;">{{ $sales->order_number ?? '-' }}</td>
                             </tr>
+                            @endif
                             <tr>
-                                <td style="padding: 0 0 4px 0;">Order Date</td>
+                                <td style="padding: 0 0 4px 0;">{{ $sales->quotation_status == 'quotation' ? 'Quotation Date' : 'Order Date' }}</td>
                                 <td style="padding: 0 0 4px 0;">:</td>
                                 <td style="padding: 0 0 4px 0;">{{ !empty($sales->created_at) ? date('d M Y', strtotime($sales->created_at)) : '-' }}</td>
                             </tr>
@@ -216,6 +218,7 @@
                     <div style="margin-bottom: 8px;">
                         <strong>GST NO : {{ $setting->gst_num ?? ' -- ' }}</strong>
                     </div>
+                    @if($sales->quotation_status != 'quotation')
                     <div style="font-size: 11px; color: #555;">
                         <table style="width: 100%; border-collapse: collapse; text-align: left; margin-left: auto; width: auto;">
                             <tr>
@@ -230,6 +233,7 @@
                             </tr>
                         </table>
                     </div>
+                    @endif
                 </div>
             </div>
         </div>

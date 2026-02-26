@@ -18,36 +18,12 @@
             align-items: center;
         }
 
-        /* Wrap long product names */
-        .product-name-cell {
-            white-space: normal;
-            word-wrap: break-word;
-            max-width: 300px;
-            line-height: 1.4;
-        }
-        
-        /* Responsive table adjustments */
-        @media (max-width: 768px) {
-            .product-name-cell {
-                max-width: 200px;
-                font-size: 0.9em;
-            }
-        }
-
         #DataTables_Table_0_info {
             float: left;
         }
 
         .table-scroll-top {
             display: none;
-        }
-
-        .table-scroll-top {
-            overflow-x: auto;
-            overflow-y: hidden;
-            height: 20px;
-            width: 100%;
-            margin-bottom: 5px;
         }
 
         .table-scroll-top div {
@@ -75,7 +51,7 @@
 
         .wordset .dropdown-menu .dropdown-item {
             display: block;
-            white-space: nowrap;
+            /* white-space: nowrap; */
         }
 
         .total_expense {
@@ -84,20 +60,248 @@
             border: 1px solid #1b2850;
         }
 
+        /* Mobile toggle button styles */
+        .mobile-toggle-btn-table {
+            background: #ff9f43;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            min-height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            padding: 0;
+            margin: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
 
+        .mobile-toggle-btn-table:hover {
+            background: #ff8c2e;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .mobile-toggle-btn-table.minus {
+            background: #dc3545;
+        }
+
+        .mobile-toggle-btn-table.minus:hover {
+            background: #c82333;
+        }
+
+        /* Ensure Details column is centered */
+        .datanew th.text-center,
+        .datanew td.text-center {
+            text-align: center !important;
+        }
+
+        .order-details-row {
+            display: none;
+        }
+
+        .order-details-row.show {
+            display: table-row;
+        }
+
+        .order-details-content {
+            padding: 15px;
+            background: #f8f9fa;
+            border-top: 2px solid #ff9f43;
+        }
+
+        .order-details-content .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .order-details-content .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-details-content .detail-label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .order-details-content .detail-value {
+            color: #212529;
+        }
+
+        /* Responsive CSS for table columns */
+        @media screen and (max-width: 575.98px) {
+            /* Extra small devices - show only checkbox, product name, and details */
+            .datanew thead th:nth-child(4),
+            .datanew thead th:nth-child(5),
+            .datanew thead th:nth-child(6),
+            .datanew thead th:nth-child(7),
+            .datanew thead th:nth-child(8),
+            .datanew tbody td:nth-child(4),
+            .datanew tbody td:nth-child(5),
+            .datanew tbody td:nth-child(6),
+            .datanew tbody td:nth-child(7),
+            .datanew tbody td:nth-child(8) {
+                display: none;
+            }
+
+            .datanew thead th:nth-child(2),
+            .datanew tbody td:nth-child(2) {
+                width: auto;
+            }
+
+            .table-responsive {
+                overflow-x: visible !important;
+            }
+        }
+
+        @media screen and (min-width: 576px) and (max-width: 767.98px) {
+            /* Small devices - show checkbox, product name, sold amount, sold qty, and details */
+            .datanew thead th:nth-child(4),
+            .datanew thead th:nth-child(5),
+            .datanew thead th:nth-child(6),
+            .datanew tbody td:nth-child(4),
+            .datanew tbody td:nth-child(5),
+            .datanew tbody td:nth-child(6) {
+                display: none;
+            }
+
+            .table-responsive {
+                overflow-x: visible !important;
+            }
+        }
+
+        @media screen and (min-width: 768px) and (max-width: 1024px) {
+            /* Medium/Tablet - hide details column */
+            .datanew thead th:nth-child(3),
+            .datanew tbody td:nth-child(3) {
+                display: none;
+            }
+
+            .table-responsive {
+                overflow-x: visible !important;
+            }
+        }
+
+        @media screen and (min-width: 1025px) {
+            /* Large/Desktop - hide details column */
+            .datanew thead th:nth-child(3),
+            .datanew tbody td:nth-child(3) {
+                display: none;
+            }
+        }
+
+        /* Responsive page header */
+        @media screen and (max-width: 767.98px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+
+            .total-expense-summary {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .total-expense-summary h5 {
+                margin: 0 !important;
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* Responsive chart card */
+        @media screen and (max-width: 767.98px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+
+            #sales-filter-summary {
+                margin-top: 10px;
+                width: 100%;
+                white-space: normal !important;
+            }
+
+            .card-body {
+                /* height: 300px !important; */
+                padding: 15px !important;
+            }
+
+            #salesProductChart {
+                max-height: 280px !important;
+            }
+        }
+
+        @media screen and (min-width: 768px) and (max-width: 1024px) {
+            .card-body {
+                height: 320px !important;
+            }
+
+            #salesProductChart {
+                max-height: 300px !important;
+            }
+        }
+
+        /* Responsive filters */
+        @media screen and (max-width: 767.98px) {
+             .table-top .search-set {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: flex-start !important;
+                width: 100%;
+            }
+         .search-set .form-select-sm {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .wordset {
+                width: 100%;
+                margin-top: 10px !important;
+            }
+
+            .wordset ul {
+                width: 100%;
+            }
+
+            .wordset ul li {
+                width: 100%;
+            }
+
+            .wordset ul li a button {
+                width: 100%;
+            }
+        }
+
+        @media screen and (min-width: 576px) and (max-width: 767.98px) {
+            .search-set {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+        }
 
         @media screen and (max-width: 767px) {
             .table-scroll-top {
-                display: block;
+                display: none !important;
             }
 
-            .table-top {
-                flex-direction: row;
-                margin-bottom: 0 !important;
+            .table-responsive {
+                overflow-x: visible !important;
+                overflow-y: visible !important;
             }
 
-            .table-top .wordset {
-                margin-top: 0 !important;
+            .datanew {
+                width: 100% !important;
+                table-layout: auto !important;
             }
 
             .dataTables_length {
@@ -108,6 +312,9 @@
             .dataTables_filter {
                 text-align: left !important;
             }
+        }
+        .table tbody tr td {
+            white-space: normal !important;
         }
     </style>
     <div class="content">
@@ -156,7 +363,7 @@
         </div>
 
         <div class="card">
-            <div class="card-body">
+            <div class="card-body" style="overflow:auto;">
                 <div class="table-top">
                     <div class="search-set">
                         <select id="date-filter" class="form-select form-select-sm">
@@ -231,6 +438,7 @@
                                     </label>
                                 </th>
                                 <th>Product Name</th>
+                                <th class="text-center">Details</th>
                                 <th>SKU</th>
                                 <th>Category</th>
                                 <th>Brand</th>
@@ -259,6 +467,9 @@
             const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
             const ImagePath = "{{ env('ImagePath') }}";
 
+            // Global data map for expandable rows
+            window.salesReportDataMap = {};
+
             // 🔹 Initial Load
             fetchOrderReport();
             loadSalesProductChart();
@@ -269,6 +480,156 @@
                     fetchOrderReport();
                     loadSalesProductChart();
                 });
+
+            /** ----------------------------------------------
+             * 📱 Mobile Expandable Row Functions
+             * ---------------------------------------------- */
+            function buildSalesReportExpandableRowContent(item) {
+                return `
+                    <div class="order-details-content">
+                        <div class="detail-item">
+                            <span class="detail-label">SKU:</span>
+                            <span class="detail-value">${item.SKU || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Category:</span>
+                            <span class="detail-value">${item.category || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Brand:</span>
+                            <span class="detail-value">${item.brand || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Sold Amount:</span>
+                            <span class="detail-value" style="color: #28a745; font-weight: 600;">${item.sold_amount || '₹0.00'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Sold Quantity:</span>
+                            <span class="detail-value" style="color: #ff9f43; font-weight: 600;">${item.sold_qty || '0'}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.toggleSalesReportRowDetails = function(productId) {
+                // Only work on mobile/tablet (≤1024px)
+                if ($(window).width() > 1024) {
+                    return;
+                }
+
+                const row = $(`tr[data-product-id="${productId}"]`);
+                if (row.length === 0) return;
+
+                const detailsRow = row.next(`tr.order-details-row[data-product-details-id="${productId}"]`);
+                const toggleBtn = row.find('.mobile-toggle-btn-table');
+
+                if (detailsRow.length === 0) {
+                    // Create expandable row if it doesn't exist
+                    const item = window.salesReportDataMap[productId];
+                    if (!item) return;
+
+                    const expandableContent = buildSalesReportExpandableRowContent(item);
+                    const newRow = $(`
+                        <tr class="order-details-row show" data-product-details-id="${productId}">
+                            <td colspan="8">${expandableContent}</td>
+                        </tr>
+                    `);
+                    row.after(newRow);
+                    toggleBtn.addClass('minus').html('-');
+                } else {
+                    // Toggle existing row
+                    if (detailsRow.hasClass('show')) {
+                        detailsRow.removeClass('show');
+                        toggleBtn.removeClass('minus').html('+');
+                    } else {
+                        detailsRow.addClass('show');
+                        toggleBtn.addClass('minus').html('-');
+                    }
+                }
+            };
+
+            window.addSalesReportExpandableRows = function(dt) {
+                // Remove existing expandable rows
+                $('.order-details-row').remove();
+
+                // Only add expandable rows on mobile/tablet (≤1024px)
+                if ($(window).width() <= 1024) {
+                    dt.rows().every(function() {
+                        const row = $(this.node());
+                        const productId = row.attr('data-product-id');
+                        if (productId && window.salesReportDataMap[productId]) {
+                            const item = window.salesReportDataMap[productId];
+                            const expandableContent = buildSalesReportExpandableRowContent(item);
+                            const expandableRow = $(`
+                                <tr class="order-details-row" data-product-details-id="${productId}">
+                                    <td colspan="8">${expandableContent}</td>
+                                </tr>
+                            `);
+                            row.after(expandableRow);
+                        }
+                    });
+                } else {
+                    // On desktop, reset all toggle buttons to +
+                    $('.mobile-toggle-btn-table').removeClass('minus').html('+');
+                }
+            };
+
+            // Resize handler with debouncing
+            let resizeTimer;
+            window.handleSalesReportResize = function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    const currentWidth = $(window).width();
+
+                    // Force browser reflow
+                    const body = document.body;
+                    body.style.display = 'none';
+                    body.offsetHeight; // Trigger reflow
+                    body.style.display = '';
+
+                    // Get DataTable instance
+                    const table = $('.datanew').DataTable();
+                    if (table) {
+                        // If switching to desktop (width > 1024px), remove all expandable rows
+                        if (currentWidth > 1024) {
+                            $('.order-details-row').remove();
+                            $('.mobile-toggle-btn-table').removeClass('minus').html('+');
+                        }
+
+                        // Adjust columns
+                        table.columns.adjust().draw(false);
+
+                        // Re-add expandable rows if needed (only on mobile/tablet)
+                        if (currentWidth <= 1024) {
+                            setTimeout(function() {
+                                window.addSalesReportExpandableRows(table);
+                            }, 100);
+                        }
+                    }
+
+                    // Resize chart if it exists
+                    if (window.salesChart) {
+                        window.salesChart.resize();
+                    }
+                }, 250);
+            };
+
+            // Add resize event listener
+            $(window).on('resize', window.handleSalesReportResize);
+
+            // Add matchMedia listeners for breakpoints
+            const mediaQueries = [
+                window.matchMedia('(max-width: 575.98px)'),
+                window.matchMedia('(min-width: 576px) and (max-width: 767.98px)'),
+                window.matchMedia('(min-width: 768px) and (max-width: 1024px)'),
+                window.matchMedia('(min-width: 1025px)')
+            ];
+
+            mediaQueries.forEach(function(mq) {
+                mq.addListener(function() {
+                    window.handleSalesReportResize();
+                });
+            });
 
             /** ----------------------------------------------
              * 📋 Fetch Order Report Table
@@ -296,10 +657,16 @@
                         if (!response.status) return alert("No orders found.");
                         updateSalesSummary(response);
 
+                        // Clear previous data map
+                        window.salesReportDataMap = {};
+
                         let tbody = "";
                         $.each(response.data, function(index, item) {
+                            // Store item data for expandable rows
+                            window.salesReportDataMap[item.id] = item;
+
                             tbody += `
-                        <tr>
+                        <tr data-product-id="${item.id}">
                             <td>
                                 <label class="checkboxs">
                                     <input type="checkbox" name="item_ids[]" value="${item.id}">
@@ -310,9 +677,12 @@
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <a href="/product-view/${item.product_id}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
                                         <img src="${ImagePath}${item.image}" alt="${item.name}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px;">
-                                        <span style="margin-left: 10px;" class="product-name-cell">${item.name}</span>
+                                        <span style="margin-left: 10px;">${item.name}</span>
                                     </a>
                                 </div>
+                            </td>
+                            <td class="text-center">
+                                <button class="mobile-toggle-btn-table" onclick="window.toggleSalesReportRowDetails('${item.id}')">+</button>
                             </td>
                             <td>${item.SKU}</td>
                             <td>${item.category}</td>
@@ -326,9 +696,21 @@
                         let table = $('.datanew').DataTable();
                         table.destroy();
                         $(".datanew tbody").html(tbody);
-                        $('.datanew').DataTable({
+                        let dt = $('.datanew').DataTable({
                             responsive: true
                         });
+
+                        // Add expandable rows after table draws
+                        dt.on('draw', function() {
+                            window.addSalesReportExpandableRows(dt);
+                        });
+
+                        // Initial add of expandable rows
+                        setTimeout(function() {
+                            window.addSalesReportExpandableRows(dt);
+                            // Trigger resize handler to ensure proper layout
+                            window.handleSalesReportResize();
+                        }, 100);
                     },
                     error: function() {
                         alert("Failed to load order report.");
@@ -406,7 +788,7 @@
                         if (!response.status || !response.data.length) {
                             if (window.salesChart) window.salesChart.destroy();
                             chartContainer.append(`
-                                <div id="noSalesMessage" 
+                                <div id="noSalesMessage"
                                     style="
                                                 display: flex;
                                                 align-items: center;
@@ -416,7 +798,7 @@
                                                 color: #6b7280;
                                                 font-size: 16px;
                                                 text-align: center;
-                                                margin-left: 0
+                                                margin-left: -1212px
                                             ">
                                     No sales found.
                                 </div>
@@ -440,13 +822,7 @@
                             .sort((a, b) => b[1] - a[1])
                             .slice(0, 15);
 
-                        // Truncate long product names for chart labels
-                        const truncateLabel = (str, maxLength = 20) => {
-                            if (str.length <= maxLength) return str;
-                            return str.substring(0, maxLength) + '...';
-                        };
-
-                        const labels = sortedEntries.map(entry => truncateLabel(entry[0]));
+                        const labels = sortedEntries.map(entry => entry[0]);
                         const values = sortedEntries.map(entry => entry[1]);
 
                         if (window.salesChart) window.salesChart.destroy();
@@ -473,6 +849,7 @@
                             options: {
                                 responsive: true,
                                 maintainAspectRatio: false,
+                                resizeDelay: 0,
                                 plugins: {
                                     legend: {
                                         display: false
@@ -480,22 +857,10 @@
                                     tooltip: {
                                         callbacks: {
                                             label: function(context) {
-                                                // Find the original full name for the truncated label
-                                                const truncatedLabel = context.label;
-                                                let fullName = truncatedLabel;
-                                                
-                                                // Look up the full name from our data
-                                                for (let i = 0; i < sortedEntries.length; i++) {
-                                                    const [originalName, qty] = sortedEntries[i];
-                                                    if (truncateLabel(originalName) === truncatedLabel) {
-                                                        fullName = originalName;
-                                                        break;
-                                                    }
-                                                }
-                                                
+                                                const label = context.label;
                                                 const qty = context.formattedValue;
-                                                const amt = productAmounts[fullName] || 0;
-                                                return `${fullName}: ${qty} pcs | ₹${amt.toFixed(2)}`;
+                                                const amt = productAmounts[label] || 0;
+                                                return `${label}: ${qty} pcs | ₹${amt.toFixed(2)}`;
                                             }
                                         }
                                     }
@@ -510,6 +875,13 @@
                                         beginAtZero: true
                                     }
                                 }
+                            }
+                        });
+
+                        // Add resize listener for chart
+                        $(window).on('resize', function() {
+                            if (window.salesChart) {
+                                window.salesChart.resize();
                             }
                         });
                     },
