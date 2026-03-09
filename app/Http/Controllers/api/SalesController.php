@@ -754,6 +754,8 @@ class SalesController extends Controller
             'total'                         => 'required|numeric|min:0',
             'shipping'                      => 'nullable|numeric|min:0',
             'quotation_status'              => 'nullable|string',
+            'sale_profit'                   => 'nullable|numeric|min:0',
+            'items.*.profit_amt'            => 'nullable|numeric|min:0',
             'order_date'                    => 'nullable|date',
         ]);
 
@@ -871,6 +873,7 @@ class SalesController extends Controller
                 'total_amount'     => $request->total,
                 'remaining_amount' => $remainAmount,
                 'payment_status'   => $payment_status,
+                'sale_profit'      => $request->sale_profit ?? 0,
                 'quotation_status' => $request->quotation_status ?? 'sales',
                 'remarks'          => $request->remarks,
                 'branch_id'        => $branchIdToUse,
@@ -903,6 +906,7 @@ class SalesController extends Controller
                         'product_id'   => $item['product_id'],
                         'quantity'     => $item['quantity'],
                         'price'        => $item['price'],
+                        'profit_amt'   => $item['profit_amt'] ?? 0,
                         'total_amount' => $item['total'],
                         'branch_id'    => $branchIdToUse,
                         'created_by'   => $userData->id,
@@ -1456,6 +1460,8 @@ class SalesController extends Controller
             // 'payment_method' => 'required|in:cash,debit,scan',
             // 'status' => 'required|in:completed,pending,failed',
             'grand_total'    => 'required|numeric|min:0',
+            'sale_profit'    => 'nullable|numeric|min:0',
+            'profit_amts'    => 'nullable|array',
             'remarks'        => 'nullable|string|max:500',
             'order_date'     => 'nullable|date',
             // Add validation for labour items
@@ -1513,6 +1519,8 @@ class SalesController extends Controller
                     $price = isset($request->prices[$productId]) && $request->prices[$productId] > 0
                         ? $request->prices[$productId]
                         : $product->price;
+
+                    $profitAmt = $request->profit_amts[$productId] ?? 0;
 
                     $subtotal += $price * $quantity;
                 }
@@ -1639,6 +1647,7 @@ class SalesController extends Controller
                 'total_amount'     => $grandTotal,
                 'remaining_amount' => $remainingAmount,
                 'payment_status'   => $request->status ?? $paymentStatus,
+                'sale_profit'      => $request->sale_profit ?? 0,
                                                                              // 'payment_status'   => $request->status ?? 'pending',
                 'quotation_status' => $request->quotation_status ?? 'sales', // Add quotation_status
                 'remarks'          => $request->remarks,                     // Add remarks field
@@ -1660,6 +1669,8 @@ class SalesController extends Controller
                     $price = isset($request->prices[$productId]) && $request->prices[$productId] > 0
                         ? $request->prices[$productId]
                         : $product->price;
+
+                    $profitAmt = $request->profit_amts[$productId] ?? 0;
                     $total = $price * $quantity;
 
                     OrderItem::create([
@@ -1669,7 +1680,10 @@ class SalesController extends Controller
                         'product_id'   => $productId,
                         'quantity'     => $quantity,
                         'price'        => $price,
+                        'profit_amt'   => $profitAmt,
                         'total_amount' => $total,
+                        'branch_id'    => $branchIdToUse,
+                        'created_by'   => $userData->id,
                     ]);
 
                     $lastInventory = ProductInventory::where('product_id', $productId)

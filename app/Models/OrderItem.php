@@ -17,6 +17,7 @@ class OrderItem extends Model
         'delivered_quantity',
         'price',
         'total_amount',
+        'profit_amt',
         'branch_id',
         'created_by',
         'isDeleted',

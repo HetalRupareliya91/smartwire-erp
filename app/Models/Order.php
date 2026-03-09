@@ -28,6 +28,7 @@ class Order extends Model
         'order_invoice',
         'quotation_status',
         'approved_status',
+        'sale_profit',
         'remarks',
         'isDeleted',
         'created_at',
