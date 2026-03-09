@@ -209,6 +209,14 @@
                     </div>
                 </div>
                 <div class="row">
+                    <div class="col-lg-3 col-sm-6 col-12 ms-auto">
+                        <div class="form-group">
+                            <label>Profit(%)</label>
+                            <input type="number" class="form-control" id="profit-input" value="{{ $sales->sale_profit ?? 0 }}" min="0" max="100" step="0.01">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
                     <div class="table-responsive mb-3">
                         <table class="table">
                             <thead>
@@ -217,6 +225,7 @@
                                     <th>Product Name</th>
                                     <th>QTY</th>
                                     <th>Price</th>
+                                    <th>Profit Amt</th>
                                     <th>Subtotal</th>
                                     <th></th>
                                 </tr>
@@ -258,6 +267,9 @@
                                                    style="width: 100px;">
                                         </td>
                                         <td>
+                                            <span class="profit-amount">{{ number_format($item->profit_amt ?? 0, 2, '.', '') }}</span>
+                                        </td>
+                                        <td>
                                             <span class="total-amount">{{ number_format($item->total_amount, 2) }}</span>
                                         </td>
                                         <td>
@@ -269,7 +281,7 @@
                                     </tr>
                                 @empty
                                     <tr id="no-products-row">
-                                        <td colspan="6" class="text-center">No products selected</td>
+                                        <td colspan="7" class="text-center">No products selected</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -802,6 +814,8 @@ $(document).ready(function () {
 
             // Add product to table
             function addProductToTable(productId, productName, productImage, productPrice) {
+                const profitPercent = parseFloat($('#profit-input').val()) || 0;
+                const sellingPrice = parseFloat(productPrice) * (1 + profitPercent / 100);
                 const rowCount = $('tbody tr[data-product-id]').length + 1;
                 const newRow = `
             <tr data-product-id="${productId}">
@@ -826,14 +840,17 @@ $(document).ready(function () {
                     <input type="number"
                            name="prices[${productId}]"
                            class="form-control price-input"
-                           value="${parseFloat(productPrice).toFixed(2)}"
+                           value="${sellingPrice.toFixed(2)}"
                            step="0.01"
                            min="0"
                            data-product-id="${productId}"
                            style="width: 100px;">
                 </td>
                 <td>
-                    <span class="total-amount">${parseFloat(productPrice).toFixed(2)}</span>
+                    <span class="profit-amount">0.00</span>
+                </td>
+                <td>
+                    <span class="total-amount">${sellingPrice.toFixed(2)}</span>
                 </td>
                 <td>
                     <a href="javascript:void(0);" class="delete-set">
@@ -869,7 +886,7 @@ $(document).ready(function () {
             function toggleNoProductsMessage() {
                 if ($('tbody tr[data-product-id]').length === 0) {
                     $('tbody').append(
-                        '<tr id="no-products-row"><td colspan="6" class="text-center">No products selected</td></tr>'
+                        '<tr id="no-products-row"><td colspan="7" class="text-center">No products selected</td></tr>'
                     );
                 }
             }
@@ -878,11 +895,21 @@ $(document).ready(function () {
             window.calculateAllTotals = function() {
                 // 1. Calculate products subtotal
                 let productsSubtotal = 0;
+
                 $('tbody tr[data-product-id]').each(function() {
                     const $row = $(this);
+                    const productId = $row.data('product-id');
+                    const option = $('.product-select option[value="' + productId + '"]');
+                    const basePrice = parseFloat(option.data('price')) || 0;
+
                     const quantity = parseFloat($row.find('.quantity-input').val()) || 0;
-                    const price = parseFloat($row.find('.price-input').val()) || 0;
-                    const rowTotal = quantity * price;
+                    const sellingPrice = parseFloat($row.find('.price-input').val()) || 0;
+                    
+                    // Calculate Profit Amount per unit (Selling Price - Base Price)
+                    const profitPerUnit = sellingPrice - basePrice;
+                    $row.find('.profit-amount').text(profitPerUnit.toFixed(2));
+                    
+                    const rowTotal = quantity * sellingPrice;
 
                     // Update row total display
                     $row.find('.total-amount').text(rowTotal.toFixed(2));
@@ -1022,6 +1049,27 @@ $(document).ready(function () {
                 calculateAllTotals();
             });
 
+            // Handle profit input change
+            $('#profit-input').on('input', function() {
+                let profitPercent = parseFloat($(this).val()) || 0;
+                
+                if (profitPercent > 100) {
+                    profitPercent = 100;
+                    $(this).val(100);
+                }
+                
+                $('tbody tr[data-product-id]').each(function() {
+                    const productId = $(this).data('product-id');
+                    const option = $('.product-select option[value="' + productId + '"]');
+                    const basePrice = parseFloat(option.data('price')) || 0;
+                    
+                    const sellingPrice = basePrice * (1 + profitPercent / 100);
+                    $(this).find('.price-input').val(sellingPrice.toFixed(2));
+                });
+                
+                window.calculateAllTotals();
+            });
+
             // Function to toggle payment fields based on quotation status
             const togglePaymentFields = () => {
                 if (quotationCheckbox && quotationCheckbox.checked) {
@@ -1074,6 +1122,8 @@ $(document).ready(function () {
                     product_ids: $('.product-select').val(),
                     quantities: {},
                     prices: {},
+                    profit_amts: {},
+                    sale_profit: 0,
                     discount: $('#discount-input').val(),
                     shipping: $('#shipping-input').val(),
                     payment_method: $('select[name="payment_method"]').val(),
@@ -1118,6 +1168,14 @@ $(document).ready(function () {
                     const productId = $(this).closest('tr').data('product-id');
                     formData.prices[productId] = $(this).val();
                 });
+
+                // Collect profit_amts and calculate sale_profit
+                $('.profit-amount').each(function() {
+                    const productId = $(this).closest('tr').data('product-id');
+                    const profitPerUnit = parseFloat($(this).text()) || 0;
+                    formData.profit_amts[productId] = profitPerUnit;
+                });
+                formData.sale_profit = $('#profit-input').val() || 0;
                 // console.log(formData);
 
                 // Send AJAX request to update order
