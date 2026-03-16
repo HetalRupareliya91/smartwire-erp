@@ -92,7 +92,7 @@
                             <div class="col-lg-3 col-sm-6 col-6">
                                 <div class="form-group">
                                     <label>SKU Code</label>
-                                    <input type="number" class="form-control" name="SKU" id="SKU">
+                                    <input type="text" class="form-control" name="SKU" id="SKU">
                                     <span class="error_SKU text-danger"></span>
                                 </div>
                             </div>
@@ -343,7 +343,7 @@
                             <div class="col-lg-3 col-sm-6 col-6">
                                 <div class="form-group">
                                     <label>SKU Code</label>
-                                    <input type="number" class="form-control" name="SKU" id="SKU">
+                                    <input type="text" class="form-control" name="SKU" id="SKU">
                                     <span class="error_SKU text-danger"></span>
                                 </div>
                             </div>
