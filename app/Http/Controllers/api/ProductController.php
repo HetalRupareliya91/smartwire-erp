@@ -882,7 +882,7 @@ class ProductController extends Controller
         $product = Product::find($request->product_id);
 
         // SKU validation: always optional/nullable
-        $skuValidation = 'nullable|numeric|unique:products,SKU,' . $request->product_id . ',id';
+        $skuValidation = 'nullable|string|max:255|unique:products,SKU,' . $request->product_id . ',id';
 
         $validator = Validator::make($request->all(), [
             'vendor_id'        => 'nullable|numeric',
