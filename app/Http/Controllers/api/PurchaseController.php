@@ -229,7 +229,10 @@ class PurchaseController extends Controller
             'bill_no'                     => 'required|unique:purchase_invoice,bill_no',
             'vendor_phone'                => 'nullable|numeric',
             'discount'                    => 'nullable|numeric',
+            'discount_per'                => 'nullable|numeric|min:0|max:100',
+            'discount_amount'             => 'nullable|numeric|min:0',
             'shipping'                    => 'required|numeric',
+            'rounding'                    => 'nullable|numeric',
             'grand_total'                 => 'required|numeric',
             'products'                    => 'required|array|min:1',
             'products.*.id'               => 'required',
@@ -471,8 +474,10 @@ class PurchaseController extends Controller
                 'vendor_id'        => $vendor_id,
                 'products'         => json_encode($processedProducts),
                 'total_amount'     => collect($processedProducts)->sum('total'),
-                'discount'         => $request->discount ?? 0,
+                'discount_per'     => $request->discount_per ?? $request->discount ?? 0,
+                'discount_amount'  => $request->discount_amount ?? 0,
                 'shipping'         => $request->shipping,
+                'rounding'         => $request->rounding ?? 0,
                 'grand_total'      => $request->grand_total,
                 'remaining_amount' => $remainingAmount,
                 'gst_option'       => $gst_option,
@@ -588,7 +593,7 @@ class PurchaseController extends Controller
                     $payments = [];
 
                     // 1️⃣ Insert Cash Payment
-                    if ($cashAmount > 0) {
+                    if ($cashAmount > 0) { 
                         $payments[] = PaymentStore::create([
                             'user_id'          => $vendor_id,
                             'purchase_id'      => $purchaseInvoice->id,
@@ -916,7 +921,10 @@ class PurchaseController extends Controller
                     'purchases.payment_status',
                     'purchases.purchase_status',
                     'users.phone as vendor_phone',
+                    'purchase_invoice.discount_per',
+                    'purchase_invoice.discount_amount',
                     'purchase_invoice.shipping',
+                    'purchase_invoice.rounding',
                     'purchase_invoice.status',
                     'purchase_invoice.taxes', // ✅ Fetch taxes as JSON
                     'purchase_invoice.gst_option',
@@ -945,7 +953,10 @@ class PurchaseController extends Controller
                     'purchases.payment_status',
                     'purchases.purchase_status',
                     'users.phone',
+                    'purchase_invoice.discount_per',
+                    'purchase_invoice.discount_amount',
                     'purchase_invoice.shipping',
+                    'purchase_invoice.rounding',
                     'purchase_invoice.status',
                     'purchase_invoice.taxes', // ✅ Include taxes in grouping
                     'purchase_invoice.gst_option',
@@ -1069,12 +1080,13 @@ class PurchaseController extends Controller
         $subtotal = $purchaseItems->sum(fn($item) => $item->price * $item->quantity);
 
         // Discount
-        $discountPercent = $invoice->discount ?? 0;
-        $discountAmount  = ($discountPercent / 100) * $subtotal;
+        $discountPercent = $invoice->discount_per ?? $invoice->discount ?? 0;
+        $discountAmount  = $invoice->discount_amount ?? (($discountPercent / 100) * $subtotal);
         $afterDiscount   = $subtotal - $discountAmount;
 
         // Shipping
         $shipping = $invoice->shipping ?? 0;
+        $rounding = $invoice->rounding ?? 0;
 
         // Taxes
         $taxRates   = json_decode($invoice->taxes, true) ?? [];
@@ -1089,7 +1101,7 @@ class PurchaseController extends Controller
         }
 
         // Grand Total
-        $grandTotal = $afterDiscount + $shipping + collect($taxDetails)->sum('amount');
+        $grandTotal = $afterDiscount + $shipping + collect($taxDetails)->sum('amount') + $rounding;
 
         // Format currency
         $formatCurrency = fn($amt) => $setting->currency_position === 'right'
@@ -1103,10 +1115,11 @@ class PurchaseController extends Controller
             'purchaseItems'  => $purchaseItems,
             'setting'        => $setting,
             'subtotal'       => $formatCurrency($subtotal),
-            'discount'       => $invoice->discount,
+            'discount'       => $discountPercent,
             'discountAmount' => $formatCurrency($discountAmount),
             'afterDiscount'  => $formatCurrency($afterDiscount),
             'shipping'       => $formatCurrency($shipping),
+            'rounding'       => $formatCurrency($rounding),
             'taxDetails'     => $taxDetails,
             'grandTotal'     => $formatCurrency($grandTotal),
             'payment_status' => ucfirst($paymentStatus),
@@ -1157,9 +1170,15 @@ class PurchaseController extends Controller
 
         $validator = Validator::make($request->all(), [
             'vendor_id'              => 'required',
+            'invoice_number'         => 'required|string|unique:purchase_invoice,invoice_number,' . $invoice_id,
+            'bill_no'                => 'required|unique:purchase_invoice,bill_no,' . $invoice_id,
             // 'status' => 'required',
             'purchase_date'          => 'nullable|date',
+            'discount'               => 'nullable|numeric|min:0|max:100',
+            'discount_per'           => 'nullable|numeric|min:0|max:100',
+            'discount_amount'        => 'nullable|numeric|min:0',
             'shipping'               => 'required|numeric',
+            'rounding'               => 'nullable|numeric',
             'products'               => 'required|array|min:1',
             'products.*.id'          => 'required',
             'products.*.category_id' => 'required',
@@ -1292,17 +1311,22 @@ class PurchaseController extends Controller
             /* ===============================
            4️⃣ TOTAL / PAYMENT LOGIC
         =============================== */
-            $totalAmount = collect($processedProducts)->sum('total');
-            $shipping    = $request->shipping;
-            $taxes       = $request->taxes ?? [];
-            $totalTaxAmount = collect($taxes)->sum('amount');
+            $totalAmount     = collect($processedProducts)->sum('total');
+            $discountPer      = (float) ($request->discount_per ?? $request->discount ?? 0);
+            $discountAmount   = (float) ($request->discount_amount ?? (($totalAmount * $discountPer) / 100));
+            $afterDiscount    = max(0, $totalAmount - $discountAmount);
+            $shipping         = (float) $request->shipping;
+            $taxes            = $request->taxes ?? [];
+            $totalTaxAmount   = collect($taxes)->sum('amount');
+            $rawGrandTotal    = $afterDiscount + $shipping + $totalTaxAmount;
+            $rounding         = (float) ($request->rounding ?? (round($rawGrandTotal) - $rawGrandTotal));
+            $grandTotal       = $rawGrandTotal + $rounding;
 
             $totalPaid = PaymentStore::where('purchase_id', $invoice_id)
                 ->where('isDeleted', 0)
                 ->sum('payment_amount');
 
-            $grandTotal = $totalAmount + $shipping + $totalTaxAmount;
-            $remaining  = max(0, $grandTotal - $totalPaid);
+            $remaining = max(0, $grandTotal - $totalPaid);
 
             if ($remaining <= 0 && $totalPaid > 0) {
                 $purchaseStatus = 'completed';
@@ -1322,9 +1346,14 @@ class PurchaseController extends Controller
             $finalTaxes = ($gst_option === 'with_gst') ? $request->taxes : [];
 
             $purchaseInvoice->update([
+                'invoice_number'   => $request->invoice_number,
+                'bill_no'          => $request->bill_no,
                 'products'         => json_encode($processedProducts),
                 'total_amount'     => $totalAmount,
+                'discount_per'     => $discountPer,
+                'discount_amount'  => $discountAmount,
                 'shipping'         => $shipping,
+                'rounding'         => $rounding,
                 'grand_total'      => $grandTotal,
                 'remaining_amount' => $remaining,
                 'status'           => $purchaseStatus,
@@ -1434,7 +1463,7 @@ class PurchaseController extends Controller
     //                 $invoiceId = is_numeric($purchase->invoice_id) ? (int)$purchase->invoice_id : $purchase->invoice_id;
     //                 $invoice = PurchaseInvoice::find($invoiceId);
     //                 if ($invoice) {
-    //                     $discount = $invoice->discount ?? 0;
+    //                     $discount = $invoice->discount_per ?? $invoice->discount ?? 0;
     //                     $shipping = $invoice->shipping ?? 0;
     //                     $grandTotal = $invoice->grand_total ?? 0;
 
@@ -1575,7 +1604,7 @@ class PurchaseController extends Controller
                     $invoiceId = is_numeric($purchase->invoice_id) ? (int) $purchase->invoice_id : $purchase->invoice_id;
                     $invoice   = PurchaseInvoice::find($invoiceId);
                     if ($invoice) {
-                        $discount   = $invoice->discount ?? 0;
+                        $discount   = $invoice->discount_per ?? $invoice->discount ?? 0;
                         $shipping   = $invoice->shipping ?? 0;
                         $grandTotal = $invoice->grand_total ?? 0;
 
@@ -1666,7 +1695,7 @@ class PurchaseController extends Controller
                         $invoiceId = is_numeric($purchase->invoice_id) ? (int) $purchase->invoice_id : $purchase->invoice_id;
                         $invoice   = PurchaseInvoice::find($invoiceId);
                         if ($invoice) {
-                            $discount   = $invoice->discount ?? 0;
+                            $discount   = $invoice->discount_per ?? $invoice->discount ?? 0;
                             $shipping   = $invoice->shipping ?? 0;
                             $grandTotal = $invoice->grand_total ?? 0;
 
