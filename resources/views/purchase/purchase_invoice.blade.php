@@ -355,70 +355,57 @@
                     <div class="col-lg-6"></div>
                     <div class="col-lg-6">
                         <div class="total-order w-100 max-widthauto m-auto mb-4">
+                            @php
+                                $totalProductAmount = (float) ($invoice->total_amount ?? 0);
+                                $discountPercent = (float) ($invoice->discount_per ?? $invoice->discount ?? 0);
+                                $discountAmount = (float) ($invoice->discount_amount ?? (($totalProductAmount * $discountPercent) / 100));
+                                $shippingAmount = (float) ($invoice->shipping ?? 0);
+                                $roundingAmount = (float) ($invoice->rounding ?? 0);
+                                $taxRows = is_array($invoice->taxes ?? null) ? $invoice->taxes : [];
+                                $afterDiscountAmount = max(0, $totalProductAmount - $discountAmount);
+                                $calculatedTaxTotal = collect($taxRows)->sum(function ($tax) use ($afterDiscountAmount) {
+                                    if (isset($tax['amount'])) {
+                                        return (float) $tax['amount'];
+                                    }
+                                    return ((float) ($tax['rate'] ?? 0) / 100) * $afterDiscountAmount;
+                                });
+                                $grandTotalAmount = (float) ($invoice->grand_total ?? ($afterDiscountAmount + $shippingAmount + $calculatedTaxTotal + $roundingAmount));
+                                $formatCurrency = function ($amount) use ($currencyPosition, $currencySymbol) {
+                                    return $currencyPosition === 'right'
+                                        ? number_format((float) $amount, 2) . $currencySymbol
+                                        : $currencySymbol . number_format((float) $amount, 2);
+                                };
+                            @endphp
                             <ul>
                                 <li>
-                                    <h4>Subtotal</h4>
-                                    <h5>
-                                        @if ($currencyPosition === 'right')
-                                        {{ number_format($invoice->total_amount, 2) }}{{ $currencySymbol }}
-                                        @else
-                                        {{ $currencySymbol }}{{ number_format($invoice->total_amount, 2) }}
-                                        @endif
-                                    </h5>
+                                    <h4>Total Product Amount</h4>
+                                    <h5>{{ $formatCurrency($totalProductAmount) }}</h5>
                                 </li>
-                                <!-- <li>
-                                                <h4>Discount</h4>
-                                                <h5>
-                                                    @if ($currencyPosition === 'right')
-    {{ number_format($invoice->discount, 2) }}{{ $currencySymbol }}
-@else
-    {{ $currencySymbol }}{{ number_format($invoice->discount, 2) }}
-    @endif
-                                                </h5>
-                                            </li>
-                                            <li>
-                                                <h4>After Discount</h4>
-                                                <h5>
-                                                    @php $afterDiscount = $invoice->total_amount - $invoice->discount; @endphp
-                                                    @if ($currencyPosition === 'right')
-    {{ number_format($afterDiscount, 2) }}{{ $currencySymbol }}
-@else
-    {{ $currencySymbol }}{{ number_format($afterDiscount, 2) }}
-    @endif
-                                                </h5>
-                                            </li> -->
-                                @foreach ($invoice->taxes as $tax)
                                 <li>
-                                    <h4>{{ $tax['name'] ?? 'Tax' }} ({{ $tax['rate'] ?? '0' }}%)</h4>
-                                    <h5>
-                                        @php $taxAmount = $tax['amount'] ?? 0; @endphp
-                                        @if ($currencyPosition === 'right')
-                                        {{ number_format($taxAmount, 2) }}{{ $currencySymbol }}
-                                        @else
-                                        {{ $currencySymbol }}{{ number_format($taxAmount, 2) }}
-                                        @endif
-                                    </h5>
+                                    <h4>Discount ({{ number_format($discountPercent, 2) }}%)</h4>
+                                    <h5>{{ $formatCurrency($discountAmount) }}</h5>
                                 </li>
+                                @foreach ($taxRows as $tax)
+                                    @php
+                                        $taxRate = (float) ($tax['rate'] ?? 0);
+                                        $taxAmount = isset($tax['amount']) ? (float) $tax['amount'] : (($taxRate / 100) * $afterDiscountAmount);
+                                    @endphp
+                                    <li>
+                                        <h4>{{ $tax['name'] ?? 'Tax' }}</h4>
+                                        <h5>{{ $formatCurrency($taxAmount) }} ({{ number_format($taxRate, 2) }}%)</h5>
+                                    </li>
                                 @endforeach
                                 <li>
                                     <h4>Shipping</h4>
-                                    <h5>
-                                        @if ($currencyPosition === 'right')
-                                        {{ number_format($invoice->shipping, 2) }}{{ $currencySymbol }}
-                                        @else
-                                        {{ $currencySymbol }}{{ number_format($invoice->shipping, 2) }}
-                                        @endif
-                                    </h5>
+                                    <h5>{{ $formatCurrency($shippingAmount) }}</h5>
+                                </li>
+                                <li>
+                                    <h4>Rounding</h4>
+                                    <h5>{{ $formatCurrency($roundingAmount) }}</h5>
                                 </li>
                                 <li class="total">
-                                    <h4>Total</h4>
-                                    <h5>
-                                        @if ($currencyPosition === 'right')
-                                        {{ number_format($invoice->grand_total, 2) }}{{ $currencySymbol }}
-                                        @else
-                                        {{ $currencySymbol }}{{ number_format($invoice->grand_total, 2) }}
-                                        @endif
-                                    </h5>
+                                    <h4>Grand Total</h4>
+                                    <h5>{{ $formatCurrency($grandTotalAmount) }}</h5>
                                 </li>
                             </ul>
                         </div>

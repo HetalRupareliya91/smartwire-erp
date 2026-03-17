@@ -198,12 +198,12 @@
                     <div style="font-size: 11px; color: #555;">
                         <table style="width: 100%; border-collapse: collapse;">
                             <tr>
-                                <td style="width: 100px; padding: 0 0 4px 0;">Order Number</td>
+                                <td style="width: 100px; padding: 0 0 4px 0;">Invoice Number</td>
                                 <td style="width: 10px; padding: 0 0 4px 0;">:</td>
                                 <td style="padding: 0 0 4px 0;">{{ $invoice->invoice_number ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td style="padding: 0 0 4px 0;">Order Date</td>
+                                <td style="padding: 0 0 4px 0;">Purchase Date</td>
                                 <td style="padding: 0 0 4px 0;">:</td>
                                 <td style="padding: 0 0 4px 0;">{{ !empty($invoice->created_at) ? date('d M Y', strtotime($invoice->created_at)) : '-' }}</td>
                             </tr>
@@ -420,60 +420,50 @@
                 <td style="text-align: right;">
 
                     @php
-                        // Get subtotal from order_items
-                        // $subtotal = $sales->order_items->sum('total_amount');
+                        $currencySymbol = $setting->currency_symbol ?? '₹';
+                        $currencyPosition = $setting->currency_position ?? 'left';
+                        $formatCurrency = function ($amount) use ($currencySymbol, $currencyPosition) {
+                            return $currencyPosition === 'right'
+                                ? number_format((float) $amount, 2) . $currencySymbol
+                                : $currencySymbol . number_format((float) $amount, 2);
+                        };
 
-                        // $discount = $sales->discount ?? 0;
+                        $subtotalRaw = (float) ($invoice->total_amount ?? 0);
+                        $discountPercentRaw = (float) ($invoice->discount_per ?? $invoice->discount ?? 0);
+                        $discountAmountRaw = (float) ($invoice->discount_amount ?? (($subtotalRaw * $discountPercentRaw) / 100));
+                        $afterDiscountRaw = max(0, $subtotalRaw - $discountAmountRaw);
+                        $shippingRaw = (float) ($invoice->shipping ?? 0);
+                        $roundingRaw = (float) ($invoice->rounding ?? 0);
 
-                        // // Convert percentage into price
-                        // // $discount = ($subtotal * $discountPercent) / 100;
-                        // $subtotal = $subtotal - $discount;
+                        $taxRows = collect($taxDetails ?? [])->map(function ($tax, $index) use ($afterDiscountRaw) {
+                            $fallbackNames = ['CGST', 'SGST'];
+                            $rate = (float) ($tax['rate'] ?? 0);
+                            $amount = ($rate / 100) * $afterDiscountRaw;
+                            return [
+                                'name' => $tax['name'] ?? ($fallbackNames[$index] ?? 'Tax'),
+                                'rate' => $rate,
+                                'amount' => $amount,
+                            ];
+                        })->toArray();
 
-                        // // Prepare values
-                        // $totalTaxAmount = 0;
-                        // $taxDetails = [];
-
-                        // if ($sales->gst_option == 'with_gst') {
-                        //     foreach ($taxDetails1 as $tax) {
-                        //         $taxAmount = ($subtotal * $tax['rate']) / 100;
-                        //         $totalTaxAmount += $taxAmount;
-
-                        //         $taxDetails[] = [
-                        //             'name' => $tax['name'],
-                        //             'rate' => $tax['rate'],
-                        //             'formatted_amount' => number_format($taxAmount, 2),
-                        //         ];
-                        //     }
-                        // }
-
-                        // Final total = subtotal + tax (only if with GST)
-                        $finalTotal = $grandTotal;
+                        $taxTotalRaw = collect($taxRows)->sum('amount');
+                        $grandTotalRaw = (float) ($invoice->grand_total ?? ($afterDiscountRaw + $shippingRaw + $taxTotalRaw + $roundingRaw));
+                        $finalTotal = $formatCurrency($grandTotalRaw);
                     @endphp
 
 
                     <table
                         style="width: 300px; margin-left: auto; border-collapse: collapse; font-size: 12px; color: #333;">
-
-                        {{-- Show tax only if GST option is "with" --}}
-                        {{-- @if ($sales->gst_option == 'with_gst' && !empty($taxDetails)) --}}
-                            @foreach ($taxDetails as $index => $tax)
-                                <tr>
-                                    <td
-                                        style="padding: 6px 12px; text-align: left; color:#fff; background-color: #2f198a; border: 1px solid #e0e0e0; font-weight:bold;">
-                                        @php
-                                            // Fallback order if name is missing
-                                            $fallbackNames = ['CGST', 'SGST'];
-                                            $taxName = $tax['name'] ?? ($fallbackNames[$index] ?? 'Tax');
-                                        @endphp
-                                        <strong>{{ $taxName }} ({{ $tax['rate'] ?? 0 }}%)</strong>
-                                    </td>
-                                    <td style="padding: 6px 12px; text-align: right; border: 1px solid #e0e0e0;">
-                                        {{ $tax['formatted_amount'] ?? '₹0.00' }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                        {{-- @endif --}}
-
+                        @foreach ($taxRows as $tax)
+                            <tr>
+                                <td style="padding: 6px 12px; text-align: left; color:#fff; background-color: #2f198a; border: 1px solid #e0e0e0; font-weight:bold;">
+                                    <strong>{{ $tax['name'] }} ({{ number_format($tax['rate'], 2) }}%)</strong>
+                                </td>
+                                <td style="padding: 6px 12px; text-align: right; border: 1px solid #e0e0e0;">
+                                    {{ $formatCurrency($tax['amount']) }}
+                                </td>
+                            </tr>
+                        @endforeach
                     </table>
 
 
@@ -621,32 +611,49 @@
                         style="width: 50%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top; background-color: #eaedf0;">
                         <table style="width: 100%; font-size: 11px; border-collapse: collapse; color: inherit;">
                             <tr>
-                                <td style="padding: 0 0 4px 0; width: 120px;">Total Amount</td>
+                                <td style="padding: 0 0 4px 0; width: 140px;">Total Product Amount</td>
                                 <td style="padding: 0 0 4px 0; width: 10px;">:</td>
                                 <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $finalTotal }}
+                                    {{ $formatCurrency($subtotalRaw) }}
                                 </td>
                             </tr>
+                            <tr>
+                                <td style="padding: 0 0 4px 0;">Discount ({{ number_format($discountPercentRaw, 2) }}%)</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">
+                                    {{ $formatCurrency($discountAmountRaw) }}
+                                </td>
+                            </tr>
+                            @foreach ($taxRows as $tax)
+                                <tr>
+                                    <td style="padding: 0 0 4px 0;">{{ $tax['name'] }} ({{ number_format($tax['rate'], 2) }}%)</td>
+                                    <td style="padding: 0 0 4px 0;">:</td>
+                                    <td style="text-align: left; padding: 0 0 4px 0;">{{ $formatCurrency($tax['amount']) }}</td>
+                                </tr>
+                            @endforeach
                             <tr>
                                 <td style="padding: 0 0 4px 0;">Shipping</td>
                                 <td style="padding: 0 0 4px 0;">:</td>
                                 <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $shipping }}
+                                    {{ $formatCurrency($shippingRaw) }}
                                 </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0 0 4px 0;">Rounding</td>
+                                <td style="padding: 0 0 4px 0;">:</td>
+                                <td style="text-align: left; padding: 0 0 4px 0;">{{ $formatCurrency($roundingRaw) }}</td>
                             </tr>
                             <tr>
                                 <td style="padding: 0 0 4px 0;">Total Pending</td>
                                 <td style="padding: 0 0 4px 0;">:</td>
                                 <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $invoice->remaining_amount }}
+                                    {{ $formatCurrency((float) ($invoice->remaining_amount ?? 0)) }}
                                 </td>
                             </tr>
                             <tr>
                                 <td style="padding: 0 0 4px 0;"><strong>Grand Total</strong></td>
                                 <td style="padding: 0 0 4px 0;"><strong>:</strong></td>
-                                <td style="text-align: left; padding: 0 0 4px 0;"><strong>
-                                    {{ $finalTotal }}
-                                </strong></td>
+                                <td style="text-align: left; padding: 0 0 4px 0;"><strong>{{ $finalTotal }}</strong></td>
                             </tr>
                         </table>
                     </td>

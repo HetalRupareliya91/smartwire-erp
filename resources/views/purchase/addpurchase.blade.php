@@ -108,6 +108,32 @@
         .manage_btn:hover {
             color: #e6e4e4ff;
         }
+
+        .purchase-items-border {
+            border: 1px solid #7A59FF;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 13px;
+        }
+        @media screen and (max-width:768px){
+            #vendor_name, #vendor_name + .select2-container {
+                    width: 308px !important;
+                }
+            #category_name, #category_name + .select2-container {
+                width: 131px !important;
+            }
+            #product_name, #product_name + .select2-container {
+                width: 131px !important;
+            }
+
+            .category-select, .category-select + .select2-container {
+                width: 131px !important;
+            }
+            .product-select, .product-select + .select2-container {
+                width: 131px !important;
+            }
+        }
+ 
     </style>
 
     <div class="content">
@@ -135,7 +161,7 @@
             <div class="card-body">
                 <div class="row">
 
-                    <div class="col-lg-6 col-sm-12">
+                    <div class="col-lg-6 col-sm-12 col-12">
                         <div class="form-group">
                             <label>Vendor Name</label>
                             <select id="vendor_name" name="vendor_id" class="form-control select2 vendor-select">
@@ -158,7 +184,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="mt-2">
+                <div class="mt-2 purchase-items-border">
                     <div class="row form-row">
 
                         <div class="col-lg-3 col-sm-12 col-6">
@@ -226,7 +252,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-lg-2 col-sm-6 col-12">
+                    <div class="col-lg-2 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Bill No.</label>
                             <input type="text" name="bill_no" id="bill_no" class="form-control" placeholder="Bill No"
@@ -234,7 +260,23 @@
                             <span class="error text-danger"></span>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    <div class="col-lg-2 col-sm-6 col-6">
+                        <div class="form-group">
+                            <label>Discount %</label>
+                            <input type="number" name="discount" id="discount" class="form-control" placeholder="0.00"
+                                min="0" max="100" step="0.01">
+                            <span class="error text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-sm-6 col-6">
+                        <div class="form-group">
+                            <label>Discount Amount</label>
+                            <input type="number" name="discount_amount" id="discount_amount" class="form-control"
+                                placeholder="0.00" min="0" step="0.01">
+                            <span class="error text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Shipping</label>
                             <input type="number" name="shipping" id="shipping" class="form-control"
@@ -242,7 +284,7 @@
                             <span class="error text-danger"></span>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    <div class="col-lg-2 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Purchase Status</label>
                             <select name="status" class="form-control">
@@ -254,7 +296,7 @@
                             <span class="error text-danger"></span>
                         </div>
                     </div>
-                    <div class="col-md-2 col-sm-12 col-lg-2">
+                    <div class="col-md-2 col-sm-12 col-lg-2 col-6">
                         <div class="form-group">
                             <label>Payment Mode</label>
                             <select name="payment_mode" id="payment_mode" class="form-control">
@@ -269,7 +311,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-2 col-sm-12 col-lg-2 d-none" id="paid_type_container">
+                    <div class="col-md-2 col-sm-12 col-lg-2 col-6 d-none" id="paid_type_container">
                         <div class="form-group">
                             <label>Paid Type</label>
                             <select id="paid_type" name="paid_type" class="form-control">
@@ -281,7 +323,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-2 col-sm-12 col-lg-2 d-none" id="cash_amount_input_container">
+                    <div class="col-md-2 col-sm-12 col-lg-2 col-6 d-none" id="cash_amount_input_container">
                         <div class="form-group">
                             <label>Cash Amount</label>
                             <input type="number" id="cash_amount_input" name="cash_amount" class="form-control"
@@ -290,7 +332,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4 col-sm-12 col-lg-2 d-none" id="amount_input_container">
+                    <div class="col-md-4 col-sm-12 col-lg-2 col-6 d-none" id="amount_input_container">
                         <div class="form-group">
                             <label>Amount</label>
                             <input type="number" id="amount_input" name="amount" class="form-control"
@@ -299,7 +341,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4 col-sm-12 col-lg-2 d-none" id="upi_amount_input_container">
+                    <div class="col-md-4 col-sm-12 col-lg-2 col-6 d-none" id="upi_amount_input_container">
                         <div class="form-group">
                             <label>Online Amount</label>
                             <input type="number" id="upi_amount_input" name="upi_amount" class="form-control"
@@ -308,7 +350,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4 col-sm-12 col-lg-2 d-none" id="pending_amount_container">
+                    <div class="col-md-4 col-sm-12 col-lg-2 col-6 d-none" id="pending_amount_container">
                         <div class="form-group">
                             <label>Pending Amount</label>
                             <input type="text" id="pending_amount" name="pending_amount" class="form-control"
@@ -329,6 +371,19 @@
                                             <span id="total-product-amount">0.00</span>{{ $currencySymbol }}
                                         @else
                                             {{ $currencySymbol }}<span id="total-product-amount">0.00</span>
+                                        @endif
+                                    </h5>
+                                </li>
+
+                                
+
+                                <li>
+                                    <h4>Discount (<span id="discount-percentage">0.00</span>%)</h4>
+                                    <h5 style="color: green;">
+                                        @if ($currencyPosition === 'right')
+                                            <span id="discount-amount">0.00</span>{{ $currencySymbol }}
+                                        @else
+                                            {{ $currencySymbol }}<span id="discount-amount">0.00</span>
                                         @endif
                                     </h5>
                                 </li>
@@ -359,6 +414,17 @@
                                             <span id="shipping-amount">0.00</span>{{ $currencySymbol }}
                                         @else
                                             {{ $currencySymbol }}<span id="shipping-amount">0.00</span>
+                                        @endif
+                                    </h5>
+                                </li>
+
+                                <li>
+                                    <h4>Rounding</h4>
+                                    <h5 style="color: green;">
+                                        @if ($currencyPosition === 'right')
+                                            <span id="rounding-amount">0.00</span>{{ $currencySymbol }}
+                                        @else
+                                            {{ $currencySymbol }}<span id="rounding-amount">0.00</span>
                                         @endif
                                     </h5>
                                 </li>
@@ -725,6 +791,11 @@
                 // Reinitialize Select2 for dynamically added elements
                 newRow.find(".select2, .category-select").select2({
                 });
+                 // Scroll to the new row
+                newRow[0].scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
             });
 
             // Remove form row dynamically
@@ -850,21 +921,22 @@
                 });
             });
 
+            let discountInputMode = "percent";
+
             $('input[name="gst_option"]').on('change', function() {
-                calculateTotal();
+                calculateTotal(discountInputMode);
             });
 
-            // Calculate Total when Price or Quantity is updated
             $(document).on("input", ".price-input, .quantity-input", function() {
                 let row = $(this).closest(".form-row");
                 let price = parseFloat(row.find(".price-input").val()) || 0;
                 let quantity = parseInt(row.find(".quantity-input").val()) || 0;
                 let total = price * quantity;
                 row.find(".total-input").val(total.toFixed(2));
-                calculateTotal();
+                calculateTotal(discountInputMode);
             });
 
-            function calculateTotal() {
+            function calculateTotal(mode = discountInputMode) {
                 let totalAmount = 0;
                 let products = [];
 
@@ -889,11 +961,32 @@
                     $(this).find(".total-input").val(total.toFixed(2));
                 });
 
-                // **Update Total Product Amount**
                 $("#total-product-amount").text(totalAmount.toFixed(2));
 
-                let discountPercent = parseFloat($("#discount").val()) || 0;
-                let discountAmount = (totalAmount * discountPercent) / 100;
+                let discountPercent = 0;
+                let discountAmount = 0;
+
+                const activeFieldId = document.activeElement ? document.activeElement.id : "";
+
+                if (mode === "amount") {
+                    discountAmount = parseFloat($("#discount_amount").val()) || 0;
+                    discountAmount = Math.max(0, Math.min(discountAmount, totalAmount));
+                    discountPercent = totalAmount > 0 ? (discountAmount / totalAmount) * 100 : 0;
+                    $("#discount").val(discountPercent.toFixed(2));
+                    if (activeFieldId !== "discount_amount") {
+                        $("#discount_amount").val(discountAmount.toFixed(2));
+                    }
+                } else {
+                    discountPercent = parseFloat($("#discount").val()) || 0;
+                    discountPercent = Math.max(0, Math.min(discountPercent, 100));
+                    discountAmount = (totalAmount * discountPercent) / 100;
+                    if (activeFieldId !== "discount") {
+                        $("#discount").val(discountPercent.toFixed(2));
+                    }
+                    $("#discount_amount").val(discountAmount.toFixed(2));
+                }
+
+                let afterDiscount = totalAmount - discountAmount;
                 let shipping = parseFloat($("#shipping").val()) || 0;
 
                 let totalTaxAmount = 0;
@@ -901,7 +994,7 @@
                     $('#gst-section').show();
                     $(".tax-amount").each(function() {
                         let taxRate = parseFloat($(this).data("rate")) || 0;
-                        let taxAmount = (totalAmount * taxRate) / 100;
+                        let taxAmount = (afterDiscount * taxRate) / 100;
                         totalTaxAmount += taxAmount;
                         $(this).text(taxAmount.toFixed(2));
                     });
@@ -909,26 +1002,44 @@
                     $('#gst-section').hide();
                     $(".tax-amount").text('0.00');
                 }
-                let grandTotal = totalAmount + shipping - discountAmount + totalTaxAmount;
 
-                $("#grand-total").text(grandTotal.toFixed(2));
+                let calculatedGrandTotal = afterDiscount + shipping + totalTaxAmount;
+                let roundedGrandTotal = Math.round(calculatedGrandTotal);
+                let roundingAmount = roundedGrandTotal - calculatedGrandTotal;
+
+                $("#discount-percentage").text(discountPercent.toFixed(2));
+                $("#discount-amount").text(discountAmount.toFixed(2));
                 $("#shipping-amount").text(shipping.toFixed(2));
+                $("#rounding-amount").text(roundingAmount.toFixed(2));
+                $("#grand-total").text(roundedGrandTotal.toFixed(2));
 
                 return {
                     products: products,
                     totalProductAmount: totalAmount,
                     totalAmount: totalAmount,
                     discount: discountPercent,
+                    discountPer: discountPercent,
                     discountAmount: discountAmount,
                     taxAmount: totalTaxAmount,
                     shipping: shipping,
-                    grandTotal: grandTotal,
+                    rounding: roundingAmount,
+                    grandTotal: roundedGrandTotal,
+                    calculatedGrandTotal: calculatedGrandTotal,
                 };
             }
 
-            // Update calculation when any relevant input changes
-            $(document).on("input", "#discount, #shipping, .price-input, .quantity-input", function() {
-                calculateTotal();
+            $(document).on("input", "#discount", function() {
+                discountInputMode = "percent";
+                calculateTotal(discountInputMode);
+            });
+
+            $(document).on("input", "#discount_amount", function() {
+                discountInputMode = "amount";
+                calculateTotal(discountInputMode);
+            });
+
+            $(document).on("input", "#shipping, .price-input, .quantity-input", function() {
+                calculateTotal(discountInputMode);
             });
 
             // Form Validation
@@ -1195,7 +1306,10 @@
                         vendor_phone: formData.vendor_phone,
                         status: formData.status,
                         discount: formData.discount,
+                        discount_per: formData.discountPer,
+                        discount_amount: formData.discountAmount,
                         shipping: formData.shipping,
+                        rounding: formData.rounding,
                         grand_total: formData.grandTotal,
                         products: formData.products,
                         taxes: taxes,
