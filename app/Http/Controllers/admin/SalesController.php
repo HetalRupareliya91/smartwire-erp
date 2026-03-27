@@ -52,9 +52,22 @@ public function quotation($id)
     // Check if already converted
     $isQuotation = ($order->quotation_status === 'quotation');
 
-    // Update quotation status
-    $order->quotation_status = 'sales';
-    $order->save();
+    if ($isQuotation) {
+        DB::transaction(function () use ($order) {
+            $lastSaleNumber = Order::where('quotation_status', 'sales')
+                ->where('isDeleted', 0)
+                ->whereRaw("order_number REGEXP '^[0-9]+$'")
+                ->lockForUpdate()
+                ->max(DB::raw('CAST(order_number AS UNSIGNED)'));
+
+            $order->order_number = (string) (($lastSaleNumber ?? 0) + 1);
+            $order->quotation_status = 'sales';
+            $order->save();
+        });
+    } else {
+        $order->quotation_status = 'sales';
+        $order->save();
+    }
 
     // If converting quotation → sale, reduce stock
     if ($isQuotation) {
