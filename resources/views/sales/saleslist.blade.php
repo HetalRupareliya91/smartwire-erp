@@ -2255,10 +2255,12 @@
                                     location.reload();
                                 });
                             },
-                            error: function() {
+                            error: function(xhr) {
+                                const errorMsg = xhr.responseJSON?.message ||
+                                    'Something went wrong.';
                                 Swal.fire(
                                     'Error!',
-                                    'Something went wrong.',
+                                    errorMsg,
                                     'error'
                                 );
                             }

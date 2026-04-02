@@ -26,6 +26,13 @@
     border: none;
     border-top: 1px solid #e0e0e0;
 }
+        .gst-tax-type {
+            display: none;
+            align-items: center;
+            gap: 16px;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
         .setvaluecash ul li a {
             border: 1px solid #e9ecef;
             color: #000;
@@ -359,6 +366,16 @@
 
                             </div>
                         </div>
+                        <div id="gst-tax-type" class="gst-tax-type">
+                            <label class="custom-radio-label" style="margin-right: 1rem;">
+                                <input type="radio" name="gst_tax_mode" id="in_state_gst" value="in_state" checked />
+                                In State GST
+                            </label>
+                            <label class="custom-radio-label">
+                                <input type="radio" name="gst_tax_mode" id="out_state_gst" value="out_state" />
+                                Out State GST
+                            </label>
+                        </div>
                         <div class="row">
 
                             <div class="col-lg-12">
@@ -544,9 +561,10 @@
                                     
 
                                     @foreach ($taxRates as $tax)
-                                        <li class="taxList">
+                                        <li class="taxList tax-line" data-tax-name="{{ strtoupper($tax->tax_name) }}">
                                             <h5>{{ $tax->tax_name }} ({{ $tax->tax_rate }}%) Tax</h5>
                                             <h6 class="tax-value" data-rate="{{ $tax->tax_rate }}"
+                                                data-tax-name="{{ strtoupper($tax->tax_name) }}"
                                                 data-symbol="{{ $currency_symbol }}"
                                                 data-position="{{ $currency_position }}">
                                                 @if ($currency_position === 'right')
@@ -813,6 +831,53 @@
                     return position === 'right' ? amount + symbol : symbol + amount;
                 }
 
+                function getGstTaxMode() {
+                    return $("input[name='gst_tax_mode']:checked").val() || "in_state";
+                }
+
+                function getApplicableTaxNames() {
+                    return getGstTaxMode() === "out_state" ? ["IGST"] : ["CGST", "SGST"];
+                }
+
+                function syncGstTaxModeUI() {
+                    const isWithGst = $("#with_gst").is(":checked");
+
+                    if (isWithGst) {
+                        $("#gst-tax-type").css("display", "flex");
+                    } else {
+                        $("#gst-tax-type").hide();
+                        $("#in_state_gst").prop("checked", true);
+                    }
+                }
+
+                function resetTaxDisplay($taxEl) {
+                    if ($taxEl.find("span").length) {
+                        $taxEl.find("span").text("0.00");
+                    } else {
+                        const symbol = $taxEl.data("symbol") || '{{ $currency_symbol }}';
+                        const position = $taxEl.data("position") || '{{ $currency_position }}';
+                        $taxEl.text(formatCurrency("0.00", symbol, position));
+                    }
+                }
+
+                function updateVisibleTaxRows() {
+                    const isWithGst = $("#with_gst").is(":checked");
+                    const applicableTaxNames = getApplicableTaxNames();
+
+                    $(".taxList").each(function() {
+                        const taxName = String($(this).data("tax-name") || "").trim().toUpperCase();
+                        const shouldShow = isWithGst && applicableTaxNames.includes(taxName);
+                        $(this).toggle(shouldShow);
+
+                        if (!shouldShow) {
+                            resetTaxDisplay($(this).find(".tax-value"));
+                        }
+                    });
+                }
+
+                syncGstTaxModeUI();
+                updateVisibleTaxRows();
+
                 // function calculateTotals() {
                 //     const firstTaxElement = $(".tax-value").first();
                 //     const currencySymbol = firstTaxElement.data("symbol") || '{{ $currency_symbol }}'; // fallback
@@ -1005,7 +1070,14 @@
                         const gstOption = $("input[name='gst_option']:checked").val();
 
                         if (gstOption === "with") {
+                            syncGstTaxModeUI();
+                            updateVisibleTaxRows();
                             $(".taxList").each(function() {
+                                const taxName = String($(this).data("tax-name") || "").trim().toUpperCase();
+                                if (!getApplicableTaxNames().includes(taxName)) {
+                                    resetTaxDisplay($(this).find(".tax-value"));
+                                    return;
+                                }
                                 const taxRate = parseFloat($(this).find(".tax-value").data("rate")) / 100;
 
                                 // ✅ Tax ONLY on product price after discount
@@ -1016,16 +1088,12 @@
                                 const position = taxEl.data("position") || currencyPosition;
 
                                 taxEl.html(formatCurrency(taxAmount.toFixed(2), symbol, position));
-                                $(this).show();
 
                                 totalTax += taxAmount;
                             });
                         } else {
-                            // Hide and reset tax values if GST = without
-                            $(".taxList")
-                                .hide()
-                                .find(".tax-value")
-                                .html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                            syncGstTaxModeUI();
+                            updateVisibleTaxRows();
                             totalTax = 0;
                         }
 
@@ -1073,7 +1141,8 @@
                         $("#onlineAmount").val(total.toFixed(2));
                     } else {
                         // Reset everything if no subtotal
-                        $(".taxList").hide().find("h6").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                        syncGstTaxModeUI();
+                        updateVisibleTaxRows();
                         $(".discount-amount").html(formatCurrency("0.00", currencySymbol, currencyPosition));
                         $(".price-after-discount").html(formatCurrency("0.00", currencySymbol, currencyPosition));
                         $(".shipping-amount").text("0.00");
@@ -1181,7 +1250,9 @@
                     var itemId = $(this).data("id");
                     if (selectedItems.has(itemId)) {
                         var item = selectedItems.get(itemId);
-                        if (item.quantity < item.stock) {
+                        const isQuotation = $("#quotationToggle").is(':checked');
+
+                        if (isQuotation || item.quantity < item.stock) {
                             item.quantity++;
                             selectedItems.set(itemId, item);
                             updateTotalItems();
@@ -1200,11 +1271,12 @@
                 $(document).on("change", ".quantity-field", function() {
                     var itemId = $(this).data("id");
                     var newQty = parseInt($(this).val());
+                    const isQuotation = $("#quotationToggle").is(':checked');
 
                     if (selectedItems.has(itemId)) {
                         var item = selectedItems.get(itemId);
 
-                        if (newQty > item.stock) {
+                        if (!isQuotation && newQty > item.stock) {
                             Swal.fire({
                                 icon: 'warning',
                                 title: 'Stock Quantity Exceeded',
@@ -1310,15 +1382,14 @@
                     }
                 });
                 $(document).on("change", "input[name='gst_option']", function() {
-                    let gstOption = $("input[name='gst_option']:checked").val();
-
-                    if (gstOption === "with") {
-                        $(".taxList").show();
-                    } else {
-                        $(".taxList").hide();
-                    }
-
+                    syncGstTaxModeUI();
+                    updateVisibleTaxRows();
                     calculateTotals(); // recalc totals with/without tax
+                });
+
+                $(document).on("change", "input[name='gst_tax_mode']", function() {
+                    updateVisibleTaxRows();
+                    calculateTotals();
                 });
 
                 $(".btn-totallabel").click(function(event) {
@@ -1473,10 +1544,16 @@
                     // Prepare tax data
                     let taxes = [];
                     let gstOption = $("input[name='gst_option']:checked").val();
+                    let gstTaxMode = $("input[name='gst_tax_mode']:checked").val() || "in_state";
+                    let applicableTaxNames = gstTaxMode === "out_state" ? ["IGST"] : ["CGST", "SGST"];
 
                     if (gstOption === "with") {
                         $(".taxList").each(function() {
-                            const taxName = $(this).find("h5").text().replace(" Tax", "");
+                            const taxName = String($(this).data("tax-name") || "").trim().toUpperCase();
+                            if (!applicableTaxNames.includes(taxName)) {
+                                return;
+                            }
+
                             const taxAmount = parseFloat($(this).find("h6").text().replace(/[^0-9.]/g,
                                 "")) || 0;
                             const taxRate = parseFloat($(this).find(".tax-value").data("rate")) || 0;
@@ -1531,6 +1608,7 @@
                         discount_amount: subtotal * (discount / 100),
                         tax: taxes,
                         gst_option: gstOption,
+                        gst_tax_mode: gstTaxMode,
                         total: total,
                         cash_amount: cash,
                         online_amount: online,

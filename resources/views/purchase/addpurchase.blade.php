@@ -37,6 +37,13 @@
             padding: 12px 20px;
         }
 
+        .gst-tax-type {
+            display: none;
+            align-items: center;
+            gap: 20px;
+            padding: 0 20px 12px;
+        }
+
         .gst-header .header-title {
             min-width: 140px;
             font-weight: bold;
@@ -115,7 +122,7 @@
             padding: 12px;
             margin-bottom: 13px;
         }
-        @media screen and (max-width:768px){
+        @media screen and (max-width:768px){ 
             #vendor_name, #vendor_name + .select2-container {
                     width: 308px !important;
                 }
@@ -154,6 +161,16 @@
             </label>
 
         </div>
+            <div id="gst-tax-type" class="gst-tax-type">
+                <label class="custom-radio-label">
+                    <input type="radio" name="gst_tax_mode" id="in_state_gst" value="in_state" checked />
+                    In State GST
+                </label>
+                <label class="custom-radio-label">
+                    <input type="radio" name="gst_tax_mode" id="out_state_gst" value="out_state" />
+                    Out State GST
+                </label>
+            </div>
         </div>
         
         <div class="card">
@@ -390,16 +407,18 @@
 
                                 <div id="gst-section" style="display:none;">
                                     @foreach ($taxes as $tax)
-                                        <li>
+                                        <li class="tax-line" data-tax-name="{{ strtoupper($tax->tax_name) }}">
                                             <h4>{{ $tax->tax_name }}</h4>
                                             <h5 style="color: green;">
                                                 @if ($currencyPosition === 'right')
                                                     <span class="tax-amount" data-id="{{ $tax->id }}"
-                                                        data-rate="{{ $tax->tax_rate }}">0.00</span>{{ $currencySymbol }}
+                                                        data-rate="{{ $tax->tax_rate }}"
+                                                        data-tax-name="{{ strtoupper($tax->tax_name) }}">0.00</span>{{ $currencySymbol }}
                                                 @else
                                                     {{ $currencySymbol }}<span class="tax-amount"
                                                         data-id="{{ $tax->id }}"
-                                                        data-rate="{{ $tax->tax_rate }}">0.00</span>
+                                                        data-rate="{{ $tax->tax_rate }}"
+                                                        data-tax-name="{{ strtoupper($tax->tax_name) }}">0.00</span>
                                                 @endif
                                                 ({{ $tax->tax_rate }}%)
                                             </h5>
@@ -923,7 +942,49 @@
 
             let discountInputMode = "percent";
 
+            function getGstTaxMode() {
+                return $("input[name='gst_tax_mode']:checked").val() || "in_state";
+            }
+
+            function getApplicableTaxNames() {
+                return getGstTaxMode() === "out_state" ? ["IGST"] : ["CGST", "SGST"];
+            }
+
+            function syncGstTaxModeUI() {
+                const isWithGst = $("#with_gst").is(":checked");
+
+                if (isWithGst) {
+                    $("#gst-tax-type").css("display", "flex");
+                } else {
+                    $("#gst-tax-type").hide();
+                    $("#in_state_gst").prop("checked", true);
+                }
+            }
+
+            function updateVisibleTaxLines() {
+                const applicableTaxNames = getApplicableTaxNames();
+
+                $(".tax-line").each(function() {
+                    const taxName = String($(this).data("tax-name") || "")
+                        .trim()
+                        .toUpperCase();
+                    const shouldShow = applicableTaxNames.includes(taxName);
+
+                    $(this).toggle(shouldShow);
+                    if (!shouldShow) {
+                        $(this).find(".tax-amount").text("0.00");
+                    }
+                });
+            }
+
             $('input[name="gst_option"]').on('change', function() {
+                syncGstTaxModeUI();
+                updateVisibleTaxLines();
+                calculateTotal(discountInputMode);
+            });
+
+            $('input[name="gst_tax_mode"]').on('change', function() {
+                updateVisibleTaxLines();
                 calculateTotal(discountInputMode);
             });
 
@@ -991,8 +1052,18 @@
 
                 let totalTaxAmount = 0;
                 if ($('#with_gst').is(':checked')) {
+                    updateVisibleTaxLines();
                     $('#gst-section').show();
                     $(".tax-amount").each(function() {
+                        let taxName = String($(this).data("tax-name") || "")
+                            .trim()
+                            .toUpperCase();
+
+                        if (!getApplicableTaxNames().includes(taxName)) {
+                            $(this).text('0.00');
+                            return;
+                        }
+
                         let taxRate = parseFloat($(this).data("rate")) || 0;
                         let taxAmount = (afterDiscount * taxRate) / 100;
                         totalTaxAmount += taxAmount;
@@ -1259,12 +1330,22 @@
                 // Collect tax details
                 let taxes = [];
                 let gstOption = $("input[name='gst_option']:checked").val();
+                let gstTaxMode = getGstTaxMode();
+                let applicableTaxNames = getApplicableTaxNames();
 
                 if (gstOption === "with") {
                     $(".tax-amount").each(function() {
+                        let taxName = String($(this).data("tax-name") || "")
+                            .trim()
+                            .toUpperCase();
+
+                        if (!applicableTaxNames.includes(taxName)) {
+                            return;
+                        }
+
                         let taxItem = {
                             id: $(this).data("id"),
-                            name: $(this).closest("li").find("h4").text(),
+                            name: taxName,
                             rate: $(this).data("rate"),
                             amount: parseFloat($(this).text())
                         };
@@ -1314,6 +1395,7 @@
                         products: formData.products,
                         taxes: taxes,
                         gst_option: gst_option,
+                        gst_tax_mode: gstTaxMode,
                         payment_mode: payment_mode,
                         bill_no: bill_no,
                         paid_type: paid_type,
@@ -1443,6 +1525,9 @@
                     }
                 });
             }
+
+            syncGstTaxModeUI();
+            updateVisibleTaxLines();
         });
     </script>
 @endpush
