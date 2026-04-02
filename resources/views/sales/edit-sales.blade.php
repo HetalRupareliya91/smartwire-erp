@@ -64,6 +64,11 @@
     cursor: not-allowed;
     opacity: 0.7;
 }
+        .gst-tax-type {
+            display: none;
+            align-items: center;
+            gap: 16px;
+        }
 
     </style>
     <div class="content">
@@ -79,6 +84,17 @@
                         @php
                             $subAdminId = session('selectedSubAdminId');
                             $role = Auth::user()->role;
+                            $savedTaxIds = json_decode($sales->tax_id ?? '[]', true) ?? [];
+                            $savedTaxNames = collect($TaxRate ?? [])
+                                ->whereIn('id', $savedTaxIds)
+                                ->map(function ($tax) {
+                                    return strtoupper(trim((string) ($tax->tax_name ?? '')));
+                                })
+                                ->values()
+                                ->toArray();
+                            $hasIgst = in_array('IGST', $savedTaxNames, true);
+                            $hasCgstOrSgst = in_array('CGST', $savedTaxNames, true) || in_array('SGST', $savedTaxNames, true);
+                            $initialGstTaxMode = ($hasIgst && ! $hasCgstOrSgst) ? 'out_state' : 'in_state';
                         @endphp
                         @if ($subAdminId == 1  &&  $role == 'admin')
                             <div class="form-check ms-3">
@@ -100,6 +116,18 @@
                         With GST
                     </label>
                 </div>
+            </div>
+            <div id="gst-tax-type" class="gst-tax-type mb-2">
+                <label class="custom-radio-label" style="margin-right: 1rem;">
+                    <input type="radio" name="gst_tax_mode" id="in_state_gst" value="in_state"
+                        {{ $initialGstTaxMode === 'in_state' ? 'checked' : '' }} />
+                    In State GST
+                </label>
+                <label class="custom-radio-label">
+                    <input type="radio" name="gst_tax_mode" id="out_state_gst" value="out_state"
+                        {{ $initialGstTaxMode === 'out_state' ? 'checked' : '' }} />
+                    Out State GST
+                </label>
             </div>
 
         </div>
@@ -493,15 +521,17 @@
 
                                     <div class="tax-section">
                                         @foreach ($TaxRate as $tax)
-                                            <li>
+                                            <li class="tax-line" data-tax-name="{{ strtoupper($tax->tax_name) }}">
                                                 <h4>{{ $tax->tax_name }}</h4>
                                                 <h5>{{ number_format($tax->tax_rate, 2) }}% (
                                                     @if ($setting->currency_position === 'right')
                                                         <span class="tax-amount"
-                                                            data-rate="{{ $tax->tax_rate }}">0.00</span>{{ $setting->currency_symbol ?? '₹' }}
+                                                            data-rate="{{ $tax->tax_rate }}"
+                                                            data-tax-name="{{ strtoupper($tax->tax_name) }}">0.00</span>{{ $setting->currency_symbol ?? '₹' }}
                                                     @else
                                                         {{ $setting->currency_symbol ?? '₹' }}<span class="tax-amount"
-                                                            data-rate="{{ $tax->tax_rate }}">0.00</span>
+                                                            data-rate="{{ $tax->tax_rate }}"
+                                                            data-tax-name="{{ strtoupper($tax->tax_name) }}">0.00</span>
                                                     @endif
                                                     )
                                                 </h5>
@@ -891,6 +921,47 @@ $(document).ready(function () {
                 }
             }
 
+            function getGstTaxMode() {
+                return $('input[name="gst_tax_mode"]:checked').val() || 'in_state';
+            }
+
+            function getApplicableTaxNames() {
+                return getGstTaxMode() === 'out_state' ? ['IGST'] : ['CGST', 'SGST'];
+            }
+
+            function syncGstTaxModeUI() {
+                const isWithGst = $('#with_gst').is(':checked');
+                if (isWithGst) {
+                    $('#gst-tax-type').css('display', 'flex');
+                } else {
+                    $('#gst-tax-type').hide();
+                    $('#in_state_gst').prop('checked', true);
+                }
+            }
+
+            function resetTaxDisplay($taxEl) {
+                if ($taxEl.find('span').length) {
+                    $taxEl.find('span').text('0.00');
+                } else {
+                    $taxEl.text('0.00');
+                }
+            }
+
+            function updateVisibleTaxLines() {
+                const isWithGst = $('#with_gst').is(':checked');
+                const applicableTaxNames = getApplicableTaxNames();
+
+                $('.tax-section .tax-line').each(function() {
+                    const taxName = String($(this).data('tax-name') || '').trim().toUpperCase();
+                    const shouldShow = isWithGst && applicableTaxNames.includes(taxName);
+                    $(this).toggle(shouldShow);
+
+                    if (!shouldShow) {
+                        resetTaxDisplay($(this).find('.tax-amount'));
+                    }
+                });
+            }
+
             // Calculate all totals including discount and taxes
             window.calculateAllTotals = function() {
                 // 1. Calculate products subtotal
@@ -955,14 +1026,25 @@ $(document).ready(function () {
 
                 if (gstOption === 'with_gst') {
                     $('.tax-section').show();
-                    $('.tax-amount').each(function() {
-                        const taxRate = parseFloat($(this).data('rate')) || 0;
+                    syncGstTaxModeUI();
+                    updateVisibleTaxLines();
+                    $('.tax-section .tax-line').each(function() {
+                        const taxName = String($(this).data('tax-name') || '').trim().toUpperCase();
+                        if (!getApplicableTaxNames().includes(taxName)) {
+                            resetTaxDisplay($(this).find('.tax-amount'));
+                            return;
+                        }
+
+                        const $taxAmountEl = $(this).find('.tax-amount');
+                        const taxRate = parseFloat($taxAmountEl.data('rate')) || 0;
                         const taxAmount = productsAfterDiscount * (taxRate / 100);
-                        $(this).text(taxAmount.toFixed(2));
+                        $taxAmountEl.text(taxAmount.toFixed(2));
                         totalTax += taxAmount;
                     });
                 } else {
                     $('.tax-section').hide();
+                    syncGstTaxModeUI();
+                    updateVisibleTaxLines();
                     totalTax = 0;
                 }
 
@@ -976,10 +1058,18 @@ $(document).ready(function () {
                 window.calculateAllTotals();
             });
             $(document).on('change', 'input[name="gst_option"]', function() {
+                syncGstTaxModeUI();
+                updateVisibleTaxLines();
+                window.calculateAllTotals();
+            });
+            $(document).on('change', 'input[name="gst_tax_mode"]', function() {
+                updateVisibleTaxLines();
                 window.calculateAllTotals();
             });
 
             // Initial calculation on page load
+            syncGstTaxModeUI();
+            updateVisibleTaxLines();
             window.calculateAllTotals();
 
             // Handle shipping input change
@@ -1046,6 +1136,8 @@ $(document).ready(function () {
 
             // Recalculate totals when GST option changes
             $('input[name="gst_option"]').on('change', function() {
+                syncGstTaxModeUI();
+                updateVisibleTaxLines();
                 calculateAllTotals();
             });
 
@@ -1131,6 +1223,7 @@ $(document).ready(function () {
                     order_date: $('input[name="order_date"]').val(),
                     grand_total: $('#grand-total').text().replace('$', '').trim(),
                     gst_option: $('input[name="gst_option"]:checked').val(),
+                    gst_tax_mode: $('input[name="gst_tax_mode"]:checked').val() || 'in_state',
                     selectedSubAdminId: selectedSubAdminId || null,
                     remarks: $('#remarks').val(), // Add remarks field
                     // Check if quotationToggle checkbox is checked, then set quotation_status to 'quotation', otherwise 'sales'

@@ -25,6 +25,53 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class SalesController extends Controller
 {
+    private function normalizeSalesGstOption(?string $gstOption): string
+    {
+        return in_array($gstOption, ['with', 'with_gst'], true) ? 'with_gst' : 'without_gst';
+    }
+
+    private function resolveSalesGstTaxMode(?string $gstTaxMode, array $requestTaxNames = []): string
+    {
+        if (in_array($gstTaxMode, ['in_state', 'out_state'], true)) {
+            return $gstTaxMode;
+        }
+
+        $normalizedNames = collect($requestTaxNames)
+            ->map(fn($name) => strtoupper(trim((string) $name)))
+            ->filter();
+
+        $hasIgst       = $normalizedNames->contains('IGST');
+        $hasCgstOrSgst = $normalizedNames->contains('CGST') || $normalizedNames->contains('SGST');
+
+        return ($hasIgst && ! $hasCgstOrSgst) ? 'out_state' : 'in_state';
+    }
+
+    private function resolveSalesTaxRateIds(
+        int $branchId,
+        string $gstOption,
+        ?string $gstTaxMode = null,
+        array $requestTaxNames = []
+    ): array {
+        if ($gstOption !== 'with_gst') {
+            return [];
+        }
+
+        $resolvedMode = $this->resolveSalesGstTaxMode($gstTaxMode, $requestTaxNames);
+        $allowedNames = $resolvedMode === 'out_state' ? ['IGST'] : ['CGST', 'SGST'];
+
+        return TaxRate::where('status', 'active')
+            ->where('isDeleted', 0)
+            ->where('branch_id', $branchId)
+            ->get()
+            ->filter(function ($tax) use ($allowedNames) {
+                $taxName = strtoupper(trim((string) $tax->tax_name));
+                return in_array($taxName, $allowedNames, true);
+            })
+            ->pluck('id')
+            ->map(fn($id) => (int) $id)
+            ->values()
+            ->all();
+    }
 
     public function getHistory($order_id)
     {
@@ -741,6 +788,8 @@ class SalesController extends Controller
             'subtotal'                      => 'required|numeric|min:0',
             'discount'                      => 'nullable|numeric|min:0|max:100',
             'tax'                           => 'nullable|array',
+            'gst_option'                    => 'nullable|string|in:with,without,with_gst,without_gst',
+            'gst_tax_mode'                  => 'nullable|string|in:in_state,out_state',
             'items'                         => 'nullable|array',
             'items.*.product_id'            => 'required_with:items|integer|exists:products,id',
             'items.*.quantity'              => 'required_with:items|integer|min:1',
@@ -815,16 +864,24 @@ class SalesController extends Controller
             $orderNumber = $this->getNextOrderNumber($isQuotation);
             // $orderNumber = $this->getNextOrderNumber();
 
-            // Tax JSON
-            $taxJson = json_encode([]);
-            if ($request->filled('tax')) {
-                $taxJson = json_encode(
-                    TaxRate::where('status', 'active')
-                        ->where('isDeleted', 0)
-                        ->where('branch_id', $branchIdToUse)
-                        ->pluck('id')
-                );
-            }
+            $normalizedGstOption = $this->normalizeSalesGstOption($request->gst_option);
+            $requestTaxNames     = collect($request->tax ?? [])
+                ->map(function ($tax) {
+                    $rawName = (string) ($tax['tax_name'] ?? ($tax['name'] ?? ''));
+                    $clean   = preg_replace('/\s*\(.*$/', '', $rawName);
+                    return strtoupper(trim((string) $clean));
+                })
+                ->filter()
+                ->values()
+                ->all();
+
+            $taxIds = $this->resolveSalesTaxRateIds(
+                (int) $branchIdToUse,
+                $normalizedGstOption,
+                $request->gst_tax_mode,
+                $requestTaxNames
+            );
+            $taxJson = json_encode($taxIds);
 
             // Customer logic
             if (! is_numeric($request->customer_id) && ! empty($request->customer_id)) {
@@ -869,7 +926,7 @@ class SalesController extends Controller
                 'shipping'         => $request->shipping ?? 0,
                 'discount'         => $request->discount ?? 0,
                 'tax_id'           => $taxJson,
-                'gst_option'       => $request->gst_option === 'with' ? 'with_gst' : 'without_gst',
+                'gst_option'       => $normalizedGstOption,
                 'total_amount'     => $request->total,
                 'remaining_amount' => $remainAmount,
                 'payment_status'   => $payment_status,
@@ -1457,6 +1514,8 @@ class SalesController extends Controller
             'prices'         => 'nullable|array',
             'prices.*'       => 'numeric|min:0',
             'discount'       => 'numeric|min:0|max:100',
+            'gst_option'     => 'nullable|string|in:with,without,with_gst,without_gst',
+            'gst_tax_mode'   => 'nullable|string|in:in_state,out_state',
             // 'payment_method' => 'required|in:cash,debit,scan',
             // 'status' => 'required|in:completed,pending,failed',
             'grand_total'    => 'required|numeric|min:0',
@@ -1563,15 +1622,26 @@ class SalesController extends Controller
 
             $totalTax = 0;
             $taxJson  = null;
+            $normalizedGstOption = $this->normalizeSalesGstOption($request->gst_option);
+            $requestTaxNames = collect($request->tax ?? [])
+                ->map(function ($tax) {
+                    $rawName = (string) ($tax['tax_name'] ?? ($tax['name'] ?? ''));
+                    $clean   = preg_replace('/\s*\(.*$/', '', $rawName);
+                    return strtoupper(trim((string) $clean));
+                })
+                ->filter()
+                ->values()
+                ->all();
 
             // ✅ Only calculate taxes if GST is enabled
-            if ($request->gst_option === 'with_gst') {
-                $taxRates = TaxRate::where('status', 'active')
-                    ->where('isDeleted', 0)
-                    ->where('branch_id', $branchIdToUse)
-                    ->get();
-
-                $taxIds  = $taxRates->pluck('id')->toArray();
+            if ($normalizedGstOption === 'with_gst') {
+                $taxIds = $this->resolveSalesTaxRateIds(
+                    (int) $branchIdToUse,
+                    $normalizedGstOption,
+                    $request->gst_tax_mode,
+                    $requestTaxNames
+                );
+                $taxRates = TaxRate::whereIn('id', $taxIds)->get();
                 $taxJson = json_encode($taxIds);
 
                 $totalTax = 0;
@@ -1640,7 +1710,7 @@ class SalesController extends Controller
                 'shipping'         => $shippingCost,
                 'discount'         => $request->discount,
                 'discount_amount'  => $discountAmount,
-                'gst_option'       => $request->gst_option === 'with_gst' ? 'with_gst' : 'without_gst',
+                'gst_option'       => $normalizedGstOption,
                 'tax_id'           => $taxJson,
                 'tax_amount'       => $totalTax,
                 'subtotal'         => $subtotal,

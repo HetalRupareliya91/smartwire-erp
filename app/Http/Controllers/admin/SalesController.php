@@ -33,99 +33,185 @@ class SalesController extends Controller
 
         return view('sales/saleslist', compact('years'));
     }
-//     public function quotation($id)
+
+// public function quotation($id)
 // {
 //     $order = Order::findOrFail($id);
 
-//     $order->quotation_status = 'sales'; // or 'approved'
-//     $order->save();
+//     // Check if already converted
+//     $isQuotation = ($order->quotation_status === 'quotation');
+
+//     if ($isQuotation) {
+//         DB::transaction(function () use ($order) {
+//             $lastSaleNumber = Order::where('quotation_status', 'sales')
+//                 ->where('isDeleted', 0)
+//                 ->whereRaw("order_number REGEXP '^[0-9]+$'")
+//                 ->lockForUpdate()
+//                 ->max(DB::raw('CAST(order_number AS UNSIGNED)'));
+
+//             $order->order_number = (string) (($lastSaleNumber ?? 0) + 1);
+//             $order->quotation_status = 'sales';
+//             $order->save();
+//         });
+//     } else {
+//         $order->quotation_status = 'sales';
+//         $order->save();
+//     }
+
+//     // If converting quotation → sale, reduce stock
+//     if ($isQuotation) {
+//         // Check if order was created by staff
+//         $orderCreator = User::find($order->created_by);
+//         $isStaffCreated = $orderCreator && ($orderCreator->role === 'staff');
+
+//         // Only deduct stock if:
+//         // 1. Order was created by admin/sub-admin (deduct immediately), OR
+//         // 2. Order was created by staff AND approved_status is 'approved'
+//         $shouldDeductStock = !$isStaffCreated || ($order->approved_status === 'approved');
+
+//         if ($shouldDeductStock) {
+//         $orderItems = OrderItem::where('order_id', $order->id)->get();
+
+//         foreach ($orderItems as $item) {
+//             $product = Product::find($item->product_id);
+//             if (!$product) {
+//                 continue;
+//             }
+
+//                 // Check stock availability
+//                 if ($product->quantity < $item->quantity) {
+//                     return response()->json([
+//                         'status' => false,
+//                         'message' => "Insufficient stock for product ID {$item->product_id}. Available: {$product->quantity}, Required: {$item->quantity}",
+//                     ], 400);
+//                 }
+
+//             // ✅ Reduce product stock
+//             $product->quantity -= $item->quantity;
+//             $product->save();
+
+//             // ✅ Get last inventory record
+//             $lastInventory = ProductInventory::where('product_id', $product->id)
+//                                 ->latest()
+//                                 ->first();
+
+//             // ✅ Insert inventory log
+//             ProductInventory::create([
+//                 'product_id'    => $product->id,
+//                 'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item->quantity),
+//                 'current_stock' => $product->quantity,
+//                 'branch_id'     => $order->branch_id,
+//                 'create_by'     => auth()->id(),
+//                 'type'          => 'Sale',
+//                 'date'          => now(),
+//             ]);
+//             }
+//         }
+//     }
 
 //     return response()->json([
-//         'status' => true,
-//         'message' => 'Order converted to quotation successfully!'
+//         'status'  => true,
+//         'message' => 'Quotation converted to Sale successfully!'
 //     ]);
 // }
-public function quotation($id)
-{
-    $order = Order::findOrFail($id);
+    public function quotation($id)
+    {
+        try {
+            DB::transaction(function () use ($id) {
 
-    // Check if already converted
-    $isQuotation = ($order->quotation_status === 'quotation');
+                $order = Order::lockForUpdate()->findOrFail($id);
 
-    if ($isQuotation) {
-        DB::transaction(function () use ($order) {
-            $lastSaleNumber = Order::where('quotation_status', 'sales')
-                ->where('isDeleted', 0)
-                ->whereRaw("order_number REGEXP '^[0-9]+$'")
-                ->lockForUpdate()
-                ->max(DB::raw('CAST(order_number AS UNSIGNED)'));
+                // Check if quotation
+                $isQuotation = ($order->quotation_status === 'quotation');
 
-            $order->order_number = (string) (($lastSaleNumber ?? 0) + 1);
-            $order->quotation_status = 'sales';
-            $order->save();
-        });
-    } else {
-        $order->quotation_status = 'sales';
-        $order->save();
-    }
-
-    // If converting quotation → sale, reduce stock
-    if ($isQuotation) {
-        // Check if order was created by staff
-        $orderCreator = User::find($order->created_by);
-        $isStaffCreated = $orderCreator && ($orderCreator->role === 'staff');
-
-        // Only deduct stock if:
-        // 1. Order was created by admin/sub-admin (deduct immediately), OR
-        // 2. Order was created by staff AND approved_status is 'approved'
-        $shouldDeductStock = !$isStaffCreated || ($order->approved_status === 'approved');
-
-        if ($shouldDeductStock) {
-        $orderItems = OrderItem::where('order_id', $order->id)->get();
-
-        foreach ($orderItems as $item) {
-            $product = Product::find($item->product_id);
-            if (!$product) {
-                continue;
-            }
-
-                // Check stock availability
-                if ($product->quantity < $item->quantity) {
-                    return response()->json([
-                        'status' => false,
-                        'message' => "Insufficient stock for product ID {$item->product_id}. Available: {$product->quantity}, Required: {$item->quantity}",
-                    ], 400);
+                if (!$isQuotation) {
+                    throw new \Exception('Order is already converted to sales.');
                 }
 
-            // ✅ Reduce product stock
-            $product->quantity -= $item->quantity;
-            $product->save();
+                // Get order items
+                $orderItems = OrderItem::where('order_id', $order->id)->get();
 
-            // ✅ Get last inventory record
-            $lastInventory = ProductInventory::where('product_id', $product->id)
-                                ->latest()
-                                ->first();
+                if ($orderItems->isEmpty()) {
+                    throw new \Exception('No items found in this order.');
+                }
 
-            // ✅ Insert inventory log
-            ProductInventory::create([
-                'product_id'    => $product->id,
-                'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item->quantity),
-                'current_stock' => $product->quantity,
-                'branch_id'     => $order->branch_id,
-                'create_by'     => auth()->id(),
-                'type'          => 'Sale',
-                'date'          => now(),
+                // Check creator
+                $orderCreator = User::find($order->created_by);
+                $isStaffCreated = $orderCreator && ($orderCreator->role === 'staff');
+
+                // Stock deduction condition
+                $shouldDeductStock = !$isStaffCreated || ($order->approved_status === 'approved');
+
+                // ✅ STEP 1: STOCK VALIDATION FIRST
+                if ($shouldDeductStock) {
+                    foreach ($orderItems as $item) {
+                        $product = Product::lockForUpdate()->find($item->product_id);
+
+                        if (!$product) {
+                            throw new \Exception("Product not found (ID: {$item->product_id})");
+                        }
+
+                        if ($product->quantity < $item->quantity) {
+                            throw new \Exception(
+                                "Insufficient stock for product ID {$item->product_id}. Available: {$product->quantity}, Required: {$item->quantity}"
+                            );
+                        }
+                    }
+                }
+
+                // ✅ STEP 2: GENERATE ORDER NUMBER
+                $lastSaleNumber = Order::where('quotation_status', 'sales')
+                    ->where('isDeleted', 0)
+                    ->whereRaw("order_number REGEXP '^[0-9]+$'")
+                    ->lockForUpdate()
+                    ->max(DB::raw('CAST(order_number AS UNSIGNED)'));
+
+                $order->order_number = (string) (($lastSaleNumber ?? 0) + 1);
+                $order->quotation_status = 'sales';
+                $order->save();
+
+                // ✅ STEP 3: DEDUCT STOCK
+                if ($shouldDeductStock) {
+                    foreach ($orderItems as $item) {
+
+                        $product = Product::lockForUpdate()->find($item->product_id);
+
+                        // Reduce stock
+                        $product->quantity -= $item->quantity;
+                        $product->save();
+
+                        // Get last inventory
+                        $lastInventory = ProductInventory::where('product_id', $product->id)
+                            ->latest()
+                            ->first();
+
+                        // Insert inventory log
+                        ProductInventory::create([
+                            'product_id'    => $product->id,
+                            'initial_stock' => $lastInventory?->current_stock ?? ($product->quantity + $item->quantity),
+                            'current_stock' => $product->quantity,
+                            'branch_id'     => $order->branch_id,
+                            'create_by'     => auth()->id(),
+                            'type'          => 'Sale',
+                            'date'          => now(),
+                        ]);
+                    }
+                }
+            });
+
+            return response()->json([
+                'status'  => true,
+                'message' => 'Quotation converted to Sale successfully!'
             ]);
-            }
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'status'  => false,
+                'message' => $e->getMessage()
+            ], 400);
         }
     }
-
-    return response()->json([
-        'status'  => true,
-        'message' => 'Quotation converted to Sale successfully!'
-    ]);
-}
-
     public function add_sales(Request $request)
     {
 

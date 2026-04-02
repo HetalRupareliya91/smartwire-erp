@@ -23,6 +23,60 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class PurchaseController extends Controller
 {
+    private function normalizeGstOption(?string $gstOption): string
+    {
+        return in_array($gstOption, ['with', 'with_gst'], true) ? 'with_gst' : 'without_gst';
+    }
+
+    private function preparePurchaseTaxes(Request $request, int $branchId, string $gstOption): array
+    {
+        if ($gstOption !== 'with_gst') {
+            return [];
+        }
+
+        $requestTaxesById = collect($request->taxes ?? [])
+            ->filter(fn($tax) => isset($tax['id']))
+            ->keyBy(fn($tax) => (int) $tax['id']);
+
+        if ($requestTaxesById->isEmpty()) {
+            return [];
+        }
+
+        $requestTaxNames = collect($request->taxes ?? [])
+            ->map(fn($tax) => strtoupper(trim((string) ($tax['name'] ?? ''))))
+            ->filter();
+
+        $gstTaxMode = $request->gst_tax_mode;
+        if (! in_array($gstTaxMode, ['in_state', 'out_state'], true)) {
+            $hasIgst      = $requestTaxNames->contains('IGST');
+            $hasCgstOrSgst = $requestTaxNames->contains('CGST') || $requestTaxNames->contains('SGST');
+            $gstTaxMode   = ($hasIgst && ! $hasCgstOrSgst) ? 'out_state' : 'in_state';
+        }
+
+        $allowedNames = $gstTaxMode === 'out_state' ? ['IGST'] : ['CGST', 'SGST'];
+
+        return TaxRate::where('branch_id', $branchId)
+            ->where('isDeleted', 0)
+            ->where('status', 'active')
+            ->get()
+            ->filter(function ($tax) use ($allowedNames, $requestTaxesById) {
+                $taxName = strtoupper(trim((string) $tax->tax_name));
+                return in_array($taxName, $allowedNames, true)
+                    && $requestTaxesById->has((int) $tax->id);
+            })
+            ->map(function ($tax) use ($requestTaxesById) {
+                $requestTax = $requestTaxesById->get((int) $tax->id);
+                return [
+                    'id'     => (int) $tax->id,
+                    'name'   => strtoupper(trim((string) $tax->tax_name)),
+                    'rate'   => (float) $tax->tax_rate,
+                    'amount' => (float) ($requestTax['amount'] ?? 0),
+                ];
+            })
+            ->values()
+            ->toArray();
+    }
+
     // public function purchase_order(Request $request)
     // {
     //     $user = Auth::guard('api')->user();
@@ -253,6 +307,8 @@ class PurchaseController extends Controller
             'taxes.*.name'                => 'required|string',
             'taxes.*.rate'                => 'required|numeric',
             'taxes.*.amount'              => 'required|numeric',
+            'gst_option'                  => 'nullable|string|in:with,without,with_gst,without_gst',
+            'gst_tax_mode'                => 'nullable|string|in:in_state,out_state',
 
             // Payment validation rules
             'payment_mode'                => 'nullable|string|in:cash,online,cashonline,cheque,pending',
@@ -465,8 +521,8 @@ class PurchaseController extends Controller
                 $remainingAmount = $request->grand_total - $paidAmount;
             }
 
-            $gst_option = ($request->gst_option === 'with' || $request->gst_option === 'with_gst') ? 'with_gst' : 'without_gst';
-            $finalTaxes = ($gst_option === 'with_gst') ? $request->taxes : [];
+            $gst_option = $this->normalizeGstOption($request->gst_option);
+            $finalTaxes = $this->preparePurchaseTaxes($request, (int) ($userBranchId ?? $userId), $gst_option);
 
             // ✅ Store purchase invoice
             $purchaseInvoice = PurchaseInvoice::create([
@@ -1185,6 +1241,13 @@ class PurchaseController extends Controller
             'products.*.price'       => 'required|numeric|min:0',
             'products.*.quantity'    => 'required|numeric|min:1',
             'products.*.total'       => 'required|numeric|min:0',
+            'taxes'                  => 'nullable|array',
+            'taxes.*.id'             => 'required|numeric',
+            'taxes.*.name'           => 'required|string',
+            'taxes.*.rate'           => 'required|numeric',
+            'taxes.*.amount'         => 'required|numeric',
+            'gst_option'             => 'nullable|string|in:with,without,with_gst,without_gst',
+            'gst_tax_mode'           => 'nullable|string|in:in_state,out_state',
         ]);
 
         if ($validator->fails()) {
@@ -1316,8 +1379,13 @@ class PurchaseController extends Controller
             $discountAmount   = (float) ($request->discount_amount ?? (($totalAmount * $discountPer) / 100));
             $afterDiscount    = max(0, $totalAmount - $discountAmount);
             $shipping         = (float) $request->shipping;
-            $taxes            = $request->taxes ?? [];
-            $totalTaxAmount   = collect($taxes)->sum('amount');
+            $gst_option       = $this->normalizeGstOption($request->gst_option);
+            $finalTaxes       = $this->preparePurchaseTaxes(
+                $request,
+                (int) ($purchaseInvoice->branch_id ?? $userBranchId ?? $userId),
+                $gst_option
+            );
+            $totalTaxAmount   = collect($finalTaxes)->sum('amount');
             $rawGrandTotal    = $afterDiscount + $shipping + $totalTaxAmount;
             $rounding         = (float) ($request->rounding ?? (round($rawGrandTotal) - $rawGrandTotal));
             $grandTotal       = $rawGrandTotal + $rounding;
@@ -1342,9 +1410,6 @@ class PurchaseController extends Controller
             /* ===============================
            5️⃣ UPDATE INVOICE & ITEMS
         =============================== */
-            $gst_option = ($request->gst_option === 'with' || $request->gst_option === 'with_gst') ? 'with_gst' : 'without_gst';
-            $finalTaxes = ($gst_option === 'with_gst') ? $request->taxes : [];
-
             $purchaseInvoice->update([
                 'invoice_number'   => $request->invoice_number,
                 'bill_no'          => $request->bill_no,
