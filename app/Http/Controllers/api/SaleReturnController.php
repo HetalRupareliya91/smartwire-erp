@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Sales_Labour_Items;
 use App\Models\TaxRate;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -42,6 +43,9 @@ class SaleReturnController extends Controller
 
         // Decode JSON array of tax IDs
         $taxIds = json_decode($order->tax_id ?? '[]', true);
+        if (! is_array($taxIds)) {
+            $taxIds = [];
+        }
 
         // Fetch multiple tax records
         // $taxes = TaxRate::whereIn('id', $taxIds)->where('branch_id', $selectedSubAdminId)->where('isDeleted', 0)->get();
@@ -67,12 +71,20 @@ class SaleReturnController extends Controller
             ];
         });
 
+        $labourCost = Sales_Labour_Items::where('order_id', $order->id)
+            ->get()
+            ->sum(function ($item) {
+                return (float) $item->qty * (float) $item->price;
+            });
+
         $orderData = [
             'id'           => $order->id,
             'order_number' => $order->order_number,
             'user_name'    => $user->name ?? 'N/A',
             'user_phone'   => $user->phone ?? '',
             'discount'     => $order->discount ?? 0,
+            'shipping'     => (float) ($order->shipping ?? 0),
+            'labour_cost'  => (float) $labourCost,
         ];
 
         $settings         = \DB::table('settings')->where('branch_id', $selectedSubAdminId)->first();
@@ -97,7 +109,8 @@ class SaleReturnController extends Controller
             'products.*.price'         => 'required|numeric|min:0',
             'products.*.subtotal'      => 'required|numeric|min:0',
             'discount'                 => 'nullable|numeric|min:0|max:100',
-            'grand_total'              => 'required|numeric|min:0',
+            'grand_total'              => 'nullable|numeric|min:0',
+            'is_full_return'           => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -127,17 +140,30 @@ class SaleReturnController extends Controller
             }
 
             $products = Product::whereIn('id', $productIds)->get();
-
-            $oldItems      = OrderItem::where('order_id', $order_id)->get();
+            $order    = Order::findOrFail($order_id);
+            $oldItems = OrderItem::where('order_id', $order_id)->get();
             $oldQuantities = $oldItems->pluck('quantity', 'product_id')->toArray();
 
-            $subtotal = 0;
+            $requestProductsByOrderItemId = collect($request->products)->keyBy(function ($item) {
+                return (int) $item['order_item_id'];
+            });
+
+            $isFullOrderReturn = $oldItems->isNotEmpty() && $oldItems->every(function ($oldItem) use ($requestProductsByOrderItemId) {
+                $requestItem = $requestProductsByOrderItemId->get((int) $oldItem->id);
+                if (! $requestItem) {
+                    return false;
+                }
+                return ((float) ($requestItem['quantity'] ?? 0)) <= 0;
+            });
+
+            $subtotal = collect($request->products)->sum(function ($item) {
+                return ((float) ($item['quantity'] ?? 0)) * ((float) ($item['price'] ?? 0));
+            });
+
             foreach ($products as $product) {
                 $productId = $product->id;
                 $newQty    = $quantities[$productId] ?? 0;
                 $oldQty    = $oldQuantities[$productId] ?? 0;
-
-                $subtotal += $product->price * $newQty;
 
                 $difference = $newQty - $oldQty;
                 if ($difference > 0) {
@@ -151,8 +177,14 @@ class SaleReturnController extends Controller
             $discountAmount = $subtotal * ($discount / 100);
             $taxableAmount  = $subtotal - $discountAmount;
 
-            $taxRates = TaxRate::where('status', 'active')->get();
-            $taxIds   = $taxRates->pluck('id')->toArray();
+            $taxIds = json_decode($order->tax_id ?? '[]', true);
+            if (! is_array($taxIds)) {
+                $taxIds = [];
+            }
+
+            $taxRates = TaxRate::whereIn('id', $taxIds)
+                ->where('isDeleted', 0)
+                ->get();
             $taxJson  = json_encode($taxIds);
 
             $totalTax = 0;
@@ -160,12 +192,20 @@ class SaleReturnController extends Controller
                 $totalTax += $taxableAmount * ($tax->tax_rate / 100);
             }
 
-            $order = Order::findOrFail($order_id);
+            $labourCost = Sales_Labour_Items::where('order_id', $order->id)
+                ->get()
+                ->sum(function ($item) {
+                    return (float) $item->qty * (float) $item->price;
+                });
+            $shippingCost = (float) ($order->shipping ?? 0);
+            $extraCosts   = $isFullOrderReturn ? 0 : ((float) $labourCost + $shippingCost);
+            $grandTotal   = $taxableAmount + $totalTax + $extraCosts;
+            $newSubtotal  = $subtotal + ($isFullOrderReturn ? 0 : (float) $labourCost);
+            $newShipping  = $isFullOrderReturn ? 0 : $shippingCost;
 
             // Calculate new remaining_amount
             $oldTotalAmount = $order->total_amount;
             $oldRemaining   = $order->remaining_amount;
-            $grandTotal     = $request->grand_total;
 
             // New remaining: previous remaining minus reduction in total
             $newRemaining = max(0, $oldRemaining - ($oldTotalAmount - $grandTotal));
@@ -174,9 +214,10 @@ class SaleReturnController extends Controller
             $order->update([
                 'discount'         => $discount,
                 'discount_amount'  => $discountAmount,
-                'tax_ids'          => $taxJson,
+                'tax_id'           => $taxJson,
                 'tax_amount'       => $totalTax,
-                'subtotal'         => $subtotal,
+                'subtotal'         => $newSubtotal,
+                'shipping'         => $newShipping,
                 'total_amount'     => $grandTotal,
                 'remaining_amount' => $newRemaining,
             ]);
@@ -197,10 +238,14 @@ class SaleReturnController extends Controller
                     'product_id'   => $product->id,
                     'quantity'     => $item['quantity'],
                     'price'        => $item['price'],
-                    'total_amount' => $item['subtotal'],
+                    'total_amount' => ((float) $item['quantity']) * ((float) $item['price']),
                     'created_by'   => $createdBy,
                     'branch_id'    => $product->branch_id ?? null,
                 ]);
+            }
+
+            if ($isFullOrderReturn) {
+                Sales_Labour_Items::where('order_id', $order->id)->delete();
             }
 
             DB::commit();

@@ -69,17 +69,28 @@ class PurchaseReturnController extends Controller
             return response()->json(['success' => false, 'message' => 'Invoice not found.'], 404);
         }
 
-        $shipping = $invoice->shipping ?? 0.00;
+        $shipping = (float) ($invoice->shipping ?? 0.00);
+
+        $discountPer = (float) ($invoice->discount_per ?? $invoice->discount ?? 0);
+        $discountAmount = (float) ($invoice->discount_amount ?? (($subtotal * $discountPer) / 100));
+        $afterDiscount = max(0, $subtotal - $discountAmount);
+        $rounding = (float) ($invoice->rounding ?? 0);
 
         // Use saved taxes from the purchase_invoice table (JSON field)
-        $taxDetails = json_decode($invoice->taxes, true) ?? [];
+        $taxDetails = collect(json_decode($invoice->taxes, true) ?? [])->map(function ($tax) use ($afterDiscount) {
+            $rate = (float) ($tax['rate'] ?? 0);
 
-        // Calculate total tax amount from saved taxes
-        $totalTaxAmount = collect($taxDetails)->sum(function ($tax) {
-            return (float) $tax['amount'];
-        });
+            return [
+                'name' => $tax['name'] ?? 'Tax',
+                'rate' => $rate,
+                'amount' => ($afterDiscount * $rate) / 100,
+            ];
+        })->values()->all();
 
-        $grandTotal = $subtotal + $totalTaxAmount + $shipping;
+        // Calculate total tax amount from rates
+        $totalTaxAmount = collect($taxDetails)->sum('amount');
+
+        $grandTotal = $afterDiscount + $totalTaxAmount + $shipping + $rounding;
 
         // Prepare product list
         $products = $purchases->map(function ($purchase) {
@@ -122,8 +133,11 @@ class PurchaseReturnController extends Controller
 
         $totals = [
             'subtotal'    => number_format($subtotal, 2),
+            'discount_per' => number_format($discountPer, 2),
+            'discount_amount' => number_format($discountAmount, 2),
             'taxes'       => number_format($totalTaxAmount, 2),
             'shipping'    => number_format($shipping, 2),
+            'rounding'    => number_format($rounding, 2),
             'grand_total' => number_format($grandTotal, 2),
         ];
 
