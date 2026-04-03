@@ -1540,12 +1540,37 @@ class SalesController extends Controller
         try {
             DB::beginTransaction();
 
-            $order    = Order::findOrFail($request->update_id);
-            $products = Product::whereIn('id', $request->product_ids)->get();
+            $order = Order::findOrFail($request->update_id);
 
             // Fetch old order items
             $oldItems      = OrderItem::where('order_id', $order->id)->get();
             $oldQuantities = $oldItems->pluck('quantity', 'product_id')->toArray();
+            $isQuotation   = ($request->quotation_status === 'quotation');
+            $wasQuotation  = ($order->quotation_status === 'quotation');
+
+            // If sale -> quotation, restore old deducted stock.
+            if (! $wasQuotation && $isQuotation) {
+                foreach ($oldQuantities as $oldProductId => $oldQty) {
+                    if ($oldQty > 0) {
+                        $oldProduct = Product::find($oldProductId);
+                        if ($oldProduct) {
+                            $oldProduct->increment('quantity', $oldQty);
+                        }
+                    }
+                }
+            }
+
+            // If quotation -> sale, treat old quantities as zero because quotation doesn't deduct stock.
+            if ($wasQuotation && ! $isQuotation) {
+                $oldQuantities = [];
+            }
+
+            $allProductIds = collect($request->product_ids)
+                ->merge(array_keys($oldQuantities))
+                ->unique()
+                ->values()
+                ->all();
+            $products = Product::whereIn('id', $allProductIds)->get();
             // dd($oldQuantities);
             // Calculate subtotal & adjust stock
             $subtotal = 0;
@@ -1557,21 +1582,21 @@ class SalesController extends Controller
 
                     $difference = $quantity - $oldQty;
 
-                    // Check if stock is available for increment
-                    if ($difference > 0 && $product->quantity < $difference) {
-                        // Abort early with error
-                        DB::rollBack();
-                        return response()->json([
-                            'success' => false,
-                            'message' => "Stock Quantity Exceeded. Only {$product->quantity} quantity are available for '{$product->name}'.",
-                        ], 422);
-                    }
+                    // Skip stock validation and stock movement for quotations.
+                    if (! $isQuotation) {
+                        if ($difference > 0 && $product->quantity < $difference) {
+                            DB::rollBack();
+                            return response()->json([
+                                'success' => false,
+                                'message' => "Stock Quantity Exceeded. Only {$product->quantity} quantity are available for '{$product->name}'.",
+                            ], 422);
+                        }
 
-                    // Stock adjustment
-                    if ($difference > 0) {
-                        $product->decrement('quantity', $difference);
-                    } elseif ($difference < 0) {
-                        $product->increment('quantity', abs($difference));
+                        if ($difference > 0) {
+                            $product->decrement('quantity', $difference);
+                        } elseif ($difference < 0) {
+                            $product->increment('quantity', abs($difference));
+                        }
                     }
 
                     // Use custom price if provided, otherwise use product price
@@ -1585,24 +1610,26 @@ class SalesController extends Controller
                 }
             }
 
-            // Restore stock for products removed from the order
-            foreach ($oldQuantities as $oldProductId => $oldQty) {
-                if (! in_array($oldProductId, $request->product_ids)) {
-                    $p = Product::find($oldProductId);
-                    if ($p) {
-                        $p->increment('quantity', $oldQty);
+            // Restore stock for products removed from order only in sale -> sale edits.
+            if (! $isQuotation && ! $wasQuotation) {
+                foreach ($oldQuantities as $oldProductId => $oldQty) {
+                    if (! in_array($oldProductId, $request->product_ids)) {
+                        $p = Product::find($oldProductId);
+                        if ($p) {
+                            $p->increment('quantity', $oldQty);
 
-                        // Log inventory for removal
-                        $lastInv = ProductInventory::where('product_id', $oldProductId)->orderBy('id', 'desc')->first();
-                        ProductInventory::create([
-                            'product_id'    => $oldProductId,
-                            'initial_stock' => $lastInv ? $lastInv->current_stock : $p->quantity,
-                            'current_stock' => $p->quantity,
-                            'branch_id'     => $order->branch_id,
-                            'create_by'     => Auth::id(),
-                            'type'          => 'Update Sale (Product Removed)',
-                            'date'          => now(),
-                        ]);
+                            // Log inventory for removal
+                            $lastInv = ProductInventory::where('product_id', $oldProductId)->orderBy('id', 'desc')->first();
+                            ProductInventory::create([
+                                'product_id'    => $oldProductId,
+                                'initial_stock' => $lastInv ? $lastInv->current_stock : $p->quantity,
+                                'current_stock' => $p->quantity,
+                                'branch_id'     => $order->branch_id,
+                                'create_by'     => Auth::id(),
+                                'type'          => 'Update Sale (Product Removed)',
+                                'date'          => now(),
+                            ]);
+                        }
                     }
                 }
             }

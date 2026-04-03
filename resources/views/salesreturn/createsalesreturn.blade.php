@@ -141,6 +141,28 @@
                                         </h5>
                                     </li>
 
+                                    <li class="labour-cost">
+                                        <h4>Labour Cost</h4>
+                                        <h5>
+                                            @if($currencyPosition == 'left')
+                                                {{ $currencySymbol }} <span id="labour-cost">0.00</span>
+                                            @else
+                                                <span id="labour-cost">0.00</span> {{ $currencySymbol }}
+                                            @endif
+                                        </h5>
+                                    </li>
+
+                                    <li class="shipping-cost">
+                                        <h4>Shipping Cost</h4>
+                                        <h5>
+                                            @if($currencyPosition == 'left')
+                                                {{ $currencySymbol }} <span id="shipping-cost">0.00</span>
+                                            @else
+                                                <span id="shipping-cost">0.00</span> {{ $currencySymbol }}
+                                            @endif
+                                        </h5>
+                                    </li>
+
                                     <li class="total">
                                         <h4>Grand Total</h4>
                                         <h5>
@@ -185,6 +207,10 @@
         const currencySymbol = @json($currencySymbol);
         const currencyPosition = @json($currencyPosition);
         $(document).ready(function () {
+            let activeCurrencySymbol = currencySymbol;
+            let activeCurrencyPosition = currencyPosition;
+            let originalLabourCost = 0;
+            let originalShippingCost = 0;
 
             $('.select2-invoices').select2({
                 placeholder: 'Select Order ID',
@@ -194,9 +220,27 @@
             var authToken = localStorage.getItem("authToken");
 
             function formatCurrency(amount) {
-                return currencyPosition === 'left'
-                    ? currencySymbol + amount
-                    : amount + currencySymbol;
+                return activeCurrencyPosition === 'left'
+                    ? activeCurrencySymbol + amount
+                    : amount + activeCurrencySymbol;
+            }
+
+            function isFullOrderReturn() {
+                const $qtyInputs = $('#product-table-body .quantity-input');
+                if ($qtyInputs.length === 0) {
+                    return false;
+                }
+
+                let isFullReturn = true;
+                $qtyInputs.each(function () {
+                    const quantity = parseFloat($(this).val()) || 0;
+                    if (quantity > 0) {
+                        isFullReturn = false;
+                        return false;
+                    }
+                });
+
+                return isFullReturn;
             }
 
             function calculateTotals() {
@@ -237,14 +281,21 @@
 
                 let totalTax = 0;
                 $('.total-order ul').find('li.tax-row').each(function () {
-                    let rate = parseFloat($(this).find('h5').text().replace('%', '')) || 0;
+                    let rate = parseFloat($(this).data('rate')) || 0;
                     let taxAmount = (discountedSubtotal * rate) / 100;
                     totalTax += taxAmount;
-                    $(this).find('.tax-amount').text(taxAmount.toFixed(2));
+                    $(this).find('.tax-amount').text(formatCurrency(taxAmount.toFixed(2)));
                 });
 
+                const fullOrderReturn = isFullOrderReturn();
+                const labourCost = fullOrderReturn ? 0 : originalLabourCost;
+                const shippingCost = fullOrderReturn ? 0 : originalShippingCost;
+
+                $('#labour-cost').text(labourCost.toFixed(2));
+                $('#shipping-cost').text(shippingCost.toFixed(2));
+
                 // Grand Total
-                let grandTotal = subtotal - discountAmount + totalTax;
+                let grandTotal = subtotal - discountAmount + totalTax + labourCost + shippingCost;
                 $('#grand-total').text(grandTotal.toFixed(2));
             }
 
@@ -291,6 +342,10 @@
                         // Fill customer and discount
                         $('#customer_phone').val(data.order.user_name);
                         $('#discount-input').val(data.order.discount ?? 0);
+                        activeCurrencySymbol = data.currency_symbol || activeCurrencySymbol;
+                        activeCurrencyPosition = data.currency_position || activeCurrencyPosition;
+                        originalLabourCost = parseFloat(data.order.labour_cost ?? 0) || 0;
+                        originalShippingCost = parseFloat(data.order.shipping ?? 0) || 0;
 
                         let $tableBody = $('#product-table-body').empty();
                         let subtotal = 0;
@@ -347,21 +402,20 @@
 
                         let totalTax = 0;
                         $.each(data.taxes, function (index, tax) {
-                            let taxAmount = ((subtotal - discountAmount) * tax.tax_rate) / 100;
+                            let taxRate = parseFloat(tax.tax_rate) || 0;
+                            let taxAmount = ((subtotal - discountAmount) * taxRate) / 100;
                             totalTax += taxAmount;
 
                             let taxRow = `
-                                        <li class="tax-row">
+                                        <li class="tax-row" data-rate="${taxRate}">
                                             <h4>${tax.tax_name}</h4>
-                                            <h5>${tax.tax_rate}%</h5>
-                                            (${formatCurrency(taxAmount.toFixed(2))})
+                                            <h5>${taxRate.toFixed(2)}% (<span class="tax-amount">${formatCurrency(taxAmount.toFixed(2))}</span>)</h5>
                                         </li>
                                     `;
                             $('.total-order ul .discount').after(taxRow);
                         });
 
-                        let grandTotal = subtotal - discountAmount + totalTax;
-                        $('#grand-total').text(grandTotal.toFixed(2));
+                        calculateTotals();
                     },
                     error: function (xhr) {
                         console.error('AJAX Error:', xhr.responseText);
@@ -378,7 +432,8 @@
                 const formData = {
                     products: [],
                     discount: $('#discount-input').val(),
-                    grand_total: $('#grand-total').text().replace(/[^\d.]/g, '').trim()
+                    grand_total: $('#grand-total').text().replace(/[^\d.]/g, '').trim(),
+                    is_full_return: isFullOrderReturn() ? 1 : 0
                 };
 
                 $('#product-table-body tr').each(function () {

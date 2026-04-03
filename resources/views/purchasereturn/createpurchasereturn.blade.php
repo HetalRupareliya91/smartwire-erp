@@ -78,7 +78,7 @@
                 <div class="col-lg-12 float-md-right">
                     <div class="total-order" id="tax-details">
                         <ul>
-                            <li>
+                            <li id="subtotal-row">
                                 <h4>Sub Total</h4>
                                 <h5>
                                     @if ($currencyPosition === 'left')
@@ -89,7 +89,18 @@
                                 </h5>
                             </li>
 
-                            <li>
+                            <li id="discount-row">
+                                <h4>Discount (<span id="discount-percentage">0.00</span>%)</h4>
+                                <h5>
+                                    @if ($currencyPosition === 'left')
+                                    {{ $currencySymbol }} <span id="discount-amount">0.00</span>
+                                    @else
+                                    <span id="discount-amount">0.00</span> {{ $currencySymbol }}
+                                    @endif
+                                </h5>
+                            </li>
+
+                            <li id="shipping-row">
                                 <h4>Shipping</h4>
                                 <h5>
                                     @if ($currencyPosition === 'left')
@@ -100,7 +111,7 @@
                                 </h5>
                             </li>
 
-                            <li class="total">
+                            <li class="total" id="grand-total-row">
                                 <h4>Grand Total</h4>
                                 <h5>
                                     @if ($currencyPosition === 'left')
@@ -137,6 +148,8 @@
 
 <script>
     let currentTaxDetails = [];
+    let currentDiscountPercent = 0;
+    let currentRounding = 0;
 
     let currencySymbol = '₹';
     let currencyPosition = 'left';
@@ -166,6 +179,8 @@
                     currentTaxDetails = response.taxDetails; // store globally
                     currencySymbol = response.currencySymbol;
                     currencyPosition = response.currencyPosition;
+                    currentDiscountPercent = parseFloat(response.totals.discount_per) || 0;
+                    currentRounding = parseFloat(response.totals.rounding) || 0;
                     updateProductTable(response.products);
                     updateTaxDetails(currentTaxDetails);
                     updateTotals(response.totals);
@@ -182,6 +197,11 @@
         return currencyPosition === 'left' ?
             `${currencySymbol} ${amount}` :
             `${amount} ${currencySymbol}`;
+    }
+
+    function parseNumber(value) {
+        const normalizedValue = value === undefined || value === null ? 0 : value;
+        return parseFloat(normalizedValue.toString().replace(/,/g, '')) || 0;
     }
 
     function updateProductTable(products) {
@@ -234,12 +254,16 @@
                 subtotal += itemSubtotal;
             });
 
+            const discountAmount = (subtotal * currentDiscountPercent) / 100;
+            const taxableAmount = Math.max(0, subtotal - discountAmount);
+
             // Recalculate tax and grand total
             let taxDetails = currentTaxDetails.map(tax => {
-                const taxAmount = (subtotal * parseFloat(tax.rate)) / 100;
+                const taxRate = parseNumber(tax.rate);
+                const taxAmount = (taxableAmount * taxRate) / 100;
                 return {
                     name: tax.name,
-                    rate: tax.rate,
+                    rate: taxRate,
                     amount: taxAmount.toFixed(2)
                 };
             });
@@ -247,36 +271,34 @@
             updateTaxDetails(taxDetails);
 
             const taxTotal = taxDetails.reduce((sum, t) => sum + parseFloat(t.amount), 0);
-            const shipping = parseFloat($('.total-order li:contains("Shipping") h5').text().replace(currencySymbol, '').trim()) || 0;
-            const grandTotal = subtotal + taxTotal + shipping;
+            const shipping = parseNumber($('#shipping').text());
+            const grandTotal = taxableAmount + taxTotal + shipping + currentRounding;
 
             updateTotals({
                 subtotal: subtotal.toFixed(2),
+                discount_per: currentDiscountPercent.toFixed(2),
+                discount_amount: discountAmount.toFixed(2),
                 taxes: taxTotal.toFixed(2),
                 shipping: shipping.toFixed(2),
+                rounding: currentRounding.toFixed(2),
                 grand_total: grandTotal.toFixed(2)
             });
         });
     }
 
     function updateTaxDetails(taxDetails) {
-        $('.total-order ul li').each(function() {
-            const label = $(this).find('h4').text();
-            if (!['Sub Total', 'Shipping', 'Grand Total'].includes(label)) {
-                $(this).remove();
-            }
-        });
+        $('.total-order ul li.tax-row').remove();
 
         let taxHtml = '';
         taxDetails.forEach(tax => {
             taxHtml += `
-                                <li>
+                                <li class="tax-row">
                                     <h4>${tax.name} (${tax.rate}%)</h4>
                                     <h5>${formatCurrency(tax.amount)}</h5>
                                 </li>`;
         });
 
-        $('.total-order ul li:contains("Sub Total")').after(taxHtml);
+        $('#discount-row').after(taxHtml);
     }
 
     // function updateTotals(totals) {
@@ -296,21 +318,34 @@
     //     });
     // }
     function updateTotals(totals) {
-        $('#subtotal').text(totals.subtotal);
-        $('#shipping').text(totals.shipping);
-        $('#grand-total').text(totals.grand_total);
+        const subtotal = parseNumber(totals.subtotal);
+        const shipping = parseNumber(totals.shipping);
+        const discountPer = parseNumber(totals.discount_per);
+        const discountAmount = parseNumber(totals.discount_amount);
+        const grandTotal = parseNumber(totals.grand_total);
+
+        $('#subtotal').text(subtotal.toFixed(2));
+        $('#shipping').text(shipping.toFixed(2));
+        $('#discount-percentage').text(discountPer.toFixed(2));
+        $('#discount-amount').text(discountAmount.toFixed(2));
+        $('#grand-total').text(grandTotal.toFixed(2));
     }
 
     function clearProductTable() {
         $('table tbody').html('');
         currentTaxDetails = [];
+        currentDiscountPercent = 0;
+        currentRounding = 0;
         updateTotals({
             subtotal: '0.00',
+            discount_per: '0.00',
+            discount_amount: '0.00',
             taxes: '0.00',
             shipping: '0.00',
+            rounding: '0.00',
             grand_total: '0.00'
         });
-        $('.total-order ul li').not(':contains("Sub Total"), :contains("Shipping"), :contains("Grand Total")').remove();
+        $('.total-order ul li.tax-row').remove();
     }
 
     $('.btn-submit').on('click', function() {
