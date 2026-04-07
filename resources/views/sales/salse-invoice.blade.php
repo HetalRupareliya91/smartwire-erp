@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Sales Invoice')
+@section('title', isset($sales) && $sales->quotation_status == 'quotation' ? 'Quotation Invoice' : 'Sales Invoice')
 
 @section('content')
     <style>
@@ -123,8 +123,8 @@
         <div class="page-header">
             <div class="page-title">
                 <h4>
-                {{ isset($sales) && $sales->quotation_status == 'quotation' ? 'Sale Quotation' : 'Sale Invoice' }}
-</h4>
+                    {{ isset($sales) && $sales->quotation_status == 'quotation' ? 'Quotation Invoice' : 'Sale Invoice' }}
+                </h4>
 
 
             </div>
@@ -137,7 +137,7 @@
                 </a>
         
                 <a href="{{ route('sales.details', $view_id) }}" class="btn btn-primary me-2">
-                    <i class="fa fa-file"></i> Details
+                    <i class="fa fa-file"></i> {{ isset($sales) && $sales->quotation_status == 'quotation' ? 'Quotation Details' : 'Details' }}
                 </a>
                 <a href="{{ route('sales.invoice.pdf', $view_id) }}" class="btn btn-danger mx-1">
                     <i class="fa fa-file-pdf"></i>

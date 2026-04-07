@@ -198,18 +198,18 @@
                         </strong>
                     </div>
                     <div style="font-size: 11px; color: #555;">
-                        <table style="width: 100%; border-collapse: collapse;">
+                        <table style="width: auto; border-collapse: collapse;">
                             @if ($sales->quotation_status != 'quotation')
                             <tr>
-                                <td style="width: 80px; padding: 0 0 4px 0;">Order Number</td>
+                                <td style="width: 110px; padding: 0 0 4px 0; white-space: nowrap;">Order Number</td>
                                 <td style="width: 10px; padding: 0 0 4px 0;">:</td>
-                                <td style="padding: 0 0 4px 0;">{{ $sales->order_number ?? '-' }}</td>
+                                <td style="padding: 0 0 4px 0; white-space: nowrap;">{{ $sales->order_number ?? '-' }}</td>
                             </tr>
                             @endif
                             <tr>
-                                <td style="padding: 0 0 4px 0;">{{ $sales->quotation_status == 'quotation' ? 'Quotation Date' : 'Order Date' }}</td>
-                                <td style="padding: 0 0 4px 0;">:</td>
-                                <td style="padding: 0 0 4px 0;">{{ !empty($sales->created_at) ? date('d M Y', strtotime($sales->created_at)) : '-' }}</td>
+                                <td style="width: 110px; padding: 0 0 4px 0; white-space: nowrap;">{{ $sales->quotation_status == 'quotation' ? 'Quotation Date' : 'Order Date' }}</td>
+                                <td style="width: 10px; padding: 0 0 4px 0;">:</td>
+                                <td style="padding: 0 0 4px 0; white-space: nowrap;">{{ !empty($sales->created_at) ? date('d M Y', strtotime($sales->created_at)) : '-' }}</td>
                             </tr>
                         </table>
                     </div>
