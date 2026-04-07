@@ -144,18 +144,35 @@ class SalesController extends Controller
 
                 // ✅ STEP 1: STOCK VALIDATION FIRST
                 if ($shouldDeductStock) {
+                    $stockIssues = [];
+
                     foreach ($orderItems as $item) {
                         $product = Product::lockForUpdate()->find($item->product_id);
 
                         if (!$product) {
-                            throw new \Exception("Product not found (ID: {$item->product_id})");
+                            $stockIssues[] = "Product ID {$item->product_id} not found (required qty: {$item->quantity}).";
+                            continue;
                         }
 
                         if ($product->quantity < $item->quantity) {
-                            throw new \Exception(
-                                "Insufficient stock for product ID {$item->product_id}. Available: {$product->quantity}, Required: {$item->quantity}"
-                            );
+                            $productName = trim((string) ($product->name ?? ''));
+                            if ($productName === '') {
+                                $productName = "Product ID {$item->product_id}";
+                            }
+
+                            $stockIssues[] = "{$productName} (ID: {$item->product_id}) - available qty: {$product->quantity}, required qty: {$item->quantity}.";
                         }
+                    }
+
+                    if (!empty($stockIssues)) {
+                        $formattedIssues = [];
+                        foreach ($stockIssues as $index => $issue) {
+                            $formattedIssues[] = ($index + 1) . ". " . $issue;
+                        }
+
+                        throw new \Exception(
+                            "Stock not available for the following products:\n" . implode("\n", $formattedIssues)
+                        );
                     }
                 }
 
@@ -2162,5 +2179,3 @@ public function show_sales_report_page(Request $request)
         }
     }
 }
-
-

@@ -2258,11 +2258,12 @@
                             error: function(xhr) {
                                 const errorMsg = xhr.responseJSON?.message ||
                                     'Something went wrong.';
-                                Swal.fire(
-                                    'Error!',
-                                    errorMsg,
-                                    'error'
-                                );
+                                const safeHtml = $('<div>').text(errorMsg).html().replace(/\n/g, '<br>');
+                                Swal.fire({
+                                    title: 'Error!',
+                                    html: safeHtml,
+                                    icon: 'error'
+                                });
                             }
                         });
                     }

@@ -848,9 +848,14 @@ class SalesController extends Controller
                 foreach ($request->items as $item) {
                     $product = Product::find($item['product_id']);
                     if (! $product || $product->quantity < $item['quantity']) {
+                        $productName = trim((string) ($product->name ?? ''));
+                        if ($productName === '') {
+                            $productName = "Product ID {$item['product_id']}";
+                        }
+
                         return response()->json([
                             'status'  => false,
-                            'message' => "Insufficient stock for product ID {$item['product_id']}",
+                            'message' => "Stock not available for Product {$productName}. Available qty: " . (int) ($product->quantity ?? 0) . ", required qty: {$item['quantity']}.",
                         ], 400);
                     }
                 }
@@ -1453,9 +1458,14 @@ class SalesController extends Controller
                         // Check stock availability
                         if ($product->quantity < $item->quantity) {
                             DB::rollBack();
+                            $productName = trim((string) ($product->name ?? ''));
+                            if ($productName === '') {
+                                $productName = "Product ID {$item->product_id}";
+                            }
+
                             return response()->json([
                                 'status'  => false,
-                                'message' => "Insufficient stock for product ID {$item->product_id}. Available: {$product->quantity}, Required: {$item->quantity}",
+                                'message' => "Stock not available for Product {$productName}. Available qty: {$product->quantity}, required qty: {$item->quantity}.",
                             ], 400);
                         }
 
