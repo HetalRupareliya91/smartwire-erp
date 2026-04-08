@@ -761,6 +761,17 @@
                 }
 
                 // 🔹 Select2 Init
+                $('#productForm select').each(function() {
+                    if ($(this).hasClass('select2-hidden-accessible')) {
+                        $(this).select2('destroy');
+                    }
+
+                    $(this).select2({
+                        width: '100%',
+                        allowClear: true
+                    });
+                });
+
                 $('#brand_id').select2({
                     placeholder: "Select or Add Brand",
                     tags: true,
