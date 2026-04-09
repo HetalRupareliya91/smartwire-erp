@@ -249,10 +249,12 @@ class SalesController extends Controller
         }
 
         // 🔹 Load sales record
-        $sales = Order::with(['order_items.product', 'labour_items'])->find($id);
+        $sales = Order::with(['order_items.product'])->find($id);
         if (!$sales) {
             return redirect()->route('sales.list')->with('error', 'Sales record not found.');
         }
+
+        $sales->setRelation('labour_items', Sales_Labour_Items::forOrder($id)->with('labourItem')->get());
 
         $update_id = $id;
 
