@@ -2134,7 +2134,7 @@
             </div>
 
             <div class="col-md-3">
-                <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" readonly>
+                <input type="number" class="form-control labour-price" step="0.01" placeholder="Price">
             </div>
 
             <div class="col-md-2 text-end labour-action">

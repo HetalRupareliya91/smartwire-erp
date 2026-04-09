@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-    class Sales_Labour_Items extends Model
+class Sales_Labour_Items extends Model
 {
     use HasFactory;
 
@@ -19,12 +19,19 @@ use Illuminate\Database\Eloquent\Model;
         'created_at',
         'updated_at',
     ];
-    
-    /**
-     * Get the labour item associated with this sales labour item.
-     */
+
     public function labourItem()
     {
         return $this->belongsTo(LabourItem::class, 'labour_item_id');
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class, 'order_id');
+    }
+
+    public function scopeForOrder($query, $orderId)
+    {
+        return $query->where('order_id', $orderId);
     }
 }

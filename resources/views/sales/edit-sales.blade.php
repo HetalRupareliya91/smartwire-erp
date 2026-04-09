@@ -631,67 +631,106 @@ $(document).ready(function () {
         if (subAdminId == 1 && userRole == 'admin') {
             console.log('Labour items functionality enabled');
 
+            // function addLabourItemRow(labourItemId = null, qty = 1, price = 0) {
+            //     const labourItemsContainer = $('#labour-items-container');
+            //     const rowId = 'labour-item-' + Date.now();
+
+            //     // Create options for labour items dropdown
+            //     let optionsHtml = '<option value="">Select</option>';
+            //     labourItems.forEach(function(item) {
+            //         const selected = labourItemId && labourItemId == item.id ? 'selected' : '';
+            //         optionsHtml += `<option value="${item.id}" data-price="${item.price}" ${selected}>${item.name}</option>`;
+            //     });
+
+            //     const labourItemHtml = `
+            //         <div class="row mb-2 labour-item-row align-items-center" id="${rowId}">
+            //             <div class="col-md-4">
+            //                 <select class="form-control labour-item-select select2-labour">
+            //                     ${optionsHtml}
+            //                 </select>
+            //             </div>
+            //             <div class="col-md-3">
+            //                 <input type="number" class="form-control labour-qty" value="${qty}" min="1" placeholder="Qty">
+            //             </div>
+            //             <div class="col-md-3">
+            //                 <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" value="${price}">
+            //             </div>
+            //             <div class="col-md-2 text-end labour-action">
+            //                 <!-- icons injected here -->
+            //             </div>
+            //         </div>
+            //     `;
+
+            //     labourItemsContainer.append(labourItemHtml);
+
+            //     // Initialize Select2 for the new select element
+            //     setTimeout(function() {
+            //         try {
+            //             const selectElement = $('#' + rowId + ' .select2-labour');
+            //             selectElement.select2({
+            //                 placeholder: 'Select Labour Item',
+            //                 allowClear: false
+            //             });
+
+            //             // Set the selected value after Select2 initialization if labourItemId is provided
+            //             if (labourItemId) {
+            //                 console.log('Setting selected labour item:', labourItemId);
+            //                 selectElement.val(labourItemId).trigger('change');
+            //             }
+            //         } catch (e) {
+            //             console.log('Select2 initialization error:', e);
+            //         }
+            //     }, 50);
+
+            //     updateLabourIcons();
+
+            //     // If this is an existing labour item, don't trigger the change event
+            //     if (!labourItemId) {
+            //         setTimeout(function() {
+            //             calculateAllTotals();
+            //         }, 100);
+            //     }
+            // }
+
             function addLabourItemRow(labourItemId = null, qty = 1, price = 0) {
                 const labourItemsContainer = $('#labour-items-container');
                 const rowId = 'labour-item-' + Date.now();
 
-                // Create options for labour items dropdown
                 let optionsHtml = '<option value="">Select</option>';
                 labourItems.forEach(function(item) {
-                    const selected = labourItemId && labourItemId == item.id ? 'selected' : '';
-                    optionsHtml += `<option value="${item.id}" data-price="${item.price}" ${selected}>${item.name}</option>`;
+                    optionsHtml += `<option value="${item.id}" data-price="${item.price}">
+                        ${item.name}
+                    </option>`;
                 });
 
-                const labourItemHtml = `
-                    <div class="row mb-2 labour-item-row align-items-center" id="${rowId}">
+                const html = `
+                    <div class="row mb-2 labour-item-row" id="${rowId}">
                         <div class="col-md-4">
-                            <select class="form-control labour-item-select select2-labour">
+                            <select name="labour_item_id[]" class="form-control labour-item-select">
                                 ${optionsHtml}
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <input type="number" class="form-control labour-qty" value="${qty}" min="1" placeholder="Qty">
+                            <input type="number" name="labour_qty[]" class="form-control labour-qty" value="${qty}">
                         </div>
                         <div class="col-md-3">
-                            <input type="number" class="form-control labour-price" step="0.01" placeholder="Price" value="${price}" readonly>
+                            <input type="number" name="labour_price[]" class="form-control labour-price" value="${price}">
                         </div>
-                        <div class="col-md-2 text-end labour-action">
-                            <!-- icons injected here -->
-                        </div>
+                        <div class="col-md-2 labour-action"></div>
                     </div>
                 `;
 
-                labourItemsContainer.append(labourItemHtml);
+                labourItemsContainer.append(html);
 
-                // Initialize Select2 for the new select element
-                setTimeout(function() {
-                    try {
-                        const selectElement = $('#' + rowId + ' .select2-labour');
-                        selectElement.select2({
-                            placeholder: 'Select Labour Item',
-                            allowClear: false
-                        });
+                let select = $('#' + rowId + ' .labour-item-select');
 
-                        // Set the selected value after Select2 initialization if labourItemId is provided
-                        if (labourItemId) {
-                            console.log('Setting selected labour item:', labourItemId);
-                            selectElement.val(labourItemId).trigger('change');
-                        }
-                    } catch (e) {
-                        console.log('Select2 initialization error:', e);
-                    }
-                }, 50);
+                // 🔥 SET VALUE AFTER APPEND (IMPORTANT)
+                if (labourItemId) {
+                    select.val(labourItemId);
+                }
 
                 updateLabourIcons();
-
-                // If this is an existing labour item, don't trigger the change event
-                if (!labourItemId) {
-                    setTimeout(function() {
-                        calculateAllTotals();
-                    }, 100);
-                }
             }
-
             function updateLabourIcons() {
                 const rows = $('.labour-item-row');
 
