@@ -31,7 +31,26 @@ class SalesController extends Controller
             ->orderByDesc('year')
             ->pluck('year');
 
-        return view('sales/saleslist', compact('years'));
+        $currentFyStartYear = now()->month >= 4 ? now()->year : now()->year - 1;
+
+        if ($years->isNotEmpty()) {
+            $minYear = (int) $years->min();
+            $maxYear = (int) $years->max();
+
+            $financialYears = collect(range($minYear - 1, $maxYear))
+                ->map(fn($startYear) => $startYear . '-' . ($startYear + 1))
+                ->sortDesc()
+                ->values();
+        } else {
+            $financialYears = collect([$currentFyStartYear . '-' . ($currentFyStartYear + 1)]);
+        }
+
+        $currentFinancialYear = $currentFyStartYear . '-' . ($currentFyStartYear + 1);
+        if (! $financialYears->contains($currentFinancialYear)) {
+            $financialYears->prepend($currentFinancialYear);
+        }
+
+        return view('sales/saleslist', compact('years', 'financialYears', 'currentFinancialYear'));
     }
 
 // public function quotation($id)
@@ -177,8 +196,33 @@ class SalesController extends Controller
                 }
 
                 // ✅ STEP 2: GENERATE ORDER NUMBER
+                // $lastSaleNumber = Order::where('quotation_status', 'sales')
+                //     ->where('isDeleted', 0)
+                //     ->whereRaw("order_number REGEXP '^[0-9]+$'")
+                //     ->lockForUpdate()
+                //     ->max(DB::raw('CAST(order_number AS UNSIGNED)'));
+
+                // $order->order_number = (string) (($lastSaleNumber ?? 0) + 1);
+                // $order->quotation_status = 'sales';
+                // $order->save();
+
+                $today = now();
+
+                // Financial year calculation
+                if ($today->month >= 4) {
+                    $startYear = $today->year;
+                    $endYear = $today->year + 1;
+                } else {
+                    $startYear = $today->year - 1;
+                    $endYear = $today->year;
+                }
+
+                $fyStart = \Carbon\Carbon::create($startYear, 4, 1)->startOfDay();
+                $fyEnd   = \Carbon\Carbon::create($endYear, 3, 31)->endOfDay();
+
                 $lastSaleNumber = Order::where('quotation_status', 'sales')
                     ->where('isDeleted', 0)
+                    ->whereBetween('created_at', [$fyStart, $fyEnd]) // ✅ IMPORTANT
                     ->whereRaw("order_number REGEXP '^[0-9]+$'")
                     ->lockForUpdate()
                     ->max(DB::raw('CAST(order_number AS UNSIGNED)'));

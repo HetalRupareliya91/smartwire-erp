@@ -230,6 +230,7 @@ Route::middleware(['auth.api'])->group(function () {
     Route::get('/getStaff/{id}', [StaffController::class, 'getStaff'])->name('getCustomer');
     Route::post('/updateStaff/{id}', [StaffController::class, 'updateStaff'])->name('updateCustomer');
     Route::get('getAllStaff', [StaffController::class, 'getAllStaff'])->name('getAllCustomer');
+    Route::get('getAllCustomers', [SalesController::class, 'getAllCustomers'])->name('sales.getAllCustomers');
     // Route::get('/customer-view/{id}/data', [CustomerController::class, 'getCustomerData']);
     Route::get('staff/{id}', [StaffController::class, 'getStaffProfile']);
     Route::get('modules', [StaffController::class, 'index']);
