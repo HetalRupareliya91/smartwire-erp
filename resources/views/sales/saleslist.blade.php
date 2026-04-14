@@ -266,12 +266,18 @@
                 @endif
 
             </div>
-            <div class="page-btn">
+            <div class="page-btn d-flex gap-2 align-items-center">
                 @if (app('hasPermission')(2, 'add'))
                     <a href="{{ route('sales.add') }}" class="btn btn-sm btn-added"><img
                             src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" alt="img" class="me-1">New
                         Sales</a>
                 @endif
+                <button id="exportAllChallan" class="btn btn-sm btn-success">
+                    <i class="fas fa-file-excel"></i> Excel
+                </button>
+                <button id="exportPdf" class="btn btn-sm btn-danger">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
             </div>
         </div>
 
@@ -357,26 +363,32 @@
                             <!-- </div> -->
                         </div>
 
-                        <!-- Staff Filter -->
+                        <!-- Customer Filter -->
                         @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
                             <div class="col-md-2 col-6">
                                 <div class="mb-1">
-                                    <select id="filter-staff" class="form-control form-control-sm">
-                                        <option value="">All Staff</option>
+                                    <select id="filter-customer" class="form-control form-control-sm">
+                                        <option value="">All Customers</option>
                                     </select>
                                 </div>
                             </div>
                         @endif
 
-                        <!-- Export Buttons -->
-                        <div class="col-md-2 col-12 d-flex justify-content-md-end gap-2 mb-1">
-                            <button id="exportAllChallan" class="btn btn-sm btn-success w-100">
-                                <i class="fas fa-file-excel"></i> Excel
-                            </button>
-                            <button id="exportPdf" class="btn btn-sm btn-danger w-100">
-                                <i class="fas fa-file-pdf"></i> PDF
-                            </button>
+                        <div class="col-md-2 col-6">
+                            <div class="mb-1">
+                                <select id="filter-financial-year" class="form-control form-control-sm">
+                                    <option value="">All Financial Years</option>
+                                    @foreach ($financialYears as $financialYear)
+                                        <option value="{{ $financialYear }}"
+                                            {{ isset($currentFinancialYear) && $financialYear === $currentFinancialYear ? 'selected' : '' }}>
+                                            {{ $financialYear }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
+
+
                     </div>
                 </div>
 
@@ -741,16 +753,28 @@
             // Global variables
             let currencySymbol = '₹';
             let currencyPosition = 'left';
-            let allOrdersData = []; // Store all orders for client-side filtering
+            let allOrdersData = []; // Store fetched orders for client-side staff filtering
+
+            function formatDateForApi(inputDate) {
+                if (!inputDate) return '';
+
+                const trimmedDate = inputDate.trim();
+                if (/^\d{2}-\d{2}-\d{4}$/.test(trimmedDate)) {
+                    const [day, month, year] = trimmedDate.split('-');
+                    return `${year}-${month}-${day}`;
+                }
+
+                return trimmedDate;
+            }
 
             // Initialize
-            // Ensure DOM is ready before fetching staff list
+            // Ensure DOM is ready before fetching customer list
             setTimeout(function() {
                 @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                    if ($('#filter-staff').length > 0) {
-                        fetchStaffList();
+                    if ($('#filter-customer').length > 0) {
+                        fetchCustomerList();
                     } else {
-                        console.error("Staff filter dropdown not found in DOM");
+                        console.error("Customer filter dropdown not found in DOM");
                     }
                 @endif
             }, 100);
@@ -764,12 +788,37 @@
                 console.log("Auth Token:", authToken ? "Present" : "Missing");
                 console.log("SubAdmin ID:", selectedSubAdminId);
 
+                const selectedMonth = $("#filter-month").val() || '';
+                const selectedYear = $("#filter-year").val() || '';
+                const selectedDate = ($("#filter-date").val() || '').trim();
+                const selectedFinancialYear = $("#filter-financial-year").val() || '';
+                const selectedCustomerId = $("#filter-customer").val() || '';
+
+                const requestData = {};
+                if (selectedSubAdminId) {
+                    requestData.selectedSubAdminId = selectedSubAdminId;
+                }
+
+                if (selectedDate) {
+                    requestData.date = formatDateForApi(selectedDate);
+                } else if (selectedFinancialYear) {
+                    requestData.financial_year = selectedFinancialYear;
+                } else {
+                    if (selectedYear) {
+                        requestData.year = selectedYear;
+                    }
+                    if (selectedMonth) {
+                        requestData.month = selectedMonth;
+                    }
+                }
+                if (selectedCustomerId) {
+                    requestData.customer_id = selectedCustomerId;
+                }
+
                 $.ajax({
                     url: "/api/get_orders",
                     method: "GET",
-                    data: selectedSubAdminId ? {
-                        selectedSubAdminId: selectedSubAdminId
-                    } : {},
+                    data: requestData,
                     headers: {
                         'X-CSRF-TOKEN': "{{ csrf_token() }}",
                         "Authorization": "Bearer " + authToken,
@@ -806,13 +855,13 @@
             }
 
             // ============================
-            // 2. FETCH STAFF LIST FUNCTION
+            // 2. FETCH CUSTOMER LIST FUNCTION
             // ============================
-            function fetchStaffList() {
+            function fetchCustomerList() {
                 @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
                     // Check if dropdown exists
-                    if ($('#filter-staff').length === 0) {
-                        console.error("Staff filter dropdown (#filter-staff) not found in DOM");
+                    if ($('#filter-customer').length === 0) {
+                        console.error("Customer filter dropdown (#filter-customer) not found in DOM");
                         return;
                     }
 
@@ -821,74 +870,78 @@
                         requestData.selectedSubAdminId = selectedSubAdminId;
                     }
 
-                    console.log("Fetching staff list...");
+                    console.log("Fetching customer list...");
                     console.log("Request data:", requestData);
                     console.log("Auth token present:", authToken ? "Yes" : "No");
 
                     $.ajax({
-                        url: "/api/getAllStaff",
+                        url: "/api/getAllCustomers",
                         method: "GET",
                         data: requestData,
                         headers: {
                             "Authorization": "Bearer " + authToken,
                         },
                         success: function(response) {
-                            console.log("Staff list response:", response);
+                            console.log("Customer list response:", response);
                             console.log("Selected SubAdmin ID:", selectedSubAdminId);
+                            const currentSelectedCustomer = $('#filter-customer').val() || '';
                             if (response.status && response.data) {
-                                const staffSelect = $('#filter-staff');
-                                staffSelect.empty();
-                                staffSelect.append('<option value="">All Staff</option>');
+                                const customerSelect = $('#filter-customer');
+                                customerSelect.empty();
+                                customerSelect.append('<option value="">All Customers</option>');
 
                                 if (response.data && response.data.length > 0) {
-                                    console.log("Found " + response.data.length + " staff members");
-                                    response.data.forEach(function(staff) {
-                                        staffSelect.append(
-                                            `<option value="${staff.id}">${staff.name}</option>`
+                                    console.log("Found " + response.data.length + " customers");
+                                    response.data.forEach(function(customer) {
+                                        customerSelect.append(
+                                            `<option value="${customer.id}">${customer.name}</option>`
                                             );
                                     });
+                                    if (currentSelectedCustomer) {
+                                        customerSelect.val(currentSelectedCustomer);
+                                    }
                                 } else {
-                                    console.log("No staff found for this branch");
-                                    staffSelect.append(
-                                        '<option value="" disabled>No staff found</option>');
+                                    console.log("No customers found for this branch");
+                                    customerSelect.append(
+                                        '<option value="" disabled>No customers found</option>');
                                 }
                             } else {
                                 console.error("Invalid response format:", response);
-                                const staffSelect = $('#filter-staff');
-                                staffSelect.empty();
-                                staffSelect.append('<option value="">All Staff</option>');
-                                staffSelect.append(
-                                    '<option value="" disabled>Error loading staff</option>');
+                                const customerSelect = $('#filter-customer');
+                                customerSelect.empty();
+                                customerSelect.append('<option value="">All Customers</option>');
+                                customerSelect.append(
+                                    '<option value="" disabled>Error loading customers</option>');
                             }
                         },
                         error: function(xhr) {
-                            console.error("Failed to load staff list:", xhr);
+                            console.error("Failed to load customer list:", xhr);
                             console.error("Status:", xhr.status);
                             console.error("Response:", xhr.responseText);
-                            const staffSelect = $('#filter-staff');
-                            staffSelect.empty();
-                            staffSelect.append('<option value="">All Staff</option>');
+                            const customerSelect = $('#filter-customer');
+                            customerSelect.empty();
+                            customerSelect.append('<option value="">All Customers</option>');
                             if (xhr.status === 401) {
-                                staffSelect.append(
+                                customerSelect.append(
                                     '<option value="" disabled>Authentication required</option>');
                             } else {
-                                staffSelect.append(
-                                    '<option value="" disabled>Failed to load staff</option>');
+                                customerSelect.append(
+                                    '<option value="" disabled>Failed to load customers</option>');
                             }
                         }
                     });
                 @endif
             }
 
-            // Refresh staff list when orders are fetched (in case branch changed)
-            // This ensures staff list is always in sync with current branch
+            // Refresh customer list when orders are fetched (in case branch changed)
+            // This ensures customer list is always in sync with current branch
             const originalFetchOrders = fetchOrders;
             fetchOrders = function() {
                 originalFetchOrders();
-                // Refresh staff list after orders are loaded to ensure it uses the same branch context
+                // Refresh customer list after orders are loaded to ensure it uses the same branch context
                 setTimeout(function() {
                     @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                        fetchStaffList();
+                        fetchCustomerList();
                     @endif
                 }, 500);
             };
@@ -1370,76 +1423,22 @@
             }
 
             // ============================
-            // 7. STAFF FILTER
+            // 7. CUSTOMER FILTER
             // ============================
-            $('#filter-staff').on('change', function() {
-                const selectedStaffId = $(this).val();
-
-                if (selectedStaffId === '') {
-                    // Show all orders
-                    renderOrders(allOrdersData);
-                } else {
-                    // Filter orders by staff
-                    const filteredOrders = allOrdersData.filter(function(order) {
-                        return order.creator && order.creator.id == selectedStaffId;
-                    });
-                    renderOrders(filteredOrders);
-                }
-                calculateFilteredTotal();
+            $('#filter-customer').on('change', function() {
+                fetchOrders();
             });
 
             // ============================
             // 8. MONTH/YEAR FILTER
             // ============================
-            const monthNames = {
-                "01": "Jan",
-                "02": "Feb",
-                "03": "Mar",
-                "04": "Apr",
-                "05": "May",
-                "06": "Jun",
-                "07": "Jul",
-                "08": "Aug",
-                "09": "Sep",
-                "10": "Oct",
-                "11": "Nov",
-                "12": "Dec"
-            };
-
             $("#filter-month, #filter-year").on("change", function() {
-                const selectedMonth = $("#filter-month").val();
-                const selectedYear = $("#filter-year").val();
-                const selectedStaffId = $('#filter-staff').val();
-
-                // Apply staff filter first if selected
-                let ordersToFilter = allOrdersData;
-                if (selectedStaffId) {
-                    ordersToFilter = allOrdersData.filter(function(order) {
-                        return order.creator && order.creator.id == selectedStaffId;
-                    });
+                if ($("#filter-month").val() || $("#filter-year").val()) {
+                    $('#filter-date').val('');
+                    $('#filter-financial-year').val('');
                 }
 
-                // Then apply date filters
-                let filteredOrders = ordersToFilter;
-                if (selectedMonth || selectedYear) {
-                    filteredOrders = ordersToFilter.filter(function(order) {
-                        const orderDate = new Date(order.created_at);
-                        const orderMonth = String(orderDate.getMonth() + 1).padStart(2, '0');
-                        const orderYear = String(orderDate.getFullYear());
-
-                        if (selectedMonth && selectedYear) {
-                            return orderMonth === selectedMonth && orderYear === selectedYear;
-                        } else if (selectedMonth) {
-                            return orderMonth === selectedMonth;
-                        } else if (selectedYear) {
-                            return orderYear === selectedYear;
-                        }
-                        return true;
-                    });
-                }
-
-                renderOrders(filteredOrders);
-                calculateFilteredTotal();
+                fetchOrders();
             });
 
             // Recalculate total after table redraw
@@ -1451,63 +1450,25 @@
             // 9. DATE FILTER
             // ============================
             $('#filter-date').on('dp.change', function() {
-                let selectedDate = $(this).val().trim();
+                const selectedDate = ($(this).val() || '').trim();
 
-                // Clear month & year dropdowns
-                $('#filter-month').val('');
-                $('#filter-year').val('');
-
-                if (selectedDate === '') {
-                    const selectedStaffId = $('#filter-staff').val();
-                    // Apply staff filter if selected
-                    if (selectedStaffId) {
-                        const filteredOrders = allOrdersData.filter(function(order) {
-                            return order.creator && order.creator.id == selectedStaffId;
-                        });
-                        renderOrders(filteredOrders);
-                    } else {
-                        renderOrders(allOrdersData);
-                    }
-                    calculateFilteredTotal();
-                    return;
+                if (selectedDate !== '') {
+                    $('#filter-month').val('');
+                    $('#filter-year').val('');
+                    $('#filter-financial-year').val('');
                 }
 
-                // Convert to YYYY-MM-DD
-                if (selectedDate.includes('-')) {
-                    let parts = selectedDate.split('-');
-                    if (parts.length === 3) {
-                        selectedDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
-                    }
+                fetchOrders();
+            });
+
+            $('#filter-financial-year').on('change', function() {
+                if ($(this).val()) {
+                    $('#filter-month').val('');
+                    $('#filter-year').val('');
+                    $('#filter-date').val('');
                 }
 
-                $.ajax({
-                    url: '/api/orders/filter',
-                    method: 'GET',
-                    data: {
-                        date: selectedDate,
-                        selectedSubAdminId: selectedSubAdminId
-                    },
-                    headers: {
-                        "Authorization": "Bearer " + authToken,
-                    },
-                    success: function(response) {
-                        if (response.status) {
-                            let filteredData = response.data;
-                            const selectedStaffId = $('#filter-staff').val();
-
-                            // Apply staff filter if selected
-                            if (selectedStaffId) {
-                                filteredData = response.data.filter(function(order) {
-                                    return order.creator && order.creator.id ==
-                                        selectedStaffId;
-                                });
-                            }
-
-                            renderOrders(filteredData);
-                            calculateFilteredTotal();
-                        }
-                    }
-                });
+                fetchOrders();
             });
 
             function fetchAllOrders() {
@@ -2080,6 +2041,7 @@
                 let selectedYear = $('#filter-year').val() || '';
                 let selectedMonth = $('#filter-month').val() || '';
                 let selectedDate = $('#filter-date').val() || '';
+                let selectedFinancialYear = $('#filter-financial-year').val() || '';
                 let selectedCustomerId = $('#filter-customer').val() || '';
                 const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
 
@@ -2093,6 +2055,7 @@
                         year: selectedYear,
                         month: selectedMonth,
                         date: selectedDate,
+                        financial_year: selectedFinancialYear,
                         customerId: selectedCustomerId,
                         selectedSubAdminId: selectedSubAdminId,
                         type: 'pdf'
@@ -2120,12 +2083,13 @@
                 let selectedYear = $('#filter-year').val() || '';
                 let selectedMonth = $('#filter-month').val() || '';
                 let selectedDate = $('#filter-date').val() || '';
+                let selectedFinancialYear = $('#filter-financial-year').val() || '';
                 let selectedVendorId = $('#filter-customer').val() || '';
                 const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
                 let authToken = localStorage.getItem("authToken");
 
                 let url =
-                    `/api/export-order?year=${selectedYear}&month=${selectedMonth}&date=${selectedDate}&customer_id=${selectedVendorId}&selectedSubAdminId=${selectedSubAdminId}`;
+                    `/api/export-order?year=${selectedYear}&month=${selectedMonth}&date=${selectedDate}&financial_year=${encodeURIComponent(selectedFinancialYear)}&customerId=${selectedVendorId}&selectedSubAdminId=${selectedSubAdminId}`;
 
                 $.ajax({
                     url: url,
