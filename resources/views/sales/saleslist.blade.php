@@ -799,17 +799,17 @@
                     requestData.selectedSubAdminId = selectedSubAdminId;
                 }
 
+                if (selectedFinancialYear) {
+                    requestData.financial_year = selectedFinancialYear;
+                }
+                if (selectedYear) {
+                    requestData.year = selectedYear;
+                }
+                if (selectedMonth) {
+                    requestData.month = selectedMonth;
+                }
                 if (selectedDate) {
                     requestData.date = formatDateForApi(selectedDate);
-                } else if (selectedFinancialYear) {
-                    requestData.financial_year = selectedFinancialYear;
-                } else {
-                    if (selectedYear) {
-                        requestData.year = selectedYear;
-                    }
-                    if (selectedMonth) {
-                        requestData.month = selectedMonth;
-                    }
                 }
                 if (selectedCustomerId) {
                     requestData.customer_id = selectedCustomerId;
@@ -1433,11 +1433,6 @@
             // 8. MONTH/YEAR FILTER
             // ============================
             $("#filter-month, #filter-year").on("change", function() {
-                if ($("#filter-month").val() || $("#filter-year").val()) {
-                    $('#filter-date').val('');
-                    $('#filter-financial-year').val('');
-                }
-
                 fetchOrders();
             });
 
@@ -1450,24 +1445,10 @@
             // 9. DATE FILTER
             // ============================
             $('#filter-date').on('dp.change', function() {
-                const selectedDate = ($(this).val() || '').trim();
-
-                if (selectedDate !== '') {
-                    $('#filter-month').val('');
-                    $('#filter-year').val('');
-                    $('#filter-financial-year').val('');
-                }
-
                 fetchOrders();
             });
 
             $('#filter-financial-year').on('change', function() {
-                if ($(this).val()) {
-                    $('#filter-month').val('');
-                    $('#filter-year').val('');
-                    $('#filter-date').val('');
-                }
-
                 fetchOrders();
             });
 

@@ -73,6 +73,70 @@ class SalesController extends Controller
             ->all();
     }
 
+    private function normalizeFilterDate(?string $date): ?string
+    {
+        if (! $date) {
+            return null;
+        }
+
+        $inputDate = trim($date);
+        if ($inputDate === '') {
+            return null;
+        }
+
+        // Convert DD-MM-YYYY to YYYY-MM-DD
+        if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $inputDate)) {
+            return implode('-', array_reverse(explode('-', $inputDate)));
+        }
+
+        return $inputDate;
+    }
+
+    private function applyFinancialYearFilter($query, ?string $financialYear): void
+    {
+        if (empty($financialYear)) {
+            return;
+        }
+
+        $years = explode('-', (string) $financialYear);
+        if (count($years) !== 2) {
+            return;
+        }
+
+        $startYear = (int) $years[0];
+        $endYear   = (int) $years[1];
+
+        if ($endYear !== ($startYear + 1)) {
+            return;
+        }
+
+        $fyStart = Carbon::create($startYear, 4, 1)->startOfDay();
+        $fyEnd   = Carbon::create($endYear, 3, 31)->endOfDay();
+        $query->whereBetween('created_at', [$fyStart, $fyEnd]);
+    }
+
+    private function applyOrderDateFilters($query, Request $request): void
+    {
+        if ($request->filled('financial_year')) {
+            $this->applyFinancialYearFilter($query, (string) $request->financial_year);
+        }
+
+        if ($request->filled('year')) {
+            $query->whereYear('created_at', $request->year);
+        }
+
+        if ($request->filled('month')) {
+            $query->whereMonth('created_at', $request->month);
+        }
+
+        if ($request->filled('date')) {
+            $formattedDate = $this->normalizeFilterDate((string) $request->date);
+            if ($formattedDate) {
+                $query->whereDate('created_at', $formattedDate);
+            }
+        }
+    }
+
     public function getHistory($order_id)
     {
         // $history = PaymentStore::where('order_id', $job_card_id)
@@ -882,30 +946,7 @@ class SalesController extends Controller
         }
 
         // ✅ Apply date filter
-        if ($request->filled('date')) {
-            $query->whereDate('created_at', $request->date);
-        } elseif ($request->filled('financial_year')) {
-            $years = explode('-', (string) $request->financial_year);
-
-            if (count($years) === 2) {
-                $startYear = (int) $years[0];
-                $endYear   = (int) $years[1];
-
-                if ($endYear === ($startYear + 1)) {
-                    $fyStart = Carbon::create($startYear, 4, 1)->startOfDay();
-                    $fyEnd   = Carbon::create($endYear, 3, 31)->endOfDay();
-                    $query->whereBetween('created_at', [$fyStart, $fyEnd]);
-                }
-            }
-        } else {
-            if ($request->filled('year')) {
-                $query->whereYear('created_at', $request->year);
-            }
-
-            if ($request->filled('month')) {
-                $query->whereMonth('created_at', $request->month);
-            }
-        }
+        $this->applyOrderDateFilters($query, $request);
 
 
         // ✅ Apply sorting
@@ -2031,10 +2072,16 @@ class SalesController extends Controller
                 ->where('branch_id', $branchId);
         }
 
-        // Filter by selected date if provided
-        if ($request->filled('date')) {
-            $query->whereDate('created_at', $request->date);
+        $customerId = $request->input('customer_id', $request->input('customerId'));
+        if (! empty($customerId)) {
+            if (is_numeric($customerId)) {
+                $query->where('user_id', (int) $customerId);
+            } else {
+                $query->whereHas('user', fn($q) => $q->where('name', $customerId));
+            }
         }
+
+        $this->applyOrderDateFilters($query, $request);
 
         try {
             $orders = $query->orderBy('created_at', 'desc')->get();
@@ -2123,12 +2170,6 @@ class SalesController extends Controller
         // Sub-admin id (from dropdown or session fallback)
         $selectedSubAdminId = $request->query('selectedSubAdminId') ?? session('selectedSubAdminId') ?? $user->id;
 
-        $year       = $request->query('year');
-        $month      = $request->query('month');
-        $date       = $request->query('date');
-        $financialYear = $request->query('financial_year');
-        $customerId = $request->query('customerId');
-
         $settings         = DB::table('settings')->first();
         $currencySymbol   = $settings->currency_symbol ?? '₹';
         $currencyPosition = $settings->currency_position ?? 'left';
@@ -2139,34 +2180,7 @@ class SalesController extends Controller
             // ->where('type', 'Sales');
 
             // 🔹 Year filter
-            if (! empty($date)) {
-                // Convert DD-MM-YYYY to YYYY-MM-DD
-                $dateParts = explode('-', $date);
-                if (count($dateParts) === 3) {
-                    $formattedDate = $dateParts[2] . '-' . $dateParts[1] . '-' . $dateParts[0];
-                    $query->whereDate('created_at', $formattedDate);
-                }
-            } elseif (! empty($financialYear)) {
-                $years = explode('-', (string) $financialYear);
-                if (count($years) === 2) {
-                    $startYear = (int) $years[0];
-                    $endYear   = (int) $years[1];
-
-                    if ($endYear === ($startYear + 1)) {
-                        $fyStart = Carbon::create($startYear, 4, 1)->startOfDay();
-                        $fyEnd   = Carbon::create($endYear, 3, 31)->endOfDay();
-                        $query->whereBetween('created_at', [$fyStart, $fyEnd]);
-                    }
-                }
-            } else {
-                if (! empty($year)) {
-                    $query->whereYear('created_at', $year);
-                }
-
-                if (! empty($month)) {
-                    $query->whereMonth('created_at', $month);
-                }
-            }
+            $this->applyOrderDateFilters($query, $request);
 
             // 🔹 Customer filter
             if ($request->filled('customerId')) {
@@ -2635,33 +2649,7 @@ class SalesController extends Controller
                 ->where('isDeleted', 0);
 
             // 🔹 Apply filters
-            if ($request->filled('date')) {
-                $inputDate     = trim($request->date);
-                $formattedDate = preg_match('/^\d{2}-\d{2}-\d{4}$/', $inputDate)
-                    ? implode('-', array_reverse(explode('-', $inputDate)))
-                    : $inputDate;
-                $query->whereDate('created_at', $formattedDate);
-            } elseif ($request->filled('financial_year')) {
-                $years = explode('-', (string) $request->financial_year);
-                if (count($years) === 2) {
-                    $startYear = (int) $years[0];
-                    $endYear   = (int) $years[1];
-
-                    if ($endYear === ($startYear + 1)) {
-                        $fyStart = Carbon::create($startYear, 4, 1)->startOfDay();
-                        $fyEnd   = Carbon::create($endYear, 3, 31)->endOfDay();
-                        $query->whereBetween('created_at', [$fyStart, $fyEnd]);
-                    }
-                }
-            } else {
-                if ($request->filled('year')) {
-                    $query->whereYear('created_at', $request->year);
-                }
-
-                if ($request->filled('month')) {
-                    $query->whereMonth('created_at', $request->month);
-                }
-            }
+            $this->applyOrderDateFilters($query, $request);
             if ($request->filled('customerId')) {
                 if (is_numeric($request->customerId)) {
                     $query->where('user_id', (int) $request->customerId);
@@ -3094,4 +3082,3 @@ class SalesController extends Controller
         }
     }
 }
-
