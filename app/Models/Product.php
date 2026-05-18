@@ -26,6 +26,8 @@ class Product extends Model
         'lense_id',
         'connectivity_id',
         'amp_id',
+        'frame_color',
+        'frame_material',
         'brand_id',
         'branch_id',
         'product_type_id',
@@ -186,6 +188,8 @@ class Product extends Model
         if ($this->lense?->lense_name) $parts[] = $this->lense->lense_name;
         if ($this->connectivity?->connectivity_name) $parts[] = $this->connectivity->connectivity_name;
         if ($this->amp?->amp_name) $parts[] = $this->amp->amp_name;
+        if ($this->frame_color) $parts[] = $this->frame_color;
+        if ($this->frame_material) $parts[] = ucfirst($this->frame_material);
         if ($this->quantityType?->quantity_type) $parts[] = $this->quantityType->quantity_type;
 
         return implode(' ', $parts);

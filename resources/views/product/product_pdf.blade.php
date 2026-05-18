@@ -235,6 +235,7 @@
                             <td class="text-center">{{ $index + 1 }}</td>
                             <td class="text-left">
                                 {{ collect([
+                                    $product['product_code'] ?? '',
                                     $product['base_name'] ?? '',
                                     $product['shape_name'] ?? '',
                                     $product['wattname'] ?? '',
@@ -243,6 +244,8 @@
                                     $product['surge_name'] ?? '',
                                     $product['temparature_name'] ?? '',
                                     $product['size_name'] ?? '',
+                                    $product['frame_color'] ?? '',
+                                    isset($product['frame_material']) ? ucwords($product['frame_material']) : '',
                                     $product['quantity_type'] ?? ''
                                 ])->filter()->implode(' ') }}
                             </td>

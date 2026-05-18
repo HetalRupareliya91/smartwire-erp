@@ -403,6 +403,8 @@ class SalesController extends Controller
                     'id'            => $product->id,
                     'name'          => $product->name,
                     'full_name'     => $product->full_name, // Include full_name attribute
+                    'frame_color'   => $product->frame_color,
+                    'frame_material'=> $product->frame_material,
                     'product_code'  => $product->product_code,
                     'price'         => $product->price,
                     'quantity'      => $product->quantity,
@@ -493,6 +495,8 @@ class SalesController extends Controller
             $productsQuery->where(function ($q) use ($query) {
                 $q->where('name', 'LIKE', "%{$query}%")
                     ->orWhere('product_code', 'LIKE', "%{$query}%")
+                    ->orWhere('frame_color', 'LIKE', "%{$query}%")
+                    ->orWhere('frame_material', 'LIKE', "%{$query}%")
                     ->orWhereHas('category', function ($catQuery) use ($query) {
                         $catQuery->where('name', 'LIKE', "%{$query}%");
                     })
@@ -519,6 +523,8 @@ class SalesController extends Controller
                     'id'            => $product->id,
                     'name'          => $product->name,
                     'full_name'     => $product->full_name, // Include full_name attribute
+                    'frame_color'   => $product->frame_color,
+                    'frame_material'=> $product->frame_material,
                     'product_code'  => $product->product_code,
                     'price'         => $product->price,
                     'quantity'      => $product->quantity,

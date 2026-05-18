@@ -1986,7 +1986,9 @@
                                         renderIfNotEmpty(product.power_connector_name),
                                         renderIfNotEmpty(product.surge_name),
                                         renderIfNotEmpty(product.size_name),
-                                        renderIfNotEmpty(product.temparature_name)
+                                        renderIfNotEmpty(product.temparature_name),
+                                        renderIfNotEmpty(product.frame_color),
+                                        renderIfNotEmpty(product.frame_material)
                                     ].filter(attr => attr !== null);
 
                                     // Use full_name if available, otherwise construct with attributes
@@ -2022,7 +2024,9 @@
                                                     data-power-connector-name="${product.power_connector_name || ''}"
                                                     data-surge-name="${product.surge_name || ''}"
                                                     data-size-name="${product.size_name || ''}"
-                                                    data-temparature-name="${product.temparature_name || ''}">+ Add</button>
+                                                    data-temparature-name="${product.temparature_name || ''}"
+                                                    data-frame-color="${product.frame_color || ''}"
+                                                    data-frame-material="${product.frame_material || ''}">+ Add</button>
                                             </div>
                                         `);
                                 });

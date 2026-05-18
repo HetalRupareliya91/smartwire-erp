@@ -469,6 +469,9 @@
                                 if (product.temparature?.temparature_name) parts.push(product
                                     .temparature.temparature_name);
                                 if (product.size?.size_name) parts.push(product.size.size_name);
+                                if (product.frame_color) parts.push(product.frame_color);
+                                if (product.frame_material) parts.push(capitalizeWords(product
+                                    .frame_material));
                                 // if (product.quantity_type?.quantity_type)
                                 //         parts.push(product.quantity_type.quantity_type);
                                 return parts.join(' ');

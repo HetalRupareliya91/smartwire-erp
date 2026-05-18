@@ -333,6 +333,10 @@
                         <p class="mb-2"><i class="bi bi-arrows-fullscreen me-1"></i><strong>Size:</strong> ${capitalizeWords(product.sizeSubadmin?.size_name ?? 'N/A')}</p>
                         <hr class="my-2">
                         @endif
+                        <p class="mb-2"><i class="bi bi-palette2 me-1"></i><strong>Frame Color:</strong> ${capitalizeWords(product.frame_color ?? 'N/A')}</p>
+                        <hr class="my-2">
+                        <p class="mb-2"><i class="bi bi-grid-3x3-gap me-1"></i><strong>Frame Material:</strong> ${capitalizeWords(product.frame_material ?? product.material?.material_name ?? 'N/A')}</p>
+                        <hr class="my-2">
                         <p class="mb-2"><i class="bi bi-truck me-1"></i><strong>Status:</strong> ${capitalizeWords(product.status ?? 'N/A')}</p>
                         <hr class="my-2">
                     </div>

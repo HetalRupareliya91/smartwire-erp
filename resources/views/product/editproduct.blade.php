@@ -301,6 +301,25 @@
                                     <span class="error_amp_id text-danger"></span>
                                 </div>
                             </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Frame Color</label>
+                                    <input type="text" class="form-control" name="frame_color" id="frame_color"
+                                        placeholder="Enter Frame Color">
+                                    <span class="error_frame_color text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Material</label>
+                                    <select class="select" name="frame_material" id="frame_material">
+                                        <option value="">Choose Material</option>
+                                        <option value="acrylic">Acrylic</option>
+                                        <option value="glass">Glass</option>
+                                    </select>
+                                    <span class="error_frame_material text-danger"></span>
+                                </div>
+                            </div>
                         @endif
 
                         @if (($subAdminId != 1 && $role == 'admin') || $role == 'sub-admin')
@@ -614,7 +633,7 @@
                         formData.append("sub_admin_id", selectedSubAdminId);
                     }
 
-                    $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_hsn_code, .error_no_of_leds, .error_quantity, .error_price, .error_status, .error_barcode, .error_description, .error_availablility, .error_images')
+                    $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_hsn_code, .error_no_of_leds, .error_quantity, .error_price, .error_status, .error_barcode, .error_description, .error_availablility, .error_images, .error_frame_color, .error_frame_material')
                         .text('');
 
                     $.ajax({
@@ -649,7 +668,7 @@
 
                             if (xhr.status === 422) {
                                 let errors = xhr.responseJSON.errors;
-                                $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_hsn_code, .error_no_of_leds, .error_quantity, .error_price, .error_status, .error_description, .error_availablility, .error_images')
+                                $('.error_name, .error_category_id, .error_brand_id, .error_SKU, .error_hsn_code, .error_no_of_leds, .error_quantity, .error_price, .error_status, .error_description, .error_availablility, .error_images, .error_frame_color, .error_frame_material')
                                     .text('');
 
                                 $.each(errors, function(key, value) {
@@ -832,6 +851,8 @@
                         $('#lense_id').val(product.lense_id).trigger('change');
                         $('#connectivity_id').val(product.connectivity_id).trigger('change');
                         $('#amp_id').val(product.amp_id).trigger('change');
+                        $('#frame_color').val(product.frame_color).trigger('change');
+                        $('#frame_material').val(product.frame_material).trigger('change');
                         $('#product_type_id').val(product.product_type_id).trigger('change');
                         $('#material_id').val(product.material_id).trigger('change');
                         $('#color_id').val(product.color_id).trigger('change');
