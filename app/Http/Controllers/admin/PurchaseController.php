@@ -139,6 +139,8 @@ class PurchaseController extends Controller
                 'size_id'          => $product->size_id,
                 'surge_id'         => $product->surge_id,
                 'temparature_id'   => $product->temparature_id,
+                'frame_color'      => $product->frame_color,
+                'frame_material'   => $product->frame_material,
                 'watt_id'          => $product->watt_id,
                 'power_id'         => $product->power_id,
 
@@ -353,6 +355,8 @@ class PurchaseController extends Controller
                 'size_id'          => $product->size_id,
                 'surge_id'         => $product->surge_id,
                 'temparature_id'   => $product->temparature_id,
+                'frame_color'      => $product->frame_color,
+                'frame_material'   => $product->frame_material,
                 'watt_id'          => $product->watt_id,
                 'power_id'         => $product->power_id,
 

@@ -93,6 +93,8 @@ class ProductController extends Controller
                 'branch_id',
                 'product_code',
                 'name',
+                'frame_color',
+                'frame_material',
                 'SKU',
                 'barcode',
                 'price',
@@ -185,6 +187,9 @@ class ProductController extends Controller
             ->select(
                 'products.id',
                 'products.name as base_name',
+                'products.product_code',
+                'products.frame_color',
+                'products.frame_material',
                 'products.SKU',
                 'products.barcode',
                 'products.price',
@@ -244,6 +249,7 @@ class ProductController extends Controller
         $row = 2;
         foreach ($products as $product) {
             $fullProductName = collect([
+                $product->product_code,
                 $product->base_name,
                 $product->shape_name,
                 $product->wattname,
@@ -252,6 +258,8 @@ class ProductController extends Controller
                 $product->surge_name,
                 $product->temparature_name,
                 $product->size_name,
+                $product->frame_color,
+                $product->frame_material ? ucfirst($product->frame_material) : null,
                 $product->quantity_type,
             ])->filter()->implode(' ');
 
@@ -358,6 +366,9 @@ class ProductController extends Controller
                 ->select(
                     'products.id',
                     'products.name as base_name',
+                    'products.product_code',
+                    'products.frame_color',
+                    'products.frame_material',
                     'products.SKU',
                     'products.barcode',
                     'products.price',
@@ -472,6 +483,9 @@ class ProductController extends Controller
                     ->select(
                         'products.id',
                         'products.name as base_name',
+                        'products.product_code',
+                        'products.frame_color',
+                        'products.frame_material',
                         'products.SKU',
                         'products.barcode',
                         'products.price',
@@ -747,6 +761,8 @@ class ProductController extends Controller
             'lense_id'         => 'nullable|numeric',
             'connectivity_id'   => 'nullable|numeric',
             'amp_id'           => 'nullable|numeric',
+            'frame_color'      => 'nullable|string|max:255',
+            'frame_material'   => 'nullable|in:acrylic,glass',
             'quantity_type_id' => 'nullable|numeric',
             'brand_id'         => 'nullable|numeric',
             'product_type_id'  => 'nullable|numeric',
@@ -836,6 +852,8 @@ class ProductController extends Controller
             'lense_id'         => $request->lense_id,
             'connectivity_id'   => $request->connectivity_id,
             'amp_id'           => $request->amp_id,
+            'frame_color'      => $request->frame_color,
+            'frame_material'   => $request->frame_material,
             'quantity_type_id' => $request->quantity_type_id,
             'product_type_id'  => $request->product_type_id,
             'color_id'         => $request->color_id,
@@ -902,6 +920,8 @@ class ProductController extends Controller
             'lense_id'         => 'nullable|numeric',
             'connectivity_id'   => 'nullable|numeric',
             'amp_id'           => 'nullable|numeric',
+            'frame_color'      => 'nullable|string|max:255',
+            'frame_material'   => 'nullable|in:acrylic,glass',
             'quantity_type_id' => 'nullable|numeric',
             'brand_id'         => 'nullable|numeric',
             'product_type_id'  => 'nullable|numeric',
@@ -985,6 +1005,8 @@ class ProductController extends Controller
             'lense_id'         => $request->lense_id,
             'connectivity_id'   => $request->connectivity_id,
             'amp_id'           => $request->amp_id,
+            'frame_color'      => $request->frame_color,
+            'frame_material'   => $request->frame_material,
             'quantity_type_id' => $request->quantity_type_id,
             'product_type_id'  => $request->product_type_id,
             'color_id'         => $request->color_id,
@@ -1121,6 +1143,12 @@ class ProductController extends Controller
                 $voltage     = isset($row[10]) ? trim($row[10]) : null;
                 $warranty    = isset($row[11]) ? trim($row[11]) : null;
                 $expiry_date = isset($row[12]) ? trim($row[12]) : null;
+                $frame_color = isset($row[13]) ? trim($row[13]) : null;
+                $frame_material = isset($row[14]) ? trim($row[14]) : null;
+                $frame_material = $frame_material ? strtolower($frame_material) : null;
+                if (! in_array($frame_material, ['acrylic', 'glass'], true)) {
+                    $frame_material = null;
+                }
 
                 if ($expiry_date) {
                     try {
@@ -1160,6 +1188,8 @@ class ProductController extends Controller
                     $product->voltage     = $voltage;
                     $product->warranty    = $warranty;
                     $product->expiry_date = $expiry_date;
+                    $product->frame_color = $frame_color;
+                    $product->frame_material = $frame_material;
                     $product->save();
                     $updatedSKUs[] = $sku;
                 } else {
@@ -1179,6 +1209,8 @@ class ProductController extends Controller
                         'voltage'      => $voltage,
                         'warranty'     => $warranty,
                         'expiry_date'  => $expiry_date,
+                        'frame_color'  => $frame_color,
+                        'frame_material' => $frame_material,
                     ]);
                     $insertedCount++;
                 }

@@ -53,6 +53,8 @@ class CustomInvoiceController extends Controller
             'products.*.price'       => 'required|numeric|min:0',
             'products.*.quantity'    => 'required|numeric|min:1',
             'products.*.total'       => 'required|numeric|min:0',
+            'products.*.frame_color' => 'nullable|string|max:255',
+            'products.*.frame_material' => 'nullable|in:acrylic,glass',
             'taxes'                  => 'nullable|array',
             'taxes.*.id'             => 'required|numeric',
             'taxes.*.name'           => 'required|string',
@@ -169,6 +171,8 @@ class CustomInvoiceController extends Controller
                         'availablility' => 'in_stock',
                         'status'        => 'active',
                         'SKU'           => $sku,
+                        'frame_color'   => $product['frame_color'] ?? null,
+                        'frame_material'=> $product['frame_material'] ?? null,
                         'branch_id'     => $userBranchId,
                     ]);
                     $product_id = $newProduct->id;
@@ -179,6 +183,8 @@ class CustomInvoiceController extends Controller
                             'price'       => $product['price'],
                             // 'quantity' => $existingProduct->quantity + $product['quantity'],
                             'category_id' => $category_id,
+                            'frame_color' => $product['frame_color'] ?? $existingProduct->frame_color,
+                            'frame_material' => $product['frame_material'] ?? $existingProduct->frame_material,
                         ]);
                         $product_id = $existingProduct->id;
                     }
@@ -189,6 +195,8 @@ class CustomInvoiceController extends Controller
                     'price'      => $product['price'],
                     'quantity'   => $product['quantity'],
                     'total'      => $product['total'],
+                    'frame_color' => $product['frame_color'] ?? null,
+                    'frame_material' => $product['frame_material'] ?? null,
                 ];
             }
 
@@ -811,6 +819,8 @@ class CustomInvoiceController extends Controller
             'products.*.price'       => 'required|numeric|min:0',
             'products.*.quantity'    => 'required|numeric|min:1',
             'products.*.total'       => 'required|numeric|min:0',
+            'products.*.frame_color' => 'nullable|string|max:255',
+            'products.*.frame_material' => 'nullable|in:acrylic,glass',
             'taxes'                  => 'nullable|array',
             'taxes.*.id'             => 'required|numeric',
             'taxes.*.name'           => 'required|string',
@@ -926,6 +936,8 @@ class CustomInvoiceController extends Controller
                         'availablility' => 'in_stock',
                         'status'        => 'active',
                         'SKU'           => $sku,
+                        'frame_color'   => $product['frame_color'] ?? null,
+                        'frame_material'=> $product['frame_material'] ?? null,
                     ]);
                     $product_id = $newProduct->id;
                 } else {
@@ -935,6 +947,8 @@ class CustomInvoiceController extends Controller
                             'price'       => $product['price'],
                             // 'quantity' => $existingProduct->quantity + $product['quantity'],
                             'category_id' => $category_id,
+                            'frame_color' => $product['frame_color'] ?? $existingProduct->frame_color,
+                            'frame_material' => $product['frame_material'] ?? $existingProduct->frame_material,
                         ]);
                         $product_id = $existingProduct->id;
                     }
@@ -945,6 +959,8 @@ class CustomInvoiceController extends Controller
                     'price'      => $product['price'],
                     'quantity'   => $product['quantity'],
                     'total'      => $product['total'],
+                    'frame_color' => $product['frame_color'] ?? null,
+                    'frame_material' => $product['frame_material'] ?? null,
                 ];
             }
 

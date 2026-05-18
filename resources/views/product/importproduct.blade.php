@@ -100,6 +100,14 @@
                                         <h4>Brand</h4>
                                         <h6 class="manitoryblue">Field optional</h6>
                                     </li>
+                                    <li>
+                                        <h4>Frame Color</h4>
+                                        <h6 class="manitoryblue">Field optional</h6>
+                                    </li>
+                                    <li>
+                                        <h4>Frame Material</h4>
+                                        <h6 class="manitoryblue">Field optional (Acrylic/Glass)</h6>
+                                    </li>
                                 </ul>
                             </div>
                         </div>

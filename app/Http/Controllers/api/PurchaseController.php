@@ -302,6 +302,8 @@ class PurchaseController extends Controller
             'products.*.surge_id'         => 'nullable|numeric',
             'products.*.temparature_id'   => 'nullable|numeric',
             'products.*.size_id'          => 'nullable|numeric',
+            'products.*.frame_color'      => 'nullable|string|max:255',
+            'products.*.frame_material'   => 'nullable|in:acrylic,glass',
             'taxes'                       => 'nullable|array',
             'taxes.*.id'                  => 'required|numeric',
             'taxes.*.name'                => 'required|string',
@@ -470,6 +472,8 @@ class PurchaseController extends Controller
                         'availablility' => 'in_stock',
                         'status'        => 'active',
                         'SKU'           => $sku,
+                        'frame_color'   => $product['frame_color'] ?? null,
+                        'frame_material'=> $product['frame_material'] ?? null,
                         'branch_id'     => $userBranchId ?? $userId,
                     ]);
                     $product_id = $newProduct->id;
@@ -480,6 +484,8 @@ class PurchaseController extends Controller
                             // 'price'       => $product['price'],
                             'quantity'    => $existingProduct->quantity + $product['quantity'],
                             'category_id' => $category_id,
+                            'frame_color' => $product['frame_color'] ?? $existingProduct->frame_color,
+                            'frame_material' => $product['frame_material'] ?? $existingProduct->frame_material,
                         ]);
                         $product_id = $existingProduct->id;
                     }
@@ -500,6 +506,8 @@ class PurchaseController extends Controller
                     'surge_id'         => $product['surge_id'] ?? null,
                     'temparature_id'   => $product['temparature_id'] ?? null,
                     'size_id'          => $product['size_id'] ?? null,
+                    'frame_color'      => $product['frame_color'] ?? null,
+                    'frame_material'   => $product['frame_material'] ?? null,
                 ];
 
             }
@@ -1241,6 +1249,8 @@ class PurchaseController extends Controller
             'products.*.price'       => 'required|numeric|min:0',
             'products.*.quantity'    => 'required|numeric|min:1',
             'products.*.total'       => 'required|numeric|min:0',
+            'products.*.frame_color' => 'nullable|string|max:255',
+            'products.*.frame_material' => 'nullable|in:acrylic,glass',
             'taxes'                  => 'nullable|array',
             'taxes.*.id'             => 'required|numeric',
             'taxes.*.name'           => 'required|string',
@@ -1295,6 +1305,8 @@ class PurchaseController extends Controller
                         'vendor_id'   => $request->vendor_id,
                         'status'      => 'active',
                         'SKU'         => $sku,
+                        'frame_color' => $product['frame_color'] ?? null,
+                        'frame_material' => $product['frame_material'] ?? null,
                     ]);
                     $product_id = $newProduct->id;
                     $oldQty     = 0;
@@ -1309,6 +1321,13 @@ class PurchaseController extends Controller
                         $productModel->increment('quantity', $qtyDiff);
                     } elseif ($qtyDiff < 0) {
                         $productModel->decrement('quantity', abs($qtyDiff));
+                    }
+
+                    if (isset($product['frame_color']) || isset($product['frame_material'])) {
+                        $productModel->update([
+                            'frame_color' => $product['frame_color'] ?? $productModel->frame_color,
+                            'frame_material' => $product['frame_material'] ?? $productModel->frame_material,
+                        ]);
                     }
 
                     ProductInventory::create([
@@ -1342,6 +1361,8 @@ class PurchaseController extends Controller
                     'price'      => $product['price'],
                     'quantity'   => $product['quantity'],
                     'total'      => $product['total'],
+                    'frame_color' => $product['frame_color'] ?? null,
+                    'frame_material' => $product['frame_material'] ?? null,
                 ];
             }
 
@@ -3074,7 +3095,7 @@ class PurchaseController extends Controller
             ->selectRaw('item, SUM(quantity) as total_qty, SUM(amount_total) as total_amount')
             ->groupBy('item')
             ->with([
-                'product:id,product_code,name,shape_id,watt_id,bodycolor_id,power_id,surge_id,temparature_id,size_id',
+                'product:id,product_code,name,shape_id,watt_id,bodycolor_id,power_id,surge_id,temparature_id,size_id,frame_color,frame_material',
                 'product.shape:id,shape_name',
                 'product.watt:id,wattname',
                 'product.bodyColor:id,color_name',

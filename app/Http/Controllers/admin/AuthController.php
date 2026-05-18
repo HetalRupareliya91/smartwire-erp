@@ -441,6 +441,8 @@ class AuthController extends Controller
         // Search products by name, product_code, and all attribute names
         $products = Product::where('name', 'LIKE', "%{$query}%")
             ->orWhere('product_code', 'LIKE', "%{$query}%")
+            ->orWhere('frame_color', 'LIKE', "%{$query}%")
+            ->orWhere('frame_material', 'LIKE', "%{$query}%")
             ->orWhereHas('quantityType', function ($q) use ($query) {
                 $q->where('quantity_type', 'LIKE', "%{$query}%");
             })
@@ -534,6 +536,8 @@ class AuthController extends Controller
                     'name'                => $product->name,
                     'product_code'        => $product->product_code,
                     'full_name'           => $product->full_name, // Use model's full_name attribute
+                    'frame_color'         => $product->frame_color,
+                    'frame_material'      => $product->frame_material,
                     'price'               => $formatCurrency($product->price), // formatted price
                     'category_id'         => $product->category_id,
                     'stock'               => $product->quantity, // Include stock information
