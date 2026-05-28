@@ -34,14 +34,20 @@
             max-height: 320px;
         }
 
+        @media (max-width: 768px) {
+            #expenseChart {
+                max-height: 280px;
+            }
+        }
+
         .total_expense {
             font-weight: 600;
             color: #1b2850;
             border: 1px solid #1b2850;
         }
 
-        /* Force hide toggle-details by default */
-        .toggle-details {
+        /* Force hide toggle button by default */
+        .expense-toggle-btn-table {
             display: none !important;
         }
 
@@ -68,6 +74,10 @@
 
         /* Mobile: hide non-essential columns, show Details toggle */
         @media (max-width: 768px) {
+            table.datanew {
+                width: 100% !important;
+                table-layout: fixed;
+            }
 
             /* Override DataTables responsive classes */
             table.datanew th.dt-control,
@@ -98,8 +108,9 @@
             table.datanew thead th:nth-child(2),
             table.datanew tbody td:nth-child(2) {
                 display: table-cell !important;
-                min-width: calc(100vw - 140px) !important;
-                max-width: calc(100vw - 140px) !important;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: none !important;
             }
 
             /* Show details column on mobile */
@@ -113,22 +124,19 @@
                 max-width: 50px;
             }
 
-            /* Show toggle-details only on mobile */
-            .toggle-details {
-                display: inline-block !important;
-            }
-
-            .toggle-details i {
-                font-size: 18px;
+            .expense-toggle-btn-table {
+                display: inline-flex !important;
+                margin: 0 auto;
             }
 
             /* Style for expense name wrapping */
             table.datanew tbody td:nth-child(2) {
-                display: flex !important;
-                align-items: center !important;
+                vertical-align: middle;
+                padding-right: 8px !important;
             }
 
             table.datanew tbody td:nth-child(2) a {
+                display: block;
                 align-items: center !important;
                 text-align: left !important;
                 word-wrap: break-word !important;
@@ -180,7 +188,7 @@
             }
 
             .table-responsive {
-                overflow-x: auto;
+                overflow-x: hidden;
                 -webkit-overflow-scrolling: touch !important;
             }
 
@@ -239,17 +247,9 @@
                 max-width: 60px !important;
             }
 
-            .toggle-details {
-                display: inline-block !important;
-                padding: 8px !important;
+            .expense-toggle-btn-table {
+                display: inline-flex !important;
                 z-index: 10 !important;
-            }
-
-            .toggle-details i {
-                font-size: 20px !important;
-                width: 24px !important;
-                height: 24px !important;
-                line-height: 24px !important;
             }
         }
 
@@ -263,30 +263,77 @@
             opacity: 0;
         }
 
-        /* Collapsible details styling */
-        .collapse-details {
-            margin-top: 10px;
-            padding: 15px;
-            background-color: #f8f9fa;
-            border-radius: 5px;
-            border-left: 3px solid #ff9f43;
+        .expense-report-details-row {
+            display: none;
         }
 
-        .detail-item {
+        .expense-report-details-row.show {
+            display: table-row;
+        }
+
+        .expense-report-details-content {
+            padding: 15px;
+            background: #fff;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .expense-report-details-list {
+            margin-bottom: 0;
+        }
+
+        .expense-report-detail-row-simple {
             display: flex;
-            margin-bottom: 10px;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .expense-report-detail-row-simple:last-of-type {
+            border-bottom: none;
+        }
+
+        .expense-report-detail-label-simple {
+            font-weight: 600;
+            color: #595b5d;
             font-size: 14px;
         }
 
-        .detail-label {
-            font-weight: 600;
-            min-width: 100px;
-            color: #495057;
+        .expense-report-detail-value-simple {
+            color: #1b2850;
+            font-size: 14px;
+            text-align: right;
+            word-break: break-word;
         }
 
-        .detail-value {
-            color: #212529;
-            flex: 1;
+        .expense-toggle-btn-table {
+            background: #2F198A;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .expense-toggle-btn-table:hover {
+            background: #ff8c2e;
+        }
+
+        .expense-toggle-btn-table.minus {
+            background: #dc3545;
+        }
+
+        .expense-toggle-btn-table.minus:hover {
+            background: #c82333;
         }
 
         /* Mobile view for total expense */
@@ -513,7 +560,7 @@
                             // Details toggle for mobile
                             let detailsToggle = `
                                 <a href="#expense-details-${expense.id}" class="toggle-details" data-bs-toggle="collapse">
-                                    <i class="fas fa-plus-circle" style="color: #ff9f43;"></i>
+                                    <i class="fas fa-plus-circle" style="color: #2F198A;"></i>
                                 </a>
                             `;
 
@@ -658,7 +705,7 @@
                 } else {
                     icon.removeClass('fa-minus-circle')
                         .addClass('fa-plus-circle')
-                        .css('color', '#ff9f43');
+                        .css('color', '#2F198A');
                 }
             });
 
@@ -778,6 +825,7 @@
 
                         const labels = sorted.map(item => item[0]);
                         const values = sorted.map(item => item[1]);
+                        const isMobileView = window.innerWidth <= 768;
 
                         const ctx = document.getElementById('expenseChart').getContext('2d');
                         expenseChart = new Chart(ctx, {
@@ -813,6 +861,7 @@
                                 scales: {
                                     x: {
                                         ticks: {
+                                            display: !isMobileView,
                                             autoSkip: false,
                                             callback: function(value) {
                                                 const label = this.getLabelForValue(value);
@@ -846,7 +895,7 @@
                         icon: 'warning',
                         title: 'No Selection',
                         text: 'Please select at least one expense to generate the PDF.',
-                        confirmButtonColor: '#ff9f43',
+                        confirmButtonColor: '#2F198A',
                         confirmButtonText: 'OK'
                     });
                     return;

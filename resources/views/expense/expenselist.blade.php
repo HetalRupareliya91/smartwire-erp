@@ -122,6 +122,12 @@
                 font-size: 18px;
             }
         }
+
+        @media screen and (width: 768px) {
+            .toggle-details.d-md-none {
+                display: inline-block !important;
+            }
+        }
     </style>
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">

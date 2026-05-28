@@ -18,6 +18,15 @@
             .labour-price{
                 margin-bottom: 10px !important;
             }
+            /* On mobile, price input fills available space beside the action button */
+            .labour-item-row .labour-price {
+                flex: 1 1 auto;
+                min-width: 0;
+                margin-bottom: 0 !important;
+            }
+            .labour-item-row .labour-action.d-md-none {
+                margin-left: 6px;
+            }
         }
          /* li {
             width: 100% !important;
@@ -280,6 +289,49 @@
 
     .product-lists {
         flex-direction: row !important;
+        flex-wrap: wrap !important;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
+
+    .product-lists li:first-child {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+
+    .product-lists li.price {
+        width: 80% !important;
+        flex: 0 0 80% !important;
+        margin-top: 10px;
+    }
+
+    .product-lists li:last-child {
+        width: 20% !important;
+        flex: 0 0 20% !important;
+        text-align: right;
+        margin-top: 10px;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+    }
+    .product-lists li.price .price-field {
+        width: 100% !important;
+    }
+
+    .product-lists .productimg {
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .product-lists .productimgs {
+        flex: 0 0 80px !important;
+        margin-right: 10px !important;
+    }
+
+    .product-lists .productcontet h4 {
+        white-space: normal !important;
+        font-size: 14px !important;
     }
 
     .body_space_two {
@@ -294,6 +346,11 @@
 @media screen and (max-width: 764px) {
     .mobile_responsive_pos {
         width: 50% !important;
+        padding-right: 5px !important;
+        padding-left: 5px !important;
+    }
+    .mobile_responsive_pos .select2-container {
+        width: 100% !important;
     }
 }
 
@@ -301,12 +358,470 @@
     .mobile_responsive_pos .select2-container {
         width: -webkit-fill-available !important;
     }
+
+    .payment_panel {
+        position: fixed;
+        bottom: 50px;
+        width: 80%;
+        margin-left: -6px;
+        background-color: white;
+    }
+}
+
+@media screen and (width: 1024px) and (height: 1366px) {
+    .pos-products-column {
+        flex: 0 0 57%;
+        max-width: 57%;
+    }
+
+    .pos-summary-column {
+        flex: 0 0 43%;
+        max-width: 43%;
+    }
+
+    #productsContainer > .row {
+        --bs-gutter-x: 0.75rem;
+    }
+
+    #productsContainer .col-lg-3.col-sm-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    .productset {
+        min-height: 100%;
+        padding: 14px !important;
+    }
+
+    .productsetimgin {
+        height: 84px;
+        margin-top: 0.5rem;
+    }
+
+    .productsetcontent h4 {
+        min-height: auto !important;
+        margin: 12px 0 !important;
+        font-size: 13px !important;
+        line-height: 1.35;
+    }
+
+    .productsetcontent h5 {
+        min-height: 32px;
+    }
+
+    .card-order {
+        height: 100%;
+        border-radius: 14px;
+    }
+
+    .pos-summary-column .body_space {
+        padding: 16px 16px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .pos-summary-column .form-check.position-absolute {
+        position: static !important;
+        margin: 0 !important;
+    }
+
+    .pos-summary-column .gst-header {
+        margin-bottom: 0 !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .pos-summary-column .gst-header .d-flex,
+    .pos-summary-column #gst-tax-type {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .pos-summary-column .custom-radio-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0 !important;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .pos-summary-column .row {
+        --bs-gutter-x: 0.75rem;
+    }
+
+    .pos-summary-column .select2-container,
+    .pos-summary-column .select2-container .selection,
+    .pos-summary-column .search_custom_product,
+    .pos-summary-column .form-control {
+        width: 100% !important;
+    }
+
+    .pos-summary-column .form-control,
+    .pos-summary-column .select2-container--default .select2-selection--single {
+        min-height: 36px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
+
+    .pos-summary-column .select2-container--default .select2-selection--single {
+        display: flex;
+        align-items: center;
+        border: 1px solid #dfe5ef;
+    }
+
+    .pos-summary-column .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 34px;
+        padding-left: 11px;
+        padding-right: 28px;
+        font-size: 12px;
+    }
+
+    .pos-summary-column .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 34px;
+    }
+
+    .pos-summary-column label {
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .pos-summary-column .card-body.pt-0 {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .pos-summary-column .totalitem {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        border: 1px solid #e8edf5;
+        border-radius: 10px;
+        background: #fafbfd;
+    }
+
+    .pos-summary-column .totalitem h4,
+    .pos-summary-column .totalitem a {
+        margin: 0;
+        font-size: 11px;
+    }
+
+    .pos-summary-column .product-table {
+        height: auto;
+        max-height: 250px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .pos-summary-column .split-card {
+        margin-bottom: 8px;
+    }
+
+    .pos-summary-column .product-table::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .pos-summary-column .product-table::-webkit-scrollbar-thumb {
+        background: #d5dceb;
+        border-radius: 999px;
+    }
+
+    .pos-summary-column .product-lists {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 10px;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .pos-summary-column .product-lists li {
+        width: auto !important;
+        margin: 0 !important;
+    }
+
+    .pos-summary-column .product-lists li:first-child {
+        min-width: 0;
+    }
+
+    .pos-summary-column .product-lists li.price {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+    }
+
+    .pos-summary-column .product-lists li:last-child {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        align-self: end;
+    }
+
+    .pos-summary-column .product-lists .productimg {
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+    }
+
+    .pos-summary-column .product-lists .productimgs {
+        width: 54px;
+        height: 54px;
+        margin: 0;
+    }
+
+    .pos-summary-column .product-lists .productimgs img {
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+        border: 1px solid #edf1f7;
+        border-radius: 10px;
+        padding: 4px;
+        background: #fff;
+    }
+
+    .pos-summary-column .product-lists .productcontet h4 {
+        margin: 0 0 8px;
+        font-size: 12px !important;
+        line-height: 1.4;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+
+    .pos-summary-column .product-lists .productcontet h4 img {
+        width: 14px;
+        height: 14px;
+    }
+
+    .pos-summary-column .input-groups {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dfe5ef;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .pos-summary-column .input-groups .button,
+    .pos-summary-column .input-groups .quantity-field {
+        height: 30px;
+        border: 0;
+        font-size: 12px;
+    }
+
+    .pos-summary-column .input-groups .button {
+        width: 28px;
+        background: #f5f7fb;
+    }
+
+    .pos-summary-column .input-groups .quantity-field {
+        width: 34px;
+        text-align: center;
+        padding: 0;
+    }
+
+    .pos-summary-column .price-field {
+        width: 86px !important;
+        min-width: 86px;
+        height: 34px;
+        padding: 4px 8px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
+
+    .body_space_two {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .setvalue {
+        margin: 14px 0 16px !important;
+        padding: 12px 14px;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        background: #fafbfd;
+    }
+
+    .setvalue ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .setvalue ul li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid #eceff5;
+    }
+
+    .setvalue ul li:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .setvalue ul li h5,
+    .setvalue ul li h6 {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .setvalue .error-message-container {
+        display: block;
+        padding-top: 10px;
+        border-bottom: 0;
+    }
+
+    .pos-summary-column #labour-items-container {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .pos-summary-column .labour-item-row {
+        --bs-gutter-x: 0.5rem;
+        margin-bottom: 0 !important;
+        align-items: center !important;
+    }
+
+    .pos-summary-column .labour-item-row .col-md-4,
+    .pos-summary-column .labour-item-row .col-md-3,
+    .pos-summary-column .labour-item-row .col-md-2 {
+        display: flex;
+        align-items: center;
+    }
+
+    .pos-summary-column .labour-qty,
+    .pos-summary-column .labour-price {
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    .pos-summary-column .labour-item-row .d-flex.align-items-center.gap-2 {
+        width: 100%;
+        gap: 8px !important;
+    }
+
+    .pos-summary-column .labour-item-row .labour-action.d-none.d-md-flex {
+        display: flex !important;
+        justify-content: flex-end !important;
+    }
+
+    .pos-summary-column .labour-item-row .btn {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px;
+    }
+
+    .pos-summary-column #remarks {
+        min-height: 82px;
+        resize: none;
+    }
+
+    .pos-summary-column .payment_panel {
+        position: sticky;
+        bottom: 12px;
+        width: 100%;
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #e8edf5;
+        border-radius: 14px;
+        background-color: #fff;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash {
+        margin-bottom: 10px;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul .row {
+        --bs-gutter-x: 0.5rem;
+        margin: 0;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul .col-4 {
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul li {
+        margin: 0;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul li a {
+        min-height: 54px;
+        padding: 8px 4px;
+        font-size: 10px;
+        line-height: 1.2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul li a svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .pos-summary-column .payment_panel #cashOnlineBox {
+        padding: 10px;
+        border: 1px solid #e8edf5;
+        border-radius: 10px;
+        background: #fafbfd;
+    }
+
+    .pos-summary-column .payment_panel .error_peymentmethod {
+        display: block;
+        margin-top: 8px;
+        font-size: 12px;
+    }
+
+    .pos-summary-column .payment_panel .btn-totallabel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #2f198a;
+        color: #fff;
+    }
+
+    .pos-summary-column .payment_panel .btn-totallabel h5,
+    .pos-summary-column .payment_panel .btn-totallabel h6 {
+        margin: 0;
+        font-size: 12px;
+        color: inherit;
+    }
 }
     </style>
     <div class="content">
 
         <div class="row">
-            <div class="col-lg-7 col-sm-12 tabs_wrapper">
+            <div class="col-lg-7 col-sm-12 tabs_wrapper pos-products-column">
                 <!-- Product Search Section -->
                 <div class="mb-4">
                     <div class="header-search d-flex align-items-center position-relative">
@@ -328,7 +843,7 @@
                     <!-- Products will be loaded here -->
                 </div>
             </div>
-            <div class="col-lg-5 col-sm-12 ">
+            <div class="col-lg-5 col-sm-12 pos-summary-column">
 
                 <div class="card card-order">
                     <div class="card-body body_space">
@@ -2137,12 +2652,17 @@
                 <input type="number" class="form-control labour-qty" value="1" min="1" placeholder="Qty">
             </div>
 
-            <div class="col-md-3">
-                <input type="number" class="form-control labour-price" step="0.01" placeholder="Price">
+            <div class="col-md-3 col-12">
+                <div class="d-flex align-items-center gap-2">
+                    <input type="number" class="form-control labour-price" step="0.01" placeholder="Price">
+                    <div class="labour-action d-flex d-md-none align-items-center" style="flex-shrink:0;">
+                        <!-- mobile icons injected here -->
+                    </div>
+                </div>
             </div>
 
-            <div class="col-md-2 text-end labour-action">
-                <!-- icons injected here -->
+            <div class="col-md-2 text-end labour-action d-none d-md-flex justify-content-end align-items-center">
+                <!-- desktop icons injected here -->
             </div>
         </div>
     `;
@@ -2164,20 +2684,12 @@ function updateLabourIcons() {
 
     rows.each(function(index) {
         const isLast = index === rows.length - 1;
+        const btnHtml = isLast
+            ? `<button type="button" class="btn btn-success add-labour-item" title="Add" style="height:38px; width:38px; padding:0; display:flex; align-items:center; justify-content:center;"><i class="fas fa-plus"></i></button>`
+            : `<button type="button" class="btn btn-danger remove-labour-item" title="Remove" style="height:38px; width:38px; padding:0; display:flex; align-items:center; justify-content:center;"><i class="fas fa-times"></i></button>`;
 
-        if (isLast) {
-            $(this).find('.labour-action').html(`
-                <button type="button" class="btn btn-success add-labour-item" title="Add">
-                    <i class="fas fa-plus"></i>
-                </button>
-            `);
-        } else {
-            $(this).find('.labour-action').html(`
-                <button type="button" class="btn btn-danger remove-labour-item" title="Remove">
-                    <i class="fas fa-times"></i>
-                </button>
-            `);
-        }
+        // Inject into both mobile slot (inside price col) and desktop slot
+        $(this).find('.labour-action').html(btnHtml);
     });
 }
 // Add row

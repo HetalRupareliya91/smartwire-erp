@@ -60,19 +60,136 @@
     gap: 6px;
 }
 
-.btn-submit:disabled {
+        .btn-submit:disabled {
     cursor: not-allowed;
     opacity: 0.7;
 }
+        .sales-edit-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px 16px;
+            flex-wrap: wrap;
+        }
+
+        .sales-edit-header .page-title {
+            margin-right: auto;
+        }
+
+        .gst-header,
+        .gst-header-options,
         .gst-tax-type {
-            display: none;
+            display: flex;
             align-items: center;
             gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .custom-radio-label {
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 6px;
+            margin-bottom: 0;
+            white-space: normal;
+        }
+
+        .custom-radio-label input[type="radio"] {
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .gst-tax-type {
+            display: none;
+        }
+
+        @media (max-width: 767.98px) {
+            .sales-edit-header {
+                display: block;
+            }
+
+            .sales-edit-header .page-title {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+
+            .sales-edit-header .form-check {
+                margin-left: 0 !important;
+                margin-bottom: 10px;
+            }
+
+            .gst-header,
+            .gst-header-options,
+            .gst-tax-type {
+                width: 100%;
+            }
+
+            .gst-header-options,
+            .gst-tax-type {
+                /* display: grid; */
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px 14px;
+                align-items: start;
+            }
+
+            .custom-radio-label {
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            #labour-items-container .labour-item-row {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                margin-bottom: 16px !important;
+                row-gap: 10px;
+            }
+
+            #labour-items-container .labour-item-row > div {
+                max-width: none;
+                flex: 0 0 auto;
+            }
+
+            #labour-items-container .labour-select-wrap {
+                width: calc(100% - 98px);
+                padding-right: 8px;
+            }
+
+            #labour-items-container .labour-qty-wrap {
+                width: 98px;
+                padding-left: 0;
+            }
+
+            #labour-items-container .labour-price-wrap {
+                width: calc(100% - 52px);
+                padding-right: 8px;
+            }
+
+            #labour-items-container .labour-action {
+                width: 52px;
+                display: flex;
+                align-items: stretch;
+                justify-content: flex-end;
+            }
+
+            #labour-items-container .labour-item-row .form-control,
+            #labour-items-container .labour-item-row .btn {
+                height: 40px;
+                border-radius: 4px;
+            }
+
+            #labour-items-container .labour-item-row .btn {
+                width: 40px;
+                min-width: 40px;
+                padding: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
         }
 
     </style>
     <div class="content">
-        <div class="page-header">
+        <div class="page-header sales-edit-header">
             <div class="page-title">
                 <h4>Edit Sales</h4>
                 <!-- <h6>Edit your sale details</h6> -->
@@ -102,9 +219,9 @@
                                     <label class="form-check-label" for="quotationToggle">Quotation</label>
                             </div>
                         @endif
-            <div class="gst-header mb-2" style="display: flex; align-items: center; justify-content: space-between;">
-                <div class="d-flex">
-                    <label class="custom-radio-label" style="margin-right: 1rem;">
+            <div class="gst-header mb-2">
+                <div class="gst-header-options">
+                    <label class="custom-radio-label">
                         <input type="radio" name="gst_option" id="without_gst" value="without_gst"
                             {{ $sales->gst_option === 'without_gst' ? 'checked' : '' }} />
                         Without GST
@@ -118,7 +235,7 @@
                 </div>
             </div>
             <div id="gst-tax-type" class="gst-tax-type mb-2">
-                <label class="custom-radio-label" style="margin-right: 1rem;">
+                <label class="custom-radio-label">
                     <input type="radio" name="gst_tax_mode" id="in_state_gst" value="in_state"
                         {{ $initialGstTaxMode === 'in_state' ? 'checked' : '' }} />
                     In State GST
@@ -185,7 +302,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-12 col-sm-6 col-12">
+                    <div class="col-lg-12 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Product Name</label>
                             <div class="input-groupicon">
@@ -228,10 +345,10 @@
                                     @endforeach
                                 </select>
 
-                                <div class="addonset">
+                                <!-- <div class="addonset">
                                     <img src="{{ env('ImagePath') . 'admin/assets/img/icons/scanner.svg' }}"
                                         alt="img">
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     </div>
@@ -375,7 +492,7 @@
                         </div>
                     </div> --}}
 
-                    {{-- <div class="col-lg-3 col-sm-6 col-12">
+                    {{-- <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Payment Status</label>
                             <select class="select form-control" name="status">
@@ -387,7 +504,7 @@
                             </select>
                         </div>
                     </div> --}}
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Payment Status</label>
                             <select class="select form-control" name="status">
@@ -696,7 +813,7 @@ $(document).ready(function () {
                 const labourItemsContainer = $('#labour-items-container');
                 const rowId = 'labour-item-' + Date.now();
 
-                let optionsHtml = '<option value="">Select</option>';
+                let optionsHtml = '<option value="">Select Labour Item</option>';
                 labourItems.forEach(function(item) {
                     optionsHtml += `<option value="${item.id}" data-price="${item.price}">
                         ${item.name}
@@ -705,16 +822,16 @@ $(document).ready(function () {
 
                 const html = `
                     <div class="row mb-2 labour-item-row" id="${rowId}">
-                        <div class="col-md-4">
+                        <div class="col-md-4 labour-select-wrap">
                             <select name="labour_item_id[]" class="form-control labour-item-select">
                                 ${optionsHtml}
                             </select>
                         </div>
-                        <div class="col-md-3">
-                            <input type="number" name="labour_qty[]" class="form-control labour-qty" value="${qty}">
+                        <div class="col-md-3 labour-qty-wrap">
+                            <input type="number" name="labour_qty[]" class="form-control labour-qty" value="${qty}" min="1" placeholder="Qty">
                         </div>
-                        <div class="col-md-3">
-                            <input type="number" name="labour_price[]" class="form-control labour-price" value="${price}">
+                        <div class="col-md-3 labour-price-wrap">
+                            <input type="number" name="labour_price[]" class="form-control labour-price" value="${price}" placeholder="Price">
                         </div>
                         <div class="col-md-2 labour-action"></div>
                     </div>

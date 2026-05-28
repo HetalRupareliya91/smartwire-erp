@@ -8,7 +8,13 @@
         .form-group {
             margin-bottom: 10px !important
         }
+        .image-upload .image-uploads h4 {
+            font-size: 12px !important;
+            font-weight: 500;
+            color: #212b36;
+        }
     }
+    
 </style>
 <div class="content">
     <div class="page-header">
@@ -83,7 +89,7 @@
                     </div>
 
                     <!-- City -->
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>City</label>
                             <input type="text" name="city" id="city" class="form-control">
@@ -92,7 +98,7 @@
                     </div>
 
                     <!-- PAN Number -->
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>PAN Number</label>
                             <input type="text" name="pan_number" id="pan_number" class="form-control">
@@ -101,7 +107,7 @@
                     </div>
 
                     <!-- GST Number -->
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>GST Number</label>
                             <input type="text" name="gst_number" id="gst_number" class="form-control">
@@ -110,7 +116,7 @@
                     </div>
 
                     <!-- Address -->
-                    <div class="col-lg-6 col-12">
+                    <div class="col-lg-6 col-6">
                         <div class="form-group">
                             <label>Address</label>
                             <textarea name="address" id="address" class="form-control"></textarea>
@@ -119,7 +125,7 @@
                     </div>
 
                     <!-- Avatar Upload -->
-                    <div class="col-lg-6">
+                    <div class="col-lg-6 col-6">
                         <div class="form-group">
                             <label>Photo</label>
                             <div class="image-upload">
@@ -150,7 +156,7 @@
                 <div class="text-danger error-permissions mt-2"></div>
 
                 <div class="d-flex align-items-center mt-4">
-                    <h5 class="fw-bold mb-0 me-3">PERMISSION :</h5>
+                    <h5 class="fw-bold mb-0 me-3">PERMISSION:</h5>
 
                     <div class="form-check form-check-inline mb-0">
                         <input class="form-check-input" type="radio" name="permission_type" id="withPermission"

@@ -62,7 +62,7 @@
 
         /* Mobile toggle button styles */
         .mobile-toggle-btn-table {
-            background: #ff9f43;
+            background: #2F198A;
             color: white;
             border: none;
             border-radius: 50%;
@@ -83,7 +83,7 @@
         }
 
         .mobile-toggle-btn-table:hover {
-            background: #ff8c2e;
+            background: #2F198A;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
 
@@ -112,7 +112,7 @@
         .order-details-content {
             padding: 15px;
             background: #f8f9fa;
-            border-top: 2px solid #ff9f43;
+            border-top: 2px solid #2F198A;
         }
 
         .order-details-content .detail-item {
@@ -470,6 +470,79 @@
             // Global data map for expandable rows
             window.salesReportDataMap = {};
 
+            function formatSalesChartLabel(label, maxLineLength, splitUnderscores = false) {
+                if (!label) {
+                    return '';
+                }
+
+                const normalizedLabel = splitUnderscores ? label.replace(/_/g, ' _ ') : label;
+                const words = normalizedLabel.split(/\s+/).filter(Boolean);
+                const lines = [];
+                let line = '';
+
+                words.forEach(word => {
+                    const wordLength = line ? line.length + word.length + 1 : word.length;
+
+                    if (wordLength <= maxLineLength) {
+                        line = line ? `${line} ${word}` : word;
+                        return;
+                    }
+
+                    if (line) {
+                        lines.push(line);
+                    }
+
+                    if (splitUnderscores && word.length > maxLineLength) {
+                        const chunks = word.match(new RegExp(`.{1,${maxLineLength}}`, 'g')) || [word];
+                        lines.push(...chunks.slice(0, -1));
+                        line = chunks[chunks.length - 1];
+                        return;
+                    }
+
+                    line = word;
+                });
+
+                if (line) {
+                    lines.push(line);
+                }
+
+                return lines;
+            }
+
+            function getSalesChartXAxisTickOptions() {
+                const isMobileView = window.matchMedia('(max-width: 767.98px)').matches;
+                const isTabletView = window.matchMedia('(min-width: 768px) and (max-width: 1024px)').matches;
+
+                if (isMobileView) {
+                    return {
+                        display: false
+                    };
+                }
+
+                return {
+                    autoSkip: false,
+                    maxRotation: 0,
+                    minRotation: 0,
+                    padding: isTabletView ? 12 : 6,
+                    font: {
+                        size: isTabletView ? 10 : 12
+                    },
+                    callback: function(value) {
+                        const label = this.getLabelForValue(value) || '';
+                        return formatSalesChartLabel(label, isTabletView ? 8 : 12, isTabletView);
+                    }
+                };
+            }
+
+            function updateSalesChartXAxisLabels() {
+                if (!window.salesChart) {
+                    return;
+                }
+
+                window.salesChart.options.scales.x.ticks = getSalesChartXAxisTickOptions();
+                window.salesChart.update('none');
+            }
+
             // 🔹 Initial Load
             fetchOrderReport();
             loadSalesProductChart();
@@ -505,7 +578,7 @@
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Sold Quantity:</span>
-                            <span class="detail-value" style="color: #ff9f43; font-weight: 600;">${item.sold_qty || '0'}</span>
+                            <span class="detail-value" style="color: #2F198A; font-weight: 600;">${item.sold_qty || '0'}</span>
                         </div>
                     </div>
                 `;
@@ -610,6 +683,7 @@
                     // Resize chart if it exists
                     if (window.salesChart) {
                         window.salesChart.resize();
+                        updateSalesChartXAxisLabels();
                     }
                 }, 250);
             };
@@ -820,7 +894,7 @@
 
                         const sortedEntries = Object.entries(productTotals)
                             .sort((a, b) => b[1] - a[1])
-                            .slice(0, 15);
+                            .slice(0, 10);
 
                         const labels = sortedEntries.map(entry => entry[0]);
                         const values = sortedEntries.map(entry => entry[1]);
@@ -867,6 +941,7 @@
                                 },
                                 scales: {
                                     x: {
+                                        ticks: getSalesChartXAxisTickOptions(),
                                         grid: {
                                             display: false
                                         }
@@ -882,6 +957,7 @@
                         $(window).on('resize', function() {
                             if (window.salesChart) {
                                 window.salesChart.resize();
+                                updateSalesChartXAxisLabels();
                             }
                         });
                     },
@@ -897,7 +973,7 @@
                         icon: 'warning',
                         title: 'No Selection',
                         text: 'Please select at least one product to generate the PDF.',
-                        confirmButtonColor: '#ff9f43',
+                        confirmButtonColor: '#2F198A',
                         confirmButtonText: 'OK'
                     });
                     return;
@@ -929,7 +1005,7 @@
 
                 // ✅ Update total on top
                 $('#total-expense-amount').html(
-                    `Total: <span style="color:#ff9f43;">₹${totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>`
+                    `Total: <span style="color:#2F198A;">₹${totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>`
                 );
 
                 // Hide summary when no filters selected

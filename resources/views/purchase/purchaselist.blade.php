@@ -79,8 +79,9 @@
 
             /* Style for invoice number wrapping */
             table.datanew tbody td:first-child {
-                display: flex !important;
-                align-items: center !important;
+                display: block !important;
+                /* align-items: center !important; */
+                width: 100% !important;
                 max-width: calc(100vw - 100px) !important;
             }
 
@@ -144,9 +145,10 @@
         /* Collapsible details styling */
         .collapse-details {
             margin-top: 10px;
-            padding: 15px;
-            background-color: #f8f9fa;
+            /* padding: 15px; */
+            /* background-color: #f8f9fa; */
             border-radius: 5px;
+            width: 100%;
             /* border-left: 3px solid #2f198a; */
         }
 
@@ -220,6 +222,114 @@
         .mobile-actions .make-payment-btn {
             grid-column: span 3;
         }
+        @media (max-width: 768px) {
+
+    .vendor-name{
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        white-space: normal !important;
+        display:block !important;
+        max-width:120px !important;
+    }
+}
+
+        /* Tablet range: show export buttons in header, hide from filter row */
+        @media (min-width: 768px) and (max-width: 1280px) {
+            .d-tablet-inline-flex {
+                display: inline-flex !important;
+                align-items: center;
+                gap: 4px;
+            }
+            /* Hide the export buttons in the filter toolbar on tablets */
+            .col-md-2.col-12.d-flex.justify-content-md-end.gap-2.mb-1 {
+                display: none !important;
+            }
+        }
+
+        /* Outside tablet range: keep header export buttons hidden */
+        @media (max-width: 767px), (min-width: 1281px) {
+            .d-tablet-inline-flex {
+                display: none !important;
+            }
+        }
+
+        /* Tablet filter section improvements (768px–1024px) */
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .table-top .row {
+                flex-wrap: wrap !important;
+            }
+
+            /* Search box */
+            .table-top .col-md-2:nth-child(1) {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
+                margin-bottom: 8px !important;
+            }
+
+            /* Total display */
+            .table-top .col-md-2:nth-child(2) {
+                flex: 0 0 48% !important;
+                max-width: 48% !important;
+                margin-bottom: 8px !important;
+            }
+
+            /* Month filter */
+            .table-top .col-md-2:nth-child(3) {
+                flex: 0 0 48% !important;
+                max-width: 48% !important;
+                margin-bottom: 8px !important;
+            }
+
+            /* Year filter */
+            .table-top .col-md-1:nth-child(4) {
+                flex: 0 0 30% !important;
+                max-width: 30% !important;
+                margin-bottom: 8px !important;
+            }
+
+            /* Date filter */
+            .table-top .col-md-1:nth-child(5) {
+                flex: 0 0 30% !important;
+                max-width: 30% !important;
+                margin-bottom: 8px !important;
+            }
+
+            /* Vendor filter */
+            .table-top .col-md-2:nth-child(6) {
+                flex: 0 0 38% !important;
+                max-width: 38% !important;
+                margin-bottom: 8px !important;
+            }
+
+            /* Hide export buttons column (moved to header) */
+            .table-top .col-md-2:nth-child(7) {
+                display: none !important;
+            }
+
+            /* Make all inputs/selects full width within their column */
+            .table-top .form-control,
+            .table-top .form-control-sm,
+            .table-top select {
+                width: 100% !important;
+                min-width: 0 !important;
+                font-size: 13px !important;
+            }
+
+            /* Total box styling */
+            .table-top #filtered-total {
+                font-size: 13px !important;
+            }
+
+            /* Search input alignment */
+            .table-top .search-set {
+                margin-right: 0 !important;
+                width: 100% !important;
+            }
+
+            .table-top .search-input {
+                width: 100% !important;
+            }
+        }
     </style>
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">
@@ -256,7 +366,14 @@
                 <h4>Purchases List</h4>
                 <!-- <h6>Manage your purchases</h6> -->
             </div>
-            <div class="page-btn">
+            <div class="page-btn d-flex align-items-center gap-2">
+                <!-- Export buttons shown only on tablet breakpoints (769px–1280px) -->
+                <button id="exportAllChallanHeader" class="btn btn-sm btn-success d-none d-tablet-inline-flex">
+                    <i class="fas fa-file-excel"></i> Excel
+                </button>
+                <button id="exportPdfHeader" class="btn btn-sm btn-danger d-none d-tablet-inline-flex">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
                 @if (app('hasPermission')(3, 'add'))
                     <a href="{{ route('purchase.add') }}" class="btn btn-sm btn-added">
                         <img src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" alt="img">New Purchases
@@ -271,7 +388,7 @@
                 <div class="table-top mb-3">
                     <div class="row w-100 align-items-center">
                         <!-- Search -->
-                        <div class="col-md-2 col-12 d-flex align-items-center mb-1 mb-md-0">
+                        <div class="col-md-2 col-6 d-flex align-items-center mb-1 mb-md-0">
                             <div class="search-set w-100">
                                 <div class="search-path"></div>
                                 <div class="search-input d-flex align-items-center">
@@ -1570,7 +1687,7 @@
 
                                 rows.push([
                                     // Column 1: Invoice Number with collapsible details
-                                    `<div>
+                                    `<div style="width: 100%;">
                                             <div style="display: flex; align-items: center;">
                                                 <a href="/purchase-view/${o.id}" style="text-decoration: none;">
                                                     <span class="invoice-no truncated">${o.invoice_number || ''}</span>
@@ -1590,7 +1707,7 @@
                                                     </div>
                                                     <div class="detail-item">
                                                         <span class="detail-label">Vendor:</span>
-                                                        <span class="detail-value" style="text-transform:capitalize;">${o.vendor_name || ''}</span>
+                                                        <span class="detail-value vendor-name" style="text-transform:capitalize;">${o.vendor_name || ''}</span>
                                                     </div>
                                                     <div class="detail-item">
                                                         <span class="detail-label">Total:</span>
@@ -1947,6 +2064,15 @@
                     alert("Failed to generate PDF. Please try again.");
                 }
             });
+        });
+
+        // Header export buttons (tablet view) delegate to the filter-row buttons
+        $('#exportAllChallanHeader').on('click', function() {
+            $('#exportAllChallan').trigger('click');
+        });
+
+        $('#exportPdfHeader').on('click', function() {
+            $('#exportPdf').trigger('click');
         });
     </script>
 @endpush

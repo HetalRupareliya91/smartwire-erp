@@ -89,9 +89,11 @@
             }
 
             table.datanew tbody td:first-child a {
+                display: flex !important;
                 align-items: center !important;
                 text-align: left !important;
                 max-width: 100% !important;
+                min-width: 0 !important;
                 word-wrap: break-word !important;
                 word-break: break-word !important;
                 overflow-wrap: break-word !important;
@@ -101,10 +103,12 @@
 
             .customer-name {
                 display: inline-block !important;
-                /* max-width: calc(100% - 60px) !important; */
+                min-width: 0 !important;
+                max-width: 100% !important;
                 margin-left: 8px !important;
                 font-size: 14px !important;
                 word-break: break-word !important;
+                overflow-wrap: anywhere !important;
                 hyphens: auto !important;
                 -webkit-hyphens: auto !important;
                 -ms-hyphens: auto !important;
@@ -117,6 +121,13 @@
                 -webkit-box-orient: vertical !important;
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
+            }
+
+            .detail-value.email-break,
+            .detail-value.gst-break {
+                word-break: break-word !important;
+                overflow-wrap: anywhere !important;
+                white-space: normal !important;
             }
         }
 
@@ -429,7 +440,7 @@
                                                 </div>
                                                 <div class="detail-item">
                                                     <span class="detail-label">Email:</span>
-                                                    <span class="detail-value">${customer.email || 'N/A'}</span>
+                                                    <span class="detail-value email-break">${customer.email || 'N/A'}</span>
                                                 </div>
                                                 <div class="detail-item">
                                                     <span class="detail-label">Country:</span>
@@ -441,7 +452,7 @@
                                                 </div>
                                                 <div class="detail-item">
                                                     <span class="detail-label">GST:</span>
-                                                    <span class="detail-value">${customer.gst_number || 'N/A'}</span>
+                                                    <span class="detail-value gst-break">${customer.gst_number || 'N/A'}</span>
                                                 </div>
                                                 <div class="detail-item">
                                                     <span class="detail-label">PAN:</span>
