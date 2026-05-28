@@ -2,6 +2,135 @@
 @section('title', 'Account Ledger')
 @section('content')
     <div class="content">
+        <style>
+            #paymentDetails td.product-name {
+                white-space: normal;
+                word-break: break-word;
+                overflow-wrap: anywhere;
+            }
+
+            .ledger-mobile-list,
+            .ledger-mobile-item,
+            .ledger-mobile-body {
+                display: none;
+            }
+
+            @media (max-width: 767.98px) {
+                .ledger-desktop-table {
+                    display: none;
+                }
+
+                .ledger-mobile-list {
+                    display: block;
+                    padding: 12px;
+                }
+
+                .ledger-mobile-item {
+                    display: block;
+                    border: 1px solid #e8ecf4;
+                    border-radius: 12px;
+                    background: #fff;
+                    box-shadow: 0 8px 20px rgba(27, 40, 80, 0.08);
+                    overflow: hidden;
+                }
+
+                .ledger-mobile-item + .ledger-mobile-item {
+                    margin-top: 12px;
+                }
+
+                .ledger-mobile-toggle {
+                    width: 100%;
+                    border: 0;
+                    background: transparent;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    padding: 14px 16px;
+                    text-align: left;
+                }
+
+                .ledger-mobile-toggle-label {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                    min-width: 0;
+                }
+
+                .ledger-mobile-toggle-title {
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #6c757d;
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                }
+
+                .ledger-mobile-toggle-value {
+                    font-size: 14px;
+                    font-weight: 700;
+                    color: #1b2850;
+                    word-break: break-word;
+                }
+
+                .ledger-mobile-icon {
+                    flex-shrink: 0;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 50%;
+                    background: #2F198A;
+                    color: #fff;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 20px;
+                    font-weight: 700;
+                    line-height: 1;
+                    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+                }
+
+                .ledger-mobile-toggle[aria-expanded="true"] .ledger-mobile-icon {
+                    background: #2F198A;
+                    color: #fff;
+                    transform: rotate(180deg);
+                }
+
+                .ledger-mobile-body {
+                    padding: 0 16px 16px;
+                    border-top: 1px solid #eef1f6;
+                }
+
+                .ledger-mobile-grid {
+                    display: grid;
+                    gap: 10px;
+                    margin-top: 14px;
+                }
+
+                .ledger-mobile-field {
+                    border: 1px solid #edf1f7;
+                    border-radius: 10px;
+                    background: #f9fbff;
+                    padding: 10px 12px;
+                }
+
+                .ledger-mobile-field-label {
+                    display: block;
+                    font-size: 11px;
+                    font-weight: 600;
+                    color: #6c757d;
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                    margin-bottom: 4px;
+                }
+
+                .ledger-mobile-field-value {
+                    display: block;
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: #1b2850;
+                    word-break: break-word;
+                }
+            }
+        </style>
         <div class="page-header">
             <div class="page-title">
                 <h4>Account Ledger</h4>
@@ -230,6 +359,15 @@
                     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
                 }
 
+                function escapeHtml(value) {
+                    return String(value ?? '-')
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#039;');
+                }
+
                 // ✅ Common product name extractor
                 function getProductNames(order) {
                     if (order.items && order.items.length > 0) {
@@ -238,6 +376,34 @@
                         return order.products_with_names.map(p => p.product_name || '-').join(', ');
                     }
                     return '-';
+                }
+
+                function buildMobileDetails(fields) {
+                    return fields.map(function(field) {
+                        return `
+                            <div class="ledger-mobile-field">
+                                <span class="ledger-mobile-field-label">${escapeHtml(field.label)}</span>
+                                <span class="ledger-mobile-field-value">${escapeHtml(field.value)}</span>
+                            </div>`;
+                    }).join('');
+                }
+
+                function buildMobileItem(invoiceNumber, fields) {
+                    return `
+                        <div class="ledger-mobile-item">
+                            <button type="button" class="ledger-mobile-toggle" aria-expanded="false">
+                                <span class="ledger-mobile-toggle-label">
+                                    <span class="ledger-mobile-toggle-title">Invoice No.</span>
+                                    <span class="ledger-mobile-toggle-value">${escapeHtml(invoiceNumber)}</span>
+                                </span>
+                                <span class="ledger-mobile-icon">+</span>
+                            </button>
+                            <div class="ledger-mobile-body" style="display: none;">
+                                <div class="ledger-mobile-grid">
+                                    ${buildMobileDetails(fields)}
+                                </div>
+                            </div>
+                        </div>`;
                 }
 
                 let html = '';
@@ -249,7 +415,7 @@
             <h5 class="mb-0 fw-bold">Paid Payments</h5>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            <div class="table-responsive ledger-desktop-table">
                 <table class="table table-bordered table-striped mb-0">
                     <thead class="thead-light">
                         <tr>
@@ -262,30 +428,60 @@
                         </tr>
                     </thead>
                     <tbody>`;
+                let paidMobileHtml = `<div class="ledger-mobile-list">`;
                 let totalPaid = 0;
                 if (data.paidPayments.length > 0) {
                     data.paidPayments.forEach(function(payment) {
                         const order = payment.order || payment;
                         const productNames = getProductNames(order);
+                        const invoiceNumber = order.order_number || order.invoice_number || '-';
+                        const totalAmount = formatCurrency(order.total_amount || order.grand_total || 0);
+                        const paidAmount = formatCurrency(payment.total_amount || order.amount_total || 0);
+                        const paymentDate = payment.payment_date || order.created_at || '-';
+                        const paymentMethod = capitalize(payment.payment_method || order.payment_status || '-');
 
                         html += `
             <tr>
-                <td>${order.order_number || order.invoice_number || '-'}</td>
-                <td>${productNames}</td>
-                <td>${formatCurrency(order.total_amount || order.grand_total || 0)}</td>
-                <td>${formatCurrency(payment.total_amount || order.amount_total || 0)}</td>
-                <td>${(payment.payment_date || order.created_at)}</td>
-                <td>${capitalize(payment.payment_method || order.payment_status || '-')}</td>
+                <td>${invoiceNumber}</td>
+                <td class="product-name">${productNames}</td>
+                <td>${totalAmount}</td>
+                <td>${paidAmount}</td>
+                <td>${paymentDate}</td>
+                <td>${paymentMethod}</td>
             </tr>`;
+                        paidMobileHtml += buildMobileItem(invoiceNumber, [{
+                                label: 'Product(s)',
+                                value: productNames
+                            },
+                            {
+                                label: 'Total Amount',
+                                value: totalAmount
+                            },
+                            {
+                                label: 'Paid Amount',
+                                value: paidAmount
+                            },
+                            {
+                                label: 'Payment Date',
+                                value: paymentDate
+                            },
+                            {
+                                label: 'Payment Method',
+                                value: paymentMethod
+                            }
+                        ]);
                         totalPaid += parseFloat(payment.total_amount || order.amount_total || 0);
                     });
                 } else {
                     html += `<tr><td colspan="6" class="text-center text-muted">No record available</td></tr>`;
+                    paidMobileHtml += `<div class="text-center text-muted py-3">No record available</div>`;
                 }
+                paidMobileHtml += `</div>`;
                 html += `
     </tbody>
     </table>
     </div>
+    ${paidMobileHtml}
     <div class="d-flex justify-content-end pe-3 mt-2 mb-2">
         <div style="border: 1px solid #1b2850; border-radius: 5px; padding: 4px 10px; display: inline-block;">
             <span style="font-weight: bold; font-size: 15px; color: #1b2850;">
@@ -305,7 +501,7 @@
             <h5 class="mb-0 fw-bold">Pending Payments</h5>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            <div class="table-responsive ledger-desktop-table">
                 <table class="table table-bordered table-striped mb-0">
                     <thead class="thead-light">
                         <tr>
@@ -316,28 +512,48 @@
                         </tr>
                     </thead>
                     <tbody>`;
+                let pendingMobileHtml = `<div class="ledger-mobile-list">`;
                 let totalPending = 0;
                 if (data.pendingPayments.length > 0) {
                     data.pendingPayments.forEach(function(payment) {
                         const order = payment.order || payment;
                         const productNames = getProductNames(order);
+                        const invoiceNumber = order.order_number || order.invoice_number || payment.invoice_id || '-';
+                        const totalAmount = formatCurrency(order.total_amount || order.grand_total || 0);
+                        const remainingAmount = formatCurrency(payment.amount_total || order.total_amount || 0);
 
                         html += `
             <tr>
-                <td>${order.order_number || order.invoice_number || payment.invoice_id || '-'}</td>
-                <td>${productNames}</td>
-                <td>${formatCurrency(order.total_amount || order.grand_total || 0)}</td>
-                <td>${formatCurrency(payment.amount_total || order.total_amount || 0)}</td>
+                <td>${invoiceNumber}</td>
+                <td class="product-name">${productNames}</td>
+                <td>${totalAmount}</td>
+                <td>${remainingAmount}</td>
             </tr>`;
+                        pendingMobileHtml += buildMobileItem(invoiceNumber, [{
+                                label: 'Product(s)',
+                                value: productNames
+                            },
+                            {
+                                label: 'Total Amount',
+                                value: totalAmount
+                            },
+                            {
+                                label: 'Remaining Amount',
+                                value: remainingAmount
+                            }
+                        ]);
                         totalPending += parseFloat(payment.amount_total || order.amount_total || 0);
                     });
                 } else {
                     html += `<tr><td colspan="4" class="text-center text-muted">No record available</td></tr>`;
+                    pendingMobileHtml += `<div class="text-center text-muted py-3">No record available</div>`;
                 }
+                pendingMobileHtml += `</div>`;
                 html += `
     </tbody>
     </table>
     </div>
+    ${pendingMobileHtml}
     <div class="d-flex justify-content-end pe-3 mt-2 mb-2">
         <div style="border: 1px solid #1b2850; border-radius: 5px; padding: 4px 10px; display: inline-block;">
             <span style="font-weight: bold; font-size: 15px; color: #1b2850;">
@@ -515,6 +731,17 @@
                         });
                     }
                 });
+            });
+
+            $(document).on('click', '.ledger-mobile-toggle', function() {
+                const $toggle = $(this);
+                const $body = $toggle.next('.ledger-mobile-body');
+                const $icon = $toggle.find('.ledger-mobile-icon');
+                const isExpanded = $toggle.attr('aria-expanded') === 'true';
+
+                $toggle.attr('aria-expanded', String(!isExpanded));
+                $icon.text(isExpanded ? '+' : '-');
+                $body.stop(true, true).slideToggle(220);
             });
 
         });

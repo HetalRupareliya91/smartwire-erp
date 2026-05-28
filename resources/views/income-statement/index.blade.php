@@ -21,14 +21,14 @@
                     <div class="row g-3 align-items-end">
 
                         <!-- Start Date -->
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-md-3 col-sm-6 col-6">
                             <label for="start_date" class="form-label">Start Date</label>
                             <input type="date" id="start_date" name="start_date" class="form-control"
                                 value="{{ request('start_date', \Carbon\Carbon::now()->startOfMonth()->format('Y-m-d')) }}">
                         </div>
 
                         <!-- End Date -->
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-md-3 col-sm-6 col-6">
                             <label for="end_date" class="form-label">End Date</label>
                             <input type="date" id="end_date" name="end_date" class="form-control"
                                 value="{{ request('end_date', \Carbon\Carbon::now()->endOfMonth()->format('Y-m-d')) }}">
@@ -42,14 +42,14 @@
                         </div>
 
                         <!-- Download PDF Button -->
-                        <div class="col-md-2 col-sm-6 d-grid">
+                        <div class="col-md-2 col-sm-6 d-grid col-6">
                             <a href="{{ route('income-statement.pdf', request()->only(['start_date', 'end_date'])) }}"
                             class="btn btn-danger w-100">
                                 <i class="fas fa-file-pdf me-1"></i> PDF
                             </a>
                         </div>
                         <!-- Download Excel Button -->
-                        <div class="col-md-2 col-sm-6 d-grid">
+                        <div class="col-md-2 col-sm-6 d-grid col-6">
                             <a href="{{ route('income-statement.excel',request()->only(['start_date', 'end_date'])) }}" class="btn btn-success w-100">
                                 <i class="fas fa-file-excel me-1"></i> Excel
                             </a>

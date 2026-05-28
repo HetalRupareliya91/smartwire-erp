@@ -20,6 +20,11 @@
             .form-group {
                 margin-bottom: 10px !important
             }
+            .image-upload .image-uploads h4 {
+                font-size: 12px;
+                font-weight: 500;
+                color: #212b36;
+            }
         }
     </style>
     <div class="content">

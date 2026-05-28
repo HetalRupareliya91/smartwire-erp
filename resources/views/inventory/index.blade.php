@@ -32,23 +32,117 @@
             word-wrap: break-word;
             max-width: 100px;
         }
-        .table tbody tr td
-        {
-            width: 50%;
+        .table tbody tr td {
+            width: auto;
+        }
+
+        .inventory-date-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .inventory-date-field {
+            min-width: 150px;
+        }
+
+        .inventory-date-field label {
+            display: block;
+            margin-bottom: 4px;
         }
 
         @media screen and (max-width: 768px) {
 
-            /* hide all columns except Product Name + Details */
             table thead th:not(:nth-child(1)):not(:nth-child(2)),
             table tbody td:not(:nth-child(1)):not(:nth-child(2)) {
                 display: none !important;
             }
 
+            .table thead th:nth-child(1) {
+                width: calc(100% - 56px);
+            }
+
+            .table thead th:nth-child(2) {
+                width: 56px;
+                text-align: center;
+            }
+
+            .table tbody tr {
+                border-bottom: 1px solid #eceff4;
+            }
+
+            .table tbody td:nth-child(1),
+            .table tbody td:nth-child(2) {
+                display: table-cell !important;
+                vertical-align: top;
+                padding: 14px 12px;
+            }
+
+            .table tbody td:nth-child(1) {
+                width: calc(100% - 56px);
+            }
+
+            .table tbody td:nth-child(2) {
+                width: 56px;
+                text-align: center;
+            }
+
             .toggle-details {
-                display: inline-block !important;
+                display: inline-flex !important;
+                align-items: center;
+                justify-content: center;
+                width: 32px;
+                height: 32px;
                 color: #2f198a;
-                font-size: 18px;
+                font-size: 24px;
+            }
+
+            .product-name-cell {
+                display: block;
+                max-width: 100%;
+            }
+
+            .mobile-inventory-details {
+                margin-top: 16px;
+                padding-top: 16px;
+                border-top: 1px solid #eceff4;
+            }
+
+            .mobile-inventory-detail {
+                display: flex;
+                justify-content: space-between;
+                gap: 16px;
+                padding: 10px 0;
+                border-bottom: 1px solid #eceff4;
+            }
+
+            .mobile-inventory-detail:last-of-type {
+                border-bottom: 0;
+            }
+
+            .mobile-inventory-label {
+                font-weight: 600;
+                color: #5b667a;
+            }
+
+            .mobile-inventory-value {
+                text-align: right;
+                color: #0f172a;
+            }
+
+            .mobile-inventory-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding-top: 16px;
+                border-top: 1px solid #eceff4;
+                margin-top: 12px;
+            }
+
+            .mobile-inventory-actions .btn {
+                margin-right: 0 !important;
+                font-size: 13px;
+                padding: 8px 14px;
             }
         }
 
@@ -107,9 +201,107 @@
             }
         }
 
+        @media screen and (min-width: 340px) and (max-width: 360px) {
+            .inventory-date-filter {
+                width: 100%;
+                justify-content: space-between;
+                gap: 6px;
+            }
+
+            .inventory-date-field {
+                min-width: 0;
+                flex: 1 1 0;
+            }
+
+            .inventory-date-field .form-control {
+                width: 100%;
+                min-width: 0;
+                padding-left: 0.35rem;
+                padding-right: 0.35rem;
+                font-size: 11px !important;
+            }
+
+            .inventory-date-field label {
+                font-size: 11px;
+            }
+        }
+
+        @media screen and (width: 375px) {
+            .inventory-date-filter {
+                width: 100%;
+                justify-content: space-between;
+                gap: 6px;
+            }
+
+            .inventory-date-field {
+                min-width: 0;
+                flex: 1 1 0;
+            }
+
+            .inventory-date-field .form-control {
+                width: 100%;
+                min-width: 0;
+                padding-left: 0.35rem;
+                padding-right: 0.35rem;
+                font-size: 11px !important;
+            }
+
+            .inventory-date-field label {
+                font-size: 11px;
+            }
+        }
+
+        @media screen and (width: 768px) {
+            .table th.d-md-none,
+            .table td.d-md-none,
+            .table .toggle-details.d-md-none {
+                display: table-cell !important;
+            }
+
+            .table .toggle-details.d-md-none {
+                display: inline-flex !important;
+            }
+
+            .table .mobile-inventory-details.d-md-none.show {
+                display: block !important;
+            }
+        }
+
         .modal-content {
             width: 80% !important;
         }
+        @media screen and (max-width: 768px) {
+
+    /* badha buttons hide */
+    .dataTables_paginate .pagination li {
+        display: none !important;
+    }
+
+    /* Previous button */
+    .dataTables_paginate .pagination li:first-child {
+        display: inline-block !important;
+    }
+
+    /* Active/current page */
+    .dataTables_paginate .pagination li.active {
+        display: inline-block !important;
+    }
+
+    /* Ellipsis (...) */
+    .dataTables_paginate .pagination li.disabled {
+        display: inline-block !important;
+    }
+
+    /* Last page before Next */
+    .dataTables_paginate .pagination li:nth-last-child(2) {
+        display: inline-block !important;
+    }
+
+    /* Next button */
+    .dataTables_paginate .pagination li:last-child {
+        display: inline-block !important;
+    }
+}
     </style>
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">
@@ -182,12 +374,12 @@
                     </div>
 
                     <div class="search-set d-flex mt-2 mx-2 mb-2">
-                        <div class="d-flex align-items-center gap-2">
-                            <div>
+                        <div class="inventory-date-filter">
+                            <div class="inventory-date-field">
                                 <label for="">Start Date</label>
                                 <input type="date" id="startDate" class="form-control form-control-sm">
                             </div>
-                            <div>
+                            <div class="inventory-date-field">
                                 <label for="">End Date</label>
                                 <input type="date" id="endDate" class="form-control form-control-sm">
                             </div>
@@ -366,9 +558,40 @@
                             </a>
                         `;
 
+                                let collapseId = `details-${p.id}`;
+                                let mobileDetails = `
+                            <div class="collapse mobile-inventory-details d-md-none" id="${collapseId}">
+                                <div class="mobile-inventory-detail">
+                                    <span class="mobile-inventory-label">SKU:</span>
+                                    <span class="mobile-inventory-value">${sku}</span>
+                                </div>
+                                <div class="mobile-inventory-detail">
+                                    <span class="mobile-inventory-label">Price:</span>
+                                    <span class="mobile-inventory-value">${price}</span>
+                                </div>
+                                <div class="mobile-inventory-detail">
+                                    <span class="mobile-inventory-label">Initial Stock:</span>
+                                    <span class="mobile-inventory-value">${initialStock}</span>
+                                </div>
+                                <div class="mobile-inventory-detail">
+                                    <span class="mobile-inventory-label">Current Stock:</span>
+                                    <span class="mobile-inventory-value">${currentStock}</span>
+                                </div>
+                                <div class="mobile-inventory-actions">
+                                    ${actionBtns}
+                                </div>
+                            </div>
+                        `;
+
+                                let detailsColumn = `
+                            <a href="#${collapseId}" class="toggle-details d-md-none" data-bs-toggle="collapse">
+                                <i class="fas fa-plus-circle" style="color:#2f198a; font-size:18px;"></i>
+                            </a>
+                        `;
+
                                 tableBody.push([
-                                    `<span class="product-name-cell">${productName}</span>`, // 0 Product Name with wrapping
-                                    '-', // 1 Details (required)
+                                    `<span class="product-name-cell">${productName}</span>${mobileDetails}`, // 0 Product Name with wrapping
+                                    detailsColumn, // 1 Details (required)
                                     sku, // 2
                                     price, // 3
                                     initialStock, // 4
@@ -499,22 +722,39 @@
                                 let collapseId = `details-${id}`;
 
                                 // ✅ Mobile only toggle (+ icon)
+                                let mobileDetails = `
+        <div class="collapse mobile-inventory-details d-md-none" id="${collapseId}">
+            <div class="mobile-inventory-detail">
+                <span class="mobile-inventory-label">SKU:</span>
+                <span class="mobile-inventory-value">${sku}</span>
+            </div>
+            <div class="mobile-inventory-detail">
+                <span class="mobile-inventory-label">Price:</span>
+                <span class="mobile-inventory-value">${price}</span>
+            </div>
+            <div class="mobile-inventory-detail">
+                <span class="mobile-inventory-label">Initial Stock:</span>
+                <span class="mobile-inventory-value">${initialStock}</span>
+            </div>
+            <div class="mobile-inventory-detail">
+                <span class="mobile-inventory-label">Current Stock:</span>
+                <span class="mobile-inventory-value">${currentStock}</span>
+            </div>
+            <div class="mobile-inventory-actions">
+                ${actionBtns}
+            </div>
+        </div>
+    `;
+
                                 let detailsColumn = `
         <a href="#${collapseId}" class="toggle-details d-md-none" data-bs-toggle="collapse">
             <i class="fas fa-plus-circle" style="color:#2f198a; font-size:18px;"></i>
         </a>
-        <div class="collapse mt-2" id="${collapseId}">
-            <div><strong>SKU:</strong> ${sku}</div>
-            <div><strong>Price:</strong> ${price}</div>
-            <div><strong>Initial Stock:</strong> ${initialStock}</div>
-            <div><strong>Current Stock:</strong> ${currentStock}</div>
-            <div><strong>Actions:</strong> ${actionBtns}</div>
-        </div>
     `;
 
                                 // ✅ Match thead columns exactly (7 columns)
                                 tableBody.push([
-                                    `<span class="product-name-cell">${productName}</span>`, // Product Name with wrapping
+                                    `<span class="product-name-cell">${productName}</span>${mobileDetails}`, // Product Name with wrapping
                                     detailsColumn, // Details (mobile)
                                     sku,
                                     price,
@@ -634,17 +874,20 @@
                 });
             });
 
-            $(document).on('click', '.toggle-details', function() {
-                let icon = $(this).find('i');
-                if (icon.hasClass('fa-plus-circle')) {
-                    icon.removeClass('fa-plus-circle')
-                        .addClass('fa-minus-circle')
-                        .css('color', '#dc3545');
-                } else {
-                    icon.removeClass('fa-minus-circle')
-                        .addClass('fa-plus-circle')
-                        .css('color', '#2f198a');
-                }
+            $(document).on('shown.bs.collapse', '.mobile-inventory-details', function() {
+                let toggle = $(`.toggle-details[href="#${this.id}"]`);
+                toggle.find('i')
+                    .removeClass('fa-plus-circle')
+                    .addClass('fa-minus-circle')
+                    .css('color', '#dc3545');
+            });
+
+            $(document).on('hidden.bs.collapse', '.mobile-inventory-details', function() {
+                let toggle = $(`.toggle-details[href="#${this.id}"]`);
+                toggle.find('i')
+                    .removeClass('fa-minus-circle')
+                    .addClass('fa-plus-circle')
+                    .css('color', '#2f198a');
             });
 
         });

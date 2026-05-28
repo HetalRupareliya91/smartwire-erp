@@ -180,6 +180,12 @@
                 padding: 6px 3px;
             }
 
+            .datanew1 tbody td:nth-child(2) {
+                white-space: normal !important;
+                word-break: break-word;
+                overflow-wrap: anywhere;
+            }
+
             /* Show only Checkbox, Product Name and Details */
             .datanew1 thead th:nth-child(3),
             .datanew1 tbody td:nth-child(3),
@@ -256,6 +262,12 @@
             .datanew1 th,
             .datanew1 td {
                 padding: 8px 4px;
+            }
+
+            .datanew1 tbody td:nth-child(2) {
+                white-space: normal !important;
+                word-break: break-word;
+                overflow-wrap: anywhere;
             }
 
             /* Show Checkbox, Product Name, Details, Vendor */
@@ -372,7 +384,7 @@
 
         /* Toggle button styles */
         .purchase-toggle-btn-table {
-            background: #ff9f43;
+            background: #2F198A;
             border: none;
             border-radius: 50%;
             width: 32px;
@@ -555,6 +567,67 @@
         // Global variables
         var purchaseReportDataMap = {};
 
+        function getPurchaseChartXAxisTickOptions() {
+            const isMobileView = window.matchMedia('(max-width: 767.98px)').matches;
+
+            if (isMobileView) {
+                return {
+                    display: false
+                };
+            }
+
+            return {
+                autoSkip: false,
+                maxRotation: 0,
+                minRotation: 0,
+                callback: function(value) {
+                    const label = this.getLabelForValue(value) || '';
+                    const words = label.split(' ');
+                    const lines = [];
+                    let line = '';
+
+                    words.forEach(word => {
+                        if ((line + word).length < 12) {
+                            line += word + ' ';
+                        } else {
+                            if (line.trim()) {
+                                lines.push(line.trim());
+                            }
+                            line = word + ' ';
+                        }
+                    });
+
+                    if (line.trim()) {
+                        lines.push(line.trim());
+                    }
+
+                    return lines;
+                }
+            };
+        }
+
+        function updatePurchaseChartXAxisLabels() {
+            if (!window.productChart) {
+                return;
+            }
+
+            window.productChart.options.scales.x.ticks = getPurchaseChartXAxisTickOptions();
+            window.productChart.update('none');
+        }
+
+        function getPurchasePaginationNumbersLength() {
+            return window.matchMedia('(max-width: 767.98px)').matches ? 3 : 7;
+        }
+
+        function updatePurchasePaginationDisplay(table) {
+            if (!table) {
+                return;
+            }
+
+            $.fn.DataTable.ext.pager.numbers_length = getPurchasePaginationNumbersLength();
+            table.draw(false);
+        }
+
         // Helper function to build expandable row content
         function buildPurchaseReportExpandableRowContent(purchase) {
             return `
@@ -651,7 +724,7 @@
 
                         // ✅ Update total
                         $('#total-expense-amount').html(
-                            `Total: <span style="color:#ff9f43;">₹${grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>`
+                            `Total: <span style="color:#2F198A;">₹${grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>`
                         );
 
                         // ✅ Update filter summary
@@ -729,24 +802,7 @@
                                 },
                                 scales: {
                                     x: {
-                                        ticks: {
-                                            callback: function(value) {
-                                                const label = this.getLabelForValue(value);
-                                                const words = label.split(' ');
-                                                const lines = [];
-                                                let line = '';
-                                                words.forEach(w => {
-                                                    if ((line + w).length < 12)
-                                                        line += w + ' ';
-                                                    else {
-                                                        lines.push(line.trim());
-                                                        line = w + ' ';
-                                                    }
-                                                });
-                                                lines.push(line.trim());
-                                                return lines;
-                                            }
-                                        },
+                                        ticks: getPurchaseChartXAxisTickOptions(),
                                         grid: {
                                             display: false
                                         }
@@ -838,6 +894,8 @@
                 ]
             });
 
+            updatePurchasePaginationDisplay(purchaseTable);
+
             function loadPurchaseReport(filter = '') {
                 $.ajax({
                     url: '{{ url('/api/purchase-report-data') }}',
@@ -881,6 +939,7 @@
 
                         // 🔹 Update DataTable without touching the DOM directly
                         purchaseTable.clear().rows.add(data).draw();
+                        updatePurchasePaginationDisplay(purchaseTable);
 
                         // Remove expandable rows if on desktop
                         if ($(window).width() >= 768) {
@@ -998,7 +1057,7 @@
                         icon: 'warning',
                         title: 'No Selection',
                         text: 'Please select at least one product to generate the PDF.',
-                        confirmButtonColor: '#ff9f43',
+                        confirmButtonColor: '#2F198A',
                         confirmButtonText: 'OK'
                     });
                     return;
@@ -1061,11 +1120,13 @@
                     // Adjust DataTable columns if table exists
                     if (purchaseTable) {
                         purchaseTable.columns.adjust().draw();
+                        updatePurchasePaginationDisplay(purchaseTable);
                     }
 
                     // Resize chart if it exists
                     if (window.productChart && typeof window.productChart.resize === 'function') {
                         window.productChart.resize();
+                        updatePurchaseChartXAxisLabels();
                     }
 
                     forcePurchaseReportCSSRecalculation();

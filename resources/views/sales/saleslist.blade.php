@@ -11,7 +11,7 @@
 
         }
 
-        @media screen and (max-width: 768px) {
+        @media screen and (max-width: 1024px) {
             .table-scroll-top {
                 display: block;
                 -webkit-overflow-scrolling: touch !important;
@@ -27,8 +27,8 @@
             }
         }
 
-        /* Desktop: show all columns normally */
-        @media (min-width: 769px) {
+        /* Tablet/Desktop: show all columns normally */
+        @media (min-width: 768px) {
 
             table.datanew thead th,
             table.datanew tbody td {
@@ -42,8 +42,8 @@
             }
         }
 
-        /* Mobile: hide non-essential columns, show Details toggle */
-        @media (max-width: 768px) {
+        /* Mobile only: hide non-essential columns, show Details toggle */
+        @media (max-width: 767px) {
 
             table.datanew thead th:nth-child(n+2),
             table.datanew tbody td:nth-child(n+2) {
@@ -70,8 +70,9 @@
 
             /* Style for order number wrapping */
             table.datanew tbody td:first-child {
-                display: flex !important;
-                align-items: center !important;
+                display: block !important;
+                /* align-items: center !important; */
+                width: 100% !important;
                 max-width: calc(100vw - 100px) !important;
             }
 
@@ -103,8 +104,8 @@
             }
         }
 
-        /* Tablet specific fixes */
-        @media screen and (width: 768px) {
+        /* Mobile specific fixes */
+        @media screen and (max-width: 767px) {
             .table-responsive {
                 overflow-x: auto !important;
                 -webkit-overflow-scrolling: touch !important;
@@ -138,6 +139,7 @@
             padding: 10px;
             background-color: #f8f9fa;
             border-radius: 5px;
+            width: 100%;
             /* border-left: 3px solid #2f198a; */
         }
 
@@ -219,6 +221,23 @@
         .form-group {
             margin-bottom: 8px !important;
         }
+
+        /* Mobile: full-width search input */
+        @media (max-width: 1024px) {
+            .search-set,
+            .search-set .search-input,
+            .search-set .search-input input[type="search"],
+            .dataTables_filter,
+            .dataTables_filter label,
+            .dataTables_filter input {
+                width: 100% !important;
+                display: block !important;
+            }
+
+            .dataTables_filter {
+                text-align: left !important;
+            }
+        }
     </style>
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">
@@ -255,17 +274,6 @@
                 <h4>All Sales</h4>
                 <!-- <h6>Manage your sales</h6> -->
             </div>
-            <!-- Top Search and Date Filter Row -->
-            <div class="col-md-2 col-6">
-                <!-- Total (only for admin/sub-admin) -->
-                @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                    <div class="d-block d-md-none"
-                        style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;font-weight: bold;">
-                        Total: <span style="color: #2f198a" class="filtered-total" id="filtered-total-mobile">₹0.00</span>
-                    </div>
-                @endif
-
-            </div>
             <div class="page-btn d-flex gap-2 align-items-center">
                 @if (app('hasPermission')(2, 'add'))
                     <a href="{{ route('sales.add') }}" class="btn btn-sm btn-added"><img
@@ -286,110 +294,129 @@
 
 
                 <div class="table-top mb-3 d-block">
-                    <div class="row w-100 justify-content-end">
-                        <!-- Top Search and Date Filter Row -->
-                        <div class="col-md-2 col-6">
-                            <!-- Total (only for admin/sub-admin) -->
-                            @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                                <div class="mb-1 d-md-block d-none"
-                                    style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;font-weight: bold;">
-                                    Total: <span style="color: #2f198a" class="filtered-total" id="filtered-total-desktop">₹0.00</span>
-                                </div>
-                            @endif
 
-                        </div>
+                    <!-- Desktop layout: all filters in one row -->
+                    <div class="d-none d-lg-flex flex-wrap align-items-center gap-2 w-100">
 
-                    </div>
-                    <div class="row w-100 align-items-center">
                         <!-- Search -->
-                        <div class="col-md-2 col-12 d-flex align-items-center mb-1 mb-md-0">
-                            <div class="search-set w-100">
-                                <div class="search-path"></div>
-                                <div class="search-input d-flex align-items-center">
-                                    <a class="btn btn-searchset">
-                                        <img src="{{ env('ImagePath') . 'admin/assets/img/icons/search-white.svg' }}"
-                                            alt="img">
-                                    </a>
-                                </div>
+                        <div class="search-set" style="min-width: 180px; flex: 1 1 180px;">
+                            <div class="search-input d-flex align-items-center">
+                                <a class="btn btn-searchset">
+                                    <img src="{{ env('ImagePath') . 'admin/assets/img/icons/search-white.svg' }}" alt="img">
+                                </a>
                             </div>
                         </div>
 
-                        <!-- Month Filter -->
-
-
-
-                        <!-- Month Filter -->
-                        <div class="col-md-2 col-6">
-                            <div class="mb-1">
-                                <!-- <label for="filter-month" class="form-label">Month</label> -->
-                                <select id="filter-month" class="form-control form-control-sm">
-                                    <option value="">All Months</option>
-                                    @for ($m = 1; $m <= 12; $m++)
-                                        <option value="{{ str_pad($m, 2, '0', STR_PAD_LEFT) }}">
-                                            {{ DateTime::createFromFormat('!m', $m)->format('F') }}
-                                        </option>
-                                    @endfor
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Year Filter -->
-                        <div class="col-md-2 col-6">
-                            <div class="mb-1">
-                                <!-- <label for="filter-year" class="form-label">Year</label> -->
-                                <select id="filter-year" class="form-control form-control-sm">
-                                    <option value="">All Years</option>
-                                    @foreach ($years as $year)
-                                        <option value="{{ $year }}">{{ $year }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Date Filter -->
-                        <!-- <div class="col-md-2 col-6">
-                                                                <div class="form-group mb-0">
-                                                                    <label for="filter-date" class="form-label">Date</label>
-                                                                    <input type="text" id="filter-date" placeholder="Choose Date"
-                                                                        class="datetimepicker form-control form-control-sm">
-                                                                </div>
-                                                            </div> -->
-                        <!-- Date -->
-                        <div class="col-md-2 col-6">
-                            <!-- <div class="form-group mb-0"> -->
-                            <!-- <label for="filter-date" class="form-label">Date</label> -->
-                            <input type="text" id="filter-date" placeholder="Choose Date"
-                                class="datetimepicker form-control form-control-sm">
-                            <!-- </div> -->
-                        </div>
-
-                        <!-- Customer Filter -->
+                        <!-- Total (admin/sub-admin only) -->
                         @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                            <div class="col-md-2 col-6">
-                                <div class="mb-1">
-                                    <select id="filter-customer" class="form-control form-control-sm">
-                                        <option value="">All Customers</option>
-                                    </select>
-                                </div>
+                            <div style="color: #1b2850; border: 1px solid #0d1b3e; border-radius: 5px; padding: 5px 10px; font-size: 14px; font-weight: bold; white-space: nowrap;">
+                                Total: <span style="color: #2f198a" class="filtered-total" id="filtered-total-desktop">₹0.00</span>
                             </div>
                         @endif
 
-                        <div class="col-md-2 col-6">
-                            <div class="mb-1">
-                                <select id="filter-financial-year" class="form-control form-control-sm">
-                                    <option value="">All Financial Years</option>
-                                    @foreach ($financialYears as $financialYear)
-                                        <option value="{{ $financialYear }}"
-                                            {{ isset($currentFinancialYear) && $financialYear === $currentFinancialYear ? 'selected' : '' }}>
-                                            {{ $financialYear }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                        <!-- Month -->
+                        <select id="filter-month" class="form-control form-control-sm" style="min-width: 130px; flex: 1 1 130px;">
+                            <option value="">All Months</option>
+                            @for ($m = 1; $m <= 12; $m++)
+                                <option value="{{ str_pad($m, 2, '0', STR_PAD_LEFT) }}">
+                                    {{ DateTime::createFromFormat('!m', $m)->format('F') }}
+                                </option>
+                            @endfor
+                        </select>
+
+                        <!-- Year -->
+                        <select id="filter-year" class="form-control form-control-sm" style="min-width: 110px; flex: 1 1 110px;">
+                            <option value="">All Years</option>
+                            @foreach ($years as $year)
+                                <option value="{{ $year }}">{{ $year }}</option>
+                            @endforeach
+                        </select>
+
+                        <!-- Date -->
+                        <input type="text" id="filter-date" placeholder="Choose Date"
+                            class="datetimepicker form-control form-control-sm" style="min-width: 140px; flex: 1 1 140px;">
+
+                        <!-- Customer (admin/sub-admin only) -->
+                        @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                            <select id="filter-customer" class="form-control form-control-sm" style="min-width: 150px; flex: 1 1 150px;">
+                                <option value="">All Customers</option>
+                            </select>
+                        @endif
+
+                        <!-- Financial Year -->
+                        <select id="filter-financial-year" class="form-control form-control-sm" style="min-width: 140px; flex: 1 1 140px;">
+                            <option value="">All Financial Years</option>
+                            @foreach ($financialYears as $financialYear)
+                                <option value="{{ $financialYear }}"
+                                    {{ isset($currentFinancialYear) && $financialYear === $currentFinancialYear ? 'selected' : '' }}>
+                                    {{ $financialYear }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                    </div>
+
+                    <!-- Mobile layout: stacked single column -->
+                    <div class="d-lg-none d-flex flex-column gap-2 w-100">
+
+                        <!-- Search -->
+                        <div class="search-set w-100">
+                            <div class="search-input d-flex align-items-center w-100">
+                                <a class="btn btn-searchset">
+                                    <img src="{{ env('ImagePath') . 'admin/assets/img/icons/search-white.svg' }}" alt="img">
+                                </a>
                             </div>
                         </div>
 
+                        <!-- Total (admin/sub-admin only) -->
+                        @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                            <div style="color: #1b2850; border: 1px solid #0d1b3e; border-radius: 5px; padding: 6px 10px; font-size: 14px; font-weight: bold; width: 100%;">
+                                Total: <span style="color: #2f198a" class="filtered-total" id="filtered-total-mobile">₹0.00</span>
+                            </div>
+                        @endif
+
+                        <!-- Month + Year side by side -->
+                        <div class="d-flex gap-2">
+                            <select id="filter-month-m" class="form-control form-control-sm w-50">
+                                <option value="">All Months</option>
+                                @for ($m = 1; $m <= 12; $m++)
+                                    <option value="{{ str_pad($m, 2, '0', STR_PAD_LEFT) }}">
+                                        {{ DateTime::createFromFormat('!m', $m)->format('F') }}
+                                    </option>
+                                @endfor
+                            </select>
+                            <select id="filter-year-m" class="form-control form-control-sm w-50">
+                                <option value="">All Years</option>
+                                @foreach ($years as $year)
+                                    <option value="{{ $year }}">{{ $year }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Date -->
+                        <input type="text" id="filter-date-m" placeholder="Choose Date"
+                            class="datetimepicker form-control form-control-sm w-100">
+
+                        <!-- Customer (admin/sub-admin only) -->
+                        @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                            <select id="filter-customer-m" class="form-control form-control-sm w-100">
+                                <option value="">All Customers</option>
+                            </select>
+                        @endif
+
+                        <!-- Financial Year -->
+                        <select id="filter-financial-year-m" class="form-control form-control-sm w-100">
+                            <option value="">All Financial Years</option>
+                            @foreach ($financialYears as $financialYear)
+                                <option value="{{ $financialYear }}"
+                                    {{ isset($currentFinancialYear) && $financialYear === $currentFinancialYear ? 'selected' : '' }}>
+                                    {{ $financialYear }}
+                                </option>
+                            @endforeach
+                        </select>
 
                     </div>
+
                 </div>
 
                 <!-- Filter Inputs Card -->
@@ -771,7 +798,7 @@
             // Ensure DOM is ready before fetching customer list
             setTimeout(function() {
                 @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                    if ($('#filter-customer').length > 0) {
+                    if ($('#filter-customer').length > 0 || $('#filter-customer-m').length > 0) {
                         fetchCustomerList();
                     } else {
                         console.error("Customer filter dropdown not found in DOM");
@@ -788,11 +815,13 @@
                 console.log("Auth Token:", authToken ? "Present" : "Missing");
                 console.log("SubAdmin ID:", selectedSubAdminId);
 
-                const selectedMonth = $("#filter-month").val() || '';
-                const selectedYear = $("#filter-year").val() || '';
-                const selectedDate = ($("#filter-date").val() || '').trim();
-                const selectedFinancialYear = $("#filter-financial-year").val() || '';
-                const selectedCustomerId = $("#filter-customer").val() || '';
+                // Read from whichever filter set is visible (desktop vs mobile)
+                const isMobile = window.innerWidth < 768;
+                const selectedMonth     = isMobile ? ($("#filter-month-m").val() || '') : ($("#filter-month").val() || '');
+                const selectedYear      = isMobile ? ($("#filter-year-m").val() || '') : ($("#filter-year").val() || '');
+                const selectedDate      = isMobile ? ($("#filter-date-m").val() || '').trim() : ($("#filter-date").val() || '').trim();
+                const selectedFinancialYear = isMobile ? ($("#filter-financial-year-m").val() || '') : ($("#filter-financial-year").val() || '');
+                const selectedCustomerId    = isMobile ? ($("#filter-customer-m").val() || '') : ($("#filter-customer").val() || '');
 
                 const requestData = {};
                 if (selectedSubAdminId) {
@@ -860,8 +889,8 @@
             function fetchCustomerList() {
                 @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
                     // Check if dropdown exists
-                    if ($('#filter-customer').length === 0) {
-                        console.error("Customer filter dropdown (#filter-customer) not found in DOM");
+                    if ($('#filter-customer').length === 0 && $('#filter-customer-m').length === 0) {
+                        console.error("Customer filter dropdown not found in DOM");
                         return;
                     }
 
@@ -890,28 +919,36 @@
                                 customerSelect.empty();
                                 customerSelect.append('<option value="">All Customers</option>');
 
+                                const customerSelectM = $('#filter-customer-m');
+                                customerSelectM.empty();
+                                customerSelectM.append('<option value="">All Customers</option>');
+
                                 if (response.data && response.data.length > 0) {
                                     console.log("Found " + response.data.length + " customers");
                                     response.data.forEach(function(customer) {
-                                        customerSelect.append(
-                                            `<option value="${customer.id}">${customer.name}</option>`
-                                            );
+                                        const opt = `<option value="${customer.id}">${customer.name}</option>`;
+                                        customerSelect.append(opt);
+                                        customerSelectM.append(opt);
                                     });
                                     if (currentSelectedCustomer) {
                                         customerSelect.val(currentSelectedCustomer);
+                                        customerSelectM.val(currentSelectedCustomer);
                                     }
                                 } else {
                                     console.log("No customers found for this branch");
-                                    customerSelect.append(
-                                        '<option value="" disabled>No customers found</option>');
+                                    customerSelect.append('<option value="" disabled>No customers found</option>');
+                                    customerSelectM.append('<option value="" disabled>No customers found</option>');
                                 }
                             } else {
                                 console.error("Invalid response format:", response);
                                 const customerSelect = $('#filter-customer');
                                 customerSelect.empty();
                                 customerSelect.append('<option value="">All Customers</option>');
-                                customerSelect.append(
-                                    '<option value="" disabled>Error loading customers</option>');
+                                customerSelect.append('<option value="" disabled>Error loading customers</option>');
+                                const customerSelectM = $('#filter-customer-m');
+                                customerSelectM.empty();
+                                customerSelectM.append('<option value="">All Customers</option>');
+                                customerSelectM.append('<option value="" disabled>Error loading customers</option>');
                             }
                         },
                         error: function(xhr) {
@@ -921,12 +958,15 @@
                             const customerSelect = $('#filter-customer');
                             customerSelect.empty();
                             customerSelect.append('<option value="">All Customers</option>');
+                            const customerSelectM = $('#filter-customer-m');
+                            customerSelectM.empty();
+                            customerSelectM.append('<option value="">All Customers</option>');
                             if (xhr.status === 401) {
-                                customerSelect.append(
-                                    '<option value="" disabled>Authentication required</option>');
+                                customerSelect.append('<option value="" disabled>Authentication required</option>');
+                                customerSelectM.append('<option value="" disabled>Authentication required</option>');
                             } else {
-                                customerSelect.append(
-                                    '<option value="" disabled>Failed to load customers</option>');
+                                customerSelect.append('<option value="" disabled>Failed to load customers</option>');
+                                customerSelectM.append('<option value="" disabled>Failed to load customers</option>');
                             }
                         }
                     });
@@ -1285,7 +1325,7 @@
                     // Build table row array
                     let rowData = [
                         // Column 1: Order Number with collapsible details
-                        `<div>
+                        `<div style="width: 100%;">
                             <div style="display: flex; align-items: center;">
                                 <a href="/sales-details/${order.id}" style="text-decoration: none;">
                                     <span class="order-no truncated">${order.order_number || ''}</span>
@@ -1425,14 +1465,14 @@
             // ============================
             // 7. CUSTOMER FILTER
             // ============================
-            $('#filter-customer').on('change', function() {
+            $('#filter-customer, #filter-customer-m').on('change', function() {
                 fetchOrders();
             });
 
             // ============================
             // 8. MONTH/YEAR FILTER
             // ============================
-            $("#filter-month, #filter-year").on("change", function() {
+            $("#filter-month, #filter-year, #filter-month-m, #filter-year-m").on("change", function() {
                 fetchOrders();
             });
 
@@ -1444,11 +1484,11 @@
             // ============================
             // 9. DATE FILTER
             // ============================
-            $('#filter-date').on('dp.change', function() {
+            $('#filter-date, #filter-date-m').on('dp.change change', function() {
                 fetchOrders();
             });
 
-            $('#filter-financial-year').on('change', function() {
+            $('#filter-financial-year, #filter-financial-year-m').on('change', function() {
                 fetchOrders();
             });
 
@@ -2019,11 +2059,12 @@
             // ============================
             $('#exportPdf').click(function() {
                 var authToken = localStorage.getItem("authToken");
-                let selectedYear = $('#filter-year').val() || '';
-                let selectedMonth = $('#filter-month').val() || '';
-                let selectedDate = $('#filter-date').val() || '';
-                let selectedFinancialYear = $('#filter-financial-year').val() || '';
-                let selectedCustomerId = $('#filter-customer').val() || '';
+                const isMobile = window.innerWidth < 768;
+                let selectedYear = isMobile ? ($('#filter-year-m').val() || '') : ($('#filter-year').val() || '');
+                let selectedMonth = isMobile ? ($('#filter-month-m').val() || '') : ($('#filter-month').val() || '');
+                let selectedDate = isMobile ? ($('#filter-date-m').val() || '') : ($('#filter-date').val() || '');
+                let selectedFinancialYear = isMobile ? ($('#filter-financial-year-m').val() || '') : ($('#filter-financial-year').val() || '');
+                let selectedCustomerId = isMobile ? ($('#filter-customer-m').val() || '') : ($('#filter-customer').val() || '');
                 const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
 
                 $.ajax({
@@ -2061,11 +2102,12 @@
             });
 
             $('#exportAllChallan').click(function() {
-                let selectedYear = $('#filter-year').val() || '';
-                let selectedMonth = $('#filter-month').val() || '';
-                let selectedDate = $('#filter-date').val() || '';
-                let selectedFinancialYear = $('#filter-financial-year').val() || '';
-                let selectedVendorId = $('#filter-customer').val() || '';
+                const isMobile = window.innerWidth < 768;
+                let selectedYear = isMobile ? ($('#filter-year-m').val() || '') : ($('#filter-year').val() || '');
+                let selectedMonth = isMobile ? ($('#filter-month-m').val() || '') : ($('#filter-month').val() || '');
+                let selectedDate = isMobile ? ($('#filter-date-m').val() || '') : ($('#filter-date').val() || '');
+                let selectedFinancialYear = isMobile ? ($('#filter-financial-year-m').val() || '') : ($('#filter-financial-year').val() || '');
+                let selectedVendorId = isMobile ? ($('#filter-customer-m').val() || '') : ($('#filter-customer').val() || '');
                 const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
                 let authToken = localStorage.getItem("authToken");
 

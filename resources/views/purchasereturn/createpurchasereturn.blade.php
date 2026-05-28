@@ -7,9 +7,69 @@
     @media screen and (max-width: 768px) {
         span.pro_purhcaes {
             white-space: normal;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+        .category-word-break {
+            max-width: 120px;
+            width: 120px;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
         }
         .form-group {
             margin-bottom: 15px !important
+        }
+        .category-word-break {
+            padding-left: 15px !important;
+        }
+    }
+
+    @media screen and (min-width: 769px) and (max-width: 1280px) {
+        td.productimgname a {
+            display: flex !important;
+            align-items: flex-start !important;
+        }
+
+        span.pro_purhcaes {
+            min-width: 0;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .category-word-break {
+            min-width: 0;
+            max-width: 160px;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: anywhere !important;
+        }
+    }
+
+    @media screen and (min-width: 1281px) {
+        td.productimgname a {
+            display: flex !important;
+            align-items: flex-start !important;
+        }
+
+        td.productimgname {
+            max-width: 520px;
+        }
+
+        span.pro_purhcaes {
+            min-width: 0;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .category-word-break {
+            min-width: 0;
+            max-width: 220px;
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: anywhere !important;
         }
     }
 </style>
@@ -219,7 +279,7 @@
                             </a>
                         </td>
 
-                    <td>${item.category}</td>
+                    <td class="category-word-break">${item.category}</td>
                     <td class="price">${cleanPrice}</td> 
                     <td>
                         <input type="number" class="form-control quantity-input" style="width: 80px;" step="1" min="0" max="${item.quantity}" value="${item.quantity}" />

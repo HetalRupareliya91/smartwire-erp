@@ -34,6 +34,30 @@
             padding: 12px;
             margin-bottom: 13px;
         }
+        @media screen and (min-width: 1200px) and (max-width: 1280px) and (min-height: 720px) and (max-height: 820px) {
+            .purchase-form-row .purchase-product-name-col {
+                flex: 0 0 14.5%;
+                max-width: 14.5%;
+            }
+
+            .purchase-form-row .purchase-product-price-col {
+                flex: 0 0 18.5%;
+                max-width: 18.5%;
+            }
+
+            .purchase-form-row .purchase-product-name-col .select2-container,
+            .purchase-form-row .purchase-product-name-col .select2-selection--single,
+            .purchase-form-row .purchase-product-name-col .form-control {
+                width: 100% !important;
+            }
+
+            .purchase-form-row .purchase-product-name-col .select2-selection__rendered,
+            .purchase-form-row .purchase-product-name-col .form-control,
+            .purchase-form-row .purchase-product-price-col .form-control {
+                font-size: 11px;
+            }
+        }
+
         @media screen and (max-width:768px){
             /* #vendor_name, #vendor_name + .select2-container {
                     width: 308px !important;
@@ -209,7 +233,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-lg-4 col-sm-12 col-6">
+                    <div class="col-lg-4 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Vendor Name</label>
                             <select id="vendor_name" name="vendor_id" class="form-control select2 vendor-select">
@@ -223,7 +247,7 @@
                             <span class="error text-danger"></span>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-sm-12 col-6">
+                    <div class="col-lg-4 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Invoice Number</label>
                             <input type="text" id="purchase_invoice_no" name="purchase_invoice_no" class="form-control" placeholder="Enter Invoice Number">
@@ -247,8 +271,8 @@
                     </div>
                 </div>
                 <div class="mt-2 purchase-items-border">
-                    <div class="row form-row">
-                        <div class="col-lg-3 col-sm-12 col-6">
+                    <div class="row form-row purchase-form-row">
+                        <div class="col-xl-3 col-lg-4 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Category Name</label>
                                 <select id="category_name" name="category_name[]"
@@ -263,7 +287,7 @@
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-lg-2 col-sm-12 col-6">
+                        <div class="col-xl-2 col-lg-4 col-sm-6 col-6 purchase-product-name-col">
                             <div class="form-group">
                                 <label>Product Name</label>
                                 <select id="product_name" name="product_name[]" class="form-control select2 product-select">
@@ -279,7 +303,7 @@
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-lg-2 col-sm-12 col-6">
+                        <div class="col-xl-2 col-lg-4 col-sm-6 col-6 purchase-product-price-col">
                             <div class="form-group">
                                 <label>Product Price</label>
                                 <input type="number" name="price[]" class="form-control price-input"
@@ -287,7 +311,7 @@
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-lg-2 col-sm-12 col-6">
+                        <div class="col-xl-2 col-lg-5 col-sm-6 col-6">
                             <div class="form-group">
                                 <label>Product Quantity</label>
                                 <input type="number" name="quantity[]" class="form-control quantity-input"
@@ -296,14 +320,14 @@
                                 <span class="error text-danger"></span>
                             </div>
                         </div>
-                        <div class="col-lg-2 col-sm-12 col-12">
+                        <div class="col-xl-2 col-lg-5 col-sm-12 col-12">
                             <div class="form-group">
                                 <label>Total Amount</label>
                                 <input type="text" name="total[]" class="form-control total-input" placeholder="0"
                                     min="0" readonly>
                             </div>
                         </div>
-                        <div class="col-lg-1 col-sm-12 add-row-btn">
+                        <div class="col-xl-1 col-lg-2 col-sm-12 add-row-btn">
                             <button type="button" class="btn btn-success add-row">+</button>
                         </div>
                     </div>
@@ -485,9 +509,9 @@
             // Add new form row dynamically
             $(document).on("click", ".add-row", function() {
                 let row = `
-                                                                                <div class="row form-row">
+                                                                                <div class="row form-row purchase-form-row">
 
-                                                                                    <div class="col-lg-3 col-sm-12 col-6">
+                                                                                    <div class="col-xl-3 col-lg-4 col-sm-6 col-6">
                                                                                         <div class="form-group">
                                                                                             <label>Category Name</label>
                                                                                             <select name="category_name[]" class="form-control category-select">
@@ -499,7 +523,7 @@
                                                                                             <span class="error text-danger"></span>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="col-lg-2 col-sm-12 col-6">
+                                                                                    <div class="col-xl-2 col-lg-4 col-sm-6 col-6 purchase-product-name-col">
                                                                                         <div class="form-group">
                                                                                             <label>Product Name</label>
                                                                                             <select name="product_name[]" class="form-control select2 product-select">
@@ -511,27 +535,27 @@
                                                                                             <span class="error text-danger"></span>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="col-lg-2 col-sm-12 col-6">
+                                                                                    <div class="col-xl-2 col-lg-4 col-sm-6 col-6 purchase-product-price-col">
                                                                                         <div class="form-group">
                                                                                             <label>Product Price</label>
                                                                                             <input type="number" name="price[]" class="form-control price-input" placeholder="Enter Price" min="0" step="any" oninput="if(this.value < 0) this.value = 0">
                                                                                             <span class="error text-danger"></span>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="col-lg-2 col-sm-12 col-6">
+                                                                                    <div class="col-xl-2 col-lg-5 col-sm-6 col-6">
                                                                                         <div class="form-group">
                                                                                             <label>Product Quantity</label>
                                                                                             <input type="number" name="quantity[]" class="form-control quantity-input" placeholder="Enter Quantity" value="0" min="0" oninput="if(this.value < 0) this.value = 0">
                                                                                             <span class="error text-danger"></span>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="col-lg-2 col-sm-12 col-12">
+                                                                                    <div class="col-xl-2 col-lg-5 col-sm-12 col-12">
                                                                                         <div class="form-group">
                                                                                             <label>Total Amount</label>
                                                                                             <input type="text" name="total[]" class="form-control total-input" placeholder="0" readonly>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="col-lg-1 col-sm-12 add-row-btn">
+                                                                                    <div class="col-xl-1 col-lg-2 col-sm-12 add-row-btn">
                                                                                         <button type="button" class="btn btn-danger remove-row">-</button>
                                                                                     </div>
                                                                                 </div>`;
@@ -1060,9 +1084,9 @@
                                 }
 
                                 let rowHtml = `
-                                                            <div class="row form-row">
+                                                            <div class="row form-row purchase-form-row">
 
-                                                                <div class="col-lg-3 col-sm-12 col-6">
+                                                                <div class="col-xl-3 col-lg-4 col-sm-6 col-6">
                                                                     <div class="form-group">
                                                                         <label>Category Name</label>
                                                                         <select name="category_name[]" class="form-control select2 category-select">
@@ -1070,7 +1094,7 @@
                                                                         </select>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-lg-2 col-sm-12 col-6">
+                                                                <div class="col-xl-2 col-lg-4 col-sm-6 col-6 purchase-product-name-col">
                                                                     <div class="form-group">
                                                                         <label>Product Name</label>
                                                                         <select name="product_name[]" class="form-control select2 product-select">
@@ -1078,28 +1102,28 @@
                                                                         </select>
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-lg-2 col-sm-12 col-6">
+                                                                <div class="col-xl-2 col-lg-4 col-sm-6 col-6 purchase-product-price-col">
                                                                     <div class="form-group">
                                                                         <label>Product Price</label>
                                                                         <input type="number" name="price[]" class="form-control price-input"
                                                                             value="${price}" min="0" step="any" oninput="if(this.value < 0) this.value = 0">
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-lg-2 col-sm-12 col-6">
+                                                                <div class="col-xl-2 col-lg-5 col-sm-6 col-6">
                                                                     <div class="form-group">
                                                                         <label>Product Quantity</label>
                                                                         <input type="number" name="quantity[]" class="form-control quantity-input"
                                                                             value="${quantity}" min="0" oninput="if(this.value < 0) this.value = 0">
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-lg-2 col-sm-12 col-12">
+                                                                <div class="col-xl-2 col-lg-5 col-sm-12 col-12">
                                                                     <div class="form-group">
                                                                         <label>Total Amount</label>
                                                                         <input type="text" name="total[]" class="form-control total-input"
                                                                             value="${(price * quantity).toFixed(2)}" readonly>
                                                                     </div>
                                                                 </div>
-                                                                 <div class="col-lg-1 col-sm-12 d-flex align-items-end">
+                                                                 <div class="col-xl-1 col-lg-2 col-sm-12 d-flex align-items-end add-row-btn">
         <button type="button"
             class="btn btn-danger remove-row"
             style="height:36px;width:36px;  margin-bottom: 26px;">

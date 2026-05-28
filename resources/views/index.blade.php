@@ -14,36 +14,90 @@
             color: inherit;
         }
 
-        @media screen and (min-width: 768px) and (max-width: 1400px) {
+        @media screen and (min-width: 768px) and (max-width: 991.98px) {
+            .tablet-summary-card {
+                width: 33.333333%;
+            }
+
+            .tablet-summary-card .dash-widget {
+                display: flex;
+                align-items: center;
+                height: 100%;
+                margin-bottom: 18px;
+                padding: 18px 16px;
+            }
+
+            .tablet-summary-card .dash-widgetcontent {
+                margin-left: 14px;
+                min-width: 0;
+            }
+
+            .tablet-summary-card .dash-widgetcontent h5 {
+                font-size: 14px !important;
+                line-height: 1.35;
+            }
+
+            .tablet-summary-card .dash-widgetcontent h6 {
+                font-size: 11px !important;
+                line-height: 1.35;
+            }
+
+            .tablet-stat-card {
+                width: 50%;
+            }
+
+            .tablet-stat-card:nth-child(4),
+            .tablet-stat-card:nth-child(5) {
+                margin-top: 10px;
+            }
+
+            .tablet-stat-card .dash-count {
+                min-height: 102px !important;
+                margin: 0 0 18px !important;
+                padding: 18px;
+            }
+
+            .tablet-stat-card .dash-count h4 {
+                font-size: 18px !important;
+            }
+
+            .tablet-stat-card .dash-count h5 {
+                font-size: 12px !important;
+            }
+
             .dash-count .dash-imgs svg {
                 width: 40px !important;
                 height: 36px !important;
             }
 
-            .dash-widgetcontent h6 {
-                font-size: 10px !important;
-            }
-
             .dash-counts h5 {
-                font-size: 10.5px !important;
-            }
-
-            .dash-count {
-                min-height: 90px !important;
-                margin: 0 0 15px !important;
-                padding: 17px;
+                font-size: 12px !important;
             }
         }
 
         @media screen and (max-width: 767px) {
 
+            .tablet-summary-card {
+                display: flex;
+                padding-left: 6px;
+                padding-right: 6px;
+            }
+
+            .tablet-summary-card>a {
+                display: flex;
+                width: 100%;
+            }
+
             .dash-widget {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
+                justify-content: flex-start;
+                width: 100%;
+                /* min-height: 168px; */
                 margin-bottom: 15px !important;
                 text-align: center;
-                padding: 12px 20px !important;
+                padding: 12px 10px !important;
             }
 
             .col-4 {
@@ -54,22 +108,30 @@
 
             .dash-widgetcontent {
                 margin-left: 0 !important;
-                width: 68px !important;
+                width: 100% !important;
             }
 
             .dash-widgetcontent h5 {
                 margin-top: .5rem !important;
                 font-size: 13px !important;
+                line-height: 1.35 !important;
+                word-break: break-word;
             }
 
             .dash-widgetcontent h6 {
                 font-size: 10px !important;
+                line-height: 1.45 !important;
+                margin-bottom: 0 !important;
             }
 
             .dash-count {
                 min-height: 90px !important;
                 margin: 0 0 15px !important;
                 padding: 15px;
+            }
+
+            .dash-widgetimg {
+                flex-shrink: 0;
             }
 
             .dash-counts h5 {
@@ -94,7 +156,7 @@
     <div class="content">
         <div class="row">
             @if (in_array($role, ['inventory-manager', 'admin', 'sub-admin']))
-                <div class="col-lg-4 col-sm-6 col-4">
+                <div class="col-lg-4 col-sm-6 col-4 tablet-summary-card">
                     <a href="{{ route('purchase.lists') }}">
                         <div class="dash-widget">
                             <div class="dash-widgetimg">
@@ -120,7 +182,7 @@
                 </div>
             @endif
             @if (in_array($role, ['inventory-manager', 'admin', 'sub-admin']))
-                <div class="col-lg-4 col-sm-6 col-4">
+                <div class="col-lg-4 col-sm-6 col-4 tablet-summary-card">
                     <a href="{{ route('sales.list') }}">
                         <div class="dash-widget dash1">
                             <div class="dash-widgetimg">
@@ -145,7 +207,7 @@
                 </div>
             @endif
             @if (in_array($role, ['inventory-manager', 'admin', 'sub-admin']))
-                <div class="col-lg-4 col-sm-6 col-4">
+                <div class="col-lg-4 col-sm-6 col-4 tablet-summary-card">
                     <a href="{{ route('expense.list') }}">
                         <div class="dash-widget dash2">
                             <div class="dash-widgetimg">
@@ -171,12 +233,12 @@
             @endif
             @if (in_array($role, ['sales-manager']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex' => in_array($role, [
+                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
                     ]),
-                    'col-lg-4 col-sm-6 col-6 d-flex' => $role === 'sales-manager',
+                    'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'sales-manager',
                 ])>
                     <a href="{{ route('sales.list') }}" class="color_box box4">
                         <div class="dash-count das1">
@@ -202,12 +264,12 @@
             @endif
             @if (in_array($role, ['purchase-manager']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex' => in_array($role, [
+                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
                     ]),
-                    'col-lg-4 col-sm-6 col-6 d-flex' => $role === 'purchase-manager',
+                    'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'purchase-manager',
                 ])>
                     <a href="{{ route('purchase.lists') }}" class="color_box box1">
                         <div class="dash-count das3">
@@ -234,12 +296,12 @@
             @endif
             @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex' => in_array($role, [
+                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
                     ]),
-                    'col-lg-4 col-sm-6 col-6 d-flex' => $role === 'sales-manager',
+                    'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'sales-manager',
                 ])>
                     <a href="{{ route('sales.list') }}" class="color_box box1">
                         <div class="dash-count das3">
@@ -256,12 +318,12 @@
             @endif
             @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex' => in_array($role, [
+                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
                     ]),
-                    'col-lg-4 col-sm-6 col-6 d-flex' => $role === 'purchase-manager',
+                    'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'purchase-manager',
                 ])>
                     <a href="{{ route('purchase.lists') }}" class="color_box box2">
                         <div class="dash-count das2">
@@ -278,18 +340,18 @@
             @endif
             @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex' => in_array($role, [
+                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
                     ]),
-                    'col-lg-4 col-sm-6 col-6 d-flex' => $role === 'sales-manager',
+                    'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'sales-manager',
                 ])>
                     <a href="{{ route('customer.list') }}" class="color_box box3">
                         <div class="dash-count">
                             <div class="dash-counts">
                                 <h4>{{ $customerCount }}</h4>
-                                <h5>Customers</h5>
+                                <h5>Total Customers</h5>
                             </div>
                             <div class="dash-imgs">
                                 <i data-feather="user"></i>
@@ -300,18 +362,18 @@
             @endif
             @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex' => in_array($role, [
+                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
                     ]),
-                    'col-lg-4 col-sm-6 col-6 d-flex' => $role === 'purchase-manager',
+                    'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'purchase-manager',
                 ])>
                     <a href="{{ route('vendor.list') }}" class="color_box box4">
                         <div class="dash-count das1">
                             <div class="dash-counts">
                                 <h4>{{ $vendorCount }}</h4>
-                                <h5>Vendors</h5>
+                                <h5>Total Vendors</h5>
                             </div>
                             <div class="dash-imgs">
                                 <i data-feather="user-check"></i>
@@ -379,7 +441,9 @@
                                 <h4 class="card-title mb-0">Latest Sales</h4>
                                 <a href="{{ route('sales.list') }}" class="btn btn-sm btn-primary">View All</a>
                             </div>
-                            <div class="table-responsive dataview">
+
+                            {{-- Desktop table (hidden on mobile) --}}
+                            <div class="table-responsive dataview d-none d-md-block">
                                 <table class="table">
                                     <thead>
                                         <tr>
@@ -389,75 +453,74 @@
                                             <th>Sale Date</th>
                                         </tr>
                                     </thead>
-                                    {{-- <tbody>
-                                        @foreach ($latestSales as $index => $item)
-                                            <tr>
-                                                <!-- <td>{{ $item->order_number }}</td>-->
-                                                <td><a href="/sales-details/{{ $item->order_id }}"
-                                                        class="">{{ $item->order_number ?? '' }}</a></td>
-                                                <td class="productimgname">
-                                                    @php
-                                                        $images = json_decode($item->images, true);
-                                                        $imagePath = !empty($images) && isset($images[0])
-                                                            ? env('ImagePath') . 'storage/' . $images[0]
-                                                            : env('ImagePath') . '/admin/assets/img/product/noimage.png';
-                                                    @endphp
-
-                                                    <a href="/product-view/{{ $item->product_id }}"
-                                                        class="d-flex align-items-center"
-                                                        style="max-width: 250px; text-decoration: none; color: inherit;">
-                                                        <img src="{{ asset($imagePath) }}" alt="Product Image"
-                                                            style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 10px; flex-shrink: 0;">
-                                                        <span
-                                                            style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">
-                                                            {{ $item->product_name ?? 'N/A' }}
-                                                        </span>
-                                                    </a>
-                                                </td>
-
-
-                                                <td>
-                                                    @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif{{ number_format($item->total_amount ?? 0, 2) }}@if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
-                                                </td>
-                                                <td>{{ Carbon::parse($item->order_date)->format('d F Y h:i A') }}</td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody> --}}
                                     <tbody>
                                         @forelse ($latestSales as $index => $item)
                                             <tr>
                                                 <td>
-                                                    <a href="/sales-details/{{ $item->order_id }}" class="">
+                                                    <a href="/sales-details/{{ $item->order_id }}">
                                                         {{ $item->order_number ?? '' }}
                                                     </a>
                                                 </td>
                                                 <td>
                                                     <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 250px;">
                                                         {{ $item->customer_name ?? 'Walk-in Customer' }}
-
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    @if ($currencyPosition === 'left')
-                                                        {{ $currencySymbol }}
-                                                    @endif
+                                                    @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif
                                                     {{ number_format($item->total_amount ?? 0, 2) }}
-                                                    @if ($currencyPosition === 'right')
-                                                        {{ $currencySymbol }}
-                                                    @endif
+                                                    @if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
                                                 </td>
                                                 <td>{{ Carbon::parse($item->order_date)->format('d F Y h:i A') }}</td>
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="4" class="text-center text-muted">No sales records found
-                                                </td>
+                                                <td colspan="4" class="text-center text-muted">No sales records found</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
-
                                 </table>
                             </div>
+
+                            {{-- Mobile card list (visible only on mobile) --}}
+                            <div class="d-md-none">
+                                <div class="mobile-list-header d-flex justify-content-between px-2 py-2 mb-1"
+                                    style="background:#f5f5f5; border-radius:6px; font-weight:600; font-size:13px;">
+                                    <span>Order ID</span>
+                                    <span>Details</span>
+                                </div>
+                                @forelse ($latestSales as $index => $item)
+                                    <div class="mobile-sale-card" style="border-bottom:1px solid #eee; padding: 10px 4px;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div style="font-size:12px; color:#888; margin-bottom:2px;">
+                                                    {{ $item->customer_name ?? 'Walk-in Customer' }}
+                                                </div>
+                                                <div style="font-size:14px; font-weight:600;">
+                                                    <a href="/sales-details/{{ $item->order_id }}" style="color:inherit; text-decoration:none;">
+                                                        {{ $item->order_number ?? 'N/A' }}
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm mobile-expand-btn"
+                                                style="background:#2F198A; color:#fff; border-radius:50%; width:32px; height:32px; padding:0; font-size:18px; line-height:1; flex-shrink:0;"
+                                                data-target="sale-detail-{{ $index }}"
+                                                onclick="toggleMobileDetail(this)">+</button>
+                                        </div>
+                                        <div id="sale-detail-{{ $index }}" style="display:none; margin-top:8px; font-size:13px; color:#555; padding-left:4px;">
+                                            <div><strong>Grand Total:</strong>
+                                                @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif
+                                                {{ number_format($item->total_amount ?? 0, 2) }}
+                                                @if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
+                                            </div>
+                                            <div><strong>Sale Date:</strong> {{ Carbon::parse($item->order_date)->format('d F Y h:i A') }}</div>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <div class="text-center text-muted py-3">No sales records found</div>
+                                @endforelse
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -472,7 +535,9 @@
                                 <h4 class="card-title mb-0">Latest Purchases</h4>
                                 <a href="{{ route('purchase.lists') }}" class="btn btn-sm btn-primary">View All</a>
                             </div>
-                            <div class="table-responsive dataview">
+
+                            {{-- Desktop table (hidden on mobile) --}}
+                            <div class="table-responsive dataview d-none d-md-block">
                                 <table class="table">
                                     <thead>
                                         <tr>
@@ -482,55 +547,11 @@
                                             <th>Purchase Date</th>
                                         </tr>
                                     </thead>
-                                    {{-- <tbody>
-                                        @foreach ($latestPurchases as $index => $item)
-                                            <tr>
-                                                <!-- <td>{{ $item->invoice_number }}</td> -->
-                                                <td>
-                                                    <a href="/print-purchase/{{ $item->invoice_id }}" class=""
-                                                        style="text-decoration: none;">
-                                                        {{ $item->invoice_number }}
-                                                    </a>
-                                                </td>
-
-                                                <td class="productimgname">
-                                                    @php
-                                                        $images = json_decode($item->images, true);
-                                                        $imagePath = !empty($images[0])
-                                                            ? env('ImagePath') . 'storage/' . $images[0]
-                                                            : env('ImagePath') . 'admin/assets/img/product/noimage.png';
-                                                    @endphp
-
-                                                    <a href="/product-view/{{ $item->product_id }}"
-                                                        style="display: flex; align-items: center; max-width: 250px; text-decoration: none; color: inherit;">
-                                                        <img src="{{ asset($imagePath) }}" alt="Product Image"
-                                                            style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 10px; flex-shrink: 0;">
-                                                        <span
-                                                            style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">
-                                                            {{ $item->product_name ?? 'N/A' }}
-                                                        </span>
-                                                    </a>
-                                                </td>
-
-
-                                                <td>
-                                                    @if ($currencyPosition === 'left')
-                                                        {{ $currencySymbol }}
-                                                        @endif{{ number_format($item->grand_total ?? 0, 2) }}@if ($currencyPosition === 'right')
-                                                            {{ $currencySymbol }}
-                                                        @endif
-                                                </td>
-                                                <td>{{ \Carbon\Carbon::parse($item->purchase_date)->format('d F Y h:i A') }}
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody> --}}
                                     <tbody>
                                         @forelse ($latestPurchases as $index => $item)
                                             <tr>
                                                 <td>
-                                                    <a href="/print-purchase/{{ $item->invoice_id }}"
-                                                        style="text-decoration: none;">
+                                                    <a href="/print-purchase/{{ $item->invoice_id }}" style="text-decoration: none;">
                                                         {{ $item->invoice_number }}
                                                     </a>
                                                 </td>
@@ -540,27 +561,60 @@
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    @if ($currencyPosition === 'left')
-                                                        {{ $currencySymbol }}
-                                                    @endif
+                                                    @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif
                                                     {{ number_format($item->grand_total ?? 0, 2) }}
-                                                    @if ($currencyPosition === 'right')
-                                                        {{ $currencySymbol }}
-                                                    @endif
+                                                    @if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
                                                 </td>
-                                                <td>{{ \Carbon\Carbon::parse($item->purchase_date)->format('d F Y h:i A') }}
-                                                </td>
+                                                <td>{{ \Carbon\Carbon::parse($item->purchase_date)->format('d F Y h:i A') }}</td>
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="4" class="text-center text-muted">No purchase records
-                                                    found</td>
+                                                <td colspan="4" class="text-center text-muted">No purchase records found</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
-
                                 </table>
                             </div>
+
+                            {{-- Mobile card list (visible only on mobile) --}}
+                            <div class="d-md-none">
+                                <div class="mobile-list-header d-flex justify-content-between px-2 py-2 mb-1"
+                                    style="background:#f5f5f5; border-radius:6px; font-weight:600; font-size:13px;">
+                                    <span>Purchase ID</span>
+                                    <span>Details</span>
+                                </div>
+                                @forelse ($latestPurchases as $index => $item)
+                                    <div class="mobile-purchase-card" style="border-bottom:1px solid #eee; padding: 10px 4px;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div style="font-size:12px; color:#888; margin-bottom:2px;">
+                                                    {{ $item->vendor_name ?? 'N/A' }}
+                                                </div>
+                                                <div style="font-size:14px; font-weight:600;">
+                                                    <a href="/print-purchase/{{ $item->invoice_id }}" style="color:inherit; text-decoration:none;">
+                                                        {{ $item->invoice_number }}
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm mobile-expand-btn"
+                                                style="background:#2F198A; color:#fff; border-radius:50%; width:32px; height:32px; padding:0; font-size:18px; line-height:1; flex-shrink:0;"
+                                                data-target="purchase-detail-{{ $index }}"
+                                                onclick="toggleMobileDetail(this)">+</button>
+                                        </div>
+                                        <div id="purchase-detail-{{ $index }}" style="display:none; margin-top:8px; font-size:13px; color:#555; padding-left:4px;">
+                                            <div><strong>Grand Total:</strong>
+                                                @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif
+                                                {{ number_format($item->grand_total ?? 0, 2) }}
+                                                @if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
+                                            </div>
+                                            <div><strong>Purchase Date:</strong> {{ \Carbon\Carbon::parse($item->purchase_date)->format('d F Y h:i A') }}</div>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <div class="text-center text-muted py-3">No purchase records found</div>
+                                @endforelse
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -572,6 +626,16 @@
 @endsection
 
 @push('js')
+    <script>
+        function toggleMobileDetail(btn) {
+            const targetId = btn.getAttribute('data-target');
+            const detail = document.getElementById(targetId);
+            if (!detail) return;
+            const isOpen = detail.style.display !== 'none';
+            detail.style.display = isOpen ? 'none' : 'block';
+            btn.textContent = isOpen ? '+' : '−';
+        }
+    </script>
     <script>
         const currentYear = {{ $currentYear }};
         const previousYear = {{ $previousYear }};

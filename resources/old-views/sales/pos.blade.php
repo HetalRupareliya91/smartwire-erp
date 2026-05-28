@@ -188,11 +188,76 @@
                 margin: 6px;
             }
         }
+
+        @media screen and (width: 1024px) and (height: 1366px) {
+            .pos-products-column {
+                flex: 0 0 58.333333%;
+                max-width: 58.333333%;
+            }
+
+            .pos-summary-column {
+                flex: 0 0 41.666667%;
+                max-width: 41.666667%;
+            }
+
+            #productsContainer>.row {
+                --bs-gutter-x: 0.75rem;
+            }
+
+            #productsContainer .col-lg-3.col-sm-6 {
+                flex: 0 0 50%;
+                max-width: 50%;
+            }
+
+            .productset {
+                min-height: 100%;
+                padding: 14px !important;
+            }
+
+            .productsetimgin {
+                height: 84px;
+                margin-top: 0.5rem;
+            }
+
+            .productsetcontent h4 {
+                margin: 12px 0 !important;
+                font-size: 13px !important;
+                line-height: 1.35;
+            }
+
+            .productsetcontent h5 {
+                min-height: 32px;
+            }
+
+            .card-order {
+                height: 100%;
+            }
+
+            .body_space {
+                padding: 16px;
+            }
+
+            .body_space_two {
+                padding-bottom: 0 !important;
+            }
+
+            .setvalue {
+                margin-bottom: 20px;
+            }
+
+            .payment_panel {
+                position: sticky;
+                bottom: 0;
+                width: 100%;
+                background-color: #fff;
+                box-shadow: 0 -8px 18px rgba(15, 23, 42, 0.08);
+            }
+        }
     </style>
     <div class="content">
 
         <div class="row">
-            <div class="col-lg-7 col-sm-12 tabs_wrapper">
+            <div class="col-lg-7 col-sm-12 tabs_wrapper pos-products-column">
 
                 <ul class="tabs border-0 mb-4">
                     @foreach($categories as $cat)
@@ -211,11 +276,11 @@
 
                 </ul>
 
-                <div class="tabs_container">
+                <div class="tabs_container" id="productsContainer">
 
                 </div>
             </div>
-            <div class="col-lg-5 col-sm-12 ">
+            <div class="col-lg-5 col-sm-12 pos-summary-column">
 
                 <div class="card card-order">
                     <div class="card-body body_space">

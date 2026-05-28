@@ -61,7 +61,7 @@
 
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-12">
+                <div class="col-lg-3 col-sm-6 col-6">
                     <div class="form-group">
                         <label>PAN Number</label>
                         <input type="text" id="pan_number" class="form-control">
@@ -69,7 +69,7 @@
 
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-12">
+                <div class="col-lg-3 col-sm-6 col-6">
                     <div class="form-group">
                         <label>GST Number</label>
                         <input type="text" id="gst_number" class="form-control">
