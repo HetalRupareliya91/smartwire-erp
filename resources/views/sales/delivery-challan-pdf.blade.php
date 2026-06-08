@@ -534,7 +534,6 @@
             <div style="text-align: center; margin-top: 30px;">
                 <h3 style="color: #7367F0; font-size: 16px; margin-bottom: 10px;">Thank You for Your Purchase!</h3>
                 <p style="font-size: 12px; color: #555;">
-                    Dear {{ $sales->customer_name ?? 'Customer' }},
                     {!! str_replace('[name]', $sales->customer_name ?? 'Customer', $delivery_thank_you_message) !!}
                 </p>
             </div>
