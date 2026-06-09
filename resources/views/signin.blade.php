@@ -66,7 +66,8 @@
             height: 100vh;
             height: 100dvh;
             padding: clamp(10px, 2.4vh, 24px) 20px clamp(8px, 1.7vh, 16px);
-            overflow: hidden;
+            overflow-y: auto;
+overflow-x: hidden;
             color: var(--auth-secondary);
             font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
             background:
@@ -444,9 +445,9 @@
             text-decoration: none;
         }
 
-        .login-footer h1:not(.login-footer-title) {
+        /* .login-footer h1:not(.login-footer-title) {
             display: none;
-        }
+        } */
 
         @media screen and (max-width: 768px) {
             body.account-page {
@@ -561,6 +562,15 @@
                 font-size: 12px;
             }
         }
+        .login-footer {
+        position: relative;
+        z-index: 1;
+        flex: 0 0 auto;
+        padding-top: 10px;
+        text-align: center;
+        color: #667085;
+    }
+    
     </style>
 </head>
 @php
@@ -580,7 +590,7 @@
                                 alt="img" class="logo-img">
                         </div>
                         <div class="login-userheading">
-                            <h3>Sign In</h3>
+                            <h3>Welcome <span>Back</span></h3>
                             <h4>Please login to your account</h4>
                         </div>
                         <form id="loginForm">
@@ -602,6 +612,12 @@
                                 </div>
                                 <small id="passwordError" class="text-danger"></small>
                             </div>
+                            <div class="signin-options">
+                                <label class="remember-login">
+                                    <input type="checkbox" id="remember">
+                                    <span>Remember me</span>
+                                </label>
+                            </div>
 
                             <div class="form-login">
                                 <div class="alreadyuser">
@@ -610,7 +626,7 @@
                             </div>
 
                             <div class="form-login">
-                                <button type="submit" class="btn btn-login">Sign In</button>
+                                <button type="submit" class="btn btn-login">Sign In <i class="fa fa-sign-in-alt"></i></button>
                             </div>
 
                             <div id="loginMessage" class="text-danger"></div>
@@ -624,7 +640,7 @@
             </div>
         </div>
     </div>
-    <footer style="position: fixed; bottom: 0; left: 0; right: 0; text-align: center; padding: 10px 0; background-color: #f4f4f4; height: 50px; z-index: 1000; box-shadow: 0 -2px 5px rgba(0,0,0,0.1);">
+    <footer class="login-footer">
         <h1 style="font-size: 14px; font-weight: 600; margin: 0;">© <?= date('Y') ?> <a href="https://fableadtechnolabs.com" target="_blank" style="color: inherit; text-decoration: none;">Copyright - Fablead Developers Technolab</a></h1>
     </footer>
 
