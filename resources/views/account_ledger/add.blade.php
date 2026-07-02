@@ -239,6 +239,38 @@
             </div>
         </div>
     </div>
+
+    <!-- Products Modal -->
+    <div class="modal fade" id="productsModal" tabindex="-1" role="dialog" aria-labelledby="productsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content border-0 shadow" style="border-radius: 8px;">
+                <div class="modal-header bg-white" style="border-bottom: 1px solid #eef1f6;">
+                    <h5 class="modal-title" id="productsModalLabel" style="color: #1b2850; font-weight: 700;">Products - <span id="modalInvoiceNo"></span></h5>
+                    <button type="button" class="close text-danger border-0 bg-transparent" data-bs-dismiss="modal" aria-label="Close" style="font-size: 1.5rem; font-weight: 700;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered mb-0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th style="width: 5%;">#</th>
+                                    <th>Product</th>
+                                    <th style="width: 15%;">Qty</th>
+                                    <th style="width: 15%;">Price</th>
+                                    <th style="width: 15%;">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalProductsBody">
+                                <!-- Products will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('js')
@@ -368,7 +400,7 @@
                         .replace(/'/g, '&#039;');
                 }
 
-                // ✅ Common product name extractor
+                // ✅ Common product name extractor (mobile view)
                 function getProductNames(order) {
                     if (order.items && order.items.length > 0) {
                         return order.items.map(i => i.product?.name || '-').join(', ');
@@ -376,6 +408,36 @@
                         return order.products_with_names.map(p => p.product_name || '-').join(', ');
                     }
                     return '-';
+                }
+
+                // ✅ Desktop view button and json extractor
+                function getProductsJSON(order) {
+                    let products = [];
+                    if (order.items && order.items.length > 0) {
+                        products = order.items.map(i => ({
+                            name: i.product?.name || '-',
+                            qty: i.quantity || 0,
+                            price: i.price || 0,
+                            total: i.total_amount || 0
+                        }));
+                    } else if (order.products_with_names && order.products_with_names.length > 0) {
+                        products = order.products_with_names.map(p => ({
+                            name: p.product_name || '-',
+                            qty: p.quantity || 0,
+                            price: p.price || 0,
+                            total: p.total || 0
+                        }));
+                    }
+                    return escapeHtml(JSON.stringify(products));
+                }
+
+                function getProductCount(order) {
+                    if (order.items && order.items.length > 0) {
+                        return order.items.length;
+                    } else if (order.products_with_names && order.products_with_names.length > 0) {
+                        return order.products_with_names.length;
+                    }
+                    return 0;
                 }
 
                 function buildMobileDetails(fields) {
@@ -388,13 +450,13 @@
                     }).join('');
                 }
 
-                function buildMobileItem(invoiceNumber, fields) {
+                function buildMobileItem(nameValue, invoiceNumber, fields) {
                     return `
                         <div class="ledger-mobile-item">
                             <button type="button" class="ledger-mobile-toggle" aria-expanded="false">
                                 <span class="ledger-mobile-toggle-label">
-                                    <span class="ledger-mobile-toggle-title">Invoice No.</span>
-                                    <span class="ledger-mobile-toggle-value">${escapeHtml(invoiceNumber)}</span>
+                                    <span class="ledger-mobile-toggle-value">${escapeHtml(nameValue)}</span>
+                                    <span class="ledger-mobile-toggle-title" style="margin-top: 4px;">Invoice No. ${escapeHtml(invoiceNumber)}</span>
                                 </span>
                                 <span class="ledger-mobile-icon">+</span>
                             </button>
@@ -434,22 +496,32 @@
                     data.paidPayments.forEach(function(payment) {
                         const order = payment.order || payment;
                         const productNames = getProductNames(order);
+                        const productCount = getProductCount(order);
+                        const productsJson = getProductsJSON(order);
                         const invoiceNumber = order.order_number || order.invoice_number || '-';
                         const totalAmount = formatCurrency(order.total_amount || order.grand_total || 0);
                         const paidAmount = formatCurrency(payment.total_amount || order.amount_total || 0);
                         const paymentDate = payment.payment_date || order.created_at || '-';
                         const paymentMethod = capitalize(payment.payment_method || order.payment_status || '-');
+                        const entityName = (order.user && order.user.name) ? order.user.name : (order.vendor_name || '-');
 
                         html += `
             <tr>
                 <td>${invoiceNumber}</td>
-                <td class="product-name">${productNames}</td>
+                <td>
+                    <button type="button" class="btn btn-sm view-products-btn" 
+                        style="border: 1px solid orange; color: #1b2850; background: transparent; font-weight: 600;" 
+                        data-invoice="${escapeHtml(invoiceNumber)}" 
+                        data-products="${productsJson}">
+                        View Products (${productCount})
+                    </button>
+                </td>
                 <td>${totalAmount}</td>
                 <td>${paidAmount}</td>
                 <td>${paymentDate}</td>
                 <td>${paymentMethod}</td>
             </tr>`;
-                        paidMobileHtml += buildMobileItem(invoiceNumber, [{
+                        paidMobileHtml += buildMobileItem(entityName, invoiceNumber, [{
                                 label: 'Product(s)',
                                 value: productNames
                             },
@@ -518,18 +590,28 @@
                     data.pendingPayments.forEach(function(payment) {
                         const order = payment.order || payment;
                         const productNames = getProductNames(order);
+                        const productCount = getProductCount(order);
+                        const productsJson = getProductsJSON(order);
                         const invoiceNumber = order.order_number || order.invoice_number || payment.invoice_id || '-';
                         const totalAmount = formatCurrency(order.total_amount || order.grand_total || 0);
                         const remainingAmount = formatCurrency(payment.amount_total || order.total_amount || 0);
+                        const entityName = (order.user && order.user.name) ? order.user.name : (order.vendor_name || '-');
 
                         html += `
             <tr>
                 <td>${invoiceNumber}</td>
-                <td class="product-name">${productNames}</td>
+                <td>
+                    <button type="button" class="btn btn-sm view-products-btn" 
+                        style="border: 1px solid orange; color: #1b2850; background: transparent; font-weight: 600;" 
+                        data-invoice="${escapeHtml(invoiceNumber)}" 
+                        data-products="${productsJson}">
+                        View Products (${productCount})
+                    </button>
+                </td>
                 <td>${totalAmount}</td>
                 <td>${remainingAmount}</td>
             </tr>`;
-                        pendingMobileHtml += buildMobileItem(invoiceNumber, [{
+                        pendingMobileHtml += buildMobileItem(entityName, invoiceNumber, [{
                                 label: 'Product(s)',
                                 value: productNames
                             },
@@ -742,6 +824,48 @@
                 $toggle.attr('aria-expanded', String(!isExpanded));
                 $icon.text(isExpanded ? '+' : '-');
                 $body.stop(true, true).slideToggle(220);
+            });
+
+            // View Products Modal
+            $(document).on('click', '.view-products-btn', function() {
+                const invoiceNo = $(this).data('invoice');
+                const productsData = $(this).data('products'); // parsed automatically by jQuery if valid JSON, otherwise string
+                
+                let products = [];
+                if (typeof productsData === 'string') {
+                    try {
+                        products = JSON.parse(productsData);
+                    } catch (e) {
+                        console.error('Failed to parse products JSON', e);
+                    }
+                } else {
+                    products = productsData;
+                }
+
+                $('#modalInvoiceNo').text(invoiceNo);
+
+                let tbodyHtml = '';
+                if (products && products.length > 0) {
+                    products.forEach((p, index) => {
+                        const price = parseFloat(p.price || 0).toFixed(2);
+                        const total = parseFloat(p.total || 0).toFixed(2);
+                        tbodyHtml += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${p.name}</td>
+                                <td>${p.qty}</td>
+                                <td>${price}</td>
+                                <td>${total}</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tbodyHtml = `<tr><td colspan="5" class="text-center text-muted">No products found.</td></tr>`;
+                }
+
+                $('#modalProductsBody').html(tbodyHtml);
+                const productsModal = new bootstrap.Modal(document.getElementById('productsModal'));
+                productsModal.show();
             });
 
         });

@@ -55,7 +55,7 @@ class AccountLedgerController extends Controller
 
             // === Customer Orders ===
             if ($type === 'customer') {
-                $ordersQuery = Order::with('items.product:id,name')
+                $ordersQuery = Order::with('items.product:id,name', 'user:id,name')
                     ->where('isDeleted', 0)
                     ->where('quotation_status', 'sales');
                     // ->where('branch_id', $branch_id);
@@ -76,6 +76,7 @@ class AccountLedgerController extends Controller
 
                 $orders = $ordersQuery->get([
                     'id',
+                    'user_id',
                     'order_number',
                     'total_amount',
                     'remaining_amount',
@@ -125,6 +126,7 @@ class AccountLedgerController extends Controller
                 // === Vendor Purchases ===
                 $purchasesQuery = Purchases::query()
                     ->join('purchase_invoice', 'purchases.invoice_id', '=', 'purchase_invoice.id')
+                    ->leftJoin('users', 'purchases.vendor_id', '=', 'users.id')
                 // ->where('purchases.branch_id', $branch_id)
                     ->select(
                         'purchases.id as purchase_id',
@@ -133,6 +135,7 @@ class AccountLedgerController extends Controller
                         'purchase_invoice.remaining_amount',
                         'purchases.payment_status',
                         'purchases.vendor_id',
+                        'users.name as vendor_name',
                         'purchases.created_at',
                         'purchase_invoice.invoice_number',
                         'purchase_invoice.products as products_json'
