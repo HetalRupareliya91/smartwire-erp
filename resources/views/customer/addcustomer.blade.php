@@ -8,6 +8,11 @@
         .form-group {
             margin-bottom: 10px !important
         }
+        .image-upload .image-uploads h4 {
+            font-size: 11px;
+            font-weight: 500;
+            color: #212b36;
+        }
     }
 </style>
 <div class="content">
@@ -60,7 +65,7 @@
                     </div>
 
                     <!-- City -->
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>City</label>
                             <input type="text" name="city" id="city" class="form-control">
@@ -78,7 +83,7 @@
                     </div>
 
                     <!-- GST Number -->
-                    <div class="col-lg-3 col-sm-6 col-6">
+                    <div class="col-lg-3 col-sm-6 col-12">
                         <div class="form-group">
                             <label>GST Number</label>
                             <input type="text" name="gst_number" id="gst_number" class="form-control">
@@ -87,7 +92,7 @@
                     </div>
 
                     <!-- Address -->
-                    <div class="col-lg-3 col-sm-6 col-12">
+                    <div class="col-lg-3 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Address</label>
                             <textarea name="address" id="address" class="form-control"></textarea>
@@ -96,7 +101,7 @@
                     </div>
 
                     <!-- Avatar Upload -->
-                    <div class="col-lg-12">
+                    <div class="col-lg-12 col-sm-6 col-6">
                         <div class="form-group">
                             <label>Photo</label>
                             <div class="image-upload">

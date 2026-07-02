@@ -111,6 +111,19 @@
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
             }
+
+            .mobile-vendor-name {
+                display: block !important;
+                margin-left: 8px !important;
+                margin-top: 2px !important;
+                font-size: 12px !important;
+                color: #8a8a8a !important;
+                text-transform: capitalize !important;
+                word-break: break-word !important;
+                overflow-wrap: break-word !important;
+                white-space: normal !important;
+                line-height: 1.25 !important;
+            }
         }
 
         /* Tablet specific fixes */
@@ -1693,6 +1706,7 @@
                                                     <span class="invoice-no truncated">${o.invoice_number || ''}</span>
                                                 </a>
                                             </div>
+                                            <span class="mobile-vendor-name d-lg-none">${o.vendor_name || ''}</span>
                                             
                                             <!-- Collapsible Details (visible only on mobile) -->
                                             <div class="collapse mt-2 d-lg-none" id="details-${o.id}">

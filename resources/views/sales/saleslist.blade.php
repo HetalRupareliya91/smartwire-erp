@@ -94,6 +94,19 @@
                 word-break: break-word !important;
             }
 
+            .mobile-customer-name {
+                display: block;
+                margin-bottom: 2px;
+                font-size: 12px;
+                line-height: 1.2;
+                color: #6c757d;
+                word-break: break-word;
+            }
+
+            table.datanew tbody td:first-child .order-no {
+                margin-left: 0 !important;
+            }
+
             /* Limit to 2 lines with ellipsis */
             .order-no.truncated {
                 display: -webkit-box !important;
@@ -1331,6 +1344,7 @@
                                     <span class="order-no truncated">${order.order_number || ''}</span>
                                 </a>
                             </div>
+                            <div class="mobile-customer-name d-lg-none">${order.user?.name || ''}</div>
                             
                             <!-- Collapsible Details (visible only on mobile) -->
                             <div class="collapse mt-2 d-lg-none" id="details-${order.id}">
