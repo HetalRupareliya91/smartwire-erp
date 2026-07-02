@@ -632,7 +632,9 @@ class SalesController extends Controller
         $lastSale = Order::where('quotation_status', 'sales')
             ->where('isDeleted', 0)
             ->whereBetween('created_at', [$fyStart, $fyEnd]) // ✅ FY filter
-            ->max('order_number');
+            // ->max('order_number');
+            ->whereRaw("order_number REGEXP '^[0-9]+$'")
+            ->max(\DB::raw('CAST(order_number AS UNSIGNED)'));
 
         return $lastSale ? ((int)$lastSale + 1) : 1; // ✅ always start from 1
     }
