@@ -7,6 +7,31 @@
     // dd($role);
 @endphp
 
+<style>
+    .sidebar .sidebar-menu>ul>li>a {
+        padding: 5px 15px !important;
+        position: relative;
+        color: #212b36;
+        display: flex;
+        align-items: center;
+    }
+    .sidebar .sidebar-menu>ul>li>a span:first-of-type {
+        flex: 1;
+    }
+    
+    .sidebar .sidebar-menu>ul>li>a .menu-arrow {
+        position: relative !important;
+        right: auto;
+        top: auto;
+    }
+    
+    .sidebar .sidebar-menu>ul>li {
+        margin-bottom: 2px !important;
+    }
+    .sidebar .sidebar-menu {
+    padding: 10px !important;
+}
+</style>
 
 <div class="sidebar" id="sidebar">
     <div class="sidebar-inner slimscroll">
@@ -102,7 +127,7 @@
                                 <li><a href="{{ route('sales.list') }}">All Sales and Orders</a></li>
                             @endif
                             @if (app('hasPermission')(2, 'add'))
-                                <li><a href="{{ route('sales.add') }}">New Sales</a></li>
+                                <li><a href="{{ route('sales.add', ['new_bill' => 1]) }}">New Sales</a></li>
                             @endif
                         </ul>
                     </li>

@@ -1,5 +1,9 @@
 @extends('layout.app')
 
+@php
+    $showNewBillModal = request('new_bill') == 1 && !request()->has('sale_type');
+@endphp
+
 @section('title', 'Add Sale')
 
 @section('content')
@@ -819,7 +823,12 @@
 }
     </style>
     <div class="content">
-
+        <div class="page-header d-flex justify-content-between align-items-center mb-3">
+            <h4 class="page-title mb-0" id="page-title-text" style="font-weight: 600; color: #1b2850;">New Sale</h4>
+            <a href="javascript:history.back()" class="btn btn-primary" style="background-color: #2f198a; border-color: #2f198a;">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
         <div class="row">
             <div class="col-lg-7 col-sm-12 tabs_wrapper pos-products-column">
                 <!-- Product Search Section -->
@@ -2775,4 +2784,94 @@ $(document).on('click', '.remove-labour-item', function () {
                 });
             });
         </script>
+
+@if($showNewBillModal)
+    <!-- New Bill Type Modal -->
+    <div class="modal fade" id="newBillTypeModal" tabindex="-1" aria-labelledby="newBillTypeModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden; background-color: #fff;">
+                <!-- Header -->
+                <div class="modal-header border-0 pb-0 pt-4 d-flex justify-content-center">
+                    <h5 class="modal-title text-center fw-bold text-dark" id="newBillTypeModalLabel" style="font-size: 1.25rem;">
+                        Create New Bill
+                    </h5>
+                </div>
+                <!-- Body -->
+                <div class="modal-body text-center p-4">
+                    <p class="text-muted mb-4" style="font-size: 14px;">Choose bill type for this new entry.</p>
+                    
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="{{ route('sales.add', ['sale_type' => 'sales']) }}" 
+                           class="btn py-2 px-4 fw-semibold shadow-sm"
+                           style="background-color: #7367f0ff; color: white; border-radius: 6px; font-size: 15px; transition: all 0.3s ease;">
+                            Sales
+                        </a>
+                        
+                        <a href="{{ route('sales.add', ['sale_type' => 'quotation']) }}" 
+                           class="btn py-2 px-4 fw-semibold shadow-sm"
+                           style="background-color: #ff9f43; color: white; border-radius: 6px; font-size: 15px; transition: all 0.3s ease;">
+                            Quotation
+                        </a>
+
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
+<script>
+$(document).ready(function() {
+    // Show modal if new_bill=1 is in URL
+    @if($showNewBillModal)
+    var newBillModalElement = document.getElementById('newBillTypeModal');
+    if (newBillModalElement) {
+        var newBillModal = new bootstrap.Modal(newBillModalElement, { backdrop: 'static', keyboard: false });
+        newBillModal.show();
+    }
+    @endif
+
+    // Function to update UI based on quotation status
+    function updateQuotationUI(isQuotation) {
+        if (isQuotation) {
+            $('#page-title-text').text('Add Quotation');
+        } else {
+            $('#page-title-text').text('Add Sale');
+        }
+    }
+
+    // Handle sale_type query param on load
+    const urlParams = new URLSearchParams(window.location.search);
+    if(urlParams.get('sale_type') === 'quotation') {
+        $('#quotationToggle').prop('checked', true);
+        updateQuotationUI(true);
+    } else if(urlParams.get('sale_type') === 'sales') {
+        $('#quotationToggle').prop('checked', false);
+        updateQuotationUI(false);
+    } else {
+        // Fallback to whatever the checkbox state is
+        updateQuotationUI($('#quotationToggle').is(':checked'));
+    }
+
+    // Listen for manual checkbox changes
+    $('#quotationToggle').on('change', function() {
+        const isQuotation = $(this).is(':checked');
+        updateQuotationUI(isQuotation);
+        
+        const newUrlParams = new URLSearchParams(window.location.search);
+        
+        if (isQuotation) {
+            newUrlParams.set('sale_type', 'quotation');
+        } else {
+            newUrlParams.set('sale_type', 'sales');
+        }
+        
+        newUrlParams.delete('new_bill'); // Remove new_bill if it's there
+        
+        const newUrl = window.location.pathname + '?' + newUrlParams.toString();
+        window.history.replaceState({path: newUrl}, '', newUrl);
+    });
+});
+</script>
     @endpush

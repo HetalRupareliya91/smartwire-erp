@@ -113,10 +113,35 @@ $user = auth()->user();
 
             <!-- New Order Button -->
             @if(in_array($user->role, ['sales-manager', 'inventory-manager', 'admin']))
-            <a href="/add-sales" class="btn btn-sm d-flex align-items-center justify-content-center me-3"
-                style="height: 38px; background-color: #2f198a; color: white;">
-                + New Order
-            </a>
+            <div class="dropdown me-3">
+                <a href="#" class="btn btn-sm d-flex align-items-center justify-content-center dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="height: 38px; background-color: #2f198a; color: white;">
+                    + New Order
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow" style="border: none; border-radius: 8px; min-width: 200px; padding: 8px 0;">
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center py-2" href="{{ route('sales.add', ['sale_type' => 'sales']) }}">
+                            <i class="fas fa-shopping-cart me-3" style="color: #0090ff; font-size: 16px; width: 20px; text-align: center;"></i>
+                            <span style="font-weight: 500; font-size: 14px; color: #333;">New Sales</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center py-2" href="{{ route('sales.add', ['sale_type' => 'quotation']) }}">
+                            <i class="fas fa-file-alt me-3" style="color: #ff9f43; font-size: 16px; width: 20px; text-align: center;"></i>
+                            <span style="font-weight: 500; font-size: 14px; color: #333;">New Quotation</span>
+                        </a>
+                    </li>
+                </ul>
+                 
+            </div>
+            @endif
+
+            <!-- New Purchase Button -->
+            @if (app('hasPermission')(3, 'add'))
+            <div class="me-3">
+                <a href="{{ route('purchase.add') }}" class="btn btn-sm d-flex align-items-center justify-content-center" style="height: 38px; background-color: #2f198a; color: white;">
+                    + New Purchase
+                </a>
+            </div>
             @endif
         </div>
 

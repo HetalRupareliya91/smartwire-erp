@@ -289,7 +289,7 @@
             </div>
             <div class="page-btn d-flex gap-2 align-items-center">
                 @if (app('hasPermission')(2, 'add'))
-                    <a href="{{ route('sales.add') }}" class="btn btn-sm btn-added"><img
+                    <a href="{{ route('sales.add', ['new_bill' => 1]) }}" class="btn btn-sm btn-added"><img
                             src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" alt="img" class="me-1">New
                         Sales</a>
                 @endif

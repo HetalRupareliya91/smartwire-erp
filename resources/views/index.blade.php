@@ -347,8 +347,8 @@
                     ]),
                     'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'sales-manager',
                 ])>
-                    <a href="{{ route('customer.list') }}" class="color_box box3">
-                        <div class="dash-count">
+                    <a href="{{ route('customer.list') }}" class="color_box box3" >
+                        <div class="dash-count" style="background-color:#db6a13">
                             <div class="dash-counts">
                                 <h4>{{ $customerCount }}</h4>
                                 <h5>Total Customers</h5>
@@ -395,8 +395,8 @@
             @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
                 <div class="col-lg-6 col-sm-12 col-12 d-flex">
                     <div class="card flex-fill">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <div class="card-title mb-0">Sales</div>
+                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white;">
+                            <div class="card-title mb-0 text-white">Sales</div>
                             <div>
                                 <select class="form-select form-select-sm" id="salesYearSelect" style="width: auto;">
                                     <option value="month">This month ({{ date('F') }})</option>
@@ -414,8 +414,8 @@
             @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
                 <div class="col-lg-6 col-sm-12 col-12 d-flex">
                     <div class="card flex-fill">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <div class="card-title mb-0">Purchases</div>
+                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white;">
+                            <div class="card-title mb-0 text-white">Purchases</div>
                             <div>
                                 <select class="form-select form-select-sm" id="purchaseYearSelect" style="width: auto;">
                                     <option value="month">This month ({{ date('F') }})</option>
@@ -436,12 +436,11 @@
                 <!-- Latest Sales -->
                 <div class="col-md-6">
                     <div class="card mb-0">
+                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white;">
+                            <h4 class="card-title mb-0 text-white">Latest Sales</h4>
+                            <a href="{{ route('sales.list') }}" class="btn btn-sm btn-light" style="color: #2f198a;">View All</a>
+                        </div>
                         <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h4 class="card-title mb-0">Latest Sales</h4>
-                                <a href="{{ route('sales.list') }}" class="btn btn-sm btn-primary">View All</a>
-                            </div>
-
                             {{-- Desktop table (hidden on mobile) --}}
                             <div class="table-responsive dataview d-none d-md-block">
                                 <table class="table">
@@ -530,12 +529,11 @@
                 <!-- Latest Purchases -->
                 <div class="col-md-6">
                     <div class="card mb-0">
+                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white;">
+                            <h4 class="card-title mb-0 text-white">Latest Purchases</h4>
+                            <a href="{{ route('purchase.lists') }}" class="btn btn-sm btn-light" style="color: #2f198a;">View All</a>
+                        </div>
                         <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h4 class="card-title mb-0">Latest Purchases</h4>
-                                <a href="{{ route('purchase.lists') }}" class="btn btn-sm btn-primary">View All</a>
-                            </div>
-
                             {{-- Desktop table (hidden on mobile) --}}
                             <div class="table-responsive dataview d-none d-md-block">
                                 <table class="table">
