@@ -134,7 +134,7 @@
                     </li>
                 @endif
                 {{-- Quotation --}}
-                @if (app('hasPermission')(2, 'view') || app('hasPermission')(2, 'add'))
+                {{-- @if (app('hasPermission')(2, 'view') || app('hasPermission')(2, 'add'))
                     <li class="submenu">
                         <a href="javascript:void(0);"><img
                                 src="{{ env('ImagePath') . '/admin/assets/img/icons/sales1.svg' }}"
@@ -148,7 +148,7 @@
                             @endif
                         </ul>
                     </li>
-                @endif
+                @endif --}}
                 {{-- Purchases --}}
                 @if (app('hasPermission')(3, 'view') || app('hasPermission')(3, 'add'))
                     <li class="submenu">

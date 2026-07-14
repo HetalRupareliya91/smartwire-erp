@@ -75,16 +75,23 @@ class QuotationController extends Controller
                 ->get();
         }
 
+        $materials = \App\Models\ProductMaterial::where('isDeleted', 0)->where('branch_id', $branchIdToUse)->get();
+        $modules = \App\Models\ProductModule::where('isDeleted', 0)->where('branch_id', $branchIdToUse)->get();
+        $connectivities = \App\Models\Connectivity::where('isDeleted', 0)->get();
+
         return view('quotation/addquotation', compact(
             'categories',
             'taxRates',
             'customers',
             'vendors',
             'labourItems',
+            'connectivities',
             'currency_symbol',
             'currency_position',
             'setting',
-            'role'
+            'role',
+            'materials',
+            'modules'
         ));
     }
     public function edit_quotation(Request $request)

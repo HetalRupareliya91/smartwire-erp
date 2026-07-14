@@ -848,18 +848,18 @@
                                     <label class="form-label" style="font-size: 13px;">1. Series <span class="text-danger">*</span></label>
                                     <select id="conf_series" class="form-control form-control-sm select2">
                                         <option value="">Select Series</option>
-                                        <option value="Classiq">Classiq</option>
-                                        <option value="Edgex">Edgex</option>
-                                        <option value="Avrion">Avrion</option>
-                                        <option value="Regalia Prime">Regalia Prime</option>
+                                        @foreach($categories as $category)
+                                            <option value="{{ $category->name }}">{{ $category->name }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 13px;">2. Material <span class="text-danger">*</span></label>
                                     <select id="conf_material" class="form-control form-control-sm select2">
                                         <option value="">Select Material</option>
-                                        <option value="Acrylic">Acrylic</option>
-                                        <option value="Glass">Glass</option>
+                                        @foreach($materials as $material)
+                                            <option value="{{ $material->name }}" data-id="{{ $material->id }}">{{ $material->name }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="col-md-3 mb-2">
@@ -872,11 +872,6 @@
                                     <label class="form-label" style="font-size: 13px;">4. Child Module</label>
                                     <select id="conf_child_module" class="form-control form-control-sm select2">
                                         <option value="">Select Child Module</option>
-                                        <option value="1 Socket">1 Socket</option>
-                                        <option value="2 Socket">2 Socket</option>
-                                        <option value="2 Soc. H">2 Soc. H</option>
-                                        <option value="2 Soc. V">2 Soc. V</option>
-                                        <option value="Other">Other</option>
                                     </select>
                                 </div>
                             </div>
@@ -918,6 +913,103 @@
                                     <button type="button" id="btn-add-configured-product" class="btn btn-primary" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px;">
                                         + Add More
                                     </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Custom Configuration Fields for Order -->
+                            <hr class="mt-3 mb-3">
+                            <h6 class="mb-2" style="font-size: 14px; color: #1b2850;">Configuration Details</h6>
+                            
+                            <!-- Switches -->
+                            <div class="row mb-2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Switches (6A)</label>
+                                    <input type="number" id="conf_switches_6a" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Switches (16A)</label>
+                                    <input type="number" id="conf_switches_16a" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="2Way Switches (HV HW Relay)">2Way Switch</label>
+                                    <input type="number" id="conf_2way_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
+                                    <input type="number" id="conf_heavy_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Curtain Switches</label>
+                                    <input type="number" id="conf_curtain_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">2 Dimmer Switch</label>
+                                    <input type="number" id="conf_dimmer_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                            </div>
+
+                            <!-- Sockets & Others -->
+                            <div class="row mb-2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="Socket (6A) (1-Socket)">Socket (6A)</label>
+                                    <input type="number" id="conf_socket_6a" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="Socket (16A) (E-Socket)">Socket (16A)</label>
+                                    <input type="number" id="conf_socket_16a" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Fan Reg</label>
+                                    <input type="number" id="conf_fan_regulator" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Door Bell</label>
+                                    <input type="number" id="conf_door_bell" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Scene Ctrl</label>
+                                    <input type="number" id="conf_scene_controller" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                            </div>
+
+                            <!-- Appearance & Details -->
+                            <div class="row mb-2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Panel Color</label>
+                                    <input type="text" id="conf_panel_color" class="form-control form-control-sm" placeholder="Panel Color">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Frame Color</label>
+                                    <input type="text" id="conf_frame_color" class="form-control form-control-sm" placeholder="Frame Color">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Digital Door Lock</label>
+                                    <input type="text" id="conf_door_lock" class="form-control form-control-sm" placeholder="Door Lock details">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Room</label>
+                                    <input type="text" id="conf_room" class="form-control form-control-sm" placeholder="Room Name">
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Location in Room</label>
+                                    <input type="text" id="conf_location_room" class="form-control form-control-sm" placeholder="Location">
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Custom Icon Selection</label>
+                                    <select id="conf_custom_icon" class="form-control form-control-sm select2">
+                                        <option value="">Select Option</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Technology</label>
+                                    <select id="conf_technology" class="form-control form-control-sm select2">
+                                        <option value="">Select Tech</option>
+                                        @foreach($connectivities as $connectivity)
+                                            <option value="{{ $connectivity->connectivity_name }}">{{ $connectivity->connectivity_name }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -1778,11 +1870,7 @@
                                         <img src="${item.image}" alt="${item.name}">
                                     </div>
                                     <div class="productcontet">
-                                        <h4 style="text-transform: capitalize;">${item.name}
-                                            <a href="javascript:void(0);" class="ms-2 edit-item" data-id="${item.id}">
-                                                <img src="{{ env('ImagePath') . '/admin/assets/img/icons/edit-5.svg' }}" alt="edit">
-                                            </a>
-                                        </h4>
+                                        <h4 style="text-transform: capitalize;">${item.name}</h4>
 
                                         <div class="increment-decrement">
                                             <div class="input-groups">
@@ -1803,9 +1891,14 @@
                                        min="0" 
                                        style="width: 100px; text-align: center; display: inline-block;">
                             </li>
-                            <li>
-                                <a class="confirm-text remove-item" href="javascript:void(0);" data-id="${item.id}">
-                                    <img src="{{ env('ImagePath') . '/admin/assets/img/icons/delete-2.svg' }}" alt="delete">
+                            <li style="display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex: 0 0 60px !important; max-width: 60px !important;">
+                                ${item.categoryId === 'Configured' ? `
+                                <a class="confirm-text edit-configured-item" href="javascript:void(0);" data-id="${item.id}" title="Edit Configured Item" style="display: block; width: 20px; height: 20px; flex-shrink: 0;">
+                                    <img src="{{ env('ImagePath') . '/admin/assets/img/icons/edit-5.svg' }}" alt="edit" style="width: 100%; height: 100%; object-fit: contain;">
+                                </a>
+                                ` : ''}
+                                <a class="confirm-text remove-item" href="javascript:void(0);" data-id="${item.id}" style="display: block; width: 20px; height: 20px; flex-shrink: 0;">
+                                    <img src="{{ env('ImagePath') . '/admin/assets/img/icons/delete-2.svg' }}" alt="delete" style="width: 100%; height: 100%; object-fit: contain;">
                                 </a>
                             </li>
                         </ul>`;
@@ -2201,6 +2294,50 @@
                             selectedPayment = 'pending';
                         }
                     let quotationName = $("#quotation_name").val() || "";
+
+                    // Extract Configuration Details to append to Remarks
+                    let confDetails = [];
+                    let sw6a = $('#conf_switches_6a').val().trim();
+                    let sw16a = $('#conf_switches_16a').val().trim();
+                    let sw2way = $('#conf_2way_switches').val().trim();
+                    let swHeavy = $('#conf_heavy_switches').val().trim();
+                    let swCurtain = $('#conf_curtain_switches').val().trim();
+                    let swDimmer = $('#conf_dimmer_switches').val().trim();
+                    let sock6a = $('#conf_socket_6a').val().trim();
+                    let sock16a = $('#conf_socket_16a').val().trim();
+                    let fanReg = $('#conf_fan_regulator').val().trim();
+                    let doorBell = $('#conf_door_bell').val().trim();
+                    let sceneCtrl = $('#conf_scene_controller').val().trim();
+                    let panelColor = $('#conf_panel_color').val().trim();
+                    let frameColor = $('#conf_frame_color').val().trim();
+                    let doorLock = $('#conf_door_lock').val().trim();
+                    let room = $('#conf_room').val().trim();
+                    let locRoom = $('#conf_location_room').val().trim();
+                    let customIcon = $('#conf_custom_icon').val();
+                    let tech = $('#conf_technology').val();
+
+                    if (sw6a) confDetails.push(`Switches (6A): ${sw6a}`);
+                    if (sw16a) confDetails.push(`Switches (16A): ${sw16a}`);
+                    if (sw2way) confDetails.push(`2Way Switch: ${sw2way}`);
+                    if (swHeavy) confDetails.push(`HV Switches: ${swHeavy}`);
+                    if (swCurtain) confDetails.push(`Curtain Switches: ${swCurtain}`);
+                    if (swDimmer) confDetails.push(`2 Dimmer Switch: ${swDimmer}`);
+                    if (sock6a) confDetails.push(`Socket (6A): ${sock6a}`);
+                    if (sock16a) confDetails.push(`Socket (16A): ${sock16a}`);
+                    if (fanReg) confDetails.push(`Fan Reg: ${fanReg}`);
+                    if (doorBell) confDetails.push(`Door Bell: ${doorBell}`);
+                    if (sceneCtrl) confDetails.push(`Scene Ctrl: ${sceneCtrl}`);
+                    if (panelColor) confDetails.push(`Panel Color: ${panelColor}`);
+                    if (frameColor) confDetails.push(`Frame Color: ${frameColor}`);
+                    if (doorLock) confDetails.push(`Digital Door Lock: ${doorLock}`);
+                    if (room) confDetails.push(`Room: ${room}`);
+                    if (locRoom) confDetails.push(`Location in Room: ${locRoom}`);
+                    if (customIcon) confDetails.push(`Custom Icon: ${customIcon}`);
+                    if (tech) confDetails.push(`Technology: ${tech}`);
+
+                    if (confDetails.length > 0) {
+                        remarks = remarks + (remarks ? "\n\n" : "") + "--- Configuration Details ---\n" + confDetails.join("\n");
+                    }
 
                     // Prepare order data
                     let orderData = {
@@ -2866,34 +3003,74 @@ $(document).on('click', '.remove-labour-item', function () {
                 });
 
                 // --- Multi-Product Configurator Logic ---
-                const moduleOptions = {
-                    Acrylic: ['2 Module', '4 Module', '6 Module', '8 Module', '12 Module'],
-                    Glass: ['2 Module', '4 Module', '4 Module 1 Socket', '6 Module', '6 Module 1 Socket', '6 Module 2 Socket', '8 Module', '8 Module 1 Socket', '8 Module 2 Socket', '12 Module', '12 Module 2 Soc. H', '12 Module 2 Soc. V']
-                };
+                const backendModules = @json($modules ?? []);
 
                 $('#conf_material').on('change', function() {
-                    const material = $(this).val();
+                    const materialId = $(this).find(':selected').data('id');
                     const $moduleSelect = $('#conf_module');
+                    const $childModuleSelect = $('#conf_child_module');
                     const $childModuleContainer = $('#child-module-container');
                     
                     $moduleSelect.empty().append('<option value="">Select Module</option>');
+                    $childModuleSelect.empty().append('<option value="">Select Child Module</option>');
                     
-                    if (material) {
+                    if (materialId) {
                         $moduleSelect.prop('disabled', false);
-                        const options = moduleOptions[material] || [];
-                        options.forEach(opt => {
-                            $moduleSelect.append(`<option value="${opt}">${opt}</option>`);
+                        let moduleSet = new Set();
+                        let childModuleSet = new Set();
+
+                        const filteredModules = backendModules.filter(m => m.material_id == materialId);
+
+                        filteredModules.forEach(mod => {
+                            let modNames = [];
+                            try {
+                                if (typeof mod.name === 'string') {
+                                    try {
+                                        modNames = JSON.parse(mod.name);
+                                    } catch(e) {
+                                        modNames = [mod.name];
+                                    }
+                                } else if (Array.isArray(mod.name)) {
+                                    modNames = mod.name;
+                                } else {
+                                    modNames = [mod.name];
+                                }
+                            } catch(e) {
+                                modNames = [mod.name];
+                            }
+                            
+                            // Add all names to the Module dropdown set
+                            modNames.forEach(optName => {
+                                if (optName && String(optName).trim() !== '') {
+                                    moduleSet.add(String(optName).trim());
+                                }
+                            });
+
+                            // If type exists, add to Child Module dropdown set
+                            if (mod.type && String(mod.type).trim() !== '') {
+                                childModuleSet.add(String(mod.type).trim());
+                            }
                         });
                         
-                        if (material === 'Glass') {
+                        // Populate Module Dropdown
+                        moduleSet.forEach(optName => {
+                            $moduleSelect.append(`<option value="${optName}">${optName}</option>`);
+                        });
+
+                        // Populate Child Module Dropdown
+                        if (childModuleSet.size > 0) {
+                            childModuleSet.forEach(optName => {
+                                $childModuleSelect.append(`<option value="${optName}">${optName}</option>`);
+                            });
                             $childModuleContainer.show();
                         } else {
                             $childModuleContainer.hide();
-                            $('#conf_child_module').val('').trigger('change');
+                            $childModuleSelect.val('').trigger('change');
                         }
                     } else {
                         $moduleSelect.prop('disabled', true).append('<option value="">Select Material first</option>');
                         $childModuleContainer.hide();
+                        $childModuleSelect.val('').trigger('change');
                     }
                 });
 
@@ -2930,11 +3107,14 @@ $(document).on('click', '.remove-labour-item', function () {
                     }
 
                     // Construct product name
-                    let parts = [series, material, moduleVal];
-                    if (material === 'Glass' && childModule) parts.push(`Child: ${childModule}`);
-                    if (socket) parts.push(`Socket: ${socket}`);
-                    if (color) parts.push(`Color: ${color}`);
-                    if (discountPerc > 0) parts.push(`Disc: ${discountPerc}%`);
+                    let quotationName = $('#quotation_name').val().trim();
+                    let formattedSeries = series.replace(/\s*Series\s*/i, '');
+                    let parts = [];
+                    if (quotationName) parts.push(quotationName);
+                    parts.push(formattedSeries, material, moduleVal);
+                    if (childModule) parts.push(childModule);
+                    if (socket) parts.push(socket);
+                    if (color) parts.push(color);
 
                     let productName = parts.join(' - ');
                     let productId = 'custom_' + Date.now();
@@ -2952,7 +3132,19 @@ $(document).on('click', '.remove-labour-item', function () {
                         image: '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', // generic icon
                         code: "CFG",
                         quantity: qty,
-                        stock: 999
+                        stock: 999,
+                        config: {
+                            quotationName: quotationName,
+                            series: series,
+                            material: material,
+                            moduleVal: moduleVal,
+                            childModule: childModule,
+                            socket: socket,
+                            color: color,
+                            price: price,
+                            discountPerc: discountPerc,
+                            discountAmt: discountAmt
+                        }
                     });
 
                     // Update UI
@@ -2971,6 +3163,37 @@ $(document).on('click', '.remove-labour-item', function () {
                         timer: 1000,
                         showConfirmButton: false
                     });
+                });
+
+                // Edit Configured Item
+                $(document).on('click', '.edit-configured-item', function() {
+                    let id = $(this).data('id');
+                    let item = selectedItems.get(id);
+                    if (item && item.config) {
+                        $('#quotation_name').val(item.config.quotationName);
+                        $('#conf_series').val(item.config.series).trigger('change');
+                        $('#conf_material').val(item.config.material).trigger('change');
+                        
+                        setTimeout(() => {
+                            $('#conf_module').val(item.config.moduleVal).trigger('change');
+                            $('#conf_child_module').val(item.config.childModule).trigger('change');
+                        }, 200);
+
+                        $('#conf_socket').val(item.config.socket);
+                        $('#conf_color').val(item.config.color);
+                        $('#conf_qty').val(item.quantity);
+                        $('#conf_price').val(item.config.price);
+                        $('#conf_discount_perc').val(item.config.discountPerc);
+                        $('#conf_discount_amt').val(item.config.discountAmt);
+
+                        selectedItems.delete(id);
+                        updateTotalItems();
+
+                        // Scroll up to configurator
+                        $('html, body').animate({
+                            scrollTop: $("#configurator-form").offset().top - 50
+                        }, 500);
+                    }
                 });
             });
         </script>
