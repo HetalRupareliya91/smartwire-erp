@@ -64,6 +64,7 @@ use App\Http\Controllers\admin\AmpController;
 use App\Http\Controllers\admin\ProductTypeController;
 use App\Http\Controllers\admin\ColorController;
 use App\Http\Controllers\admin\MaterialController;
+use App\Http\Controllers\admin\ProductMaterialController;
 
 /*
 |--------------------------------------------------------------------------
@@ -323,8 +324,10 @@ Route::middleware(['auth:web'])->group(function () {
     //Color
     Route::get('/color', [ColorController::class, 'index'])->name('color.all_color');
 
-    //Material
+    //Material only for Sub Branch
     Route::get('/material', [MaterialController::class, 'index'])->name('material.all_material');
+    //Product Material in Main Admin
+    Route::get('/product-material', [ProductMaterialController::class, 'index'])->name('product-material.index');
 
     //Watt
     Route::get('/watt', [WattController::class, 'index'])->name('watt.all_watt');
