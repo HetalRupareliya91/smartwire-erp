@@ -24,7 +24,7 @@
                         <tr>
                             <th>Material</th>
                             <th>Module Name</th>
-                            <th>Type</th>
+                            <!-- <th>Type</th> -->
                             <th>Created At</th>
                             <th>Action</th>
                         </tr>
@@ -57,24 +57,25 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="form-group mb-3">
+                            <!-- <div class="form-group mb-3">
                                 <label>Type</label>
                                 <input type="text" name="type" id="module_type" class="form-control" placeholder="e.g., Acrylic, Glass, Socket">
                                 <span class="text-danger small" id="module_type_error"></span>
+                            </div> -->
+                            <div class="form-group mb-1">
+                                <label>Module Names</label>
+                                <button type="button" class="btn btn-sm btn-secondary float-end" id="addModuleNameBtn">Add Another Name</button>
+                                <div id="moduleNamesContainer">
+                                    <div class="input-group mb-2">
+                                        <input type="text" name="name[]" class="form-control module-name-input" placeholder="Enter module name">
+                                        <button type="button" class="btn btn-danger btn-sm remove-module-name">Remove</button>
+                                    </div>
+                                </div>
+                                <span class="text-danger small" id="name_error"></span>
                             </div>
                         </div>
                     </div>
-                    <div class="form-group mb-3">
-                        <label>Module Names</label>
-                        <div id="moduleNamesContainer">
-                            <div class="input-group mb-2">
-                                <input type="text" name="name[]" class="form-control module-name-input" placeholder="Enter module name">
-                                <button type="button" class="btn btn-danger btn-sm remove-module-name">Remove</button>
-                            </div>
-                        </div>
-                        <button type="button" class="btn btn-sm btn-secondary" id="addModuleNameBtn">Add Another Name</button>
-                        <span class="text-danger small" id="name_error"></span>
-                    </div>
+                    
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -138,7 +139,7 @@ $(document).ready(function () {
                         rows.push([
                             `<span>${productModule.material_name || 'N/A'}</span>`,
                             `<span>${moduleNames}</span>`,
-                            `<span>${productModule.type || 'N/A'}</span>`,
+                            // `<span>${productModule.type || 'N/A'}</span>`,
                             createdAt,
                             `
                             <a href="javascript:void(0)" class="me-2 edit-product-module"
