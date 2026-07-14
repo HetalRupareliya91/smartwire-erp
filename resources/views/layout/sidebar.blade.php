@@ -133,6 +133,22 @@
                         </ul>
                     </li>
                 @endif
+                {{-- Quotation --}}
+                {{-- @if (app('hasPermission')(2, 'view') || app('hasPermission')(2, 'add'))
+                    <li class="submenu">
+                        <a href="javascript:void(0);"><img
+                                src="{{ env('ImagePath') . '/admin/assets/img/icons/sales1.svg' }}"
+                                alt="img"><span> Quotation</span> <span class="menu-arrow"></span></a>
+                        <ul>
+                            @if (app('hasPermission')(2, 'view'))
+                                <li><a href="{{ route('quotation.list') }}">All Quotations</a></li>
+                            @endif
+                            @if (app('hasPermission')(2, 'add'))
+                                <li><a href="{{ route('quotation.add') }}">New Quotation</a></li>
+                            @endif
+                        </ul>
+                    </li>
+                @endif --}}
                 {{-- Purchases --}}
                 @if (app('hasPermission')(3, 'view') || app('hasPermission')(3, 'add'))
                     <li class="submenu">

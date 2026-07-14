@@ -1,184 +1,3200 @@
 @extends('layout.app')
 
-@section('title', 'Category List')
+@section('title', 'Add Quotation')
 
 @section('content')
-<div class="content">
-    <div class="page-header">
-        <div class="page-title">
-            <h4>Quotation Add</h4>
-            <h6>Add/Update Quotation</h6>
+    <style>
+       @media screen and (width: 425px) and (height: 554px) {
+            span.select2-container.select2-container--default.select2-container--open {
+                width: 333px !important;
+            }
+        }
+
+        @media screen and (max-width: 767px) {
+            .labour-qty{
+                margin-top: 10px !important;
+                margin-bottom: 10px !important;
+            }
+            .labour-price{
+                margin-bottom: 10px !important;
+            }
+            /* On mobile, price input fills available space beside the action button */
+            .labour-item-row .labour-price {
+                flex: 1 1 auto;
+                min-width: 0;
+                margin-bottom: 0 !important;
+            }
+            .labour-item-row .labour-action.d-md-none {
+                margin-left: 6px;
+            }
+        }
+         /* li {
+            width: 100% !important;
+        } */
+         hr {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+}
+        .gst-tax-type {
+            display: none;
+            align-items: center;
+            gap: 16px;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+        .setvaluecash ul li a {
+            border: 1px solid #e9ecef;
+            color: #000;
+            font-size: 12px;
+            font-weight: 600;
+            min-height: 59px;
+            border-radius: 5px;
+            padding: 8px 7px;
+        }
+
+        .disabled-product {
+            opacity: 0.6;
+            pointer-events: none;
+            /* disables clicking inside */
+        }
+
+        .paymentmethod.active {
+            /* background-color: #1b2850; */
+            color: white;
+            /* border-radius: 5px; */
+        }
+
+        .paymentmethod.active:hover {
+            /* background-color: white; */
+            color: white;
+            /* Dark text for contrast */
+            /* border: 1px solid #1b2850; */
+            /* Optional: border to define shape */
+        }
+
+        .tabs_wrapper ul.tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            scrollbar-width: thin;
+            width: auto;
+            scrollbar-color: #2f198a #f1f1f1;
+        }
+
+        .tabs_wrapper ul.tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tabs_wrapper ul.tabs li {
+            flex: 0 0 auto;
+            cursor: pointer;
+            white-space: nowrap;
+            width: auto;
+            /* ðŸ‘ˆ Prevent tab name from wrapping */
+            padding: 0;
+        }
+
+        .product-details {
+            background: #fff;
+            padding: 10px 16px;
+            box-shadow: none;
+            border: none !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: 0.3s ease;
+            min-width: max-content;
+            /* ðŸ‘ˆ Ensure box width fits content */
+        }
+
+        .product-details h6 {
+            font-size: 14px;
+            color: #000;
+            margin: 0;
+            text-align: center;
+            white-space: nowrap;
+            /* ðŸ‘ˆ Prevent text wrap */
+            overflow: hidden;
+            text-overflow: ellipsis;
+            /* ðŸ‘ˆ Optional: show ... if too long */
+            max-width: 100%;
+            /* ðŸ‘ˆ Avoid overflow outside parent */
+        }
+
+        .tabs_wrapper ul.tabs li.active .product-details {
+            background: transparent;
+            /* border-bottom: 2px solid #ff9f43 !important; */
+        }
+
+        .tabs_wrapper ul.tabs li.active .product-details h6 {
+            color: #2f198a;
+        }
+
+        .payment_panel {
+            position: fixed;
+            bottom: 0;
+            background-color: white;
+            width: 27.5%;
+        }
+
+        .body_space {
+            /*margin-bottom: 2rem;*/
+        }
+
+        .paymentmethod.active {
+            background-color: #1b2850;
+            color: #ffffff;
+        }
+
+        .paymentmethod.active svg {
+            fill: #ffffff;
+        }
+
+        .productsetimgin {
+            height: 100px;
+            object-fit: contain;
+            margin: 1rem auto 0;
+            display: block;
+        }
+
+        .productsetbtn button {
+            display: none;
+        }
+
+        .search_custom_product {
+            width: 100%;
+        }
+
+        .payment_panel {
+            z-index: 999;
+        }
+
+
+        /* @media screen and (max-width: 768px) {
+            .payment_panel {
+                position: fixed;
+                bottom: 50px;
+                background-color: white;
+                width: 80%;
+                margin-left: -6px;
+            }
+
+            .productset {
+                display: flex;
+            }
+
+            .productset .productsetimg {
+
+                width: 30%;
+            }
+
+            .productsetimgin {
+                object-fit: cover;
+                height: 90px;
+                margin: 0;
+                max-width: 110px;
+            }
+
+            .productsetcontent {
+                text-align: left !important;
+            }
+
+
+
+            .productsetbtn {
+                position: absolute;
+                right: 10px;
+                top: 43px;
+            }
+
+            .productsetbtn button {
+                display: block;
+                width: 100%;
+                height: 33px;
+                background-color: #1b2850;
+                color: white !important;
+                border: none;
+                border-radius: 5px;
+            }
+
+            .productsetbtn button:active {
+                color: white;
+            }
+
+            .product-lists {
+                flex-direction: row !important;
+            }
+
+            .body_space_two {
+                margin-bottom: 4rem;
+            }
+
+            a.confirm-text.remove-item {
+
+                margin: 6px;
+            }
+        } */
+             @media screen and (max-width: 768px) {
+    .payment_panel {
+        position: fixed;
+        bottom: 50px;
+        background-color: white;
+        width: 80%;
+        margin-left: -6px;
+    }
+
+    .productset {
+        display: flex;
+        position: relative; /* Add this line only */
+    }
+
+    .productset .productsetimg {
+        width: 30%;
+    }
+
+    .productsetimgin {
+        object-fit: cover;
+        height: 90px;
+        margin: 0;
+        max-width: 110px;
+    }
+
+    .productsetcontent {
+        text-align: left !important;
+        padding-right: 80px; /* Add this one line only */
+    }
+
+    .productsetbtn {
+        position: absolute;
+        right: 10px;
+        top: 4px; /* Change from 43px to 0 */
+    }
+
+    .productsetbtn button {
+        display: block;
+        width: 100%;
+        height: 33px;
+        background-color: #1b2850;
+        color: white !important;
+        border: none;
+        border-radius: 5px;
+    }
+
+    .productsetbtn button:active {
+        color: white;
+    }
+
+    .product-lists {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
+
+    .product-lists li:first-child {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+
+    .product-lists li.price {
+        width: 80% !important;
+        flex: 0 0 80% !important;
+        margin-top: 10px;
+    }
+
+    .product-lists li:last-child {
+        width: 20% !important;
+        flex: 0 0 20% !important;
+        text-align: right;
+        margin-top: 10px;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+    }
+    .product-lists li.price .price-field {
+        width: 100% !important;
+    }
+
+    .product-lists .productimg {
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .product-lists .productimgs {
+        flex: 0 0 80px !important;
+        margin-right: 10px !important;
+    }
+
+    .product-lists .productcontet h4 {
+        white-space: normal !important;
+        font-size: 14px !important;
+    }
+
+    .body_space_two {
+        margin-bottom: 4rem;
+    }
+
+    a.confirm-text.remove-item {
+        margin: 6px;
+    }
+}
+
+@media screen and (max-width: 764px) {
+    .mobile_responsive_pos {
+        width: 50% !important;
+        padding-right: 5px !important;
+        padding-left: 5px !important;
+    }
+    .mobile_responsive_pos .select2-container {
+        width: 100% !important;
+    }
+}
+
+@media screen and (min-width: 765px) and (max-width: 1025px) {
+    .mobile_responsive_pos .select2-container {
+        width: -webkit-fill-available !important;
+    }
+
+    .payment_panel {
+        position: fixed;
+        bottom: 50px;
+        width: 80%;
+        margin-left: -6px;
+        background-color: white;
+    }
+}
+
+@media screen and (width: 1024px) and (height: 1366px) {
+    .pos-products-column {
+        flex: 0 0 57%;
+        max-width: 57%;
+    }
+
+    .pos-summary-column {
+        flex: 0 0 43%;
+        max-width: 43%;
+    }
+
+    #productsContainer > .row {
+        --bs-gutter-x: 0.75rem;
+    }
+
+    #productsContainer .col-lg-3.col-sm-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    .productset {
+        min-height: 100%;
+        padding: 14px !important;
+    }
+
+    .productsetimgin {
+        height: 84px;
+        margin-top: 0.5rem;
+    }
+
+    .productsetcontent h4 {
+        min-height: auto !important;
+        margin: 12px 0 !important;
+        font-size: 13px !important;
+        line-height: 1.35;
+    }
+
+    .productsetcontent h5 {
+        min-height: 32px;
+    }
+
+    .card-order {
+        height: 100%;
+        border-radius: 14px;
+    }
+
+    .pos-summary-column .body_space {
+        padding: 16px 16px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .pos-summary-column .form-check.position-absolute {
+        position: static !important;
+        margin: 0 !important;
+    }
+
+    .pos-summary-column .gst-header {
+        margin-bottom: 0 !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .pos-summary-column .gst-header .d-flex,
+    .pos-summary-column #gst-tax-type {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .pos-summary-column .custom-radio-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0 !important;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .pos-summary-column .row {
+        --bs-gutter-x: 0.75rem;
+    }
+
+    .pos-summary-column .select2-container,
+    .pos-summary-column .select2-container .selection,
+    .pos-summary-column .search_custom_product,
+    .pos-summary-column .form-control {
+        width: 100% !important;
+    }
+
+    .pos-summary-column .form-control,
+    .pos-summary-column .select2-container--default .select2-selection--single {
+        min-height: 36px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
+
+    .pos-summary-column .select2-container--default .select2-selection--single {
+        display: flex;
+        align-items: center;
+        border: 1px solid #dfe5ef;
+    }
+
+    .pos-summary-column .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 34px;
+        padding-left: 11px;
+        padding-right: 28px;
+        font-size: 12px;
+    }
+
+    .pos-summary-column .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 34px;
+    }
+
+    .pos-summary-column label {
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .pos-summary-column .card-body.pt-0 {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .pos-summary-column .totalitem {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        border: 1px solid #e8edf5;
+        border-radius: 10px;
+        background: #fafbfd;
+    }
+
+    .pos-summary-column .totalitem h4,
+    .pos-summary-column .totalitem a {
+        margin: 0;
+        font-size: 11px;
+    }
+
+    .pos-summary-column .product-table {
+        height: auto;
+        max-height: 250px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .pos-summary-column .split-card {
+        margin-bottom: 8px;
+    }
+
+    .pos-summary-column .product-table::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .pos-summary-column .product-table::-webkit-scrollbar-thumb {
+        background: #d5dceb;
+        border-radius: 999px;
+    }
+
+    .pos-summary-column .product-lists {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 10px;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .pos-summary-column .product-lists li {
+        width: auto !important;
+        margin: 0 !important;
+    }
+
+    .pos-summary-column .product-lists li:first-child {
+        min-width: 0;
+    }
+
+    .pos-summary-column .product-lists li.price {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+    }
+
+    .pos-summary-column .product-lists li:last-child {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        align-self: end;
+    }
+
+    .pos-summary-column .product-lists .productimg {
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+    }
+
+    .pos-summary-column .product-lists .productimgs {
+        width: 54px;
+        height: 54px;
+        margin: 0;
+    }
+
+    .pos-summary-column .product-lists .productimgs img {
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+        border: 1px solid #edf1f7;
+        border-radius: 10px;
+        padding: 4px;
+        background: #fff;
+    }
+
+    .pos-summary-column .product-lists .productcontet h4 {
+        margin: 0 0 8px;
+        font-size: 12px !important;
+        line-height: 1.4;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+
+    .pos-summary-column .product-lists .productcontet h4 img {
+        width: 14px;
+        height: 14px;
+    }
+
+    .pos-summary-column .input-groups {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dfe5ef;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .pos-summary-column .input-groups .button,
+    .pos-summary-column .input-groups .quantity-field {
+        height: 30px;
+        border: 0;
+        font-size: 12px;
+    }
+
+    .pos-summary-column .input-groups .button {
+        width: 28px;
+        background: #f5f7fb;
+    }
+
+    .pos-summary-column .input-groups .quantity-field {
+        width: 34px;
+        text-align: center;
+        padding: 0;
+    }
+
+    .pos-summary-column .price-field {
+        width: 86px !important;
+        min-width: 86px;
+        height: 34px;
+        padding: 4px 8px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
+
+    .body_space_two {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .setvalue {
+        margin: 14px 0 16px !important;
+        padding: 12px 14px;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        background: #fafbfd;
+    }
+
+    .setvalue ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .setvalue ul li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid #eceff5;
+    }
+
+    .setvalue ul li:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .setvalue ul li h5,
+    .setvalue ul li h6 {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .setvalue .error-message-container {
+        display: block;
+        padding-top: 10px;
+        border-bottom: 0;
+    }
+
+    .pos-summary-column #labour-items-container {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .pos-summary-column .labour-item-row {
+        --bs-gutter-x: 0.5rem;
+        margin-bottom: 0 !important;
+        align-items: center !important;
+    }
+
+    .pos-summary-column .labour-item-row .col-md-4,
+    .pos-summary-column .labour-item-row .col-md-3,
+    .pos-summary-column .labour-item-row .col-md-2 {
+        display: flex;
+        align-items: center;
+    }
+
+    .pos-summary-column .labour-qty,
+    .pos-summary-column .labour-price {
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    .pos-summary-column .labour-item-row .d-flex.align-items-center.gap-2 {
+        width: 100%;
+        gap: 8px !important;
+    }
+
+    .pos-summary-column .labour-item-row .labour-action.d-none.d-md-flex {
+        display: flex !important;
+        justify-content: flex-end !important;
+    }
+
+    .pos-summary-column .labour-item-row .btn {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px;
+    }
+
+    .pos-summary-column #remarks {
+        min-height: 82px;
+        resize: none;
+    }
+
+    .pos-summary-column .payment_panel {
+        position: sticky;
+        bottom: 12px;
+        width: 100%;
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #e8edf5;
+        border-radius: 14px;
+        background-color: #fff;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash {
+        margin-bottom: 10px;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul .row {
+        --bs-gutter-x: 0.5rem;
+        margin: 0;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul .col-4 {
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul li {
+        margin: 0;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul li a {
+        min-height: 54px;
+        padding: 8px 4px;
+        font-size: 10px;
+        line-height: 1.2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .pos-summary-column .payment_panel .setvaluecash ul li a svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .pos-summary-column .payment_panel #cashOnlineBox {
+        padding: 10px;
+        border: 1px solid #e8edf5;
+        border-radius: 10px;
+        background: #fafbfd;
+    }
+
+    .pos-summary-column .payment_panel .error_peymentmethod {
+        display: block;
+        margin-top: 8px;
+        font-size: 12px;
+    }
+
+    .pos-summary-column .payment_panel .btn-totallabel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #2f198a;
+        color: #fff;
+    }
+
+    .pos-summary-column .payment_panel .btn-totallabel h5,
+    .pos-summary-column .payment_panel .btn-totallabel h6 {
+        margin: 0;
+        font-size: 12px;
+        color: inherit;
+    }
+}
+    </style>
+    <div class="content">
+        <div class="page-header">
+            <div class="page-title">
+                <h4>Add Quotation</h4>
+            </div>
         </div>
-    </div>
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-lg-3 col-sm-6 col-12">
-                    <div class="form-group">
-                        <label>Customer Name</label>
-                        <div class="row">
-                            <div class="col-lg-10 col-sm-10 col-10">
-                                <select class="select">
-                                    <option>Select Customer</option>
-                                    <option>Customer</option>
-                                </select>
+        <div class="row">
+            <div class="col-lg-7 col-sm-12 tabs_wrapper pos-products-column">
+                <div class="card card-order">
+                    <div class="card-body" style="padding: 15px;">
+                        <h5 class="mb-3">Multi-Product Configurator</h5>
+                        
+                        <!-- Quotation Name -->
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label class="form-label" style="font-size: 13px;">Quotation Name <span class="text-danger">*</span></label>
+                                <input type="text" id="quotation_name" name="quotation_name" class="form-control form-control-sm" placeholder="Enter Quotation Name">
+                                <span class="error_quotationname text-danger" style="font-size: 11px;"></span>
                             </div>
-                            <div class="col-lg-2 col-sm-2 col-2 ps-0">
-                                <div class="add-icon">
-                                    <a href="javascript:void(0);"><img src="admin/assets/img/icons/plus1.svg" alt="img"></a>
+                        </div>
+
+                        <hr class="mt-1 mb-2">
+                        
+                        <div id="configurator-form">
+                            <!-- Product Selection Flow -->
+                            <div class="row mb-2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">1. Series <span class="text-danger">*</span></label>
+                                    <select id="conf_series" class="form-control form-control-sm select2">
+                                        <option value="">Select Series</option>
+                                        @foreach($categories as $category)
+                                            <option value="{{ $category->name }}">{{ $category->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">2. Material <span class="text-danger">*</span></label>
+                                    <select id="conf_material" class="form-control form-control-sm select2">
+                                        <option value="">Select Material</option>
+                                        @foreach($materials as $material)
+                                            <option value="{{ $material->name }}" data-id="{{ $material->id }}">{{ $material->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">3. Module <span class="text-danger">*</span></label>
+                                    <select id="conf_module" class="form-control form-control-sm select2" disabled>
+                                        <option value="">Select Material first</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-2" id="child-module-container" style="display:none;">
+                                    <label class="form-label" style="font-size: 13px;">4. Child Module</label>
+                                    <select id="conf_child_module" class="form-control form-control-sm select2">
+                                        <option value="">Select Child Module</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-2">
+                                <div class="col-md-6 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">5. Socket</label>
+                                    <input type="text" id="conf_socket" class="form-control form-control-sm" placeholder="Socket Details">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">6. Color</label>
+                                    <input type="text" id="conf_color" class="form-control form-control-sm" placeholder="Color">
+                                </div>
+                            </div>
+                            
+                            <!-- Common Fields -->
+                            <h6 class="mb-2 mt-2">7. Product Details</h6>
+                            <div class="row mb-2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">Qty <span class="text-danger">*</span></label>
+                                    <input type="number" id="conf_qty" class="form-control form-control-sm" value="1" min="1">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">Price <span class="text-danger">*</span></label>
+                                    <input type="number" id="conf_price" class="form-control form-control-sm" step="0.01" value="0.00">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">Discount (%)</label>
+                                    <input type="number" id="conf_discount_perc" class="form-control form-control-sm" step="0.01" value="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 13px;">Discount Amt</label>
+                                    <input type="number" id="conf_discount_amt" class="form-control form-control-sm" step="0.01" value="0.00">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-12 text-end">
+                                    <button type="button" id="btn-add-configured-product" class="btn btn-primary" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px;">
+                                        + Add More
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Custom Configuration Fields for Order -->
+                            <hr class="mt-3 mb-3">
+                            <h6 class="mb-2" style="font-size: 14px; color: #1b2850;">Configuration Details</h6>
+                            
+                            <!-- Switches -->
+                            <div class="row mb-2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Switches (6A)</label>
+                                    <input type="number" id="conf_switches_6a" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Switches (16A)</label>
+                                    <input type="number" id="conf_switches_16a" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="2Way Switches (HV HW Relay)">2Way Switch</label>
+                                    <input type="number" id="conf_2way_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
+                                    <input type="number" id="conf_heavy_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Curtain Switches</label>
+                                    <input type="number" id="conf_curtain_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">2 Dimmer Switch</label>
+                                    <input type="number" id="conf_dimmer_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                            </div>
+
+                            <!-- Sockets & Others -->
+                            <div class="row mb-2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="Socket (6A) (1-Socket)">Socket (6A)</label>
+                                    <input type="number" id="conf_socket_6a" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="Socket (16A) (E-Socket)">Socket (16A)</label>
+                                    <input type="number" id="conf_socket_16a" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Fan Reg</label>
+                                    <input type="number" id="conf_fan_regulator" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Door Bell</label>
+                                    <input type="number" id="conf_door_bell" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Scene Ctrl</label>
+                                    <input type="number" id="conf_scene_controller" class="form-control form-control-sm" min="0" placeholder="0">
+                                </div>
+                            </div>
+
+                            <!-- Appearance & Details -->
+                            <div class="row mb-2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Panel Color</label>
+                                    <input type="text" id="conf_panel_color" class="form-control form-control-sm" placeholder="Panel Color">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Frame Color</label>
+                                    <input type="text" id="conf_frame_color" class="form-control form-control-sm" placeholder="Frame Color">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Digital Door Lock</label>
+                                    <input type="text" id="conf_door_lock" class="form-control form-control-sm" placeholder="Door Lock details">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Room</label>
+                                    <input type="text" id="conf_room" class="form-control form-control-sm" placeholder="Room Name">
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Location in Room</label>
+                                    <input type="text" id="conf_location_room" class="form-control form-control-sm" placeholder="Location">
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Custom Icon Selection</label>
+                                    <select id="conf_custom_icon" class="form-control form-control-sm select2">
+                                        <option value="">Select Option</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Technology</label>
+                                    <select id="conf_technology" class="form-control form-control-sm select2">
+                                        <option value="">Select Tech</option>
+                                        @foreach($connectivities as $connectivity)
+                                            <option value="{{ $connectivity->connectivity_name }}">{{ $connectivity->connectivity_name }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-3 col-sm-6 col-12">
-                    <div class="form-group">
-                        <label>Quotation Date </label>
-                        <div class="input-groupicon">
-                            <input type="text" placeholder="DD-MM-YYYY" class="datetimepicker">
-                            <div class="addonset">
-                                <img src="admin/assets/img/icons/calendars.svg" alt="img">
+            </div>
+            <div class="col-lg-5 col-sm-12 pos-summary-column">
+
+                <div class="card card-order">
+                    <div class="card-body body_space">
+                        @php
+                            $user = auth()->user();
+                        @endphp
+                        @php
+                            $subAdminId = session('selectedSubAdminId');
+                            // Ensure $role is set - use from controller if available, otherwise get from auth
+                            if (empty($role ?? '')) {
+                                $role = Auth::user()->role ?? '';
+                            }
+                        @endphp
+
+                       @if (($subAdminId == 1 && $role == 'admin') || $role == 'staff')
+                            <div class="form-check ms-3 position-absolute">
+                                    <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
+                                    <label class="form-check-label" for="quotationToggle">Quotation</label>
+                            </div>
+                        @endif
+                        <div class="gst-header mb-2"
+                            style="display: flex; align-items: center; justify-content: end;">
+
+                            <div class="d-flex align-items-center">
+                                <label class="custom-radio-label" style="margin-right: 1rem;">
+                                    <input type="radio" name="gst_option" id="without_gst" value="without" checked />
+                                    Without GST
+                                </label>
+
+                                <label class="custom-radio-label">
+                                    <input type="radio" name="gst_option" id="with_gst" value="with" />
+                                    With GST
+                                </label>
+
+
+                            </div>
+                        </div>
+                        <div id="gst-tax-type" class="gst-tax-type">
+                            <label class="custom-radio-label" style="margin-right: 1rem;">
+                                <input type="radio" name="gst_tax_mode" id="in_state_gst" value="in_state" checked />
+                                In State GST
+                            </label>
+                            <label class="custom-radio-label">
+                                <input type="radio" name="gst_tax_mode" id="out_state_gst" value="out_state" />
+                                Out State GST
+                            </label>
+                        </div>
+                        <div class="row">
+
+                            <div class="col-lg-12">
+                                <div
+                                    class="header-search d-flex align-items-center position-relative me-3 mb-3 search_custom_product d-none">
+                                    <!-- Search Icon -->
+                                    <img src="{{ env('ImagePath') . '/admin/assets/img/icons/search.svg' }}" alt="Search"
+                                        style="position: absolute; left: 12px; width: 18px; height: 18px; z-index: 10; opacity: 0.6;">
+
+                                    <!-- Input Field -->
+                                    <input type="text" id="customerSearch1"
+                                        class="form-control form-control-sm rounded px-3 ps-5" placeholder="Search..."
+                                        autocomplete="off" style="height: 38px; font-size: 14px;">
+
+                                    <!-- Search Results -->
+                                    <div id="searchResults1"
+                                        class="list-group bg-white position-absolute rounded shadow mt-1 w-100"
+                                        style="z-index: 1050; max-height: 300px; overflow-y: auto; display: none; top: 100%; left: 0;">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <!-- Customer Name -->
+                                    <div class="col-md-6">
+                                        <div class="select-split">
+                                            <div class="select-group w-100">
+                                                <label>Customer Name</label>
+                                                <select id="customer_name" name="customer_name" style="z-index:1;"
+                                                    class="form-control select2">
+                                                    <option value="">Select Customer</option>
+                                                    @foreach ($customers as $username)
+                                                        <option value="{{ $username->id }}"
+                                                            data-phone="{{ $username->phone }}">
+                                                            {{ $username->name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                <span class="error_customername text-danger"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Customer Phone -->
+                                    <div class="col-md-6">
+                                        <div class="select-split">
+                                            <div class="select-group w-100">
+                                                <label>Customer Phone</label>
+                                                <input type="tel" id="customer_phone" class="form-control"
+                                                    placeholder="Customer number" name="customer_phone">
+                                                <span class="error_customerphone text-danger"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <script>
+                            document.getElementById('customer_name').addEventListener('change', function() {
+                                var phone = this.options[this.selectedIndex].getAttribute('data-phone');
+                                document.getElementById('customer_phone').value = phone || '';
+                            });
+                        </script>
+
+                        <!-- Labour Items Data -->
+                        <script>
+                            var labourItems = [
+                                @foreach($labourItems as $item)
+                                    { id: {{ $item->id }}, name: "{{ $item->item_name }}", price: {{ $item->price }} },
+                                @endforeach
+                            ];
+
+                            // Pass PHP variables to JavaScript
+                            var subAdminId = {{ $subAdminId ?? 0 }};
+                            var userRole = "{{ $role ?? '' }}";
+                            console.log('Global userRole initialized at line 357:', userRole);
+                        </script>
+                        <!-- End Labour Items Data -->
+
+                        <div class="split-card">
+
+                        </div>
+                        <div class="card-body pt-0">
+                            <div class="totalitem">
+                                <h4>Total items : 4</h4>
+                                <a href="javascript:void(0);" class="clear_items">Clear all</a>
+                            </div>
+                            <div class="product-table">
+
+                            </div>
+                        </div>
+                        <div class="split-card">
+                        </div>
+                        <div class="card-body pt-0 pb-2 body_space_two">
+                            {{-- @dd($subAdminId) --}}
+                            @if ($subAdminId == 1)
+                            <!-- Labour Items Section -->
+                            <div class="col-lg-12 mb-3">
+                                <div class="select-split">
+                                    <div class="select-group w-100">
+                                        <hr>
+                                        <h5 style=" font-weight: 600; font-size: 19px; ">Labour Items</h5>
+                                        <div id="labour-items-container">
+                                            <!-- Labour items will be added here dynamically -->
+                                        </div>
+                                        <!-- <button type="button" class="btn btn-primary mt-2" id="add-labour-item">
+                                            <i class="fas fa-plus"></i> Add Labour Item
+                                        </button> -->
+                                        <hr>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End Labour Items Section -->
+                            @endif
+                            <div class="row">
+                            <div class="col-lg-6">
+                                <div class="select-split ">
+                                    <div class="select-group w-100">
+                                        <label for="discount">Discount (%)</label>
+                                        <input type="number" class="form-control" placeholder="Discount %" name="discount"
+                                            id="discount">
+                                        <span class="error_discount"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="select-split ">
+                                    <div class="select-group w-100">
+                                        <label for="shipping">Shipping Cost</label>
+                                        <input type="number" class="form-control" placeholder="Shipping Cost." name="shipping"
+                                            id="shipping">
+                                        <span class="error_shipping"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
+                              <div class="col-lg-12">
+                                <div class="select-split ">
+                                    <div class="select-group w-100">
+                                        <label for="remarks">Remarks (Optional)</label>
+                                        <textarea class="form-control" name="remarks" id="remarks" rows="4" cols="50" placeholder="Enter remarks"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setvalue" style="    margin-bottom: 100px;">
+                                <ul>
+                                    <li>
+
+                                        <h5>Subtotal</h5>
+                                        <h6 style="color: green;">
+                                            @if ($currency_position === 'right')
+                                                <span class="subtotal-value">0.00</span>{{ $currency_symbol }}
+                                            @else
+                                                {{ $currency_symbol }}<span class="subtotal-value">0.00</span>
+                                            @endif
+                                        </h6>
+                                        <input type="hidden" name="subtotal" value="" class="tax-hidden">
+                                    </li>
+
+                                    <li>
+                                        <h5>Discount Amount</h5>
+                                        <h6 class="discount-amount">
+                                            @if ($currency_position === 'right')
+                                                <span>0.00</span>{{ $currency_symbol }}
+                                            @else
+                                                {{ $currency_symbol }}<span>0.00</span>
+                                            @endif
+                                        </h6>
+                                        <input type="hidden" name="discount_amount" value="0.00" class="tax-hidden">
+                                    </li>
+
+                                    <li>
+                                        <h5>Price After Discount</h5>
+                                        <h6 class="price-after-discount">
+                                            @if ($currency_position === 'right')
+                                                <span>0.00</span>{{ $currency_symbol }}
+                                            @else
+                                                {{ $currency_symbol }}<span>0.00</span>
+                                            @endif
+                                        </h6>
+                                        <input type="hidden" name="price_after_discount" value="0.00" class="tax-hidden">
+                                    </li>
+
+                                    
+
+                                    @foreach ($taxRates as $tax)
+                                        <li class="taxList tax-line" data-tax-name="{{ strtoupper($tax->tax_name) }}">
+                                            <h5>{{ $tax->tax_name }} ({{ $tax->tax_rate }}%) Tax</h5>
+                                            <h6 class="tax-value" data-rate="{{ $tax->tax_rate }}"
+                                                data-tax-name="{{ strtoupper($tax->tax_name) }}"
+                                                data-symbol="{{ $currency_symbol }}"
+                                                data-position="{{ $currency_position }}">
+                                                @if ($currency_position === 'right')
+                                                    <span>0.00</span>{{ $currency_symbol }}
+                                                @else
+                                                    {{ $currency_symbol }}<span>0.00</span>
+                                                @endif
+                                            </h6>
+                                        </li>
+                                    @endforeach
+                                    <li class="labour-cost-row" style="display: none;">
+                                        <h5>Labour Cost</h5>
+                                        <h6 class="labour-cost-value">
+                                            @if ($currency_position === 'right')
+                                                <span>0.00</span>{{ $currency_symbol }}
+                                            @else
+                                                {{ $currency_symbol }}<span>0.00</span>
+                                            @endif
+                                        </h6>
+                                    </li>
+
+                                    <li class="shipping-cost">
+                                        <h5>Shipping Cost</h5>
+                                        <h6>
+                                            @if ($currency_position === 'right')
+                                                <span class="shipping-amount">0.00</span>{{ $currency_symbol }}
+                                            @else
+                                                {{ $currency_symbol }}<span class="shipping-amount">0.00</span>
+                                            @endif
+                                        </h6>
+                                        <input type="hidden" name="shipping_display" value="0.00" class="tax-hidden">
+                                    </li>
+
+                                    <li class="total-value">
+                                        <h5>Total</h5>
+                                        <h6>
+                                            @if ($currency_position === 'right')
+                                                <span class="total-amount">0.00</span>{{ $currency_symbol }}
+                                            @else
+                                                {{ $currency_symbol }}<span class="total-amount">0.00</span>
+                                            @endif
+                                        </h6>
+                                        <input type="hidden" name="total" value="" class="tax-hidden">
+                                    </li>
+
+                                    <li class="error-message-container">
+                                        <span class="error_total" style="color:red; display:none;"></span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="payment_panel" id="paymentPanel">
+                                <div class="setvaluecash">
+                                    <ul>
+                                        <div class="row">
+                                            <div class="col-4 mb-2">
+                                                <li class="w-100">
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="pending" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
+                                                            <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                                                            <path
+                                                                d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
+                                                        </svg>
+                                                        Pay Later
+                                                    </a>
+                                                </li>
+                                            </div>
+                                            <div class="col-4 mb-2">
+                                                <li class="w-100">
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="cash" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
+                                                            <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                                                            <path
+                                                                d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
+                                                        </svg>
+                                                        Cash
+                                                    </a>
+                                                </li>
+                                            </div>
+
+
+                                            <div class="col-4 mb-2">
+                                                <li class="w-100">
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="debit card" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-credit-card" viewBox="0 0 16 16">
+                                                            <path
+                                                                d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1zm13 4H1v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z" />
+                                                            <path
+                                                                d="M2 10a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" />
+                                                        </svg>
+                                                        Debit
+                                                    </a>
+                                                </li>
+                                            </div>
+                                            <div class="col-4 mb-2">
+                                                <li class="w-100">
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="cash+online" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-cash" viewBox="0 0 16 16">
+                                                            <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                                                            <path
+                                                                d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2z" />
+                                                        </svg>
+                                                        Cash+Online
+                                                    </a>
+                                                </li>
+                                            </div>
+
+                                            <div class="col-4 mb-2">
+                                                <li class="w-100">
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="scan" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-qr-code-scan" viewBox="0 0 16 16">
+                                                            <path
+                                                                d="M0 .5A.5.5 0 0 1 .5 0h3a.5.5 0 0 1 0 1H1v2.5a.5.5 0 0 1-1 0zm12 0a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0V1h-2.5a.5.5 0 0 1-.5-.5M.5 12a.5.5 0 0 1 .5.5V15h2.5a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1 0-1H15v-2.5a.5.5 0 0 1 .5-.5M4 4h1v1H4z" />
+                                                            <path d="M7 2H2v5h5zM3 3h3v3H3zm2 8H4v1h1z" />
+                                                            <path d="M7 9H2v5h5zm-4 1h3v3H3zm8-6h1v1h-1z" />
+                                                            <path
+                                                                d="M9 2h5v5H9zm1 1v3h3V3zM8 8v2h1v1H8v1h2v-2h1v2h1v-1h2v-1h-3V8zm2 2H9V9h1zm4 2h-1v1h-2v1h3zm-4 2v-1H8v1z" />
+                                                            <path d="M12 9h2V8h-2z" />
+                                                        </svg>
+                                                        Scan
+                                                    </a>
+                                                </li>
+                                            </div>
+                                            <div class="col-4 mb-2">
+                                                <!-- Cheque Payment Option -->
+                                                <li class="w-100">
+                                                    <a href="javascript:void(0);" class="paymentmethod w-100 text-center">
+                                                        <input type="radio" name="payment_method" value="cheque" hidden>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                            fill="#1b2850" class="bi bi-wallet2" viewBox="0 0 16 16">
+                                                            <path d="M12.136.326A1.5 1.5 0 0 1 13 1.78V3h.5A1.5 1.5 0 0 1 15 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-9A1.5 1.5 0 0 1 2.5 3H3V1.78a1.5 1.5 0 0 1 .864-1.456.5.5 0 0 1 .27-.054.5.5 0 0 1 .27.054c.18.1 1.223.628 1.835.977a.5.5 0 0 1 .148.575c-.065.244-.1.5-.1.755 0 .255.035.51.1.755a.5.5 0 0 1-.148.575c-.612.35-.655.877-.18 1.12.184.095.4.14.62.14.22 0 .436-.045.62-.14.475-.243.432-.77.18-1.12a.5.5 0 0 1 .148-.575c.065-.244.1-.5.1-.755 0-.255-.035-.51-.1-.755a.5.5 0 0 1 .148-.575c.612-.35.655-.877.18-1.12-.184-.095-.4-.14-.62-.14-.22 0-.436.045-.62.14-.475.243-.432.77-.18 1.12a.5.5 0 0 1-.148.575c-.065.244-.1.5-.1.755 0 .255.035.51.1.755a.5.5 0 0 1-.148.575c-.612.35-.655.877-.18 1.12.184.095.4.14.62.14.22 0 .436-.045.62-.14.475-.243.432-.77.18-1.12a.5.5 0 0 1 .148-.575c.065-.244.1-.5.1-.755 0-.255-.035-.51-.1-.755a.5.5 0 0 1 .148-.575c.612-.35.655-.877.18-1.12-.184-.095-.4-.14-.62-.14-.22 0-.436.045-.62.14z"/>
+                                                            <path d="M3.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-7zM4 4.5v3h6v-3H4zm0 4v3h4v-3H4z"/>
+                                                        </svg>
+                                                        Cheque
+                                                    </a>
+                                                </li>
+                                            </div>
+                                        </div>
+                                    </ul>
+                                    <div id="cashOnlineBox" style="display:none; margin-top:10px;">
+                                        <div class="form-group">
+                                            <label>Cash Amount</label>
+                                            <input type="number" class="form-control" id="cashAmount"
+                                                placeholder="Enter Cash Amount" placeholder="0">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Online Amount</label>
+                                            <input type="number" class="form-control" id="onlineAmount"
+                                                placeholder="Enter Online Amount" value="0" readonly>
+                                        </div>
+                                    </div>
+                                    <span class="error_peymentmethod"></span>
+                                </div>
+
+                                <div class="btn-totallabel">
+                                    <h6 id="total-amount-label">Total Amount : ₹00.00</h6>
+                                    <h5 id="pay-now-btn-text">
+                                        {{-- Pay Now --}}
+                                        Generate Bill
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-right" viewBox="0 0 16 16" style="margin-bottom: 0.1rem;">
+                                            <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
+                                        </svg>
+                                    </h5>
+                                </div>
+                                <script>
+    // document.addEventListener('DOMContentLoaded', function () {
+    //     const quotationCheckbox = document.getElementById('quotationToggle');
+    //     const totalAmountLabel = document.getElementById('total-amount-label');
+    //     const payBtnText = document.getElementById('pay-now-btn-text');
+    //     const setvaluecash = document.querySelector('.setvaluecash');
+    //     function quotationToggleUI() {
+    //         if (quotationCheckbox && quotationCheckbox.checked) {
+    //             // Hide only setvaluecash (payment methods)
+    //             if(setvaluecash) setvaluecash.style.display = 'none';
+    //             // if(totalAmountLabel) totalAmountLabel.style.display = 'none';
+    //             // if(payBtnText) payBtnText.innerHTML = 'Submit';
+    //         } else {
+    //             if(setvaluecash) setvaluecash.style.display = '';
+    //             if(totalAmountLabel) totalAmountLabel.style.display = '';
+    //             if(payBtnText) payBtnText.innerHTML = 'Pay Now <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-right" viewBox="0 0 16 16" style="margin-bottom: 0.1rem;"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg>';
+    //         }
+    //     }
+    //     if(quotationCheckbox) {
+    //         quotationCheckbox.addEventListener('change', quotationToggleUI);
+    //         quotationToggleUI();
+    //     }
+    // });
+</script>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-lg-6 col-sm-6 col-12">
-                    <div class="form-group">
-                        <label>Reference No.</label>
-                        <input type="text">
-                    </div>
-                </div>
-                <div class="col-lg-12 col-sm-6 col-12">
-                    <div class="form-group">
-                        <label>Product Name</label>
-                        <div class="input-groupicon">
-                            <input type="text" placeholder="Scan/Search Product by code and select...">
-                            <div class="addonset">
-                                <img src="admin/assets/img/icons/scanners.svg" alt="img">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Product</th>
-                                <th>Net Unit Price($) </th>
-                                <th>Stock</th>
-                                <th>Qty</th>
-                                <th>Discount($) </th>
-                                <th>Tax % </th>
-                                <th class="text-end">Subtotal ($)</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="productimgname">
-                                    <a class="product-img">
-                                        <img src="admin/assets/img/product/product7.jpg" alt="product">
-                                    </a>
-                                    <a href="javascript:void(0);">Apple Earpods</a>
-                                </td>
-                                <td>150</td>
-                                <td>500</td>
-                                <td>500</td>
-                                <td>100</td>
-                                <td>250</td>
-                                <td class="text-end">500</td>
-                                <td>
-                                    <a href="javascript:void(0);" class="delete-set"><img src="admin/assets/img/icons/delete.svg" alt="svg"></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="productimgname">
-                                    <a class="product-img">
-                                        <img src="admin/assets/img/product/product6.jpg" alt="product">
-                                    </a>
-                                    <a href="javascript:void(0);">Macbook Pro</a>
-                                </td>
-                                <td>15.00</td>
-                                <td>6000.00</td>
-                                <td>100.00</td>
-                                <td>0.00</td>
-                                <td>0.00</td>
-                                <td class="text-end">1000.00</td>
-                                <td>
-                                    <a href="javascript:void(0);" class="delete-set"><img src="admin/assets/img/icons/delete.svg" alt="svg"></a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="row ">
-                <div class="col-lg-12 float-md-right">
-                    <div class="total-order">
-                        <ul>
-                            <li>
-                                <h4>Order Tax</h4>
-                                <h5>$ 0.00 (0.00%)</h5>
-                            </li>
-                            <li>
-                                <h4>Discount </h4>
-                                <h5>$ 0.00</h5>
-                            </li>
-                            <li>
-                                <h4>Shipping</h4>
-                                <h5>$ 0.00</h5>
-                            </li>
-                            <li class="total">
-                                <h4>Grand Total</h4>
-                                <h5>$ 0.00</h5>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-lg-3 col-sm-6 col-12">
-                    <div class="form-group">
-                        <label>Order Tax</label>
-                        <input type="text">
-                    </div>
-                </div>
-                <div class="col-lg-3 col-sm-6 col-12">
-                    <div class="form-group">
-                        <label>Discount</label>
-                        <input type="text">
-                    </div>
-                </div>
-                <div class="col-lg-3 col-sm-6 col-12">
-                    <div class="form-group">
-                        <label>Shipping</label>
-                        <input type="text">
-                    </div>
-                </div>
-                <div class="col-lg-3 col-sm-6 col-12">
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select class="select">
-                            <option>Choose Status</option>
-                            <option>Completed</option>
-                            <option>Inprogress</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="col-lg-12">
-                    <div class="form-group">
-                        <label>Description</label>
-                        <textarea class="form-control"></textarea>
-                    </div>
-                </div>
-                <div class="col-lg-12">
-                    <a href="javascript:void(0);" class="btn btn-submit me-2">Submit</a>
-                    <a href="quotationList.html" class="btn btn-cancel">Cancel</a>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-@endsection
+
+    @endsection
+    @push('js')
+        <script>
+            let selectedItems = new Map();
+            const quotationCheckbox = document.getElementById('quotationToggle');
+            const paymentPanel = document.getElementById('paymentPanel');
+            const setvaluecash = document.querySelector('.setvaluecash');
+
+            const togglePaymentPanel = () => {
+                if (!paymentPanel) return;
+
+                if (quotationCheckbox && quotationCheckbox.checked) {
+                    // Hide all payment options when quotation is selected
+                     if(setvaluecash) setvaluecash.style.display = 'none';
+                    $("input[name='payment_method']").prop("checked", false);
+                    $(".paymentmethod").removeClass("active");
+                    $("#cashOnlineBox").slideUp();
+                } else {
+                    setvaluecash.style.display = 'block';
+                }
+            };
+
+            if (quotationCheckbox) {
+                quotationCheckbox.addEventListener('change', togglePaymentPanel);
+                togglePaymentPanel(); // set initial state
+            }
+            document.querySelectorAll('.paymentmethod').forEach(el => {
+                el.addEventListener('click', function() {
+                    document.querySelectorAll('input[name="payment_method"]').forEach(radio => radio.checked =
+                        false);
+                    this.querySelector('input[type="radio"]').checked = true;
+                    document.querySelectorAll('.paymentmethod').forEach(item => item.classList.remove(
+                    'active'));
+                    this.classList.add('active');
+                });
+            });
+            $(document).ready(function() {
+                $(".paymentmethod").on("click", function() {
+                    let value = $(this).find("input[name='payment_method']").val();
+
+                    $("input[name='payment_method']").prop("checked", false);
+                    $(this).find("input[name='payment_method']").prop("checked", true);
+
+                    if (value === "cash+online") {
+                        $("#cashOnlineBox").slideDown(); // show textboxes
+                    } else {
+                        $("#cashOnlineBox").slideUp(); // hide textboxes
+                    }
+                });
+
+            });
+
+            $(document).ready(function() {
+                selectedItems = new Map();
+                var authToken = localStorage.getItem("authToken");
+
+                // Initialize tax rows as hidden on page load
+                $(".taxList").hide();
+
+                function formatCurrency(amount, symbol, position) {
+                    return position === 'right' ? amount + symbol : symbol + amount;
+                }
+
+                function getGstTaxMode() {
+                    return $("input[name='gst_tax_mode']:checked").val() || "in_state";
+                }
+
+                function getApplicableTaxNames() {
+                    return getGstTaxMode() === "out_state" ? ["IGST"] : ["CGST", "SGST"];
+                }
+
+                function syncGstTaxModeUI() {
+                    const isWithGst = $("#with_gst").is(":checked");
+
+                    if (isWithGst) {
+                        $("#gst-tax-type").css("display", "flex");
+                    } else {
+                        $("#gst-tax-type").hide();
+                        $("#in_state_gst").prop("checked", true);
+                    }
+                }
+
+                function resetTaxDisplay($taxEl) {
+                    if ($taxEl.find("span").length) {
+                        $taxEl.find("span").text("0.00");
+                    } else {
+                        const symbol = $taxEl.data("symbol") || '{{ $currency_symbol }}';
+                        const position = $taxEl.data("position") || '{{ $currency_position }}';
+                        $taxEl.text(formatCurrency("0.00", symbol, position));
+                    }
+                }
+
+                function updateVisibleTaxRows() {
+                    const isWithGst = $("#with_gst").is(":checked");
+                    const applicableTaxNames = getApplicableTaxNames();
+
+                    $(".taxList").each(function() {
+                        const taxName = String($(this).data("tax-name") || "").trim().toUpperCase();
+                        const shouldShow = isWithGst && applicableTaxNames.includes(taxName);
+                        $(this).toggle(shouldShow);
+
+                        if (!shouldShow) {
+                            resetTaxDisplay($(this).find(".tax-value"));
+                        }
+                    });
+                }
+
+                syncGstTaxModeUI();
+                updateVisibleTaxRows();
+
+                // function calculateTotals() {
+                //     const firstTaxElement = $(".tax-value").first();
+                //     const currencySymbol = firstTaxElement.data("symbol") || '{{ $currency_symbol }}'; // fallback
+                //     const currencyPosition = firstTaxElement.data("position") || '{{ $currency_position }}'; // fallback
+
+                //     let subtotal = 0;
+
+                //     // Calculate subtotal from selected items
+                //     selectedItems.forEach(function (item) {
+                //         const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                //         subtotal += price * item.quantity;
+                //     });
+
+                //     // Update subtotal display
+                //     $(".setvalue li:nth-child(1) h6").html(formatCurrency(subtotal.toFixed(2), currencySymbol, currencyPosition));
+                //     $("input[name='subtotal']").val(subtotal.toFixed(2));
+
+                //     if (subtotal > 0) {
+                //         let totalTax = 0;
+                //         let gstOption = $("input[name='gst_option']:checked").val();
+
+                //         // $(".taxList").each(function () {
+                //         //     const taxRate = parseFloat($(this).find(".tax-value").data("rate")) / 100;
+                //         //     const taxAmount = subtotal * taxRate;
+
+                //         //     const taxEl = $(this).find(".tax-value");
+                //         //     const symbol = taxEl.data("symbol") || currencySymbol;
+                //         //     const position = taxEl.data("position") || currencyPosition;
+
+                //         //     taxEl.html(formatCurrency(taxAmount.toFixed(2), symbol, position));
+                //         //     $(this).show();
+
+                //         //     totalTax += taxAmount;
+                //         // });
+                //         if (gstOption === "with") {
+                //             $(".taxList").each(function () {
+                //                 const taxRate = parseFloat($(this).find(".tax-value").data("rate")) / 100;
+                //                 const taxAmount = subtotal * taxRate;
+
+                //                 const taxEl = $(this).find(".tax-value");
+                //                 const symbol = taxEl.data("symbol") || currencySymbol;
+                //                 const position = taxEl.data("position") || currencyPosition;
+
+                //                 taxEl.html(formatCurrency(taxAmount.toFixed(2), symbol, position));
+                //                 $(this).show();
+
+                //                 totalTax += taxAmount;
+                //             });
+                //         } else {
+                //             // Hide and reset tax values if GST = without
+                //             $(".taxList").hide().find(".tax-value").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                //             totalTax = 0;
+                //         }
+
+                //         const discountPercentage = parseFloat($("#discount").val()) || 0;
+                //         const discountAmount = subtotal * (discountPercentage / 100);
+                //         const priceAfterDiscount = subtotal - discountAmount;
+                //         const total = subtotal + totalTax - discountAmount;
+                //         $("#onlineAmount").val(total.toFixed(2));
+
+                //         // $("input[name='payment_method']").on("change", function(){
+                //         //     if($(this).val() === "cash+online"){
+                //         //         $("#onlineAmount").prop("disabled", true).val(total.toFixed(2)); // default full total
+                //         //         $("#cashAmount").val(""); // reset cash
+                //         //     }else{
+                //         //         $("#onlineAmount").prop("disabled", false).val("");
+                //         //         $("#cashAmount").val("");
+                //         //     }
+                //         // });
+
+                //         $("#cashAmount").on("input", function(){
+                //             let cash = parseFloat($(this).val()) || 0;
+                //             let remaining = total - cash;
+
+                //             $("#paymentError").remove();
+
+                //             if(remaining < 0){
+                //                 $("#cashOnlineBox").append(
+                //                     '<span id="paymentError" style="color:red; font-size:13px;">' +
+                //                     'Cash cannot be greater than ' +
+                //                     formatCurrency(total.toFixed(2), currencySymbol, currencyPosition) +
+                //                     '</span>'
+                //                 );
+                //                 $("#onlineAmount").val(0);
+                //             }else{
+                //                 $("#onlineAmount").val(remaining.toFixed(2));
+                //             }
+                //         });
+
+                //         $(".discount-amount").html(formatCurrency(discountAmount.toFixed(2), currencySymbol, currencyPosition));
+                //         $("input[name='discount_amount']").val(discountAmount.toFixed(2));
+
+                //         $(".price-after-discount").html(formatCurrency(priceAfterDiscount.toFixed(2), currencySymbol, currencyPosition));
+                //         $("input[name='price_after_discount']").val(priceAfterDiscount.toFixed(2));
+
+                //         $(".total-value h6").html(formatCurrency(total.toFixed(2), currencySymbol, currencyPosition));
+                //         $(".btn-totallabel h6").html('Total Amount : ' + formatCurrency(total.toFixed(2), currencySymbol, currencyPosition));
+                //         $("input[name='total']").val(total.toFixed(2));
+                //     } else {
+                //         $(".taxList").hide().find("h6").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                //         $(".discount-amount").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                //         $(".price-after-discount").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                //         $(".total-value h6").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                //         $(".btn-totallabel h6").html('Total Amount : ' + formatCurrency("0.00", currencySymbol, currencyPosition));
+
+                //         $("input[name='discount_amount']").val("0.00");
+                //         $("input[name='price_after_discount']").val("0.00");
+                //         $("input[name='total']").val("0.00");
+                //     }
+
+                // }
+                window.calculateTotals = function() {
+                    const firstTaxElement = $(".tax-value").first();
+                    const currencySymbol = firstTaxElement.data("symbol") || '{{ $currency_symbol }}'; // fallback
+                    const currencyPosition = firstTaxElement.data("position") ||
+                    '{{ $currency_position }}'; // fallback
+
+                    let subtotal = 0;
+
+                    // Calculate subtotal from selected items
+                    selectedItems.forEach(function(item) {
+                        const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                        subtotal += price * item.quantity;
+                    });
+
+                    // Add labour items to subtotal - only for subAdminId == 1 and userRole == 'admin'
+                    if (subAdminId == 1) {
+                        const labourItemsContainer = $('#labour-items-container');
+                        let labourItemCount = 0;
+                        let labourTotal = 0;
+                        labourItemsContainer.find('.labour-item-row').each(function() {
+                            const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                            const price = parseFloat($(this).find('.labour-price').val()) || 0;
+                            if (qty > 0 && price > 0) {
+                                const labourCost = qty * price;
+                                labourTotal += labourCost;
+                                labourItemCount++;
+                                // console.log('Adding labour item: qty=' + qty + ', price=' + price + ', cost=' + labourCost);
+                            }
+                        });
+                        subtotal += labourTotal; // Explicitly add labour total to subtotal
+                        // console.log('Labour items count:', labourItemCount, 'Labour total:', labourTotal, 'Final subtotal:', subtotal);
+                    }
+
+                    // Calculate products subtotal
+                    let productsSubtotal = 0;
+                    selectedItems.forEach(function(item) {
+                        const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                        productsSubtotal += price * item.quantity;
+                    });
+
+                    // Calculate labour items subtotal - only for subAdminId == 1 and userRole == 'admin'
+                    let labourSubtotal = 0;
+                    if (subAdminId == 1) {
+                        const labourItemsContainer = $('#labour-items-container');
+                        labourItemsContainer.find('.labour-item-row').each(function() {
+                            const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                            const price = parseFloat($(this).find('.labour-price').val()) || 0;
+                            if (qty > 0 && price > 0) {
+                                const labourCost = qty * price;
+                                labourSubtotal += labourCost;
+                            }
+                        });
+                    }
+
+                    // Update subtotal display
+                    $(".setvalue li:nth-child(1) h5").text("Subtotal (Products)");
+                    $(".setvalue li:nth-child(1) h6").html(formatCurrency(productsSubtotal.toFixed(2), currencySymbol, currencyPosition));
+                    $("input[name='subtotal']").val(productsSubtotal.toFixed(2));
+
+                    if (subtotal > 0) {
+                        // ✅ Calculate discount & price after discount FIRST
+                        const discountPercentage = parseFloat($("#discount").val()) || 0;
+                        // ✅ Discount applies ONLY to products
+                        const discountAmount = productsSubtotal * (discountPercentage / 100);
+                        const productsAfterDiscount = productsSubtotal - discountAmount;
+
+                        // "Price After Discount" label in UI will show products portion
+                        const priceAfterDiscount = productsAfterDiscount;
+
+                        // Update Labour Cost display
+                        if (labourSubtotal > 0) {
+                            $(".labour-cost-row").show();
+                            $(".labour-cost-value span").text(labourSubtotal.toFixed(2));
+                        } else {
+                            $(".labour-cost-row").hide();
+                        }
+
+                        let totalTax = 0;
+                        const gstOption = $("input[name='gst_option']:checked").val();
+
+                        if (gstOption === "with") {
+                            syncGstTaxModeUI();
+                            updateVisibleTaxRows();
+                            $(".taxList").each(function() {
+                                const taxName = String($(this).data("tax-name") || "").trim().toUpperCase();
+                                if (!getApplicableTaxNames().includes(taxName)) {
+                                    resetTaxDisplay($(this).find(".tax-value"));
+                                    return;
+                                }
+                                const taxRate = parseFloat($(this).find(".tax-value").data("rate")) / 100;
+
+                                // ✅ Tax ONLY on product price after discount
+                                const taxAmount = productsAfterDiscount * taxRate;
+
+                                const taxEl = $(this).find(".tax-value");
+                                const symbol = taxEl.data("symbol") || currencySymbol;
+                                const position = taxEl.data("position") || currencyPosition;
+
+                                taxEl.html(formatCurrency(taxAmount.toFixed(2), symbol, position));
+
+                                totalTax += taxAmount;
+                            });
+                        } else {
+                            syncGstTaxModeUI();
+                            updateVisibleTaxRows();
+                            totalTax = 0;
+                        }
+
+                        // ✅ Final total: (Products After Discount) + Labour + Tax + Shipping
+                        const shipping = parseFloat($("#shipping").val()) || 0;
+                        const total = productsAfterDiscount + labourSubtotal + totalTax + shipping;
+
+                        // Update shipping cost display
+                        $(".shipping-amount").text(shipping.toFixed(2));
+                        $("input[name='shipping_display']").val(shipping.toFixed(2));
+
+                        $("#cashAmount").on("input", function(){
+                            let cash = parseFloat($(this).val()) || 0;
+                            let remaining = total - cash;
+
+                            $("#paymentError").remove();
+
+                            if(remaining < 0){
+                                $("#cashOnlineBox").append(
+                                    '<span id="paymentError" style="color:red; font-size:13px;">' +
+                                    'Cash cannot be greater than ' +
+                                    formatCurrency(total.toFixed(2), currencySymbol, currencyPosition) +
+                                    '</span>'
+                                );
+                                $("#onlineAmount").val(0);
+                            }else{
+                                $("#onlineAmount").val(remaining.toFixed(2));
+                            }
+                        });
+                        // Update discount label with percentage
+                        $(".setvalue li:nth-child(2) h5").text(`Discount (${discountPercentage}%)`);
+
+                        $(".discount-amount").html(formatCurrency(discountAmount.toFixed(2), currencySymbol,
+                            currencyPosition));
+                        $("input[name='discount_amount']").val(discountAmount.toFixed(2));
+
+                        $(".price-after-discount").html(formatCurrency(priceAfterDiscount.toFixed(2), currencySymbol,
+                            currencyPosition));
+                        $("input[name='price_after_discount']").val(priceAfterDiscount.toFixed(2));
+
+                        $(".total-value h6").html(formatCurrency(total.toFixed(2), currencySymbol, currencyPosition));
+                        $(".btn-totallabel h6").html('Total Amount : ' + formatCurrency(total.toFixed(2),
+                            currencySymbol, currencyPosition));
+                        $("input[name='total']").val(total.toFixed(2));
+                        $("#onlineAmount").val(total.toFixed(2));
+                    } else {
+                        // Reset everything if no subtotal
+                        syncGstTaxModeUI();
+                        updateVisibleTaxRows();
+                        $(".discount-amount").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                        $(".price-after-discount").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                        $(".shipping-amount").text("0.00");
+                        $(".total-value h6").html(formatCurrency("0.00", currencySymbol, currencyPosition));
+                        $(".btn-totallabel h6").html('Total Amount : ' + formatCurrency("0.00", currencySymbol,
+                            currencyPosition));
+
+                        $("input[name='discount_amount']").val("0.00");
+                        $("input[name='price_after_discount']").val("0.00");
+                        $("input[name='shipping_display']").val("0.00");
+                        $("input[name='total']").val("0.00");
+                        $("#onlineAmount").val("0.00");
+                    }
+                }
+
+
+
+                window.updateTotalItems = function() {
+                    $(".totalitem h4").text("Total items : " + selectedItems.size);
+                    renderSelectedItems();
+                    calculateTotals();
+                }
+
+                function renderSelectedItems() {
+                    var $productTable = $(".product-table");
+                    var productHtml = "";
+
+                    selectedItems.forEach(function(item) {
+
+
+                        productHtml += `
+                        <ul class="product-lists">
+                            <li>
+                                <div class="productimg">
+                                    <div class="productimgs">
+                                        <img src="${item.image}" alt="${item.name}">
+                                    </div>
+                                    <div class="productcontet">
+                                        <h4 style="text-transform: capitalize;">${item.name}</h4>
+
+                                        <div class="increment-decrement">
+                                            <div class="input-groups">
+                                                <input type="button" value="-" class="button-minus dec button" data-id="${item.id}">
+                                                <input type="text" name="quantity" value="${item.quantity}" class="quantity-field" data-id="${item.id}" data-stock="${item.stock}">
+                                                <input type="button" value="+" class="button-plus inc button" data-id="${item.id}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="price">
+                                <input type="number" 
+                                       class="form-control price-field" 
+                                       data-id="${item.id}" 
+                                       value="${parseFloat(item.price.replace(/[^0-9.-]+/g, '')).toFixed(2)}" 
+                                       step="0.01" 
+                                       min="0" 
+                                       style="width: 100px; text-align: center; display: inline-block;">
+                            </li>
+                            <li style="display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex: 0 0 60px !important; max-width: 60px !important;">
+                                ${item.categoryId === 'Configured' ? `
+                                <a class="confirm-text edit-configured-item" href="javascript:void(0);" data-id="${item.id}" title="Edit Configured Item" style="display: block; width: 20px; height: 20px; flex-shrink: 0;">
+                                    <img src="{{ env('ImagePath') . '/admin/assets/img/icons/edit-5.svg' }}" alt="edit" style="width: 100%; height: 100%; object-fit: contain;">
+                                </a>
+                                ` : ''}
+                                <a class="confirm-text remove-item" href="javascript:void(0);" data-id="${item.id}" style="display: block; width: 20px; height: 20px; flex-shrink: 0;">
+                                    <img src="{{ env('ImagePath') . '/admin/assets/img/icons/delete-2.svg' }}" alt="delete" style="width: 100%; height: 100%; object-fit: contain;">
+                                </a>
+                            </li>
+                        </ul>`;
+                    });
+
+                    $productTable.html(productHtml);
+                }
+
+                $(document).on("click", ".productset", function() {
+                    var $product = $(this);
+                    var productId = $product.data("id");
+                    var productName = $product.find("h4").text().trim();
+                    var productPrice = $product.find(".productsetcontent h6").text().trim();
+                    var categoryId = $product.find(".productsetcontent h1").text().trim();
+                    var productImage = $product.find("img").attr("src");
+                    var productCode = "PT001";
+                    var $checkIcon = $product.find(".check-product i");
+                    var productStock = parseInt($product.data("stock")); // assuming data-stock is set
+
+                    var uniqueId = productId;
+                    selectedItems.set(uniqueId, {
+                        id: uniqueId,
+                        productId: productId,
+                        categoryId: categoryId,
+                        name: productName,
+                        price: productPrice,
+                        image: productImage,
+                        code: productCode,
+                        quantity: 1,
+                        stock: productStock // <-- Add stock
+
+                    });
+
+                    $checkIcon.addClass("selected");
+                    updateTotalItems();
+                });
+
+                $(document).on("click", ".button-plus", function() {
+                    var itemId = $(this).data("id");
+                    if (selectedItems.has(itemId)) {
+                        var item = selectedItems.get(itemId);
+                        const isQuotation = $("#quotationToggle").is(':checked');
+
+                        if (isQuotation || item.quantity < item.stock) {
+                            item.quantity++;
+                            selectedItems.set(itemId, item);
+                            updateTotalItems();
+                        } else {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Stock Limit Reached',
+                                text: 'Cannot exceed available stock (' + item.stock + ')',
+                                confirmButtonColor: '#ff9f43',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    }
+                });
+
+                $(document).on("change", ".quantity-field", function() {
+                    var itemId = $(this).data("id");
+                    var newQty = parseInt($(this).val());
+                    const isQuotation = $("#quotationToggle").is(':checked');
+
+                    if (selectedItems.has(itemId)) {
+                        var item = selectedItems.get(itemId);
+
+                        if (!isQuotation && newQty > item.stock) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Stock Quantity Exceeded',
+                                text: 'Only ' + item.stock + ' quantity are available.',
+                                confirmButtonColor: '#3085d6',
+                                confirmButtonText: 'OK'
+                            });
+                            newQty = item.stock;
+                        } else if (newQty < 1 || isNaN(newQty)) {
+                            newQty = 1;
+                        }
+
+                        item.quantity = newQty;
+                        selectedItems.set(itemId, item);
+                        updateTotalItems();
+                        $(this).val(newQty); // update input box with valid value
+                    }
+                });
+
+                $(document).on("change", ".price-field", function() {
+                    var itemId = $(this).data("id");
+                    var newPrice = parseFloat($(this).val());
+
+                    if (selectedItems.has(itemId)) {
+                        var item = selectedItems.get(itemId);
+
+                        // Validate price
+                        if (isNaN(newPrice) || newPrice < 0) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Invalid Price',
+                                text: 'Price must be a valid number greater than or equal to 0.',
+                                confirmButtonColor: '#3085d6',
+                                confirmButtonText: 'OK'
+                            });
+                            // Reset to original price
+                            var originalPrice = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                            $(this).val(originalPrice.toFixed(2));
+                            return;
+                        }
+
+                        // Get currency symbol and position
+                        const firstTaxElement = $(".tax-value").first();
+                        const currencySymbol = firstTaxElement.data("symbol") || '{{ $currency_symbol }}';
+                        const currencyPosition = firstTaxElement.data("position") || '{{ $currency_position }}';
+
+                        // Format price with currency
+                        var formattedPrice = currencyPosition === 'right'
+                            ? newPrice.toFixed(2) + currencySymbol
+                            : currencySymbol + newPrice.toFixed(2);
+
+                        // Update item price
+                        item.price = formattedPrice;
+                        selectedItems.set(itemId, item);
+                        updateTotalItems();
+                    }
+                });
+
+                $(document).on("click", ".button-minus", function() {
+                    var itemId = $(this).data("id");
+                    if (selectedItems.has(itemId) && selectedItems.get(itemId).quantity > 1) {
+                        selectedItems.get(itemId).quantity--;
+                        updateTotalItems();
+                    }
+                });
+
+                $(document).on("click", ".remove-item", function() {
+                    var itemId = $(this).data("id");
+                    var item = selectedItems.get(itemId);
+                    if (item) {
+                        $(".productset[data-id='" + item.productId + "'] .check-product i").removeClass(
+                            "selected");
+                        selectedItems.delete(itemId);
+                        updateTotalItems();
+                    }
+                });
+
+                $(".clear_items").click(function() {
+                    selectedItems.clear();
+                    $(".check-product i").removeClass("selected");
+                    updateTotalItems();
+                });
+
+                $("#discount").on("input", function() {
+                    const discountValue = parseFloat($(this).val());
+
+                    if ($(this).val() === "") {
+                        // If empty, treat as 0 and remove error
+                        $(".error_discount").text("");
+                        $("#discount").val(""); // keep it blank for UX
+                        calculateTotals(); // recalculate with 0 discount
+                        return;
+                    }
+
+                    if (discountValue < 0 || discountValue > 100) {
+                        $(".error_discount").text("Discount must be between 0-100%").css("color", "red");
+                        $(this).val("");
+                    } else if (isNaN(discountValue)) {
+                        $(".error_discount").text("");
+                    } else {
+                        $(".error_discount").text("Discount Applied").css("color", "green");
+                        calculateTotals();
+                    }
+                });
+                $(document).on("change", "input[name='gst_option']", function() {
+                    syncGstTaxModeUI();
+                    updateVisibleTaxRows();
+                    calculateTotals(); // recalc totals with/without tax
+                });
+
+                $(document).on("change", "input[name='gst_tax_mode']", function() {
+                    updateVisibleTaxRows();
+                    calculateTotals();
+                });
+
+                $(".btn-totallabel").click(function(event) {
+                    event.preventDefault();
+                    var $btn = $(this); // cache the button
+                    var originalText = $btn.html();
+                    const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
+                    // Show loading text and disable the button
+                    $btn.html(
+                        '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Placing Order...'
+                        ).prop('disabled', true);
+
+                    // Reset errors
+                    $(".error_customername, .error_customerphone, .error_peymentmethod, .error_discount").text(
+                        "");
+                    $(".total-value .error_total").remove();
+
+                    // Get form values
+                    // let name = $("input[name='customer_name']").val().trim();
+                    let name = $("#customer_name option:selected").val();
+                    let phone = $("input[name='customer_phone']").val().trim();
+                    let selectedPayment = $("input[name='payment_method']:checked").val();
+                    let subtotal = parseFloat($("input[name='subtotal']").val()) || 0;
+                    let total = parseFloat($("input[name='total']").val()) || 0;
+                    let discount = parseFloat($("#discount").val()) || 0;
+                    let shipping = parseFloat($("#shipping").val()) || 0;
+                    let remarks = $("#remarks").val().trim();
+                    // Validation
+                    let isValid = true;
+                    
+                    let quotationName = $("#quotation_name").val();
+                    if (!quotationName || quotationName.trim() === "") {
+                        $(".error_quotationname").text("Quotation name is required").css("color", "red");
+                        isValid = false;
+                    } else {
+                        $(".error_quotationname").text("");
+                    }
+
+                    // if (name === "") {
+                    //     $(".error_customername").text("Customer name is required").css("color", "red");
+                    //     isValid = false;
+                    // }
+
+                    if (phone === "") {
+                        // $(".error_customerphone").text("Customer number is required").css("color", "red");
+                        // isValid = false;
+                    } else if (!/^\d{10}$/.test(phone)) {
+                        $(".error_customerphone").text("Enter a valid 10-digit phone number").css("color",
+                            "red");
+                        isValid = false;
+                    }
+
+                    // Check if quotationToggle checkbox is unchecked, then set quotation_status to 'sales'
+                    const quotationStatus = $("#quotationToggle").is(':checked') ? 'quotation' : 'sales';
+
+                    if (quotationStatus === 'sales' && !selectedPayment) {
+                        $(".error_peymentmethod").text("Please select a payment method").css("color", "red");
+                        isValid = false;
+                    }
+
+                    // Check if at least products OR labour items are selected
+                    const hasProducts = selectedItems.size > 0;
+                    let hasLabourItems = false;
+
+                    // Check labour items if subAdminId == 1
+                    if (subAdminId == 1) {
+                        const labourItemsContainer = $('#labour-items-container');
+                        labourItemsContainer.find('.labour-item-row').each(function() {
+                            const labourItemId = $(this).find('.labour-item-select').val();
+                            const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                            const price = parseFloat($(this).find('.labour-price').val()) || 0;
+
+                            if (labourItemId && qty > 0 && price > 0) {
+                                hasLabourItems = true;
+                                return false; // break loop
+                            }
+                        });
+                    }
+
+                    // Validate: At least one of products OR labour items must be selected
+                    if (!hasProducts && !hasLabourItems) {
+                        $(".error_total")
+                            .text("Please select at least one product or labour item")
+                            .show();
+                        isValid = false;
+                    } else {
+                        $(".error_total").hide().text("");
+                    }
+
+                    // Also validate subtotal if both are selected (should be > 0)
+                    if (hasProducts || hasLabourItems) {
+                        if (subtotal <= 0) {
+                            $(".error_total")
+                                .text("Subtotal must be greater than 0")
+                                .show();
+                            isValid = false;
+                        }
+                    }
+
+
+                    // if (!isValid) return;
+                    if (!isValid) {
+                        $btn.html(originalText).prop('disabled', false); // <-- important line
+                        return;
+                    }
+
+                    // Check if quotationToggle checkbox is checked (already declared above, reuse it)
+                    const confirmationMessage = quotationStatus === 'quotation'
+                        ? 'Are you sure create Quotation?'
+                        : 'Are you sure create order?';
+
+                    // Show confirmation dialog
+                    Swal.fire({
+                        title: 'Confirm',
+                        text: confirmationMessage,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#2f198a',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes',
+                        cancelButtonText: 'No'
+                    }).then((result) => {
+                        if (!result.isConfirmed) {
+                            // User cancelled, restore button
+                            $btn.html(originalText).prop('disabled', false);
+                            return;
+                        }
+
+                        // User confirmed, proceed with order submission
+                        // Prepare order items data
+                        let orderItems = [];
+                    selectedItems.forEach(function(item) {
+                        const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
+                        orderItems.push({
+                            product_id: item.productId,
+                            name: item.name,
+                            quantity: item.quantity,
+                            categoryId: item.categoryId,
+                            price: price,
+                            total: price * item.quantity
+                        });
+                    });
+
+                    // Prepare tax data
+                    // let taxes = [];
+                    // $(".taxList").each(function () {
+
+                    //     const taxName = $(this).find("h5").text().replace(" Tax", "");
+                    //     const taxAmount = parseFloat($(this).find("h6").text().replace(/[^0-9.]/g, ""));
+
+
+                    //     const taxRate = parseFloat($(this).find(".tax-value").data("rate"));
+                    //     taxes.push({
+                    //         tax_name: taxName,
+                    //         rate: taxRate,
+                    //         amount: taxAmount
+                    //     });
+                    // });
+                    // Prepare tax data
+                    let taxes = [];
+                    let gstOption = $("input[name='gst_option']:checked").val();
+                    let gstTaxMode = $("input[name='gst_tax_mode']:checked").val() || "in_state";
+                    let applicableTaxNames = gstTaxMode === "out_state" ? ["IGST"] : ["CGST", "SGST"];
+
+                    if (gstOption === "with") {
+                        $(".taxList").each(function() {
+                            const taxName = String($(this).data("tax-name") || "").trim().toUpperCase();
+                            if (!applicableTaxNames.includes(taxName)) {
+                                return;
+                            }
+
+                            const taxAmount = parseFloat($(this).find("h6").text().replace(/[^0-9.]/g,
+                                "")) || 0;
+                            const taxRate = parseFloat($(this).find(".tax-value").data("rate")) || 0;
+
+                            taxes.push({
+                                tax_name: taxName,
+                                rate: taxRate,
+                                amount: taxAmount
+                            });
+                        });
+                    } else {
+                        taxes = []; // ✅ explicitly empty when "without GST"
+                    }
+
+
+                    let cash = parseFloat($("#cashAmount").val()) || 0;
+                    let online = parseFloat($("#onlineAmount").val()) || 0;
+                    var userRole = "{{ $role ?? '' }}";
+                    console.log('userRole',userRole);
+                    // Prepare labour items data - only for subAdminId == 1 and userRole == 'admin'
+                    let labourItemsData = [];
+                    if (subAdminId == 1) {
+                        const labourItemsContainer = $('#labour-items-container');
+                        labourItemsContainer.find('.labour-item-row').each(function() {
+                            const labourItemId = $(this).find('.labour-item-select').val();
+                            const qty = parseInt($(this).find('.labour-qty').val()) || 0;
+                            const price = parseFloat($(this).find('.labour-price').val()) || 0;
+
+                            if (labourItemId && qty > 0 && price > 0) {
+                                labourItemsData.push({
+                                    labour_item_id: labourItemId,
+                                    qty: qty,
+                                    price: price,
+                                    total: qty * price
+                                });
+                            }
+                        });
+                    }
+                    // console.log('Labour items data being sent:', labourItemsData);
+                    if (selectedPayment == null || selectedPayment === '') {
+                            selectedPayment = 'pending';
+                        }
+                    let quotationName = $("#quotation_name").val() || "";
+
+                    // Extract Configuration Details to append to Remarks
+                    let confDetails = [];
+                    let sw6a = $('#conf_switches_6a').val().trim();
+                    let sw16a = $('#conf_switches_16a').val().trim();
+                    let sw2way = $('#conf_2way_switches').val().trim();
+                    let swHeavy = $('#conf_heavy_switches').val().trim();
+                    let swCurtain = $('#conf_curtain_switches').val().trim();
+                    let swDimmer = $('#conf_dimmer_switches').val().trim();
+                    let sock6a = $('#conf_socket_6a').val().trim();
+                    let sock16a = $('#conf_socket_16a').val().trim();
+                    let fanReg = $('#conf_fan_regulator').val().trim();
+                    let doorBell = $('#conf_door_bell').val().trim();
+                    let sceneCtrl = $('#conf_scene_controller').val().trim();
+                    let panelColor = $('#conf_panel_color').val().trim();
+                    let frameColor = $('#conf_frame_color').val().trim();
+                    let doorLock = $('#conf_door_lock').val().trim();
+                    let room = $('#conf_room').val().trim();
+                    let locRoom = $('#conf_location_room').val().trim();
+                    let customIcon = $('#conf_custom_icon').val();
+                    let tech = $('#conf_technology').val();
+
+                    if (sw6a) confDetails.push(`Switches (6A): ${sw6a}`);
+                    if (sw16a) confDetails.push(`Switches (16A): ${sw16a}`);
+                    if (sw2way) confDetails.push(`2Way Switch: ${sw2way}`);
+                    if (swHeavy) confDetails.push(`HV Switches: ${swHeavy}`);
+                    if (swCurtain) confDetails.push(`Curtain Switches: ${swCurtain}`);
+                    if (swDimmer) confDetails.push(`2 Dimmer Switch: ${swDimmer}`);
+                    if (sock6a) confDetails.push(`Socket (6A): ${sock6a}`);
+                    if (sock16a) confDetails.push(`Socket (16A): ${sock16a}`);
+                    if (fanReg) confDetails.push(`Fan Reg: ${fanReg}`);
+                    if (doorBell) confDetails.push(`Door Bell: ${doorBell}`);
+                    if (sceneCtrl) confDetails.push(`Scene Ctrl: ${sceneCtrl}`);
+                    if (panelColor) confDetails.push(`Panel Color: ${panelColor}`);
+                    if (frameColor) confDetails.push(`Frame Color: ${frameColor}`);
+                    if (doorLock) confDetails.push(`Digital Door Lock: ${doorLock}`);
+                    if (room) confDetails.push(`Room: ${room}`);
+                    if (locRoom) confDetails.push(`Location in Room: ${locRoom}`);
+                    if (customIcon) confDetails.push(`Custom Icon: ${customIcon}`);
+                    if (tech) confDetails.push(`Technology: ${tech}`);
+
+                    if (confDetails.length > 0) {
+                        remarks = remarks + (remarks ? "\n\n" : "") + "--- Configuration Details ---\n" + confDetails.join("\n");
+                    }
+
+                    // Prepare order data
+                    let orderData = {
+                        selectedSubAdminId: selectedSubAdminId,
+                        customer_id: name,
+                        customer_phone: phone,
+                        payment_method: selectedPayment,
+                        subtotal: subtotal,
+                        discount: discount,
+                        shipping: shipping,
+                        discount_amount: subtotal * (discount / 100),
+                        tax: taxes,
+                        gst_option: gstOption,
+                        gst_tax_mode: gstTaxMode,
+                        total: total,
+                        cash_amount: cash,
+                        online_amount: online,
+                        items: orderItems,
+                        labour_items: labourItemsData,
+                        quotation_status:quotationStatus,
+                        quotation_name: quotationName,
+                        remarks: remarks
+                    };
+
+                    // Submit order via AJAX
+                    $.ajax({
+                        url: "/api/order_sale",
+                        type: "POST",
+                        dataType: "json",
+                        headers: {
+                            "Authorization": "Bearer " + authToken,
+                            "Content-Type": "application/json",
+                            "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
+                        },
+                        data: JSON.stringify(orderData),
+                        success: function(response) {
+                            // Re-enable and reset the button
+                            $btn.html(originalText).prop('disabled', false);
+                            if (response.status) {
+                                orderId = response.order_id;
+                                // alert("Order placed successfully!");
+                                // location.reload();
+                                Swal.fire({
+                                    title: "Success",
+                                    text: response.message,
+                                    icon: "success",
+                                    confirmButtonText: "OK",
+                                    confirmButtonColor: "#2f198a" // Set custom button color
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        if(userRole == 'admin'){
+                                        window.open("/sales/invoice/pdf/" + orderId,
+                                            "_blank");
+                                        window.location.href = "/sales-invoice/" + orderId;
+                                        }else{
+                                            window.location.href = "/sales";
+                                        }
+                                    }
+                                });
+                                // Reset form
+                                selectedItems.clear();
+                                $(".check-product i").removeClass("selected");
+                                $("input[name='customer_name'], input[name='customer_phone']").val(
+                                    "");
+                                $("input[name='payment_method']").prop("checked", false);
+                                $(".paymentmethod").removeClass("active");
+                                $("#discount").val("");
+                                $("#shipping").val("");
+                                updateTotalItems();
+                            } else {
+                                alert("Error: " + response.message);
+                            }
+                        },
+                        // error: function(xhr, status, error) {
+                        //     // Re-enable and reset the button
+                        //     $btn.html(originalText).prop('disabled', false);
+
+                        //     alert("Error placing order. Please try again.");
+                        // }
+                        error: function(xhr, status, error) {
+                            $btn.html(originalText).prop('disabled', false);
+
+                            // Try to extract error message from response
+                            let response = xhr.responseJSON;
+
+                            if (response && response.message && response.message.includes("Duplicate entry")) {
+                                // Detect duplicate phone number error
+                                $(".error_customerphone").text("This phone number is already registered. Please use another one.").css("color", "red");
+                            } else {
+                                Swal.fire({
+                                    title: "Error",
+                                    text: response && response.message ? response.message : "Error placing order. Please try again.",
+                                    icon: "error",
+                                    confirmButtonColor: "#ff9f43"
+                                });
+                            }
+                        }
+                    });
+                    }); // Close Swal.then() callback
+                });
+
+                $(".owl-carousel").owlCarousel({
+                    items: 5,
+                    loop: false,
+                    nav: true,
+                    dots: false,
+                    margin: 10
+                });
+
+                // Function to load default products (12 products in descending order)
+                function loadDefaultProducts() {
+                    const selectedSubAdminId = localStorage.getItem("selectedSubAdminId") || '';
+
+                    $.ajax({
+                        url: "/api/searchProducts",
+                        type: "GET",
+                        dataType: "json",
+                        data: {
+                            query: '', // Empty query to get default products
+                            sub_branch_id: selectedSubAdminId
+                        },
+                        headers: {
+                            "Authorization": "Bearer " + authToken,
+                        },
+                        success: function(response) {
+                            const currencySymbol = response.currency_symbol || '₹';
+                            const currencyPosition = response.currency_position || 'left';
+
+                            if (response.status && response.data && response.data.length > 0) {
+                                renderProducts(response.data, 'default', currencySymbol, currencyPosition);
+                            } else {
+                                $("#productsContainer").html('<div class="col-12 text-center p-4"><p class="text-muted">No products available.</p></div>');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Load products error:', error);
+                            $("#productsContainer").html('<div class="col-12 text-center p-4"><p class="text-muted">Error loading products.</p></div>');
+                        }
+                    });
+                }
+
+                // Product Search Handler
+                let searchTimeout;
+                $("#productSearch").on('input', function() {
+                    const query = $(this).val().trim();
+                    clearTimeout(searchTimeout);
+
+                    // Debounce search - wait 300ms after user stops typing
+                    searchTimeout = setTimeout(function() {
+                        if (query.length >= 1) {
+                            searchProducts(query);
+                        } else {
+                            // If search is empty, load default products
+                            loadDefaultProducts();
+                        }
+                    }, 300);
+                });
+
+                $("#quotationToggle").on('change', function() {
+                    const query = $("#productSearch").val().trim();
+                    if (query.length >= 1) {
+                        searchProducts(query);
+                    } else {
+                        loadDefaultProducts();
+                    }
+                });
+
+                // Function to search products
+                function searchProducts(query) {
+                    const selectedSubAdminId = localStorage.getItem("selectedSubAdminId") || '';
+
+                    $.ajax({
+                        url: "/api/searchProducts",
+                        type: "GET",
+                        dataType: "json",
+                        data: {
+                            query: query,
+                            sub_branch_id: selectedSubAdminId
+                        },
+                        headers: {
+                            "Authorization": "Bearer " + authToken,
+                        },
+                        success: function(response) {
+                            const currencySymbol = response.currency_symbol || '₹';
+                            const currencyPosition = response.currency_position || 'left';
+
+                            if (response.status && response.data && response.data.length > 0) {
+                                renderProducts(response.data, 'search', currencySymbol, currencyPosition);
+                            } else {
+                                renderProducts([], 'search', currencySymbol, currencyPosition);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Search error:', error);
+                            renderProducts([], 'search');
+                        }
+                    });
+                }
+
+                // Function to load products by category (kept for backward compatibility if needed)
+                function loadProductsByCategory(categoryId) {
+                    $.ajax({
+                        url: "/api/getProductsByCategory/" + categoryId,
+                        type: "GET",
+                        dataType: "json",
+                        headers: {
+                            "Authorization": "Bearer " + authToken,
+                        },
+                        success: function(response) {
+                            const currencySymbol = response.currency_symbol || '₹';
+                            const currencyPosition = response.currency_position || 'left';
+
+                            if (response.status) {
+                                renderProducts(response.data, categoryId, currencySymbol, currencyPosition);
+                            } else {
+                                renderProducts([], categoryId, currencySymbol, currencyPosition);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            renderProducts([], categoryId);
+                        }
+                    });
+                }
+
+                // Helper function to render field only if not empty
+                function renderIfNotEmpty(value, label) {
+                    if (value && value !== null && value !== undefined && value !== '') {
+                        return value;
+                    }
+                    return null;
+                }
+
+                // Function to render products
+                function renderProducts(products, categoryId, currencySymbol, currencyPosition) {
+                    var productsHtml = '';
+
+                    if (products.length === 0) {
+                        productsHtml = '<div class="col-12 text-center p-4"><p class="text-muted">No products found. Try a different search term.</p></div>';
+                    } else {
+                        products.forEach(function(product) {
+                            // Default image
+                            let productImage = '{{ env('ImagePath') . '/admin/assets/img/product/noimage.png' }}';
+
+                            // Handle different image formats
+                            if (product.image) {
+                                try {
+                                    // Clean the image string
+                                    let cleanImageString = product.image.replace(/\\/g, '');
+                                    cleanImageString = cleanImageString.replace(/^"(.*)"$/, '$1');
+
+                                    let imageBasePath = '{{ env('ImagePath') }}';
+
+                                    if (cleanImageString.startsWith('[')) {
+                                        let imagesArray = JSON.parse(cleanImageString);
+                                        if (Array.isArray(imagesArray) && imagesArray.length > 0) {
+                                            productImage = `${imageBasePath}/storage/${imagesArray[0]}`;
+                                        }
+                                    } else {
+                                        productImage = `${imageBasePath}/storage/${cleanImageString}`;
+                                    }
+                                } catch (e) {
+                                    // Use default image if parsing fails
+                                }
+                            }
+
+                            // Format price
+                            let price = parseFloat(product.price || 0).toFixed(2);
+                            let displayPrice = currencyPosition === 'right' ? `${price}${currencySymbol}` : `${currencySymbol}${price}`;
+
+                            // Check if product is out of stock
+                            let outOfStockBadge = '';
+                            let disabledClass = '';
+                            let addButtonDisabled = '';
+                            const isQuotationMode = $("#quotationToggle").is(':checked');
+
+                            if (!isQuotationMode && Number(product.quantity) === 0) {
+                                outOfStockBadge = `<div style="
+                                    position: absolute;
+                                    top: 10px;
+                                    left: 10px;
+                                    background: rgba(255,0,0,0.85);
+                                    color: white;
+                                    font-weight: 700;
+                                    padding: 2px 8px;
+                                    border-radius: 4px;
+                                    font-size: 12px;
+                                    z-index: 10;
+                                ">Out of Stock</div>`;
+
+                                disabledClass = 'disabled-product';
+                                addButtonDisabled = 'disabled';
+                            }
+
+                            // Use full_name if available, otherwise fallback to manual construction
+                            let productDisplayName = product.full_name || product.name;
+
+                            productsHtml += `
+                                <div class="col-lg-3 col-sm-6 d-flex position-relative mb-3">
+                                    <div class="productset flex-fill text-center ${disabledClass}" data-id="${product.id}" data-stock="${product.quantity}" style="position: relative; border: 1px solid #e0e0e0; border-radius: 8px; padding: 10px; background: white;">
+                                        ${outOfStockBadge}
+                                        <div class="productsetimg">
+                                            <img src="${productImage}" alt="${product.name}" class="productsetimgin">
+                                            <h6>Qty: ${product.quantity || '0'}</h6>
+                                        </div>
+                                        <div class="productsetcontent" style="padding: 0.5rem;">
+                                            <h4 style="font-size: 14px; font-weight: 600; margin: 21px 0; min-height: 40px;">
+                                                ${productDisplayName}
+                                            </h4>
+                                            <h1 class="d-none">${product.categoryId || 'Uncategorized'}</h1>
+                                            <h5 style="text-transform: capitalize; font-size: 12px; color: #666;">${product.category_name || 'Uncategorized'}</h5>
+                                            <h6 style="font-size: 16px; font-weight: 700; color: #2f198a; margin-top: 0.5rem;">${displayPrice}</h6>
+                                        </div>
+                                        <div class="productsetbtn">
+                                            <button class="btn btn-added" ${addButtonDisabled}>+ Add</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    // Update the products container
+                    $("#productsContainer").html('<div class="row">' + productsHtml + '</div>');
+                }
+
+                // Initialize with empty state
+                updateTotalItems();
+
+                // Load default products (12 products in descending order) on page load
+                loadDefaultProducts();
+            });
+            $(".select2").select2({
+                tags: true,
+            });
+            // $(document).ready(function() {
+            $('#customer_name').on('change', function() {
+                var phone = $(this).find(':selected').data('phone');
+                $('#customer_phone').val(phone || '');
+            });
+            // });
+            $(document).ready(function() {
+                const $searchInput = $('#customerSearch1');
+                const $resultBox = $('#searchResults1');
+
+                // Helper function to render field only if not empty
+                function renderIfNotEmpty(value, label) {
+                    if (value && value !== null && value !== undefined && value !== '') {
+                        return value;
+                    }
+                    return null;
+                }
+
+                $searchInput.on('input', function() {
+                    const query = $(this).val().trim();
+
+                    if (query.length < 1) {
+                        $resultBox.hide();
+                        return;
+                    }
+
+                    $.ajax({
+                        url: `/search-users`,
+                        method: 'GET',
+                        data: {
+                            query: query
+                        },
+                        dataType: 'json',
+                        success: function(data) {
+                            $resultBox.empty();
+
+                            let hasResults = false;
+
+                            // Users section
+                            // (add user search results here if needed)
+
+                            // Products section
+                            console.log(data);
+                            if (data.products && data.products.length > 0) {
+                                hasResults = true;
+                                $resultBox.append(
+                                    `<div class="list-group-item fw-bold mt-2">Products</div>`);
+                                data.products.forEach(product => {
+                                    // Build attributes array and join with space
+                                    let attributes = [
+                                        renderIfNotEmpty(product.quantity_type),
+                                        renderIfNotEmpty(product.shape_name),
+                                        renderIfNotEmpty(product.watt_name),
+                                        renderIfNotEmpty(product.body_color_name),
+                                        renderIfNotEmpty(product.power_connector_name),
+                                        renderIfNotEmpty(product.surge_name),
+                                        renderIfNotEmpty(product.size_name),
+                                        renderIfNotEmpty(product.temparature_name),
+                                        renderIfNotEmpty(product.frame_color),
+                                        renderIfNotEmpty(product.frame_material)
+                                    ].filter(attr => attr !== null);
+
+                                    // Use full_name if available, otherwise construct with attributes
+                                    let displayName = product.full_name || (product.name ?? 'N/A');
+
+                                    // If full_name is not available, construct it with attributes like in the main product listing
+                                    if (!product.full_name) {
+                                        let attributesText = attributes.length > 0 ? ' ' + attributes.join(' ') : '';
+                                        displayName = (product.name ?? 'N/A') + attributesText;
+                                    }
+
+                                    $resultBox.append(`
+                                            <div class="list-group-item d-flex align-items-center justify-content-between">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="${product.image}" alt="Product Image" class="rounded me-2" style="width:30px; height:30px; object-fit: cover;">
+                                                    <div>
+                                                        <strong>${displayName}</strong><br>
+                                                        <small>Price: ${product.price ?? 'N/A'}</small>
+                                                    </div>
+                                                </div>
+                                                <button class="btn btn-sm btn-primary add-product"
+                                                    data-id="${product.id}"
+                                                    data-name="${product.name}"
+                                                    data-full-name="${product.full_name || product.name}"
+                                                    data-price="${product.price}"
+                                                    data-image="${product.image}"
+                                                    data-stock="${product.stock ?? 10}"
+                                                    data-category="${product.category_id ?? 0}"
+                                                    data-quantity-type="${product.quantity_type || ''}"
+                                                    data-shape-name="${product.shape_name || ''}"
+                                                    data-watt-name="${product.watt_name || ''}"
+                                                    data-body-color-name="${product.body_color_name || ''}"
+                                                    data-power-connector-name="${product.power_connector_name || ''}"
+                                                    data-surge-name="${product.surge_name || ''}"
+                                                    data-size-name="${product.size_name || ''}"
+                                                    data-temparature-name="${product.temparature_name || ''}"
+                                                    data-frame-color="${product.frame_color || ''}"
+                                                    data-frame-material="${product.frame_material || ''}">+ Add</button>
+                                            </div>
+                                        `);
+                                });
+                            }
+
+                            // Orders section
+                            // (add orders section if needed)
+
+                            if (!hasResults) {
+                                $resultBox.html(
+                                    '<div class="list-group-item">No results found</div>');
+                            }
+
+                            $resultBox.show();
+                        },
+                        error: function(xhr, status, error) {
+
+                            $resultBox.hide();
+                        }
+                    });
+                });
+
+                $(document).on("click", ".add-product", function() {
+                    const $btn = $(this);
+                    const productId = $btn.data("id");
+                    const productName = $btn.data("name");
+                    const productFullName = $btn.data("full-name");
+                    const productPrice = $btn.data("price");
+                    const productImage = $btn.data("image");
+                    const productStock = parseInt($btn.data("stock"));
+                    const categoryId = $btn.data("category");
+                    const quantityType = $btn.data("quantity-type");
+                    const shapeName = $btn.data("shape-name");
+                    const wattName = $btn.data("watt-name");
+                    const bodyColorName = $btn.data("body-color-name");
+                    const powerConnectorName = $btn.data("power-connector-name");
+                    const surgeName = $btn.data("surge-name");
+                    const sizeName = $btn.data("size-name");
+                    const temparatureName = $btn.data("temparature-name");
+
+                    // Check if product is already selected
+                    if (!selectedItems.has(productId)) {
+                        selectedItems.set(productId, {
+                            id: productId,
+                            productId: productId,
+                            categoryId: categoryId,
+                            name: productFullName || productName, // Use full name if available
+                            price: productPrice,
+                            image: productImage,
+                            code: "PT001", // Default code
+                            quantity: 1,
+                            stock: productStock,
+                            // Include all attributes for potential future use
+                            quantityType: quantityType,
+                            shapeName: shapeName,
+                            wattName: wattName,
+                            bodyColorName: bodyColorName,
+                            powerConnectorName: powerConnectorName,
+                            surgeName: surgeName,
+                            sizeName: sizeName,
+                            temparatureName: temparatureName
+                        });
+
+                        // Optional: highlight or disable the Add button
+                        $btn.prop("disabled", true).text("Added");
+
+                        // Call existing function to update UI
+                        updateTotalItems();
+                    } else {
+                        // Optional: Notify user
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Already Added',
+                            text: 'This product is already in the list!',
+                            confirmButtonColor: '#3085d6',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+
+                // Optional: Hide dropdown on outside click
+                $(document).on('click', function(e) {
+                    if (!$(e.target).closest($searchInput).length && !$(e.target).closest($resultBox).length) {
+                        $resultBox.hide();
+                    }
+                });
+
+                // Labour Items Functionality - only for subAdminId == 1 and userRole == 'admin'
+                if (subAdminId == 1) {
+                   function addLabourItemRow() {
+    const labourItemsContainer = $('#labour-items-container');
+    const labourItemId = 'labour-item-' + Date.now();
+
+    let optionsHtml = '<option value="">Select</option>';
+    labourItems.forEach(function(item) {
+        optionsHtml += `<option value="${item.id}" data-price="${item.price}">${item.name}</option>`;
+    });
+
+    const labourItemHtml = `
+        <div class="row mb-2 labour-item-row align-items-center" id="${labourItemId}">
+            <div class="col-md-4 mobile_responsive_pos">
+                <select class="form-control labour-item-select select2-labour">
+                    ${optionsHtml}
+                </select>
+            </div>
+
+            <div class="col-md-3 mobile_responsive_pos">
+                <input type="number" class="form-control labour-qty" value="1" min="1" placeholder="Qty">
+            </div>
+
+            <div class="col-md-3 col-12">
+                <div class="d-flex align-items-center gap-2">
+                    <input type="number" class="form-control labour-price" step="0.01" placeholder="Price">
+                    <div class="labour-action d-flex d-md-none align-items-center" style="flex-shrink:0;">
+                        <!-- mobile icons injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-2 text-end labour-action d-none d-md-flex justify-content-end align-items-center">
+                <!-- desktop icons injected here -->
+            </div>
+        </div>
+    `;
+
+    labourItemsContainer.append(labourItemHtml);
+
+    // Init select2
+    $('#' + labourItemId + ' .select2-labour').select2({
+        placeholder: "Select Labour Item",
+        allowClear: true
+    });
+
+    updateLabourIcons();
+}
+function updateLabourIcons() {
+    const rows = $('.labour-item-row');
+
+    rows.find('.labour-action').html(''); // clear all icons
+
+    rows.each(function(index) {
+        const isLast = index === rows.length - 1;
+        const btnHtml = isLast
+            ? `<button type="button" class="btn btn-success add-labour-item" title="Add" style="height:38px; width:38px; padding:0; display:flex; align-items:center; justify-content:center;"><i class="fas fa-plus"></i></button>`
+            : `<button type="button" class="btn btn-danger remove-labour-item" title="Remove" style="height:38px; width:38px; padding:0; display:flex; align-items:center; justify-content:center;"><i class="fas fa-times"></i></button>`;
+
+        // Inject into both mobile slot (inside price col) and desktop slot
+        $(this).find('.labour-action').html(btnHtml);
+    });
+}
+// Add row
+$(document).on('click', '.add-labour-item', function () {
+    addLabourItemRow();
+    calculateTotals();
+});
+
+// Remove row
+$(document).on('click', '.remove-labour-item', function () {
+    $(this).closest('.labour-item-row').remove();
+    updateLabourIcons();
+    calculateTotals();
+});
+
+
+                    // Add new labour item row
+                    $('#add-labour-item').on('click', function() {
+                        addLabourItemRow();
+                        setTimeout(function() {
+                            calculateTotals();
+                        }, 100); // Small delay to ensure DOM is updated
+                    });
+
+                    // Remove labour item row
+                    $(document).on('click', '.remove-labour-item', function() {
+                        $(this).closest('.labour-item-row').remove();
+                        setTimeout(function() {
+                            calculateTotals();
+                        }, 100); // Small delay to ensure DOM is updated
+                    });
+
+                    // Update labour item price when selection changes
+                    $(document).on('change', '.labour-item-select', function() {
+                        const selectedOption = $(this).find('option:selected');
+                        const price = selectedOption.data('price') || 0;
+                        $(this).closest('.labour-item-row').find('.labour-price').val(price);
+                        calculateTotals();
+                    });
+
+                    // Recalculate totals when labour item qty or price changes
+                    $(document).on('input', '.labour-qty, .labour-price', function() {
+                        calculateTotals();
+                    });
+
+                    // Initialize with one empty labour item row
+                    addLabourItemRow();
+
+                    // Initialize Select2 for the first labor item select
+                    setTimeout(function() {
+                        $('.select2-labour').select2({
+                            placeholder: "Select Labour Item",
+                            allowClear: true
+                        });
+                    }, 100);
+                }
+
+                // Ensure calculateTotals is called when page loads
+                setTimeout(function() {
+                    calculateTotals();
+                }, 300);
+
+                // Also recalculate when the window is fully loaded
+                $(window).on('load', function() {
+                    setTimeout(function() {
+                        calculateTotals();
+                    }, 500);
+                });
+
+                // Recalculate totals when discount changes
+                $('#discount').on('input', function() {
+                    calculateTotals();
+                });
+
+                // Recalculate totals when shipping changes
+                $('#shipping').on('input', function() {
+                    calculateTotals();
+                });
+
+                // Recalculate totals when GST option changes
+                $('input[name="gst_option"]').on('change', function() {
+                    calculateTotals();
+                });
+
+                // --- Multi-Product Configurator Logic ---
+                const backendModules = @json($modules ?? []);
+
+                $('#conf_material').on('change', function() {
+                    const materialId = $(this).find(':selected').data('id');
+                    const $moduleSelect = $('#conf_module');
+                    const $childModuleSelect = $('#conf_child_module');
+                    const $childModuleContainer = $('#child-module-container');
+                    
+                    $moduleSelect.empty().append('<option value="">Select Module</option>');
+                    $childModuleSelect.empty().append('<option value="">Select Child Module</option>');
+                    
+                    if (materialId) {
+                        $moduleSelect.prop('disabled', false);
+                        let moduleSet = new Set();
+                        let childModuleSet = new Set();
+
+                        const filteredModules = backendModules.filter(m => m.material_id == materialId);
+
+                        filteredModules.forEach(mod => {
+                            let modNames = [];
+                            try {
+                                if (typeof mod.name === 'string') {
+                                    try {
+                                        modNames = JSON.parse(mod.name);
+                                    } catch(e) {
+                                        modNames = [mod.name];
+                                    }
+                                } else if (Array.isArray(mod.name)) {
+                                    modNames = mod.name;
+                                } else {
+                                    modNames = [mod.name];
+                                }
+                            } catch(e) {
+                                modNames = [mod.name];
+                            }
+                            
+                            // Add all names to the Module dropdown set
+                            modNames.forEach(optName => {
+                                if (optName && String(optName).trim() !== '') {
+                                    moduleSet.add(String(optName).trim());
+                                }
+                            });
+
+                            // If type exists, add to Child Module dropdown set
+                            if (mod.type && String(mod.type).trim() !== '') {
+                                childModuleSet.add(String(mod.type).trim());
+                            }
+                        });
+                        
+                        // Populate Module Dropdown
+                        moduleSet.forEach(optName => {
+                            $moduleSelect.append(`<option value="${optName}">${optName}</option>`);
+                        });
+
+                        // Populate Child Module Dropdown
+                        if (childModuleSet.size > 0) {
+                            childModuleSet.forEach(optName => {
+                                $childModuleSelect.append(`<option value="${optName}">${optName}</option>`);
+                            });
+                            $childModuleContainer.show();
+                        } else {
+                            $childModuleContainer.hide();
+                            $childModuleSelect.val('').trigger('change');
+                        }
+                    } else {
+                        $moduleSelect.prop('disabled', true).append('<option value="">Select Material first</option>');
+                        $childModuleContainer.hide();
+                        $childModuleSelect.val('').trigger('change');
+                    }
+                });
+
+                // Auto-calculate Discount Amount
+                function calculateConfDiscount() {
+                    let price = parseFloat($('#conf_price').val()) || 0;
+                    let discountPerc = parseFloat($('#conf_discount_perc').val()) || 0;
+                    let discountAmt = (price * discountPerc) / 100;
+                    $('#conf_discount_amt').val(discountAmt.toFixed(2));
+                }
+                $('#conf_price, #conf_discount_perc').on('input', calculateConfDiscount);
+
+                // Add More logic
+                $('#btn-add-configured-product').on('click', function() {
+                    let series = $('#conf_series').val();
+                    let material = $('#conf_material').val();
+                    let moduleVal = $('#conf_module').val();
+                    let childModule = $('#conf_child_module').val();
+                    let socket = $('#conf_socket').val().trim();
+                    let color = $('#conf_color').val().trim();
+                    let qty = parseInt($('#conf_qty').val()) || 1;
+                    let price = parseFloat($('#conf_price').val()) || 0;
+                    let discountPerc = parseFloat($('#conf_discount_perc').val()) || 0;
+                    let discountAmt = parseFloat($('#conf_discount_amt').val()) || 0;
+
+                    // Validation
+                    if (!series || !material || !moduleVal || qty < 1 || price <= 0) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Validation Error',
+                            text: 'Please select Series, Material, Module, and ensure Qty >= 1 and Price > 0.'
+                        });
+                        return;
+                    }
+
+                    // Construct product name
+                    let quotationName = $('#quotation_name').val().trim();
+                    let formattedSeries = series.replace(/\s*Series\s*/i, '');
+                    let parts = [];
+                    if (quotationName) parts.push(quotationName);
+                    parts.push(formattedSeries, material, moduleVal);
+                    if (childModule) parts.push(childModule);
+                    if (socket) parts.push(socket);
+                    if (color) parts.push(color);
+
+                    let productName = parts.join(' - ');
+                    let productId = 'custom_' + Date.now();
+                    
+                    // Final price for the item (Price after discount)
+                    let finalPrice = price - discountAmt;
+
+                    selectedItems.set(productId, {
+                        id: productId,
+                        productId: productId,
+                        categoryId: 'Configured',
+                        category_name: 'Custom',
+                        name: productName,
+                        price: finalPrice.toFixed(2),
+                        image: '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', // generic icon
+                        code: "CFG",
+                        quantity: qty,
+                        stock: 999,
+                        config: {
+                            quotationName: quotationName,
+                            series: series,
+                            material: material,
+                            moduleVal: moduleVal,
+                            childModule: childModule,
+                            socket: socket,
+                            color: color,
+                            price: price,
+                            discountPerc: discountPerc,
+                            discountAmt: discountAmt
+                        }
+                    });
+
+                    // Update UI
+                    updateTotalItems();
+
+                    // Reset form
+                    $('#conf_series, #conf_material').val('').trigger('change');
+                    $('#conf_socket, #conf_color').val('');
+                    $('#conf_qty').val(1);
+                    $('#conf_price, #conf_discount_perc, #conf_discount_amt').val('0');
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Added',
+                        text: 'Product added to cart!',
+                        timer: 1000,
+                        showConfirmButton: false
+                    });
+                });
+
+                // Edit Configured Item
+                $(document).on('click', '.edit-configured-item', function() {
+                    let id = $(this).data('id');
+                    let item = selectedItems.get(id);
+                    if (item && item.config) {
+                        $('#quotation_name').val(item.config.quotationName);
+                        $('#conf_series').val(item.config.series).trigger('change');
+                        $('#conf_material').val(item.config.material).trigger('change');
+                        
+                        setTimeout(() => {
+                            $('#conf_module').val(item.config.moduleVal).trigger('change');
+                            $('#conf_child_module').val(item.config.childModule).trigger('change');
+                        }, 200);
+
+                        $('#conf_socket').val(item.config.socket);
+                        $('#conf_color').val(item.config.color);
+                        $('#conf_qty').val(item.quantity);
+                        $('#conf_price').val(item.config.price);
+                        $('#conf_discount_perc').val(item.config.discountPerc);
+                        $('#conf_discount_amt').val(item.config.discountAmt);
+
+                        selectedItems.delete(id);
+                        updateTotalItems();
+
+                        // Scroll up to configurator
+                        $('html, body').animate({
+                            scrollTop: $("#configurator-form").offset().top - 50
+                        }, 500);
+                    }
+                });
+            });
+        </script>
+    @endpush

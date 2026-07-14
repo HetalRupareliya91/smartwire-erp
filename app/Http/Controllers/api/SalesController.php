@@ -651,7 +651,7 @@ class SalesController extends Controller
             'gst_option'                    => 'nullable|string|in:with,without,with_gst,without_gst',
             'gst_tax_mode'                  => 'nullable|string|in:in_state,out_state',
             'items'                         => 'nullable|array',
-            'items.*.product_id'            => 'required_with:items|integer|exists:products,id',
+            'items.*.product_id'            => 'required_with:items',
             'items.*.quantity'              => 'required_with:items|integer|min:1',
             'items.*.price'                 => 'required_with:items|numeric|min:0',
             'items.*.total'                 => 'required_with:items|numeric|min:0',
@@ -783,6 +783,11 @@ class SalesController extends Controller
             } else {
                 $approvedStatus = 'pending';
             }
+            $remarks = $request->remarks ?? '';
+            if ($isQuotation && !empty($request->quotation_name)) {
+                $remarks = "Quotation Name: " . $request->quotation_name . "\n" . $remarks;
+            }
+
             // Create Order
             $order = Order::create([
                 'order_number'     => $orderNumber,
@@ -797,7 +802,7 @@ class SalesController extends Controller
                 'payment_status'   => $payment_status,
                 'sale_profit'      => $request->sale_profit ?? 0,
                 'quotation_status' => $request->quotation_status ?? 'sales',
-                'remarks'          => $request->remarks,
+                'remarks'          => trim($remarks),
                 'branch_id'        => $branchIdToUse,
                 'created_by'       => $userData->id,
                 'approved_status'  => $approvedStatus,
@@ -813,7 +818,24 @@ class SalesController extends Controller
             if ($request->has('items') && ! empty($request->items)) {
                 foreach ($request->items as $item) {
 
-                    $product = Product::find($item['product_id']);
+                    $productId = $item['product_id'];
+                    $product = null;
+
+                    if (is_string($productId) && strpos($productId, 'custom_') === 0) {
+                        // Create a new product on the fly for custom configurations
+                        $product = \App\Models\Product::create([
+                            'name' => $item['name'] ?? 'Custom Product',
+                            'price' => $item['price'],
+                            'quantity' => 9999, // default large stock for custom items
+                            'category_id' => null,
+                            'status' => 1,
+                            'created_by' => $userData->id ?? null,
+                            'branch_id' => $branchIdToUse,
+                        ]);
+                        $item['product_id'] = $product->id;
+                    } else {
+                        $product = Product::find($productId);
+                    }
 
                     // ✅ Reduce stock ONLY for sales and only if should deduct
                     if ($shouldDeductStock) {
