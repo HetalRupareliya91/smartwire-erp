@@ -71,6 +71,7 @@
                                 <li><a href="{{ route('amp.all_amp') }}">All AMP</a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New AMP</a></li> -->
                                 <li><a href="{{ route('labour_item.all_labour_item') }}">All Labour Items</a></li>
+                                <li><a href="{{ route('product-material.index') }}">All Product Materials</a></li>
                                 <!-- <li><a href="{{ route('category.add') }}">New Labour Items</a></li> -->
                                 <li><a href="{{ route('product.import') }}">Import Products</a></li>
                             @endif

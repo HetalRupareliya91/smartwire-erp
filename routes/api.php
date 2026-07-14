@@ -53,6 +53,7 @@ use App\Http\Controllers\api\PowerConnectorController;
 use App\Http\Controllers\api\SizeController;
 use App\Http\Controllers\api\SurgeController;
 use App\Http\Controllers\api\TemperatureController;
+use App\Http\Controllers\api\ProductMaterialController;
 
 /*
 |--------------------------------------------------------------------------
@@ -369,7 +370,12 @@ Route::middleware(['auth.api'])->group(function () {
     Route::post('/add-material', [MaterialController::class, 'storeMaterial']);
     Route::post('/update-material/{id}', [MaterialController::class, 'updateMaterial']);
     Route::post('/delete-material/{id}', [MaterialController::class, 'destroyMaterial']);
-
+    //main branch Product Material
+    Route::get('/get-all-product-material', [ProductMaterialController::class, 'getAllProductMaterial']);
+    Route::post('/add-product-material', [ProductMaterialController::class, 'addProductMaterial']);
+    Route::post('/update-product-material/{id}', [ProductMaterialController::class, 'updateProductMaterial']);
+    Route::post('/delete-product-material/{id}', [ProductMaterialController::class, 'deleteProductMaterial']);
+   
     //Watt
     Route::get('/get-all-watt', [WattController::class, 'getAllWatt']);
     Route::post('/add-watt', [WattController::class, 'storeWatt']);
