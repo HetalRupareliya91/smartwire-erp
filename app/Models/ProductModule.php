@@ -21,4 +21,10 @@ class ProductModule extends Model
     protected $casts = [
         'name' => 'array',
     ];
+
+    // Relationship to ProductMaterial
+    public function material()
+    {
+        return $this->belongsTo(ProductMaterial::class, 'material_id');
+    }
 }
