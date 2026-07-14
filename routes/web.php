@@ -65,6 +65,7 @@ use App\Http\Controllers\admin\ProductTypeController;
 use App\Http\Controllers\admin\ColorController;
 use App\Http\Controllers\admin\MaterialController;
 use App\Http\Controllers\admin\ProductMaterialController;
+use App\Http\Controllers\admin\ProductModuleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -328,6 +329,8 @@ Route::middleware(['auth:web'])->group(function () {
     Route::get('/material', [MaterialController::class, 'index'])->name('material.all_material');
     //Product Material in Main Admin
     Route::get('/product-material', [ProductMaterialController::class, 'index'])->name('product-material.index');
+    //Product Module in Main Admin
+    Route::get('/product-module', [ProductModuleController::class, 'index'])->name('product-module.index');
 
     //Watt
     Route::get('/watt', [WattController::class, 'index'])->name('watt.all_watt');
