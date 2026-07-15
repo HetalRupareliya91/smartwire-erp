@@ -611,8 +611,23 @@
                         items.forEach((item) => {
                             const product = item.product;
                             // console.log(product);
-                            const taxAmount =
-                                0; // You can calculate tax if required from tax_ids
+                            let productName = product.full_name || product.name || 'Product';
+                            if (sale.quotation_status === 'home_quotation') {
+                                let parts = [];
+                                if (product.name) parts.push(product.name);
+                                let seriesName = product.category ? product.category.name : '';
+                                if (seriesName) parts.push(seriesName.replace(/\s*Series\s*/i, ''));
+                                if (product.frame_material) parts.push(product.frame_material);
+                                if (product.module) parts.push(product.module);
+                                if (product.socket) parts.push(product.socket);
+                                if (product.frame_color) parts.push(product.frame_color);
+                                
+                                if (parts.length > 1) {
+                                    productName = parts.join('  ');
+                                }
+                            }
+
+                            const taxAmount = 0; // You can calculate tax if required from tax_ids
                             const discount = sale.discount || 0;
 
                             let imagePath = '';
@@ -647,7 +662,7 @@
                                                 <div class="d-flex align-items-start text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
                                                     <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0; object-fit: cover; border-radius: 4px;">
                                                     <div style="word-wrap: break-word; word-break: break-word; white-space: normal; display: flex; flex-direction: column;">
-                                                        <a href="/product-view/${product.id}" class="text-dark"><strong>${product.full_name || product.name}</strong></a>
+                                                        <a href="/product-view/${product.id}" class="text-dark"><strong>${productName}</strong></a>
                                                         ${configDetailsHTML}
                                                     </div>
                                                 </div>

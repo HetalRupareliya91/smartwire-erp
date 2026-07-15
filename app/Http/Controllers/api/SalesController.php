@@ -1162,7 +1162,7 @@ class SalesController extends Controller
         // $subAdminId = session('selectedSubAdminId') ?? $authUser->id;
         $selectedSubAdminID = $request->input('selectedSubAdminId');
 
-        $sales = Order::with(['order_items.product', 'user'])->find($id);
+        $sales = Order::with(['order_items.product.category', 'user'])->find($id);
 
         if (! $sales) {
             return response()->json(['status' => false, 'error' => 'Sale not found'], 404);
@@ -1251,7 +1251,7 @@ class SalesController extends Controller
             : null;
         // Fetch order items with product & include date
         $orderItems = OrderItem::where('order_id', $id)
-            ->with('product.shape', 'product.watt', 'product.bodyColor', 'product.powerConnector', 'product.surge', 'product.temparature', 'product.size', 'product.quantityType')
+            ->with('product.category', 'product.shape', 'product.watt', 'product.bodyColor', 'product.powerConnector', 'product.surge', 'product.temparature', 'product.size', 'product.quantityType')
             ->get()
             ->map(function ($item) {
                 return [

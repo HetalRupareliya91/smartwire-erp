@@ -663,7 +663,7 @@
                                 if (product.frame_color) parts.push(product.frame_color);
                                 
                                 if (parts.length > 1) {
-                                    productName = parts.join(' - ');
+                                    productName = parts.join('  ');
                                 }
                             }
                             const taxAmount =
