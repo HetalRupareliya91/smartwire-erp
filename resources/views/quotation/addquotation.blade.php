@@ -830,180 +830,175 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-lg-7 col-sm-12 tabs_wrapper pos-products-column">
+            <div class="col-lg-12 col-sm-12 tabs_wrapper pos-products-column">
                 <div class="card card-order">
                     <div class="card-body" style="padding: 15px;">
                         <h5 class="mb-3">Multi-Product Configurator</h5>
                         
-                        <!-- Quotation Name -->
-                        <div class="row mb-2">
-                            <div class="col-md-12">
-                                <label class="form-label" style="font-size: 13px;">Quotation Name <span class="text-danger">*</span></label>
-                                <input type="text" id="quotation_name" name="quotation_name" class="form-control form-control-sm" placeholder="Enter Quotation Name">
-                                <span class="error_quotationname text-danger" style="font-size: 11px;"></span>
-                            </div>
-                        </div>
-
-                        <hr class="mt-1 mb-2">
-                        
                         <div id="configurator-form">
-                            <!-- Product Selection Flow -->
+                            <!-- Quotation Name & Product Selection Flow -->
                             <div class="row mb-2">
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">1. Series <span class="text-danger">*</span></label>
-                                    <select id="conf_series" class="form-control form-control-sm select2">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label">Quotation Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="quotation_name" name="quotation_name" class="form-control " placeholder="Enter Quotation Name">
+                                    <span class="error_quotationname text-danger" style="font-size: 11px;"></span>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label"> Series <span class="text-danger">*</span></label>
+                                    <select id="conf_series" class="form-control select2">
                                         <option value="">Select Series</option>
                                         @foreach($categories as $category)
                                             <option value="{{ $category->id }}" data-name="{{ $category->name }}">{{ $category->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">2. Material <span class="text-danger">*</span></label>
-                                    <select id="conf_material" class="form-control form-control-sm select2">
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label"> Material <span class="text-danger">*</span></label>
+                                    <select id="conf_material" class="form-control select2">
                                         <option value="">Select Material</option>
                                         @foreach($materials as $material)
                                             <option value="{{ $material->name }}" data-id="{{ $material->id }}">{{ $material->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">3. Module <span class="text-danger">*</span></label>
-                                    <select id="conf_module" class="form-control form-control-sm select2" disabled>
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label"> Module <span class="text-danger">*</span></label>
+                                    <select id="conf_module" class="form-control select2" disabled>
                                         <option value="">Select Material first</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3 mb-2" id="child-module-container" style="display:none;">
-                                    <label class="form-label" style="font-size: 13px;">4. Child Module</label>
-                                    <select id="conf_child_module" class="form-control form-control-sm select2">
+                                <div class="col-md-2 mb-2" id="child-module-container" style="display:none;">
+                                    <label class="form-label"> Child Module</label>
+                                    <select id="conf_child_module" class="form-control select2">
                                         <option value="">Select Child Module</option>
                                     </select>
                                 </div>
-                            </div>
-                            
-                            <div class="row mb-2">
-                                <div class="col-6 col-md-6 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">5. Socket</label>
-                                    <input type="text" id="conf_socket" class="form-control form-control-sm" placeholder="Socket Details">
-                                </div>
-                                <div class="col-6 col-md-6 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">6. Color</label>
-                                    <input type="text" id="conf_color" class="form-control form-control-sm" placeholder="Color">
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label"> Socket</label>
+                                    <input type="text" id="conf_socket" class="form-control " placeholder="Socket Details">
                                 </div>
                             </div>
                             
-                            <!-- Common Fields -->
-                            <h6 class="mb-2 mt-2">7. Product Details</h6>
-                            <div class="row mb-2">
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">Qty <span class="text-danger">*</span></label>
-                                    <input type="number" id="conf_qty" class="form-control form-control-sm" value="1" min="1">
+                            <!-- Additional Config & Product Details -->
+                            <div class="row mb-2 align-items-end">
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label"> Color</label>
+                                    <input type="text" id="conf_color" class="form-control " placeholder="Color">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">Price <span class="text-danger">*</span></label>
-                                    <input type="number" id="conf_price" class="form-control form-control-sm" step="0.01" value="0.00">
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label"> Qty <span class="text-danger">*</span></label>
+                                    <input type="number" id="conf_qty" class="form-control " value="1" min="1">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">Discount (%)</label>
-                                    <input type="number" id="conf_discount_perc" class="form-control form-control-sm" step="0.01" value="0">
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label"> Price <span class="text-danger">*</span></label>
+                                    <input type="number" id="conf_price" class="form-control " step="0.01" value="0.00">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 13px;">Discount Amt</label>
-                                    <input type="number" id="conf_discount_amt" class="form-control form-control-sm" step="0.01" value="0.00">
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label"> Disc(%)</label>
+                                    <input type="number" id="conf_discount_perc" class="form-control " step="0.01" value="0">
                                 </div>
-                            </div>
-                            
-                            <div class="row">
-                                <div class="col-md-12 text-end">
-                                    <button type="button" id="btn-add-configured-product" class="btn btn-primary" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px;">
+                                <div class="col-md-2 mb-2">
+                                    <label class="form-label"> Disc Amt</label>
+                                    <input type="number" id="conf_discount_amt" class="form-control " step="0.01" value="0.00">
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px; height: 40px;">
                                         + Add More
                                     </button>
                                 </div>
                             </div>
                             
                             <!-- Custom Configuration Fields for Order -->
-                            <hr class="mt-3 mb-3">
-                            <h6 class="mb-2" style="font-size: 14px; color: #1b2850;">Configuration Details</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-7 col-sm-12 tabs_wrapper pos-products-column">
+                <div class="card card-order">
+                    <div class="card-body" style="padding: 15px;">
+                            <h5 class="mb-2" >Configuration Details</h5>
                             
                             <!-- Switches -->
                             <div class="row mb-2">
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Switches (6A)</label>
-                                    <input type="number" id="conf_switches_6a" class="form-control form-control-sm" min="0" placeholder="0">
+                                    <label class="form-label">Switches (6A)</label>
+                                    <input type="number" id="conf_switches_6a" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Switches (16A)</label>
-                                    <input type="number" id="conf_switches_16a" class="form-control form-control-sm" min="0" placeholder="0">
+                                    <label class="form-label">Switches (16A)</label>
+                                    <input type="number" id="conf_switches_16a" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;" title="2Way Switches (HV HW Relay)">2Way Switch</label>
-                                    <input type="number" id="conf_2way_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                    <label class="form-label" title="2Way Switches (HV HW Relay)">2Way Switch</label>
+                                    <input type="number" id="conf_2way_switches" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
-                                    <input type="number" id="conf_heavy_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                    <label class="form-label" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
+                                    <input type="number" id="conf_heavy_switches" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Curtain Switches</label>
-                                    <input type="number" id="conf_curtain_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                    <label class="form-label">Curtain Switches</label>
+                                    <input type="number" id="conf_curtain_switches" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">2 Dimmer Switch</label>
-                                    <input type="number" id="conf_dimmer_switches" class="form-control form-control-sm" min="0" placeholder="0">
+                                    <label class="form-label">2 Dimmer Switch</label>
+                                    <input type="number" id="conf_dimmer_switches" class="form-control" min="0" placeholder="0">
                                 </div>
                             
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;" title="Socket (6A) (1-Socket)">Socket (6A)</label>
-                                    <input type="number" id="conf_socket_6a" class="form-control form-control-sm" min="0" placeholder="0">
+                                    <label class="form-label" title="Socket (6A) (1-Socket)">Socket (6A)</label>
+                                    <input type="number" id="conf_socket_6a" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;" title="Socket (16A) (E-Socket)">Socket (16A)</label>
-                                    <input type="number" id="conf_socket_16a" class="form-control form-control-sm" min="0" placeholder="0">
+                                    <label class="form-label" title="Socket (16A) (E-Socket)">Socket (16A)</label>
+                                    <input type="number" id="conf_socket_16a" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-2 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Fan Reg</label>
-                                    <input type="number" id="conf_fan_regulator" class="form-control form-control-sm" min="0" placeholder="0">
+                                <div class="col-6 col-md-3 mb-2">
+                                    <label class="form-label">Fan Reg</label>
+                                    <input type="number" id="conf_fan_regulator" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-2 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Door Bell</label>
-                                    <input type="number" id="conf_door_bell" class="form-control form-control-sm" min="0" placeholder="0">
+                                <div class="col-6 col-md-3 mb-2">
+                                    <label class="form-label">Door Bell</label>
+                                    <input type="number" id="conf_door_bell" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-2 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Scene Ctrl</label>
-                                    <input type="number" id="conf_scene_controller" class="form-control form-control-sm" min="0" placeholder="0">
+                                <div class="col-6 col-md-3 mb-2">
+                                    <label class="form-label">Scene Ctrl</label>
+                                    <input type="number" id="conf_scene_controller" class="form-control" min="0" placeholder="0">
                                 </div>
                             
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Panel Color</label>
-                                    <input type="text" id="conf_panel_color" class="form-control form-control-sm" placeholder="Panel Color">
+                                    <label class="form-label">Panel Color</label>
+                                    <input type="text" id="conf_panel_color" class="form-control" placeholder="Panel Color">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Frame Color</label>
-                                    <input type="text" id="conf_frame_color" class="form-control form-control-sm" placeholder="Frame Color">
+                                    <label class="form-label">Frame Color</label>
+                                    <input type="text" id="conf_frame_color" class="form-control" placeholder="Frame Color">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Digital Door Lock</label>
-                                    <input type="text" id="conf_door_lock" class="form-control form-control-sm" placeholder="Door Lock details">
+                                    <label class="form-label">Digital Door Lock</label>
+                                    <input type="text" id="conf_door_lock" class="form-control" placeholder="Door Lock details">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Room</label>
-                                    <input type="text" id="conf_room" class="form-control form-control-sm" placeholder="Room Name">
+                                    <label class="form-label">Room</label>
+                                    <input type="text" id="conf_room" class="form-control" placeholder="Room Name">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Location in Room</label>
-                                    <input type="text" id="conf_location_room" class="form-control form-control-sm" placeholder="Location">
+                                    <label class="form-label">Location in Room</label>
+                                    <input type="text" id="conf_location_room" class="form-control" placeholder="Location">
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Custom Icon Selection</label>
-                                    <select id="conf_custom_icon" class="form-control form-control-sm select2">
+                                    <label class="form-label">Custom Icon Selection</label>
+                                    <select id="conf_custom_icon" class="form-control select2">
                                         <option value="">Select Option</option>
                                         <option value="Yes">Yes</option>
                                         <option value="No">No</option>
                                     </select>
                                 </div>
                                 <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Technology</label>
-                                    <select id="conf_technology" class="form-control form-control-sm select2">
+                                    <label class="form-label">Technology</label>
+                                    <select id="conf_technology" class="form-control select2">
                                         <option value="">Select Tech</option>
                                         @foreach($connectivities as $connectivity)
                                             <option value="{{ $connectivity->connectivity_name }}">{{ $connectivity->connectivity_name }}</option>
@@ -1011,7 +1006,6 @@
                                     </select>
                                 </div>
                             </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -1181,7 +1175,7 @@
                             <!-- End Labour Items Section -->
                             @endif
                             <div class="row">
-                            <div class="col-lg-6">
+                            {{-- <div class="col-lg-6">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
                                         <label for="discount">Discount (%)</label>
@@ -1190,8 +1184,8 @@
                                         <span class="error_discount"></span>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-lg-6">
+                            </div> --}}
+                            <div class="col-lg-12">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
                                         <label for="shipping">Shipping Cost</label>
@@ -1694,11 +1688,19 @@
                     '{{ $currency_position }}'; // fallback
 
                     let subtotal = 0;
+                    let itemLevelDiscount = 0;
 
                     // Calculate subtotal from selected items
                     selectedItems.forEach(function(item) {
                         const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
-                        subtotal += price * item.quantity;
+                        if (item.config && item.config.price !== undefined && item.config.discountAmt !== undefined) {
+                            const originalPrice = parseFloat(item.config.price);
+                            const discountAmt = parseFloat(item.config.discountAmt);
+                            subtotal += (originalPrice * item.quantity);
+                            itemLevelDiscount += (discountAmt * item.quantity);
+                        } else {
+                            subtotal += (price * item.quantity);
+                        }
                     });
 
                     // Add labour items to subtotal - only for subAdminId == 1 and userRole == 'admin'
@@ -1713,18 +1715,21 @@
                                 const labourCost = qty * price;
                                 labourTotal += labourCost;
                                 labourItemCount++;
-                                // console.log('Adding labour item: qty=' + qty + ', price=' + price + ', cost=' + labourCost);
                             }
                         });
                         subtotal += labourTotal; // Explicitly add labour total to subtotal
-                        // console.log('Labour items count:', labourItemCount, 'Labour total:', labourTotal, 'Final subtotal:', subtotal);
                     }
 
                     // Calculate products subtotal
                     let productsSubtotal = 0;
                     selectedItems.forEach(function(item) {
                         const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
-                        productsSubtotal += price * item.quantity;
+                        if (item.config && item.config.price !== undefined) {
+                            const originalPrice = parseFloat(item.config.price);
+                            productsSubtotal += (originalPrice * item.quantity);
+                        } else {
+                            productsSubtotal += (price * item.quantity);
+                        }
                     });
 
                     // Calculate labour items subtotal - only for subAdminId == 1 and userRole == 'admin'
@@ -1750,7 +1755,8 @@
                         // ✅ Calculate discount & price after discount FIRST
                         const discountPercentage = parseFloat($("#discount").val()) || 0;
                         // ✅ Discount applies ONLY to products
-                        const discountAmount = productsSubtotal * (discountPercentage / 100);
+                        const globalDiscountAmount = productsSubtotal * (discountPercentage / 100);
+                        const discountAmount = itemLevelDiscount + globalDiscountAmount;
                         const productsAfterDiscount = productsSubtotal - discountAmount;
 
                         // "Price After Discount" label in UI will show products portion
@@ -1822,7 +1828,11 @@
                             }
                         });
                         // Update discount label with percentage
-                        $(".setvalue li:nth-child(2) h5").text(`Discount (${discountPercentage}%)`);
+                        if (discountPercentage > 0) {
+                            $(".setvalue li:nth-child(2) h5").text(`Discount (${discountPercentage}%)`);
+                        } else {
+                            $(".setvalue li:nth-child(2) h5").text(`Discount Amount`);
+                        }
 
                         $(".discount-amount").html(formatCurrency(discountAmount.toFixed(2), currencySymbol,
                             currencyPosition));
@@ -1888,6 +1898,11 @@
                                                 <input type="button" value="+" class="button-plus inc button" data-id="${item.id}">
                                             </div>
                                         </div>
+                                        ${(item.config && parseFloat(item.config.discountAmt) > 0) ? `
+                                        <div style="font-size: 11px; color: #258b18d3; margin-top: 5px; font-weight: 600;">
+                                            Disc: ${item.config.discountPerc}% (Amt: ${parseFloat(item.config.discountAmt).toFixed(2)})
+                                        </div>
+                                        ` : ''}
                                     </div>
                                 </div>
                             </li>
@@ -1901,7 +1916,7 @@
                                        style="width: 100px; text-align: center; display: inline-block;">
                             </li>
                             <li style="display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex: 0 0 60px !important; max-width: 60px !important;">
-                                ${item.categoryId === 'Configured' ? `
+                                ${item.config ? `
                                 <a class="confirm-text edit-configured-item" href="javascript:void(0);" data-id="${item.id}" title="Edit Configured Item" style="display: block; width: 20px; height: 20px; flex-shrink: 0;">
                                     <img src="{{ env('ImagePath') . '/admin/assets/img/icons/edit-5.svg' }}" alt="edit" style="width: 100%; height: 100%; object-fit: contain;">
                                 </a>
@@ -2235,6 +2250,8 @@
                             categoryId: item.categoryId,
                             price: price,
                             total: price * item.quantity,
+                            discount: item.config && item.config.discountPerc ? parseFloat(item.config.discountPerc) : 0,
+                            discount_amount: item.config && item.config.discountAmt ? parseFloat(item.config.discountAmt) : 0,
                             config: item.config || null
                         });
                     });
@@ -2382,7 +2399,7 @@
                         subtotal: subtotal,
                         discount: discount,
                         shipping: shipping,
-                        discount_amount: subtotal * (discount / 100),
+                        discount_amount: parseFloat($("input[name='discount_amount']").val()) || 0,
                         tax: taxes,
                         gst_option: gstOption,
                         gst_tax_mode: gstTaxMode,
@@ -3231,7 +3248,7 @@ $(document).on('click', '.remove-labour-item', function () {
                     let item = selectedItems.get(id);
                     if (item && item.config) {
                         $('#quotation_name').val(item.config.quotationName);
-                        $('#conf_series').val(item.config.series).trigger('change');
+                        $('#conf_series').val(item.config.series_id).trigger('change');
                         $('#conf_material').val(item.config.material).trigger('change');
                         
                         setTimeout(() => {
