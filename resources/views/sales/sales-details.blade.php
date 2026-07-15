@@ -283,11 +283,19 @@
                             // 2. Products Subtotal
                             $productsSubtotal = $totalAmount;
 
-                            // 3. Discount Percentage
-                            $discountPercentage = $sales->discount ?? 0;
-
-                            // 4. Discount Amount (on Products only)
-                            $discountAmount = ($productsSubtotal * $discountPercentage) / 100;
+                            // 3. Discount Percentage & Amount (on Products only)
+                            $discountAmount = $sales->discount ?? 0;
+                            
+                            if (isset($sales) && $sales->quotation_status == 'home_quotation') {
+                                $originalProductsSubtotal = $productsSubtotal + $discountAmount;
+                                $discountPercentage = $originalProductsSubtotal > 0 ? ($discountAmount / $originalProductsSubtotal) * 100 : 0;
+                                $discountPercentage = round($discountPercentage, 2);
+                                
+                                $productsSubtotal = $originalProductsSubtotal;
+                            } else {
+                                $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
+                                $discountPercentage = round($discountPercentage, 2);
+                            }
 
                             // 5. Products After Discount
                             $productsAfterDiscount = $productsSubtotal - $discountAmount;
@@ -330,14 +338,14 @@
                                     <li>
                                         <h4>Discount</h4>
                                         <h5>
-                                            {{ $discountPercentage }}%
-                                            (
+                                            <!-- {{ $discountPercentage }}% -->
+                                            
                                             @if ($currencyPosition === 'left')
                                                 {{ $currencySymbol }}{{ number_format($discountAmount, 2) }}
                                             @else
                                                 {{ number_format($discountAmount, 2) }}{{ $currencySymbol }}
                                             @endif
-                                            )
+                                            
                                         </h5>
                                     </li>
 
@@ -698,7 +706,13 @@
 
                             // Configuration details will be shown globally at the bottom
                             let configDetailsHTML = '';
-                            // Removed per-product configuration details
+                            if (sale.quotation_status === 'home_quotation') {
+                                let discPerc = item.discount || 0;
+                                let discAmt = item.discount_amount || 0;
+                                if (discPerc > 0 || discAmt > 0) {
+                                    configDetailsHTML += `<div style="font-size: 12px; color: #28c76f; margin-top: 5px; font-weight: 500;">Disc: ${discPerc}% (Amt: ${formatCurrency(discAmt, response.currency_symbol, response.currency_position)})</div>`;
+                                }
+                            }
 
                             // Generate product row with conditional tax display
                             let productRow = `

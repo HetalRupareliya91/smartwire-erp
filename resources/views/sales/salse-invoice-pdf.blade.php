@@ -432,6 +432,11 @@
                                             }
                                         @endphp
                                         {{ $productName }}
+                                        @if(isset($sales) && $sales->quotation_status == 'home_quotation' && (($item->discount ?? 0) > 0 || ($item->discount_amount ?? 0) > 0))
+                                            <div style="font-size: 10px; color: #28c76f; margin-top: 2px; font-weight: bold;">
+                                                Disc: {{ (float)($item->discount ?? 0) }}% (Amt: {{ ($setting->currency_position === 'left' ? $setting->currency_symbol : '') . number_format($item->discount_amount ?? 0, 2) . ($setting->currency_position === 'right' ? $setting->currency_symbol : '') }})
+                                            </div>
+                                        @endif
                                     </td>
                                 </tr>
                             </table>
@@ -530,8 +535,18 @@
             }
 
             // 3. Discount (on Products only)
-            $discountPercentage = $sales->discount ?? 0;
-            $discountAmount = ($productsSubtotal * $discountPercentage) / 100;
+            $discountAmount = $sales->discount ?? 0;
+            
+            if (isset($sales) && $sales->quotation_status == 'home_quotation') {
+                $originalProductsSubtotal = $productsSubtotal + $discountAmount;
+                $discountPercentage = $originalProductsSubtotal > 0 ? ($discountAmount / $originalProductsSubtotal) * 100 : 0;
+                $discountPercentage = round($discountPercentage, 2);
+                
+                $productsSubtotal = $originalProductsSubtotal;
+            } else {
+                $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
+                $discountPercentage = round($discountPercentage, 2);
+            }
 
             // 4. Products After Discount
             $productsAfterDiscount = $productsSubtotal - $discountAmount;
@@ -768,8 +783,8 @@
                                 <td style="padding: 0 0 4px 0;">Discount</td>
                                 <td style="padding: 0 0 4px 0;">:</td>
                                 <td style="text-align: left; padding: 0 0 4px 0;">
-                                    {{ $discountPercentage }}%
-                                    ({{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($discountAmount ?? 0), 2) }})
+                                   
+                                    {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($discountAmount ?? 0), 2) }}
                                 </td>
                             </tr>
 

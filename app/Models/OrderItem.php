@@ -16,6 +16,8 @@ class OrderItem extends Model
         'quantity',
         'delivered_quantity',
         'price',
+        'discount',
+        'discount_amount',
         'total_amount',
         'profit_amt',
         'branch_id',

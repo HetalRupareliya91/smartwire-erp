@@ -212,10 +212,21 @@
 
                                 // Calculate subtotal including products and labour
                                 $subtotal = $totalAmount + $labourCost;
-                                $discountPercentage = $sales->discount ?? 0;
-
+                                
                                 // ✅ Apply discount ONLY to products as per user request
-                                $productDiscount = ($totalAmount * $discountPercentage) / 100;
+                                $productDiscount = $sales->discount ?? 0;
+                                
+                                if (isset($sales) && $sales->quotation_status == 'home_quotation') {
+                                    $originalTotalAmount = $totalAmount + $productDiscount;
+                                    $discountPercentage = $originalTotalAmount > 0 ? ($productDiscount / $originalTotalAmount) * 100 : 0;
+                                    $discountPercentage = round($discountPercentage, 2);
+                                    
+                                    $totalAmount = $originalTotalAmount;
+                                } else {
+                                    $discountPercentage = $totalAmount > 0 ? ($productDiscount / $totalAmount) * 100 : 0;
+                                    $discountPercentage = round($discountPercentage, 2);
+                                }
+                                
                                 $afterDiscountProducts = $totalAmount - $productDiscount;
 
                                 // Use product discount as the main discount amount for display
@@ -267,8 +278,9 @@
                                        
                                         <li>
                                             <h4>Discount</h4>
-                                            <h5>{{ $discountPercentage }}%
-                                                ({{ formatCurrency($discountAmount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }})
+                                            <h5>
+                                                {{ formatCurrency($discountAmount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
+                                                
                                             </h5>
                                         </li>
 
@@ -653,7 +665,13 @@
                                 .currency_symbol, company_info.currency_position);
                             // Configuration details will be shown globally at the bottom
                             let configDetailsHTML = '';
-                            // Removed per-product configuration details
+                            if (sale.quotation_status === 'home_quotation') {
+                                let discPerc = item.discount || 0;
+                                let discAmt = item.discount_amount || 0;
+                                if (discPerc > 0 || discAmt > 0) {
+                                    configDetailsHTML += `<div style="font-size: 12px; color: #28c76f; margin-top: 5px; font-weight: 500;">Disc: ${discPerc}% (Amt: ${formatCurrency(discAmt, company_info.currency_symbol || '₹', company_info.currency_position || 'left')})</div>`;
+                                }
+                            }
 
                             // let orderSubtotal = 0;
                             productRows += `
