@@ -130,6 +130,12 @@ $user = auth()->user();
                             <span style="font-weight: 500; font-size: 14px; color: #333;">New Quotation</span>
                         </a>
                     </li>
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center py-2" href="{{ route('quotation.add', ['sale_type' => 'home_quotation']) }}">
+                            <i class="fas fa-home me-3" style="color: #28a745; font-size: 16px; width: 20px; text-align: center;"></i>
+                            <span style="font-weight: 500; font-size: 14px; color: #333;">Home Quotation</span>
+                        </a>
+                    </li>
                 </ul>
                  
             </div>

@@ -868,9 +868,15 @@
                         @endphp
 
                        @if (($subAdminId == 1 && $role == 'admin') || $role == 'staff')
-                            <div class="form-check ms-3 position-absolute">
+                            <div class="d-flex ms-3 position-absolute" style="gap: 15px;">
+                                <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
                                     <label class="form-check-label" for="quotationToggle">Quotation</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
+                                    <label class="form-check-label" for="homeQuotationToggle">Home Quotation</label>
+                                </div>
                             </div>
                         @endif
                         <div class="gst-header mb-2"
@@ -1298,27 +1304,33 @@
         <script>
             let selectedItems = new Map();
             const quotationCheckbox = document.getElementById('quotationToggle');
+            const homeQuotationCheckbox = document.getElementById('homeQuotationToggle');
             const paymentPanel = document.getElementById('paymentPanel');
             const setvaluecash = document.querySelector('.setvaluecash');
 
             const togglePaymentPanel = () => {
                 if (!paymentPanel) return;
 
-                if (quotationCheckbox && quotationCheckbox.checked) {
+                const isQuotation = (quotationCheckbox && quotationCheckbox.checked) || (homeQuotationCheckbox && homeQuotationCheckbox.checked);
+
+                if (isQuotation) {
                     // Hide all payment options when quotation is selected
                      if(setvaluecash) setvaluecash.style.display = 'none';
                     $("input[name='payment_method']").prop("checked", false);
                     $(".paymentmethod").removeClass("active");
                     $("#cashOnlineBox").slideUp();
                 } else {
-                    setvaluecash.style.display = 'block';
+                    if(setvaluecash) setvaluecash.style.display = 'block';
                 }
             };
 
             if (quotationCheckbox) {
                 quotationCheckbox.addEventListener('change', togglePaymentPanel);
-                togglePaymentPanel(); // set initial state
             }
+            if (homeQuotationCheckbox) {
+                homeQuotationCheckbox.addEventListener('change', togglePaymentPanel);
+            }
+            togglePaymentPanel(); // set initial state
             document.querySelectorAll('.paymentmethod').forEach(el => {
                 el.addEventListener('click', function() {
                     document.querySelectorAll('input[name="payment_method"]').forEach(radio => radio.checked =
@@ -2813,7 +2825,11 @@ $(document).on('click', '.remove-labour-item', function () {
                             Quotation
                         </a>
 
-                        
+                        <a href="{{ route('quotation.add', ['sale_type' => 'home_quotation']) }}" 
+                           class="btn py-2 px-4 fw-semibold shadow-sm"
+                           style="background-color: #28a745; color: white; border-radius: 6px; font-size: 15px; transition: all 0.3s ease;">
+                            Home Quotation
+                        </a>
                     </div>
                 </div>
             </div>
@@ -2845,17 +2861,31 @@ $(document).ready(function() {
     const urlParams = new URLSearchParams(window.location.search);
     if(urlParams.get('sale_type') === 'quotation') {
         $('#quotationToggle').prop('checked', true);
+        $('#homeQuotationToggle').prop('checked', false);
         updateQuotationUI(true);
     } else if(urlParams.get('sale_type') === 'sales') {
         $('#quotationToggle').prop('checked', false);
+        $('#homeQuotationToggle').prop('checked', false);
         updateQuotationUI(false);
     } else {
         // Fallback to whatever the checkbox state is
         updateQuotationUI($('#quotationToggle').is(':checked'));
     }
 
+    $('#homeQuotationToggle').on('change', function() {
+        if($(this).is(':checked')) {
+            window.location.href = '/add-quotation?sale_type=home_quotation';
+        } else {
+            window.location.href = '/add-sales';
+        }
+    });
+
     // Listen for manual checkbox changes
     $('#quotationToggle').on('change', function() {
+        if($(this).is(':checked')) {
+            $('#homeQuotationToggle').prop('checked', false);
+        }
+        
         const isQuotation = $(this).is(':checked');
         updateQuotationUI(isQuotation);
         

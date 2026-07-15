@@ -71,6 +71,11 @@ public function getTotalPaid()
         return $this->hasMany(Sales_Labour_Items::class, 'order_id', 'id');
     }
     
+    public function quotationConfiguration()
+    {
+        return $this->hasOne(QuotationConfiguration::class, 'order_id', 'id');
+    }
+    
     /**
      * Get all deliveries for this order.
      */
