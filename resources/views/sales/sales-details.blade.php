@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', isset($sales) && $sales->quotation_status == 'quotation' ? 'Quotation Details' : 'Sales Details')
+@section('title', isset($sales) ? ($sales->quotation_status == 'quotation' ? 'Quotation Details' : ($sales->quotation_status == 'home_quotation' ? 'Home Quotation Details' : 'Sales Details')) : 'Sales Details')
 
 @section('content')
     <style>
@@ -96,7 +96,7 @@
         <div class="page-header">
             <div class="page-title">
                 <h4>
-                    {{ $sales->quotation_status == 'quotation' ? 'Quotation Details' : 'Sale Details' }}
+                    {{ $sales->quotation_status == 'quotation' ? 'Quotation Details' : ($sales->quotation_status == 'home_quotation' ? 'Home Quotation Details' : 'Sale Details') }}
                 </h4>
 
 
@@ -108,12 +108,12 @@
                 </a>
                 
                 <a href="{{ route('sales.invoice', $view_id) }}" class="btn btn-primary me-2">
-                    <i class="fa fa-file"></i> {{ $sales->quotation_status == 'quotation' ? 'Quotation Invoice' : 'Invoice' }}
+                    <i class="fa fa-file"></i> {{ $sales->quotation_status == 'quotation' ? 'Quotation Invoice' : ($sales->quotation_status == 'home_quotation' ? 'Home Quotation Invoice' : 'Invoice') }}
                 </a>
                 <a href="{{ route('sales.invoice.pdf', $view_id) }}" target="_blank" class="btn btn-danger me-2">
                     <i class="fa fa-file-pdf"></i> Print
                 </a>
-                @if (isset($sales) && $sales->quotation_status && $sales->quotation_status !== 'quotation')
+                @if (isset($sales) && $sales->quotation_status && $sales->quotation_status !== 'quotation' && $sales->quotation_status !== 'home_quotation')
                 <a href="{{ route('sales.delivery', $view_id) }}" class="btn btn-info me-2" title="Delivery" style="display: inline-flex; align-items: center; gap: 5px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M3 5H15V15H3V5Z" stroke="currentColor" stroke-width="2"/>
@@ -268,7 +268,7 @@
                 <div class="row">
                     <div class="row">
                         <div class="col-lg-6 table_view">
-                            <div class="total-order w-100 max-widthauto m-auto mb-4">
+                            <div class="total-order w-100 max-widthauto m-auto mb-4" id="order-configuration-content">
                             </div>
                         </div>
                         @php
@@ -560,15 +560,15 @@
                                                         </td>
                                                         <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px; width: 20%;">
                                                             <font style="vertical-align: inherit;margin-bottom:25px;">
-                                                                <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">${sale.quotation_status === 'quotation' ? 'Quotation Info' : 'Order Info'}</font>
+                                                                <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">${sale.quotation_status === 'quotation' ? 'Quotation Info' : (sale.quotation_status === 'home_quotation' ? 'Home Quotation Info' : 'Order Info')}</font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
-                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Number' : 'Order Number'}  </font>
+                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Number' : (sale.quotation_status === 'home_quotation' ? 'Home Quotation Number' : 'Order Number')}  </font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
-                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Date' : 'Order Date'}  </font>
+                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Date' : (sale.quotation_status === 'home_quotation' ? 'Home Quotation Date' : 'Order Date')}  </font>
                                                             </font><br>
-                                                            ${sale.quotation_status !== 'quotation' ? `
+                                                            ${(sale.quotation_status !== 'quotation' && sale.quotation_status !== 'home_quotation') ? `
                                                             <font style="vertical-align: inherit;">
                                                                 <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> Payment Status</font>
                                                             </font><br>
@@ -586,7 +586,7 @@
                                                             <font style="vertical-align: inherit;">
                                                                 <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">${dateStr}</font>
                                                             </font><br>
-                                                            ${sale.quotation_status !== 'quotation' ? `
+                                                            ${(sale.quotation_status !== 'quotation' && sale.quotation_status !== 'home_quotation') ? `
                                                             <font style="vertical-align: inherit;">
                                                                 <font style="vertical-align: inherit;font-size: 14px;color:#2E7D32;font-weight: 400;" class="payment-status">${sale.payment_status.charAt(0).toUpperCase() + sale.payment_status.slice(1)}</font>
                                                             </font><br>
@@ -650,6 +650,22 @@
 
                             items.forEach((item) => {
                             const product = item.product;
+                            let productName = product.full_name || product.name || 'Product';
+                            
+                            if (sale.quotation_status === 'home_quotation') {
+                                let parts = [];
+                                if (product.name) parts.push(product.name);
+                                let seriesName = product.category ? product.category.name : '';
+                                if (seriesName) parts.push(seriesName.replace(/\s*Series\s*/i, ''));
+                                if (product.frame_material) parts.push(product.frame_material);
+                                if (product.module) parts.push(product.module);
+                                if (product.socket) parts.push(product.socket);
+                                if (product.frame_color) parts.push(product.frame_color);
+                                
+                                if (parts.length > 1) {
+                                    productName = parts.join(' - ');
+                                }
+                            }
                             const taxAmount =
                                 0; // You can calculate tax if required from tax_ids
                             const discount = sale.discount || 0;
@@ -680,14 +696,21 @@
                             // Check if GST should be applied
                             const showTaxes = sale.gst_option === 'with_gst';
 
+                            // Configuration details will be shown globally at the bottom
+                            let configDetailsHTML = '';
+                            // Removed per-product configuration details
+
                             // Generate product row with conditional tax display
                             let productRow = `
                                 <tr class="details" style="border-bottom:1px solid #E9ECEF;">
                                    <td style="padding: 10px; vertical-align: top;">
-                                        <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark">
+                                        <div class="d-flex align-items-start text-decoration-none text-dark">
                                             <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; object-fit: cover; border-radius: 4px;">
-                                            ${product.full_name || product.name}
-                                        </a>
+                                            <div style="display: flex; flex-direction: column;">
+                                                <a href="/product-view/${product.id}" class="text-dark"><strong>${productName}</strong></a>
+                                                ${configDetailsHTML}
+                                            </div>
+                                        </div>
                                     </td>
                                     <td style="padding: 10px;vertical-align: top;text-align: center;">${item.quantity}</td>
                                     <td style="padding: 10px;vertical-align: top;text-align: right;">${unitPrice}</td>`;
@@ -768,6 +791,62 @@
                         }
 
                         $("#product-details").html(productRows);
+                        
+                        // Render Global Configuration at the bottom left
+                        let globalConfigDetails = [];
+                        const mapping = {
+                            'switches_6a': 'Switches (6A)',
+                            'switches_16a': 'Switches (16A)',
+                            'switch_2way': '2Way Switch',
+                            'switches_heavy': 'HV Switches',
+                            'switches_curtain': 'Curtain Switches',
+                            'switch_dimmer_2': '2 Dimmer Switch',
+                            'socket_6a': 'Socket (6A)',
+                            'socket_16a': 'Socket (16A)',
+                            'fan_reg': 'Fan Reg',
+                            'door_bell': 'Door Bell',
+                            'scene_controller': 'Scene Ctrl',
+                            'scene_ctrl': 'Scene Ctrl',
+                            'panel_color': 'Panel Color',
+                            'frame_color': 'Frame Color',
+                            'digital_door_lock': 'Digital Door Lock',
+                            'door_lock': 'Digital Door Lock',
+                            'room': 'Room',
+                            'location_room': 'Location in Room',
+                            'location_in_room': 'Location in Room',
+                            'custom_icon': 'Custom Icon',
+                            'technology': 'Technology'
+                        };
+
+                        let globalConfigSource = response.quotation_configuration;
+                        
+                        // If no quotation configuration, fallback to the first item's configuration if it exists
+                        if (!globalConfigSource && items && items.length > 0 && items[0].product && items[0].product.configuration_json) {
+                            try {
+                                let parsed = JSON.parse(items[0].product.configuration_json);
+                                if (parsed && Object.keys(parsed).length > 0) {
+                                    globalConfigSource = parsed;
+                                }
+                            } catch (e) {}
+                        }
+
+                        if (globalConfigSource) {
+                            for (const [key, label] of Object.entries(mapping)) {
+                                if (globalConfigSource[key] !== null && globalConfigSource[key] !== undefined && globalConfigSource[key] !== '') {
+                                    globalConfigDetails.push(`${label}: ${globalConfigSource[key]}`);
+                                }
+                            }
+                        }
+
+                        if (globalConfigDetails.length > 0) {
+                            $("#order-configuration-content").html(`
+                                <div style="font-size: 12px; color: #555; background: #f8f9fa; padding: 15px; border-radius: 6px; line-height: 1.8;">
+                                 ${globalConfigDetails.join(' | ')}
+                                </div>
+                            `);
+                        } else {
+                            $("#order-configuration-content").empty();
+                        }
 
                         // Update delivery buttons visibility based on quotation_status
                         updateDeliveryButtons(sale.quotation_status);

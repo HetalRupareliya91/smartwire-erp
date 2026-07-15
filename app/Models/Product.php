@@ -47,6 +47,12 @@ class Product extends Model
         'isDeleted',
         'availablility',
         'status',
+
+        'config_discount_perc',
+        'config_discount_amt',
+        'module',
+        'socket',
+        'configuration_json',
         'created_at',
         'updated_at',
         'create_by',

@@ -516,6 +516,7 @@ class SalesController extends Controller
         $products = $productsQuery->get();
 
         return response()->json([
+            
             'status'            => true,
             'currency_symbol'   => $currencySymbol,
             'currency_position' => $currencyPosition,
@@ -596,7 +597,7 @@ class SalesController extends Controller
     //     return $lastSale ? ((int)$lastSale + 1) : 27; // your starting number
     // }
 
-    private function getNextOrderNumber($isQuotation = false)
+    private function getNextOrderNumber($isQuotation = false, $isHomeQuotation = false)
     {
         $today = now();
 
@@ -611,6 +612,22 @@ class SalesController extends Controller
 
         $fyStart = \Carbon\Carbon::create($startYear, 4, 1)->startOfDay();
         $fyEnd   = \Carbon\Carbon::create($endYear, 3, 31)->endOfDay();
+
+        if ($isHomeQuotation) {
+            $lastHomeQuotation = Order::where('quotation_status', 'home_quotation')
+                ->where('isDeleted', 0)
+                ->whereBetween('created_at', [$fyStart, $fyEnd])
+                ->lockForUpdate()
+                ->orderByDesc('id')
+                ->value('order_number');
+
+            if (!$lastHomeQuotation) {
+                return 'HQ-000001';
+            }
+
+            $lastNumber = (int) str_replace('HQ-', '', $lastHomeQuotation);
+            return 'HQ-' . sprintf('%06d', $lastNumber + 1);
+        }
 
         if ($isQuotation) {
 
@@ -694,6 +711,8 @@ class SalesController extends Controller
             $userData    = Auth::guard('api')->user();
             $userRole    = $userData->role;
             $isQuotation = ($request->quotation_status === 'quotation');
+            $isHomeQuotation = ($request->quotation_status === 'home_quotation');
+            $isAnyQuotation = ($isQuotation || $isHomeQuotation);
 
             // Branch logic
             if ($userRole === 'staff') {
@@ -705,7 +724,7 @@ class SalesController extends Controller
             }
 
             // ✅ Stock check ONLY for sales and only if items are provided
-            if (! $isQuotation && $request->has('items') && ! empty($request->items)) {
+            if (! $isAnyQuotation && $request->has('items') && ! empty($request->items)) {
                 foreach ($request->items as $item) {
                     $product = Product::find($item['product_id']);
                     if (! $product || $product->quantity < $item['quantity']) {
@@ -723,11 +742,7 @@ class SalesController extends Controller
             }
 
             // Order number
-            // $maxOrderNumber = Order::where('isDeleted', 0)->max('order_number');
-            // $orderNumber    = ($maxOrderNumber ?? 0) + 1;
-            $isQuotation = ($request->quotation_status === 'quotation');
-
-            $orderNumber = $this->getNextOrderNumber($isQuotation);
+            $orderNumber = $this->getNextOrderNumber($isQuotation, $isHomeQuotation);
             // $orderNumber = $this->getNextOrderNumber();
 
             $normalizedGstOption = $this->normalizeSalesGstOption($request->gst_option);
@@ -771,12 +786,12 @@ class SalesController extends Controller
             }
 
             // Payment status
-            $payment_status = (! $isQuotation && $request->payment_method !== 'pending') ? 'completed' : 'pending';
+            $payment_status = (! $isAnyQuotation && $request->payment_method !== 'pending') ? 'completed' : 'pending';
             $remainAmount   = $payment_status === 'completed' ? 0 : $request->total;
 
             // Determine if order should have approved_status (for staff-created sales)
             $approvedStatus = null;
-            if ($userRole === 'staff' && ! $isQuotation) {
+            if ($userRole === 'staff' && ! $isAnyQuotation) {
                 $approvedStatus = 'pending'; // Staff-created sales start as pending
             }
             if ($userRole === 'admin' || $userRole === 'sub-admin') {
@@ -807,13 +822,33 @@ class SalesController extends Controller
                 'branch_id'        => $branchIdToUse,
                 'created_by'       => $userData->id,
                 'approved_status'  => $approvedStatus,
+                'is_home_quotation' => $isHomeQuotation ? 1 : 0,
+                'configuration_json' => $request->has('configuration_details') ? json_encode($request->configuration_details) : null,
+                'conf_switches_6a' => $request->configuration_details['switches_6a'] ?? null,
+                'conf_switches_16a' => $request->configuration_details['switches_16a'] ?? null,
+                'conf_switch_2way' => $request->configuration_details['switch_2way'] ?? null,
+                'conf_switches_heavy' => $request->configuration_details['switches_heavy'] ?? null,
+                'conf_switches_curtain' => $request->configuration_details['switches_curtain'] ?? null,
+                'conf_switch_dimmer_2' => $request->configuration_details['switch_dimmer_2'] ?? null,
+                'conf_socket_6a' => $request->configuration_details['socket_6a'] ?? null,
+                'conf_socket_16a' => $request->configuration_details['socket_16a'] ?? null,
+                'conf_fan_reg' => $request->configuration_details['fan_reg'] ?? null,
+                'conf_door_bell' => $request->configuration_details['door_bell'] ?? null,
+                'conf_scene_ctrl' => $request->configuration_details['scene_ctrl'] ?? null,
+                'conf_panel_color' => $request->configuration_details['panel_color'] ?? null,
+                'conf_frame_color' => $request->configuration_details['frame_color'] ?? null,
+                'conf_door_lock' => $request->configuration_details['door_lock'] ?? null,
+                'conf_room' => $request->configuration_details['room'] ?? null,
+                'conf_location_in_room' => $request->configuration_details['location_in_room'] ?? null,
+                'conf_custom_icon' => $request->configuration_details['custom_icon'] ?? null,
+                'conf_technology' => $request->configuration_details['technology'] ?? null,
                 'created_at'       => $request->order_date ? \Carbon\Carbon::parse($request->order_date) : \Carbon\Carbon::now('Asia/Kolkata'),
             ]);
 
             // Determine if stock should be deducted now
             // For staff: only deduct if approved_status is 'approved' (but it's pending at creation, so don't deduct)
             // For admin/sub-admin: deduct immediately
-            $shouldDeductStock = ! $isQuotation && ($userRole !== 'staff');
+            $shouldDeductStock = ! $isAnyQuotation && ($userRole !== 'staff');
 
             // Items loop - only process if items are provided
             if ($request->has('items') && ! empty($request->items)) {
@@ -823,17 +858,39 @@ class SalesController extends Controller
                     $product = null;
 
                     if (is_string($productId) && strpos($productId, 'custom_') === 0) {
-                        // Create a new product on the fly for custom configurations
-                        $product = \App\Models\Product::create([
-                            'name' => $item['name'] ?? 'Custom Product',
-                            'price' => $item['price'],
-                            'quantity' => 9999, // default large stock for custom items
-                            'category_id' => null,
-                            'status' => 1,
-                            'created_by' => $userData->id ?? null,
-                            'branch_id' => $branchIdToUse,
-                        ]);
+                        $config = $item['config'] ?? [];
+
+                        $existingProductQuery = \App\Models\Product::where('name', $config['quotationName'] ?? 'Custom Product');
+                        if (!empty($config['series_id'])) $existingProductQuery->where('category_id', $config['series_id']);
+                        if (!empty($config['material'])) $existingProductQuery->where('frame_material', $config['material']);
+                        if (!empty($config['moduleVal'])) $existingProductQuery->where('module', $config['moduleVal']);
+                        if (!empty($config['socket'])) $existingProductQuery->where('socket', $config['socket']);
+                        if (!empty($config['color'])) $existingProductQuery->where('frame_color', $config['color']);
+                        $existingProduct = $existingProductQuery->first();
+
+                        if ($existingProduct) {
+                            $product = $existingProduct;
+                        } else {
+                            // Create a new product on the fly for custom configurations
+                            $product = \App\Models\Product::create([
+                                'name' => $config['quotationName'] ?? 'Custom Product',
+                                'price' => $item['price'],
+                                'quantity' => $item['quantity'], // default stock matches requested quantity for custom items
+                                'category_id' => $config['series_id'] ?? null,
+                                'status' => 1,
+                                'created_by' => $userData->id ?? null,
+                                'branch_id' => $branchIdToUse,
+                                'frame_material' => $config['material'] ?? null,
+                                'module' => $config['moduleVal'] ?? null,
+                                'socket' => $config['socket'] ?? null,
+                                'frame_color' => $config['color'] ?? null,
+                                'config_discount_perc' => $config['discountPerc'] ?? 0,
+                                'config_discount_amt' => $config['discountAmt'] ?? 0,
+                                'configuration_json' => json_encode($config['configurationDetails'] ?? []),
+                            ]);
+                        }
                         $item['product_id'] = $product->id;
+                        $productId = $product->id; // Update for OrderItem creation below
                     } else {
                         $product = Product::find($productId);
                     }
@@ -844,10 +901,12 @@ class SalesController extends Controller
                         $product->save();
                     }
 
+                    $categoryId = isset($item['categoryId']) && is_numeric($item['categoryId']) ? $item['categoryId'] : 0;
+
                     OrderItem::create([
                         'order_id'     => $order->id,
                         'user_id'      => $customer_id,
-                        'category_id'  => $item['categoryId'] ?? null,
+                        'category_id'  => $categoryId,
                         'product_id'   => $item['product_id'],
                         'quantity'     => $item['quantity'],
                         'price'        => $item['price'],
@@ -1237,6 +1296,7 @@ class SalesController extends Controller
                 'total_tax_amount'  => $totalTaxAmount,    // Add total tax amount
             ],
             'order_items'               => $orderItems,
+            'quotation_configuration'   => \App\Models\QuotationConfiguration::where('order_id', $sales->id)->first(),
             'labour_items'              => $labourItems && $labourItems->isNotEmpty() ? $labourItems->map(function ($item) {
                 return [
                     'id'             => $item->id,
@@ -1723,7 +1783,7 @@ class SalesController extends Controller
 
                     ProductInventory::create([
                         'product_id'    => $productId,
-                        'initial_stock' => $lastInventory->initial_stock,
+                        'initial_stock' => $lastInventory ? $lastInventory->initial_stock : $product->quantity,
                         'current_stock' => $product->quantity, // already adjusted above
                         'branch_id'     => $order->branch_id,
                         'create_by'     => Auth::id(),

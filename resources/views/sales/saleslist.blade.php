@@ -1041,7 +1041,7 @@
                     // Check if created by admin (not staff) - only show button if created by admin/sub-admin
                     const isCreatedByAdmin = order.creator && (order.creator.role === 'admin' || order
                         .creator.role === 'sub-admin');
-                    if (order.quotation_status === 'quotation' && userRole === 'admin' && isApproved) {
+                    if ((order.quotation_status === 'quotation' || order.quotation_status === 'home_quotation') && userRole === 'admin' && isApproved) {
                         actionBtns += `
                             <a class="quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
                                 <span class="badge bg-success" style="font-size: 12px;">Convert to Sales</span>
@@ -1065,7 +1065,7 @@
                     // }
                     if (
                         parseFloat(order.remaining_amount) > 0 &&
-                        order.quotation_status !== 'quotation'
+                        order.quotation_status !== 'quotation' && order.quotation_status !== 'home_quotation'
                     ) {
                         if (canShowActions) {
                             actionBtns += `
@@ -1091,7 +1091,7 @@
                     }
 
                     // Payment History button
-                    if (order.quotation_status && order.quotation_status !== 'quotation') {
+                    if (order.quotation_status && order.quotation_status !== 'quotation' && order.quotation_status !== 'home_quotation') {
                         if (canShowActions) {
                             actionBtns += `<button class="btn open-history" data-id="${order.id}" title="Payment History">
                                                 <i class="fas fa-history" style="font-size: 16px;"></i>
@@ -1112,7 +1112,7 @@
                     @endif
 
                     // Delivery button
-                    if (order.quotation_status && order.quotation_status !== 'quotation') {
+                    if (order.quotation_status && order.quotation_status !== 'quotation' && order.quotation_status !== 'home_quotation') {
                         if (canShowActions) {
                             actionBtns += `<a href="/delivery/${order.id}" title="Delivery">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -1127,7 +1127,7 @@
                     }
 
                     // Delivery Challan button
-                    if (order.quotation_status && order.quotation_status !== 'quotation') {
+                    if (order.quotation_status && order.quotation_status !== 'quotation' && order.quotation_status !== 'home_quotation') {
                         if (canShowActions) {
                             actionBtns += `
                                 <a class="delivery-tooltip showDeliveryChallan"
