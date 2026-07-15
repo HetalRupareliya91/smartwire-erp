@@ -214,9 +214,15 @@
                             $initialGstTaxMode = ($hasIgst && ! $hasCgstOrSgst) ? 'out_state' : 'in_state';
                         @endphp
                         @if ($subAdminId == 1  &&  $role == 'admin')
-                            <div class="form-check ms-3">
-                                    <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
-                                    <label class="form-check-label" for="quotationToggle">Quotation</label>
+                            <div class="d-flex align-items-center">
+                                <div class="form-check ms-3">
+                                        <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
+                                        <label class="form-check-label" for="quotationToggle">Quotation</label>
+                                </div>
+                                <div class="form-check ms-3">
+                                        <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
+                                        <label class="form-check-label" for="homeQuotationToggle">Home Quotation</label>
+                                </div>
                             </div>
                         @endif
             <div class="gst-header mb-2">
@@ -1276,6 +1282,7 @@ $(document).ready(function () {
 
             // Handle quotation toggle
             const quotationCheckbox = document.getElementById('quotationToggle');
+            const homeQuotationCheckbox = document.getElementById('homeQuotationToggle');
             const paymentMethodField = $('select[name="payment_method"]').closest('.col-lg-4.col-sm-6.col-6');
             const paymentStatusField = $('select[name="status"]').closest('.col-lg-4.col-sm-6.col-12');
             const submitButton = $('.btn-submit');
@@ -1320,7 +1327,7 @@ $(document).ready(function () {
 
             // Function to toggle payment fields based on quotation status
             const togglePaymentFields = () => {
-                if (quotationCheckbox && quotationCheckbox.checked) {
+                if ((quotationCheckbox && quotationCheckbox.checked) || (homeQuotationCheckbox && homeQuotationCheckbox.checked)) {
                     // Hide payment fields when quotation is selected
                     paymentMethodField.hide();
                     paymentStatusField.hide();
@@ -1336,13 +1343,23 @@ $(document).ready(function () {
             // Set initial state based on existing quotation status
             @if(isset($sales) && $sales->quotation_status === 'quotation')
                 $('#quotationToggle').prop('checked', true);
+            @elseif(isset($sales) && $sales->quotation_status === 'home_quotation')
+                $('#homeQuotationToggle').prop('checked', true);
             @endif
 
             // Apply initial toggle state
             togglePaymentFields();
 
             // Add event listener for quotation toggle
-            $('#quotationToggle').on('change', function() {
+            $('#quotationToggle, #homeQuotationToggle').on('change', function() {
+                // Ensure only one quotation type is checked at a time
+                if ($(this).is(':checked')) {
+                    if (this.id === 'quotationToggle') {
+                        $('#homeQuotationToggle').prop('checked', false);
+                    } else {
+                        $('#quotationToggle').prop('checked', false);
+                    }
+                }
                 togglePaymentFields();
                 window.calculateAllTotals();
             });
@@ -1383,7 +1400,7 @@ $(document).ready(function () {
                     selectedSubAdminId: selectedSubAdminId || null,
                     remarks: $('#remarks').val(), // Add remarks field
                     // Check if quotationToggle checkbox is checked, then set quotation_status to 'quotation', otherwise 'sales'
-                    quotation_status: $('#quotationToggle').is(':checked') ? 'quotation' : 'sales',
+                    quotation_status: $('#quotationToggle').is(':checked') ? 'quotation' : ($('#homeQuotationToggle').is(':checked') ? 'home_quotation' : 'sales'),
                 };
                 // Prepare labour items data - only for subAdminId == 1 and userRole == 'admin'
                 if (subAdminId == 1 && userRole == 'admin') {

@@ -123,7 +123,7 @@
         <div class="page-header">
             <div class="page-title">
                 <h4>
-                    {{ isset($sales) && $sales->quotation_status == 'quotation' ? 'Quotation Invoice' : 'Sale Invoice' }}
+                    {{ isset($sales) ? ($sales->quotation_status == 'quotation' ? 'Quotation Invoice' : ($sales->quotation_status == 'home_quotation' ? 'Home Quotation' : 'Sale Invoice')) : 'Sale Invoice' }}
                 </h4>
 
 
@@ -137,13 +137,13 @@
                 </a>
         
                 <a href="{{ route('sales.details', $view_id) }}" class="btn btn-primary me-2">
-                    <i class="fa fa-file"></i> {{ isset($sales) && $sales->quotation_status == 'quotation' ? 'Quotation Details' : 'Details' }}
+                    <i class="fa fa-file"></i> {{ isset($sales) ? ($sales->quotation_status == 'quotation' ? 'Quotation Details' : ($sales->quotation_status == 'home_quotation' ? 'Home Quotation Details' : 'Details')) : 'Details' }}
                 </a>
                 <a href="{{ route('sales.invoice.pdf', $view_id) }}" class="btn btn-danger mx-1">
                     <i class="fa fa-file-pdf"></i>
                     Print
                 </a>
-                @if (isset($sales) && $sales->quotation_status && $sales->quotation_status !== 'quotation')
+                @if (isset($sales) && $sales->quotation_status && $sales->quotation_status !== 'quotation' && $sales->quotation_status !== 'home_quotation')
                 <a href="{{ route('sales.delivery', $view_id) }}" class="btn btn-info mx-1" title="Delivery" style="display: inline-flex; align-items: center; gap: 5px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M3 5H15V15H3V5Z" stroke="currentColor" stroke-width="2"/>
@@ -188,7 +188,7 @@
                     <div class="row">
                         <div class="row">
                             <div class="col-lg-6">
-                                <div class="total-order w-100 max-widthauto m-auto mb-4">
+                                <div class="total-order w-100 max-widthauto m-auto mb-4" id="order-configuration-content">
                                 </div>
                             </div>
                             @php
@@ -441,7 +441,7 @@
                                             class="logo_img">
                                                                 </div>
                                                                 <div class="col-6 mt-4" style=" text-align: end; ">
-                                                                    <h1>${quotation_status === 'quotation' ? 'Quotation' : 'Invoice'}</h1>
+                                                                    <h1>${quotation_status === 'quotation' ? 'Quotation' : (quotation_status === 'home_quotation' ? 'Home Quotation' : 'Invoice')}</h1>
                                                                     <h4 class="mt-3">${sale.order_number}</h4>
                                                                 </div>
                                                             </div>
@@ -548,15 +548,15 @@
 
                                                                     <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px; width: 20%;">
                                                                         <font style="vertical-align: inherit;margin-bottom:25px;">
-                                                                            <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">${quotation_status === 'quotation' ? 'Quotation Info' : 'Order Info'}</font>
+                                                                            <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">${quotation_status === 'quotation' ? 'Quotation Info' : (quotation_status === 'home_quotation' ? 'Home Quotation Info' : 'Order Info')}</font>
                                                                         </font><br>
                                                                         <font style="vertical-align: inherit;">
-                                                                            <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${quotation_status === 'quotation' ? 'Quotation Number' : 'Order Number'}  </font>
+                                                                            <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${quotation_status === 'quotation' ? 'Quotation Number' : (quotation_status === 'home_quotation' ? 'Home Quotation Number' : 'Order Number')}  </font>
                                                                         </font><br>
                                                                         <font style="vertical-align: inherit;">
-                                                                            <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${quotation_status === 'quotation' ? 'Quotation Date' : 'Order Date'}  </font>
+                                                                            <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${quotation_status === 'quotation' ? 'Quotation Date' : (quotation_status === 'home_quotation' ? 'Home Quotation Date' : 'Order Date')}  </font>
                                                                         </font><br>
-                                                                        ${quotation_status !== 'quotation' ? `
+                                                                        ${(quotation_status !== 'quotation' && quotation_status !== 'home_quotation') ? `
                                                                         <font style="vertical-align: inherit;">
                                                                             <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> Payment Status</font>
                                                                         </font><br>
@@ -574,7 +574,7 @@
                                                                         <font style="vertical-align: inherit;">
                                                                             <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;" class="invoice-id">${dateStr}</font>
                                                                         </font><br>
-                                                                        ${quotation_status !== 'quotation' ? `
+                                                                        ${(quotation_status !== 'quotation' && quotation_status !== 'home_quotation') ? `
                                                                         <font style="vertical-align: inherit;">
                                                                             <font style="vertical-align: inherit;font-size: 14px;color:#2E7D32;font-weight: 400;" class="payment-status">${sale.payment_status.charAt(0).toUpperCase() + sale.payment_status.slice(1)}</font>
                                                                         </font><br>
@@ -636,14 +636,21 @@
                                 .currency_symbol, company_info.currency_position);
                             const totalAmount = formatCurrency(item.total_amount, company_info
                                 .currency_symbol, company_info.currency_position);
+                            // Configuration details will be shown globally at the bottom
+                            let configDetailsHTML = '';
+                            // Removed per-product configuration details
+
                             // let orderSubtotal = 0;
                             productRows += `
                                             <tr class="details" style="border-bottom:1px solid #E9ECEF;">
                                                <td style="padding: 10px; vertical-align: top; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 300px;">
-                                                <a href="/product-view/${product.id}" class="d-flex align-items-center text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
+                                                <div class="d-flex align-items-start text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
                                                     <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0; object-fit: cover; border-radius: 4px;">
-                                                    <span style="word-wrap: break-word; word-break: break-word; white-space: normal;">${product.full_name || product.name}</span>
-                                                </a>
+                                                    <div style="word-wrap: break-word; word-break: break-word; white-space: normal; display: flex; flex-direction: column;">
+                                                        <a href="/product-view/${product.id}" class="text-dark"><strong>${product.full_name || product.name}</strong></a>
+                                                        ${configDetailsHTML}
+                                                    </div>
+                                                </div>
                                                 </td>
                                                 <td style="padding: 10px;vertical-align: top;text-align: center;">${item.quantity}</td>
                                                 <td style="padding: 10px;vertical-align: top;text-align: right;">${unitPrice}</td>
@@ -705,13 +712,70 @@
                         }
 
                         $("#product-details").html(productRows);
+                        
+                        // Render Global Configuration at the bottom left
+                        let globalConfigDetails = [];
+                        const mapping = {
+                            'switches_6a': 'Switches (6A)',
+                            'switches_16a': 'Switches (16A)',
+                            'switch_2way': '2Way Switch',
+                            'switches_heavy': 'HV Switches',
+                            'switches_curtain': 'Curtain Switches',
+                            'switch_dimmer_2': '2 Dimmer Switch',
+                            'socket_6a': 'Socket (6A)',
+                            'socket_16a': 'Socket (16A)',
+                            'fan_reg': 'Fan Reg',
+                            'door_bell': 'Door Bell',
+                            'scene_controller': 'Scene Ctrl',
+                            'scene_ctrl': 'Scene Ctrl',
+                            'panel_color': 'Panel Color',
+                            'frame_color': 'Frame Color',
+                            'digital_door_lock': 'Digital Door Lock',
+                            'door_lock': 'Digital Door Lock',
+                            'room': 'Room',
+                            'location_room': 'Location in Room',
+                            'location_in_room': 'Location in Room',
+                            'custom_icon': 'Custom Icon',
+                            'technology': 'Technology'
+                        };
+
+                        let globalConfigSource = response.quotation_configuration;
+                        
+                        // If no quotation configuration, fallback to the first item's configuration if it exists
+                        if (!globalConfigSource && items && items.length > 0 && items[0].product && items[0].product.configuration_json) {
+                            try {
+                                let parsed = JSON.parse(items[0].product.configuration_json);
+                                if (parsed && Object.keys(parsed).length > 0) {
+                                    globalConfigSource = parsed;
+                                }
+                            } catch (e) {}
+                        }
+
+                        if (globalConfigSource) {
+                            for (const [key, label] of Object.entries(mapping)) {
+                                if (globalConfigSource[key] !== null && globalConfigSource[key] !== undefined && globalConfigSource[key] !== '') {
+                                    globalConfigDetails.push(`${label}: ${globalConfigSource[key]}`);
+                                }
+                            }
+                        }
+
+                        if (globalConfigDetails.length > 0) {
+                            $("#order-configuration-content").html(`
+                                <div style="font-size: 12px; color: #555; background: #f8f9fa; padding: 15px; border-radius: 6px; line-height: 1.8;">
+                                    
+                                    ${globalConfigDetails.join(' | ')}
+                                </div>
+                            `);
+                        } else {
+                            $("#order-configuration-content").empty();
+                        }
 
                         // Update delivery buttons visibility based on quotation_status
                         updateDeliveryButtons(sale.quotation_status);
 
                         // Display Thank You Message based on settings
                         const settings = response.settings;
-                        const isQuotation = sale.quotation_status === 'quotation';
+                        const isQuotation = (sale.quotation_status === 'quotation' || sale.quotation_status === 'home_quotation');
 
                         let enableThankYou = 0;
                         let thankYouMessage = '';
@@ -753,7 +817,7 @@
                 const deliveryBtn = $('.page-btn').find('a[href*="/delivery/"]').not('.showDeliveryChallan');
                 const deliveryChallanBtn = $('.page-btn').find('.showDeliveryChallan');
 
-                if (quotationStatus && quotationStatus !== 'quotation') {
+                if (quotationStatus && quotationStatus !== 'quotation' && quotationStatus !== 'home_quotation') {
                     deliveryBtn.show();
                     deliveryChallanBtn.show();
                 } else {

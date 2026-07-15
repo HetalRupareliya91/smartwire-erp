@@ -849,16 +849,16 @@
                         <div id="configurator-form">
                             <!-- Product Selection Flow -->
                             <div class="row mb-2">
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 13px;">1. Series <span class="text-danger">*</span></label>
                                     <select id="conf_series" class="form-control form-control-sm select2">
                                         <option value="">Select Series</option>
                                         @foreach($categories as $category)
-                                            <option value="{{ $category->name }}">{{ $category->name }}</option>
+                                            <option value="{{ $category->id }}" data-name="{{ $category->name }}">{{ $category->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 13px;">2. Material <span class="text-danger">*</span></label>
                                     <select id="conf_material" class="form-control form-control-sm select2">
                                         <option value="">Select Material</option>
@@ -867,7 +867,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 13px;">3. Module <span class="text-danger">*</span></label>
                                     <select id="conf_module" class="form-control form-control-sm select2" disabled>
                                         <option value="">Select Material first</option>
@@ -882,11 +882,11 @@
                             </div>
                             
                             <div class="row mb-2">
-                                <div class="col-md-6 mb-2">
+                                <div class="col-6 col-md-6 mb-2">
                                     <label class="form-label" style="font-size: 13px;">5. Socket</label>
                                     <input type="text" id="conf_socket" class="form-control form-control-sm" placeholder="Socket Details">
                                 </div>
-                                <div class="col-md-6 mb-2">
+                                <div class="col-6 col-md-6 mb-2">
                                     <label class="form-label" style="font-size: 13px;">6. Color</label>
                                     <input type="text" id="conf_color" class="form-control form-control-sm" placeholder="Color">
                                 </div>
@@ -895,19 +895,19 @@
                             <!-- Common Fields -->
                             <h6 class="mb-2 mt-2">7. Product Details</h6>
                             <div class="row mb-2">
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 13px;">Qty <span class="text-danger">*</span></label>
                                     <input type="number" id="conf_qty" class="form-control form-control-sm" value="1" min="1">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 13px;">Price <span class="text-danger">*</span></label>
                                     <input type="number" id="conf_price" class="form-control form-control-sm" step="0.01" value="0.00">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 13px;">Discount (%)</label>
                                     <input type="number" id="conf_discount_perc" class="form-control form-control-sm" step="0.01" value="0">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 13px;">Discount Amt</label>
                                     <input type="number" id="conf_discount_amt" class="form-control form-control-sm" step="0.01" value="0.00">
                                 </div>
@@ -927,73 +927,73 @@
                             
                             <!-- Switches -->
                             <div class="row mb-2">
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Switches (6A)</label>
                                     <input type="number" id="conf_switches_6a" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Switches (16A)</label>
                                     <input type="number" id="conf_switches_16a" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="2Way Switches (HV HW Relay)">2Way Switch</label>
                                     <input type="number" id="conf_2way_switches" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
                                     <input type="number" id="conf_heavy_switches" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Curtain Switches</label>
                                     <input type="number" id="conf_curtain_switches" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">2 Dimmer Switch</label>
                                     <input type="number" id="conf_dimmer_switches" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
                             
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="Socket (6A) (1-Socket)">Socket (6A)</label>
                                     <input type="number" id="conf_socket_6a" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="Socket (16A) (E-Socket)">Socket (16A)</label>
                                     <input type="number" id="conf_socket_16a" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-2 mb-2">
+                                <div class="col-6 col-md-2 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Fan Reg</label>
                                     <input type="number" id="conf_fan_regulator" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-2 mb-2">
+                                <div class="col-6 col-md-2 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Door Bell</label>
                                     <input type="number" id="conf_door_bell" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                                <div class="col-md-2 mb-2">
+                                <div class="col-6 col-md-2 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Scene Ctrl</label>
                                     <input type="number" id="conf_scene_controller" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
                             
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Panel Color</label>
                                     <input type="text" id="conf_panel_color" class="form-control form-control-sm" placeholder="Panel Color">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Frame Color</label>
                                     <input type="text" id="conf_frame_color" class="form-control form-control-sm" placeholder="Frame Color">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Digital Door Lock</label>
                                     <input type="text" id="conf_door_lock" class="form-control form-control-sm" placeholder="Door Lock details">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Room</label>
                                     <input type="text" id="conf_room" class="form-control form-control-sm" placeholder="Room Name">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Location in Room</label>
                                     <input type="text" id="conf_location_room" class="form-control form-control-sm" placeholder="Location">
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Custom Icon Selection</label>
                                     <select id="conf_custom_icon" class="form-control form-control-sm select2">
                                         <option value="">Select Option</option>
@@ -1001,7 +1001,7 @@
                                         <option value="No">No</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3 mb-2">
+                                <div class="col-6 col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Technology</label>
                                     <select id="conf_technology" class="form-control form-control-sm select2">
                                         <option value="">Select Tech</option>
@@ -1030,35 +1030,33 @@
                             }
                         @endphp
 
-                       @if (($subAdminId == 1 && $role == 'admin') || $role == 'staff')
-                            <div class="d-flex ms-3 position-absolute" style="gap: 15px;">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
-                                    <label class="form-check-label" for="quotationToggle">Quotation</label>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                           @if (($subAdminId == 1 && $role == 'admin') || $role == 'staff')
+                                <div class="d-flex" style="gap: 15px;">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
+                                        <label class="form-check-label" for="quotationToggle">Quotation</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
+                                        <label class="form-check-label" for="homeQuotationToggle">Home Quotation</label>
+                                    </div>
                                 </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
-                                    <label class="form-check-label" for="homeQuotationToggle">Home Quotation</label>
+                            @endif
+                            <div class="gst-header mt-2 mt-md-0" style="display: flex; align-items: center;">
+                                <div class="d-flex align-items-center">
+                                    <label class="custom-radio-label" style="margin-right: 1rem;">
+                                        <input type="radio" name="gst_option" id="without_gst" value="without" checked />
+                                        Without GST
+                                    </label>
+
+                                    <label class="custom-radio-label">
+                                        <input type="radio" name="gst_option" id="with_gst" value="with" />
+                                        With GST
+                                    </label>
                                 </div>
                             </div>
-                        @endif
-                        <div class="gst-header mb-2"
-                            style="display: flex; align-items: center; justify-content: end;">
-
-                            <div class="d-flex align-items-center">
-                                <label class="custom-radio-label" style="margin-right: 1rem;">
-                                    <input type="radio" name="gst_option" id="without_gst" value="without" checked />
-                                    Without GST
-                                </label>
-
-                                <label class="custom-radio-label">
-                                    <input type="radio" name="gst_option" id="with_gst" value="with" />
-                                    With GST
-                                </label>
-
-
-                            </div>
-                        </div>
+                        </div>                   </div>
                         <div id="gst-tax-type" class="gst-tax-type">
                             <label class="custom-radio-label" style="margin-right: 1rem;">
                                 <input type="radio" name="gst_tax_mode" id="in_state_gst" value="in_state" checked />
@@ -2117,7 +2115,8 @@
                     let total = parseFloat($("input[name='total']").val()) || 0;
                     let discount = parseFloat($("#discount").val()) || 0;
                     let shipping = parseFloat($("#shipping").val()) || 0;
-                    let remarks = $("#remarks").val().trim();
+                    let remarks = $("textarea[name='remarks']").val() || "";
+                    remarks = remarks.trim();
                     // Validation
                     let isValid = true;
                     
@@ -2144,7 +2143,12 @@
                     }
 
                     // Check if quotationToggle checkbox is unchecked, then set quotation_status to 'sales'
-                    const quotationStatus = $("#quotationToggle").is(':checked') ? 'quotation' : 'sales';
+                    let quotationStatus = 'sales';
+                    if ($("#quotationToggle").is(':checked')) {
+                        quotationStatus = 'quotation';
+                    } else if (new URLSearchParams(window.location.search).get('sale_type') === 'home_quotation' || $('#homeQuotationToggle').is(':checked')) {
+                        quotationStatus = 'home_quotation';
+                    }
 
                     if (quotationStatus === 'sales' && !selectedPayment) {
                         $(".error_peymentmethod").text("Please select a payment method").css("color", "red");
@@ -2230,7 +2234,8 @@
                             quantity: item.quantity,
                             categoryId: item.categoryId,
                             price: price,
-                            total: price * item.quantity
+                            total: price * item.quantity,
+                            config: item.config || null
                         });
                     });
 
@@ -2346,9 +2351,6 @@
                     if (customIcon) confDetails.push(`Custom Icon: ${customIcon}`);
                     if (tech) confDetails.push(`Technology: ${tech}`);
 
-                    if (confDetails.length > 0) {
-                        remarks = remarks + (remarks ? "\n\n" : "") + "--- Configuration Details ---\n" + confDetails.join("\n");
-                    }
 
                     let configurationDetails = {
                         switches_6a: sw6a,
@@ -3140,7 +3142,8 @@ $(document).on('click', '.remove-labour-item', function () {
 
                 // Add More logic
                 $('#btn-add-configured-product').on('click', function() {
-                    let series = $('#conf_series').val();
+                    let seriesId = $('#conf_series').val();
+                    let series = $('#conf_series option:selected').data('name') || '';
                     let material = $('#conf_material').val();
                     let moduleVal = $('#conf_module').val();
                     let childModule = $('#conf_child_module').val();
@@ -3152,7 +3155,7 @@ $(document).on('click', '.remove-labour-item', function () {
                     let discountAmt = parseFloat($('#conf_discount_amt').val()) || 0;
 
                     // Validation
-                    if (!series || !material || !moduleVal || qty < 1 || price <= 0) {
+                    if (!seriesId || !material || !moduleVal || qty < 1 || price <= 0) {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Validation Error',
@@ -3180,8 +3183,8 @@ $(document).on('click', '.remove-labour-item', function () {
                     selectedItems.set(productId, {
                         id: productId,
                         productId: productId,
-                        categoryId: 'Configured',
-                        category_name: 'Custom',
+                        categoryId: seriesId || 'Configured',
+                        category_name: series || 'Custom',
                         name: productName,
                         price: finalPrice.toFixed(2),
                         image: '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', // generic icon
@@ -3190,6 +3193,7 @@ $(document).on('click', '.remove-labour-item', function () {
                         stock: 999,
                         config: {
                             quotationName: quotationName,
+                            series_id: seriesId,
                             series: series,
                             material: material,
                             moduleVal: moduleVal,

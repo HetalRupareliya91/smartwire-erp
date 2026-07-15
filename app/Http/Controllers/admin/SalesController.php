@@ -141,7 +141,7 @@ class SalesController extends Controller
                 $order = Order::lockForUpdate()->findOrFail($id);
 
                 // Check if quotation
-                $isQuotation = ($order->quotation_status === 'quotation');
+                $isQuotation = ($order->quotation_status === 'quotation' || $order->quotation_status === 'home_quotation');
 
                 if (!$isQuotation) {
                     throw new \Exception('Order is already converted to sales.');
@@ -316,9 +316,13 @@ class SalesController extends Controller
             ->where('branch_id', $branchIdToUse)
             ->get();
 
-        $products = Product::where('status', 'active')
-            ->where('availablility', 'in_stock')
-            ->where('branch_id', $branchIdToUse)
+        $orderProductIds = $sales->order_items->pluck('product_id')->toArray();
+        $products = Product::where(function($q) use ($branchIdToUse) {
+                $q->where('status', 'active')
+                  ->where('availablility', 'in_stock')
+                  ->where('branch_id', $branchIdToUse);
+            })
+            ->orWhereIn('id', $orderProductIds)
             ->get();
         // dd($sales);
         $setting = Setting::where('branch_id', $branchIdToUse)->first();

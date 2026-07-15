@@ -193,13 +193,19 @@
                 <div style="display: inline-block; width: 49%; text-align: left; vertical-align: top;">
                     <div style="margin-bottom: 8px;">
                         <strong>
-                            {{ $sales->quotation_status == 'quotation' ? 'QUOTATION NO' : 'INVOICE NO' }}
+                            @if ($sales->quotation_status == 'quotation')
+                                QUOTATION NO
+                            @elseif ($sales->quotation_status == 'home_quotation')
+                                HOME QUOTATION NO
+                            @else
+                                INVOICE NO
+                            @endif
                             : {{ $sales->order_number ?? '-' }}
                         </strong>
                     </div>
                     <div style="font-size: 11px; color: #555;">
                         <table style="width: auto; border-collapse: collapse;">
-                            @if ($sales->quotation_status != 'quotation')
+                            @if ($sales->quotation_status != 'quotation' && $sales->quotation_status != 'home_quotation')
                             <tr>
                                 <td style="width: 110px; padding: 0 0 4px 0; white-space: nowrap;">Order Number</td>
                                 <td style="width: 10px; padding: 0 0 4px 0;">:</td>
@@ -207,7 +213,15 @@
                             </tr>
                             @endif
                             <tr>
-                                <td style="width: 110px; padding: 0 0 4px 0; white-space: nowrap;">{{ $sales->quotation_status == 'quotation' ? 'Quotation Date' : 'Order Date' }}</td>
+                                <td style="width: 110px; padding: 0 0 4px 0; white-space: nowrap;">
+                                    @if ($sales->quotation_status == 'quotation')
+                                        Quotation Date
+                                    @elseif ($sales->quotation_status == 'home_quotation')
+                                        Home Quotation Date
+                                    @else
+                                        Order Date
+                                    @endif
+                                </td>
                                 <td style="width: 10px; padding: 0 0 4px 0;">:</td>
                                 <td style="padding: 0 0 4px 0; white-space: nowrap;">{{ !empty($sales->created_at) ? date('d M Y', strtotime($sales->created_at)) : '-' }}</td>
                             </tr>
@@ -218,7 +232,7 @@
                     <div style="margin-bottom: 8px;">
                         <strong>GST NO : {{ $setting->gst_num ?? ' -- ' }}</strong>
                     </div>
-                    @if($sales->quotation_status != 'quotation')
+                    @if($sales->quotation_status != 'quotation' && $sales->quotation_status != 'home_quotation')
                     <div style="font-size: 11px; color: #555;">
                         <table style="width: 100%; border-collapse: collapse; text-align: left; margin-left: auto; width: auto;">
                             <tr>
@@ -396,7 +410,28 @@
                                             style="width: 85px; height: 85px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                     </td>
                                     <td style="padding: 0 0 0 5px; vertical-align: middle;">
-                                        {{ $item->product->full_name ?? $item->product->name ?? 'Product' }}
+                                        @php
+                                            $productName = $item->product->full_name ?? $item->product->name ?? 'Product';
+                                            if (isset($sales) && $sales->quotation_status == 'home_quotation') {
+                                                $parts = [];
+                                                if (!empty($item->product->name)) $parts[] = $item->product->name;
+                                                
+                                                $seriesName = $item->product->category->name ?? '';
+                                                if (!empty($seriesName)) {
+                                                    $parts[] = preg_replace('/\s*Series\s*/i', '', $seriesName);
+                                                }
+                                                
+                                                if (!empty($item->product->frame_material)) $parts[] = $item->product->frame_material;
+                                                if (!empty($item->product->module)) $parts[] = $item->product->module;
+                                                if (!empty($item->product->socket)) $parts[] = $item->product->socket;
+                                                if (!empty($item->product->frame_color)) $parts[] = $item->product->frame_color;
+                                                
+                                                if (count($parts) > 1) {
+                                                    $productName = implode('  ', $parts);
+                                                }
+                                            }
+                                        @endphp
+                                        {{ $productName }}
                                     </td>
                                 </tr>
                             </table>
@@ -604,6 +639,80 @@
             $amountInWords = ucwords(convertNumberToWords((int)$numericValue)) . ' Rupees';
 
         @endphp
+        @php
+            $globalConfigDetails = [];
+            // 1. Try product JSON
+            if (!empty($sales->configuration_json) && $sales->configuration_json !== 'null') {
+                $decodedConfig = json_decode($sales->configuration_json, true);
+                if (is_array($decodedConfig) && count($decodedConfig) > 0) {
+                    $mapping = [
+                        'switches_6a' => 'Switches (6A)',
+                        'switches_16a' => 'Switches (16A)',
+                        'switch_2way' => '2Way Switch',
+                        'switches_heavy' => 'HV Switches',
+                        'switches_curtain' => 'Curtain Switches',
+                        'switch_dimmer_2' => '2 Dimmer Switch',
+                        'socket_6a' => 'Socket (6A)',
+                        'socket_16a' => 'Socket (16A)',
+                        'fan_reg' => 'Fan Reg',
+                        'door_bell' => 'Door Bell',
+                        'scene_ctrl' => 'Scene Ctrl',
+                        'panel_color' => 'Panel Color',
+                        'frame_color' => 'Frame Color',
+                        'door_lock' => 'Digital Door Lock',
+                        'room' => 'Room',
+                        'location_in_room' => 'Location in Room',
+                        'custom_icon' => 'Custom Icon',
+                        'technology' => 'Technology'
+                    ];
+                    
+                    foreach ($mapping as $key => $label) {
+                        if (!empty($decodedConfig[$key])) {
+                            $globalConfigDetails[] = $label . ': ' . $decodedConfig[$key];
+                        }
+                    }
+                }
+            }
+            // 2. Try QuotationConfiguration fallback for old orders
+            if (empty($globalConfigDetails) && isset($sales) && $sales->id) {
+                $orderConfig = \App\Models\QuotationConfiguration::where('order_id', $sales->id)->first();
+                if ($orderConfig) {
+                    $mapping = [
+                        'switches_6a' => 'Switches (6A)',
+                        'switches_16a' => 'Switches (16A)',
+                        'switch_2way' => '2Way Switch',
+                        'switches_heavy' => 'HV Switches',
+                        'switches_curtain' => 'Curtain Switches',
+                        'switch_dimmer_2' => '2 Dimmer Switch',
+                        'socket_6a' => 'Socket (6A)',
+                        'socket_16a' => 'Socket (16A)',
+                        'fan_reg' => 'Fan Reg',
+                        'door_bell' => 'Door Bell',
+                        'scene_ctrl' => 'Scene Ctrl',
+                        'panel_color' => 'Panel Color',
+                        'frame_color' => 'Frame Color',
+                        'door_lock' => 'Digital Door Lock',
+                        'room' => 'Room',
+                        'location_in_room' => 'Location in Room',
+                        'custom_icon' => 'Custom Icon',
+                        'technology' => 'Technology'
+                    ];
+                    foreach ($mapping as $key => $label) {
+                        if (!empty($orderConfig->$key)) {
+                            $globalConfigDetails[] = $label . ': ' . $orderConfig->$key;
+                        }
+                    }
+                }
+            }
+        @endphp
+        
+        @if(count($globalConfigDetails) > 0)
+            <div style="margin: 10px 0; padding: 10px; border: 1px solid #ddd; background-color: #f9f9f9; border-radius: 4px; font-size: 11px; color: #333;">
+                <!-- <strong style="display: block; margin-bottom: 5px; color: #2f198a; text-transform: uppercase;">Configuration Details:</strong> -->
+                {{ implode(' | ', $globalConfigDetails) }}
+            </div>
+        @endif
+
          <div class="footer-section">
             <!-- Bank Details + Totals: table layout -->
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #000;">
@@ -732,7 +841,15 @@
                     <!-- Remarks -->
                     <td style="width: 50%; border: 1px solid #2f198a; padding: 8px 12px; vertical-align: top;">
                         <strong>Remarks :</strong><br>
-                        <span style="color: #555;">{{ $sales->remarks ?? 'N/A' }}</span>
+                        @php
+                            $displayRemarks = $sales->remarks ?? '';
+                            $configIndex = strpos($displayRemarks, '--- Configuration Details ---');
+                            if ($configIndex !== false) {
+                                $displayRemarks = trim(substr($displayRemarks, 0, $configIndex));
+                            }
+                            $displayRemarks = $displayRemarks ?: 'N/A';
+                        @endphp
+                        <span style="color: #555;">{!! nl2br(e($displayRemarks)) !!}</span>
                     </td>
 
                     <!-- Authorized Signatory -->
