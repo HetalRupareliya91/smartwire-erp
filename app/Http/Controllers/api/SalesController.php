@@ -10,6 +10,7 @@ use App\Models\PaymentStore;
 use App\Models\Product;
 use App\Models\ProductInventory;
 use App\Models\Sales_Labour_Items;
+use App\Models\QuotationConfiguration;
 use App\Models\Setting;
 use App\Models\TaxRate;
 use App\Models\User;
@@ -899,6 +900,15 @@ class SalesController extends Controller
                     'payment_type'   => 'full',
                     'created_at'     => now(),
                 ]);
+            }
+
+            // ✅ Insert Configuration details if provided
+            if ($request->has('configuration_details') && !empty($request->configuration_details)) {
+                $configData = array_merge(
+                    ['order_id' => $order->id],
+                    $request->configuration_details
+                );
+                QuotationConfiguration::create($configData);
             }
 
             DB::commit();

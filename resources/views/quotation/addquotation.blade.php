@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Add Quotation')
+@section('title', 'Home Quotation')
 
 @section('content')
     <style>
@@ -819,9 +819,14 @@
 }
     </style>
     <div class="content">
-        <div class="page-header">
+        <div class="page-header d-flex justify-content-between align-items-center">
             <div class="page-title">
-                <h4>Add Quotation</h4>
+                <h4>Home Quotation</h4>
+            </div>
+            <div>
+                <a href="{{ route('sales.list') }}" class="btn btn-secondary shadow-sm" style="background-color: #2f198a; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 500;">
+                    <i class="fas fa-arrow-left me-2"></i>Back
+                </a>
             </div>
         </div>
         <div class="row">
@@ -946,10 +951,7 @@
                                     <label class="form-label" style="font-size: 12px;">2 Dimmer Switch</label>
                                     <input type="number" id="conf_dimmer_switches" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                            </div>
-
-                            <!-- Sockets & Others -->
-                            <div class="row mb-2">
+                            
                                 <div class="col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="Socket (6A) (1-Socket)">Socket (6A)</label>
                                     <input type="number" id="conf_socket_6a" class="form-control form-control-sm" min="0" placeholder="0">
@@ -970,10 +972,7 @@
                                     <label class="form-label" style="font-size: 12px;">Scene Ctrl</label>
                                     <input type="number" id="conf_scene_controller" class="form-control form-control-sm" min="0" placeholder="0">
                                 </div>
-                            </div>
-
-                            <!-- Appearance & Details -->
-                            <div class="row mb-2">
+                            
                                 <div class="col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Panel Color</label>
                                     <input type="text" id="conf_panel_color" class="form-control form-control-sm" placeholder="Panel Color">
@@ -990,11 +989,11 @@
                                     <label class="form-label" style="font-size: 12px;">Room</label>
                                     <input type="text" id="conf_room" class="form-control form-control-sm" placeholder="Room Name">
                                 </div>
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Location in Room</label>
                                     <input type="text" id="conf_location_room" class="form-control form-control-sm" placeholder="Location">
                                 </div>
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Custom Icon Selection</label>
                                     <select id="conf_custom_icon" class="form-control form-control-sm select2">
                                         <option value="">Select Option</option>
@@ -1002,7 +1001,7 @@
                                         <option value="No">No</option>
                                     </select>
                                 </div>
-                                <div class="col-md-4 mb-2">
+                                <div class="col-md-3 mb-2">
                                     <label class="form-label" style="font-size: 12px;">Technology</label>
                                     <select id="conf_technology" class="form-control form-control-sm select2">
                                         <option value="">Select Tech</option>
@@ -1032,9 +1031,15 @@
                         @endphp
 
                        @if (($subAdminId == 1 && $role == 'admin') || $role == 'staff')
-                            <div class="form-check ms-3 position-absolute">
+                            <div class="d-flex ms-3 position-absolute" style="gap: 15px;">
+                                <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
                                     <label class="form-check-label" for="quotationToggle">Quotation</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
+                                    <label class="form-check-label" for="homeQuotationToggle">Home Quotation</label>
+                                </div>
                             </div>
                         @endif
                         <div class="gst-header mb-2"
@@ -1462,27 +1467,33 @@
         <script>
             let selectedItems = new Map();
             const quotationCheckbox = document.getElementById('quotationToggle');
+            const homeQuotationCheckbox = document.getElementById('homeQuotationToggle');
             const paymentPanel = document.getElementById('paymentPanel');
             const setvaluecash = document.querySelector('.setvaluecash');
 
             const togglePaymentPanel = () => {
                 if (!paymentPanel) return;
 
-                if (quotationCheckbox && quotationCheckbox.checked) {
+                const isQuotation = (quotationCheckbox && quotationCheckbox.checked) || (homeQuotationCheckbox && homeQuotationCheckbox.checked);
+
+                if (isQuotation) {
                     // Hide all payment options when quotation is selected
                      if(setvaluecash) setvaluecash.style.display = 'none';
                     $("input[name='payment_method']").prop("checked", false);
                     $(".paymentmethod").removeClass("active");
                     $("#cashOnlineBox").slideUp();
                 } else {
-                    setvaluecash.style.display = 'block';
+                    if(setvaluecash) setvaluecash.style.display = 'block';
                 }
             };
 
             if (quotationCheckbox) {
                 quotationCheckbox.addEventListener('change', togglePaymentPanel);
-                togglePaymentPanel(); // set initial state
             }
+            if (homeQuotationCheckbox) {
+                homeQuotationCheckbox.addEventListener('change', togglePaymentPanel);
+            }
+            togglePaymentPanel(); // set initial state
             document.querySelectorAll('.paymentmethod').forEach(el => {
                 el.addEventListener('click', function() {
                     document.querySelectorAll('input[name="payment_method"]').forEach(radio => radio.checked =
@@ -2339,6 +2350,27 @@
                         remarks = remarks + (remarks ? "\n\n" : "") + "--- Configuration Details ---\n" + confDetails.join("\n");
                     }
 
+                    let configurationDetails = {
+                        switches_6a: sw6a,
+                        switches_16a: sw16a,
+                        switch_2way: sw2way,
+                        switches_heavy: swHeavy,
+                        switches_curtain: swCurtain,
+                        switch_dimmer_2: swDimmer,
+                        socket_6a: sock6a,
+                        socket_16a: sock16a,
+                        fan_reg: fanReg,
+                        door_bell: doorBell,
+                        scene_ctrl: sceneCtrl,
+                        panel_color: panelColor,
+                        frame_color: frameColor,
+                        door_lock: doorLock,
+                        room: room,
+                        location_in_room: locRoom,
+                        custom_icon: customIcon,
+                        technology: tech
+                    };
+
                     // Prepare order data
                     let orderData = {
                         selectedSubAdminId: selectedSubAdminId,
@@ -2359,7 +2391,8 @@
                         labour_items: labourItemsData,
                         quotation_status:quotationStatus,
                         quotation_name: quotationName,
-                        remarks: remarks
+                        remarks: remarks,
+                        configuration_details: configurationDetails
                     };
 
                     // Submit order via AJAX
@@ -2496,7 +2529,29 @@
                     }, 300);
                 });
 
+                const urlParams = new URLSearchParams(window.location.search);
+                if(urlParams.get('sale_type') === 'home_quotation') {
+                    $('#homeQuotationToggle').prop('checked', true);
+                    $('#quotationToggle').prop('checked', false);
+                    if (typeof togglePaymentPanel === 'function') {
+                        togglePaymentPanel();
+                    }
+                }
+
+                $('#homeQuotationToggle').on('change', function() {
+                    if($(this).is(':checked')) {
+                        window.location.href = '/add-quotation?sale_type=home_quotation';
+                    } else {
+                        window.location.href = '/add-quotation';
+                    }
+                });
+
                 $("#quotationToggle").on('change', function() {
+                    if($(this).is(':checked')) {
+                        $('#homeQuotationToggle').prop('checked', false);
+                        window.location.href = '/add-sales?sale_type=quotation';
+                    }
+                    
                     const query = $("#productSearch").val().trim();
                     if (query.length >= 1) {
                         searchProducts(query);
@@ -3151,6 +3206,7 @@ $(document).on('click', '.remove-labour-item', function () {
                     updateTotalItems();
 
                     // Reset form
+                    // Do not clear quotation_name as it applies to the entire quotation
                     $('#conf_series, #conf_material').val('').trigger('change');
                     $('#conf_socket, #conf_color').val('');
                     $('#conf_qty').val(1);
