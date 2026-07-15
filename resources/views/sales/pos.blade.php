@@ -2863,13 +2863,16 @@ $(document).ready(function() {
         $('#quotationToggle').prop('checked', true);
         $('#homeQuotationToggle').prop('checked', false);
         updateQuotationUI(true);
+        if (typeof togglePaymentPanel === 'function') togglePaymentPanel();
     } else if(urlParams.get('sale_type') === 'sales') {
         $('#quotationToggle').prop('checked', false);
         $('#homeQuotationToggle').prop('checked', false);
         updateQuotationUI(false);
+        if (typeof togglePaymentPanel === 'function') togglePaymentPanel();
     } else {
         // Fallback to whatever the checkbox state is
         updateQuotationUI($('#quotationToggle').is(':checked'));
+        if (typeof togglePaymentPanel === 'function') togglePaymentPanel();
     }
 
     $('#homeQuotationToggle').on('change', function() {
