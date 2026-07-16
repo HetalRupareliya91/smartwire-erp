@@ -535,15 +535,9 @@
             }
 
             // 3. Discount (on Products only)
-            $discountAmount = $sales->discount ?? 0;
-            
-            if (isset($sales) && $sales->quotation_status == 'home_quotation') {
-                $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
-                $discountPercentage = round($discountPercentage, 2);
-            } else {
-                $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
-                $discountPercentage = round($discountPercentage, 2);
-            }
+            $discountAmount = $sales->discount_amount ?? 0;
+            $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
+            $discountPercentage = round($discountPercentage, 2);
 
             // 4. Products After Discount
             $productsAfterDiscount = $productsSubtotal - $discountAmount;
@@ -777,7 +771,7 @@
                             </tr>
 
                             <tr>
-                                <td style="padding: 0 0 4px 0;">Discount</td>
+                                <td style="padding: 0 0 4px 0;">Discount Amount</td>
                                 <td style="padding: 0 0 4px 0;">:</td>
                                 <td style="text-align: left; padding: 0 0 4px 0;">
                                    
@@ -786,7 +780,7 @@
                             </tr>
 
                             <tr>
-                                <td style="padding: 0 0 4px 0;">After Discount</td>
+                                <td style="padding: 0 0 4px 0;">Price After Discount</td>
                                 <td style="padding: 0 0 4px 0;">:</td>
                                 <td style="text-align: left; padding: 0 0 4px 0;">
                                     {{ $setting->currency_symbol ?? '₹' }}{{ number_format((float)($productsAfterDiscount ?? 0), 2) }}

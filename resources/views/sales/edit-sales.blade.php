@@ -598,13 +598,13 @@
                                             </a>
                                             <a href="javascript:void(0);">{{ $item->product->full_name ?? $item->product->name ?? 'N/A' }}</a>
                                         </td>
-                                        <td class="home-quotation-discount" style="display:none;">
+                                        <td class="home-quotation-discount" style="{{ $sales->quotation_status == 'home_quotation' ? '' : 'display:none;' }}">
                                             <input type="number" name="item_discounts[{{ $item->product_id }}]"
                                                 class="form-control item-discount-input"
                                                 value="{{ number_format($item->discount ?? 0, 2, '.', '') }}" step="0.01"
                                                 min="0" data-product-id="{{ $item->product_id }}" style="width: 80px;">
                                         </td>
-                                        <td class="home-quotation-discount" style="display:none;">
+                                        <td class="home-quotation-discount" style="{{ $sales->quotation_status == 'home_quotation' ? '' : 'display:none;' }}">
                                             <input type="number" name="item_discount_amounts[{{ $item->product_id }}]"
                                                 class="form-control item-discount-amount-input"
                                                 value="{{ number_format($item->discount_amount ?? 0, 2, '.', '') }}" step="0.01"
@@ -662,6 +662,13 @@
                             <input type="number" class="form-control" name="discount" id="discount-input"
                                 value="{{ $sales->discount ?? 0 }}" min="0" step="0.01">
                             <div id="discount-error" class="text-danger mt-1" style="display:none;"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6 col-6" id="discount-amount-wrapper">
+                        <div class="form-group">
+                            <label>Discount Amount</label>
+                            <input type="number" class="form-control" name="discount_amount" id="discount-amount-input"
+                                value="{{ $sales->discount_amount ?? 0 }}" min="0" step="0.01">
                         </div>
                     </div>
                     <div class="col-lg-3 col-sm-6 col-6">
@@ -762,11 +769,7 @@
                                 }
                                 
                                 // 2. Calculate Global Discount on Products only
-                                $globalDiscountPercent = $sales->discount ?? 0;
-                                $postItemDiscountSubtotal = $productsSubtotal - $itemDiscountTotal;
-                                $globalDiscountAmount = ($postItemDiscountSubtotal * $globalDiscountPercent) / 100;
-                                
-                                $totalDiscountAmount = $itemDiscountTotal + $globalDiscountAmount;
+                                $totalDiscountAmount = $sales->discount_amount ?? 0;
                                 
                                 // 3. After Discount (Products only)
                                 $productsAfterDiscount = $productsSubtotal - $totalDiscountAmount;
@@ -1398,11 +1401,12 @@ $(document).ready(function () {
                 });
 
                 // 2. Calculate Global Discount on Products only
-                const postItemDiscountSubtotal = productsSubtotal - itemDiscountTotal;
-                const globalDiscountPercentage = parseFloat($('#discount-input').val()) || 0;
-                const globalDiscountAmount = postItemDiscountSubtotal * (globalDiscountPercentage / 100);
+                let totalDiscountAmount = parseFloat($('#discount-amount-input').val()) || 0;
                 
-                const totalDiscountAmount = itemDiscountTotal + globalDiscountAmount;
+                // If Home Quotation, include item discounts in the total discount
+                if ($('#homeQuotationToggle').is(':checked')) {
+                    totalDiscountAmount += itemDiscountTotal;
+                }
                 
                 // 3. Products after discount
                 const productsAfterDiscount = productsSubtotal - totalDiscountAmount;
@@ -1503,7 +1507,7 @@ $(document).ready(function () {
             });
 
             // Bind events for recalculation (other inputs)
-            $(document).on('input', '.quantity-input, .price-input, #discount-input, #shipping-input', function() {
+            $(document).on('input', '.quantity-input, .price-input, #shipping-input', function() {
                 // If price changed, we should also update the discount amount based on the current percentage
                 if ($(this).hasClass('price-input')) {
                     const $row = $(this).closest('tr');
@@ -1584,6 +1588,21 @@ $(document).ready(function () {
 
             // Recalculate totals when discount changes
             $('#discount-input').on('input', function() {
+                let productsSubtotal = parseFloat($('#subtotal-display').text()) || 0;
+                const globalDiscountPercentage = parseFloat($(this).val()) || 0;
+                const globalDiscountAmount = productsSubtotal * (globalDiscountPercentage / 100);
+                $('#discount-amount-input').val(globalDiscountAmount.toFixed(2));
+                calculateAllTotals();
+            });
+
+            $('#discount-amount-input').on('input', function() {
+                let productsSubtotal = parseFloat($('#subtotal-display').text()) || 0;
+                const globalDiscountAmount = parseFloat($(this).val()) || 0;
+                let perc = 0;
+                if (productsSubtotal > 0) {
+                    perc = (globalDiscountAmount / productsSubtotal) * 100;
+                }
+                $('#discount-input').val(perc.toFixed(2));
                 calculateAllTotals();
             });
 
@@ -1655,6 +1674,13 @@ $(document).ready(function () {
                         $('#quotationToggle').prop('checked', false);
                     }
                 }
+                
+                if ($('#homeQuotationToggle').is(':checked')) {
+                    $('.home-quotation-discount').show();
+                } else {
+                    $('.home-quotation-discount').hide();
+                }
+                
                 togglePaymentFields();
                 window.calculateAllTotals();
             });
@@ -1860,6 +1886,7 @@ $(document).ready(function () {
                     item_discount_amounts: {},
                     sale_profit: 0,
                     discount: $('#discount-input').val(),
+                    discount_amount: $('#discount-amount-input').val() || 0,
                     shipping: $('#shipping-input').val(),
                     payment_method: $('select[name="payment_method"]').val(),
                     status: $('select[name="status"]').val(),
@@ -1915,13 +1942,21 @@ $(document).ready(function () {
                 // Collect item_discounts
                 $('.item-discount-input').each(function() {
                     const productId = $(this).closest('tr').data('product-id');
-                    formData.item_discounts[productId] = $(this).val();
+                    if ($(this).closest('td').css('display') !== 'none') {
+                        formData.item_discounts[productId] = $(this).val();
+                    } else {
+                        formData.item_discounts[productId] = 0;
+                    }
                 });
 
                 // Collect item_discount_amounts
                 $('.item-discount-amount-input').each(function() {
                     const productId = $(this).closest('tr').data('product-id');
-                    formData.item_discount_amounts[productId] = $(this).val();
+                    if ($(this).closest('td').css('display') !== 'none') {
+                        formData.item_discount_amounts[productId] = $(this).val();
+                    } else {
+                        formData.item_discount_amounts[productId] = 0;
+                    }
                 });
                 
                 formData.sale_profit = $('#profit-input').val() || 0;

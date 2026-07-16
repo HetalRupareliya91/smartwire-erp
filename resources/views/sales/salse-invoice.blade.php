@@ -1,3 +1,4 @@
+
 @extends('layout.app')
 
 @section('title', isset($sales) && $sales->quotation_status == 'quotation' ? 'Quotation Invoice' : 'Sales Invoice')
@@ -214,15 +215,9 @@
                                 $subtotal = $totalAmount + $labourCost;
                                 
                                 // ✅ Apply discount ONLY to products as per user request
-                                $productDiscount = $sales->discount ?? 0;
-                                
-                                if (isset($sales) && $sales->quotation_status == 'home_quotation') {
-                                    $discountPercentage = $totalAmount > 0 ? ($productDiscount / $totalAmount) * 100 : 0;
-                                    $discountPercentage = round($discountPercentage, 2);
-                                } else {
-                                    $discountPercentage = $totalAmount > 0 ? ($productDiscount / $totalAmount) * 100 : 0;
-                                    $discountPercentage = round($discountPercentage, 2);
-                                }
+                                $productDiscount = $sales->discount_amount ?? 0;
+                                $discountPercentage = $totalAmount > 0 ? ($productDiscount / $totalAmount) * 100 : 0;
+                                $discountPercentage = round($discountPercentage, 2);
                                 
                                 $afterDiscountProducts = $totalAmount - $productDiscount;
 
@@ -274,7 +269,7 @@
 
                                        
                                         <li>
-                                            <h4>Discount</h4>
+                                            <h4>Discount Amount</h4>
                                             <h5>
                                                 {{ formatCurrency($discountAmount, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                                 
@@ -282,7 +277,7 @@
                                         </li>
 
                                         <li>
-                                            <h4>After Discount</h4>
+                                            <h4>Price After Discount</h4>
                                             <h5>{{ formatCurrency($afterDiscountProducts, $setting->currency_symbol ?? '₹', $setting->currency_position ?? 'left') }}
                                             </h5>
                                         </li>

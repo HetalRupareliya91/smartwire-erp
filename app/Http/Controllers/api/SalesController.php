@@ -1685,8 +1685,8 @@ class SalesController extends Controller
             // Fetch old order items
             $oldItems      = OrderItem::where('order_id', $order->id)->get();
             $oldQuantities = $oldItems->pluck('quantity', 'product_id')->toArray();
-            $isQuotation   = ($request->quotation_status === 'quotation' || $request->quotation_status === 'home_quotation' || $request->is_home_quotation == 1);
-            $wasQuotation  = ($order->quotation_status === 'quotation' || $order->quotation_status === 'home_quotation' || $order->is_home_quotation == 1);
+            $isQuotation   = ($request->quotation_status === 'quotation' || $request->quotation_status === 'home_quotation');
+            $wasQuotation  = ($order->quotation_status === 'quotation' || $order->quotation_status === 'home_quotation');
 
             // If sale -> quotation, restore old deducted stock.
             if (! $wasQuotation && $isQuotation) {
@@ -1797,7 +1797,7 @@ class SalesController extends Controller
                 $branchIdToUse = $userData->id;
             }
             // Tax & discount calculations
-            $globalDiscountAmount = $subtotal * ($request->discount / 100);
+            $globalDiscountAmount = $request->has('discount_amount') ? $request->discount_amount : ($subtotal * ($request->discount / 100));
             $discountAmount = $totalItemDiscountAmt + $globalDiscountAmount;
             $taxableAmount  = $subtotal - $globalDiscountAmount;
 
@@ -1906,7 +1906,7 @@ class SalesController extends Controller
                 'sale_profit'      => $request->sale_profit ?? 0,
                                                                              // 'payment_status'   => $request->status ?? 'pending',
                 'quotation_status' => $request->quotation_status ?? 'sales', // Add quotation_status
-                'is_home_quotation'=> $request->is_home_quotation == 1 ? 1 : 0,
+                'is_home_quotation'=> $request->has('is_home_quotation') ? $request->is_home_quotation : $order->is_home_quotation,
 
                 'conf_switches_6a' => $request->order_configuration_details['switches_6a'] ?? null,
                 'conf_switches_16a' => $request->order_configuration_details['switches_16a'] ?? null,
