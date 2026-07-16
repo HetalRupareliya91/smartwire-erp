@@ -875,7 +875,7 @@
                                 </div>
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
-                                    <label class="form-check-label" for="homeQuotationToggle">Home Quotation</label>
+                                    <label class="form-check-label" for="homeQuotationToggle">Home Automation</label>
                                 </div>
                             </div>
                         @endif
@@ -2828,7 +2828,7 @@ $(document).on('click', '.remove-labour-item', function () {
                         <a href="{{ route('quotation.add', ['sale_type' => 'home_quotation']) }}" 
                            class="btn py-2 px-4 fw-semibold shadow-sm"
                            style="background-color: #28a745; color: white; border-radius: 6px; font-size: 15px; transition: all 0.3s ease;">
-                            Home Quotation
+                            Home Automation
                         </a>
                     </div>
                 </div>

@@ -196,7 +196,7 @@
                             @if ($sales->quotation_status == 'quotation')
                                 QUOTATION NO
                             @elseif ($sales->quotation_status == 'home_quotation')
-                                HOME QUOTATION NO
+                                HOME AUTOMATION NO
                             @else
                                 INVOICE NO
                             @endif
@@ -217,7 +217,7 @@
                                     @if ($sales->quotation_status == 'quotation')
                                         Quotation Date
                                     @elseif ($sales->quotation_status == 'home_quotation')
-                                        Home Quotation Date
+                                        Home Automation Date
                                     @else
                                         Order Date
                                     @endif
@@ -432,10 +432,47 @@
                                             }
                                         @endphp
                                         {{ $productName }}
-                                        @if(isset($sales) && $sales->quotation_status == 'home_quotation' && (($item->discount ?? 0) > 0 || ($item->discount_amount ?? 0) > 0))
+                                        @if(isset($sales) && $sales->quotation_status == 'home_quotation')
+                                            @if((($item->discount ?? 0) > 0 || ($item->discount_amount ?? 0) > 0))
                                             <div style="font-size: 10px; color: #28c76f; margin-top: 2px; font-weight: bold;">
                                                 Disc: {{ (float)($item->discount ?? 0) }}% (Amt: {{ ($setting->currency_position === 'left' ? $setting->currency_symbol : '') . number_format($item->discount_amount ?? 0, 2) . ($setting->currency_position === 'right' ? $setting->currency_symbol : '') }})
                                             </div>
+                                            @endif
+                                            @php
+                                                $configMap = [
+                                                    'conf_switches_6a' => '6A SW',
+                                                    'conf_switches_16a' => '16A SW',
+                                                    'conf_switch_2way' => 'TW SW',
+                                                    'conf_switches_heavy' => 'HV SW',
+                                                    'conf_switches_curtain' => 'Curtain SW',
+                                                    'conf_switch_dimmer_2' => '2DIS SW',
+                                                    'conf_socket_6a' => '6A SK',
+                                                    'conf_socket_16a' => '16A SK',
+                                                    'conf_fan_reg' => 'Fan Reg',
+                                                    'conf_door_bell' => 'Door Bell',
+                                                    'conf_scene_ctrl' => 'SC',
+                                                    'conf_panel_color' => 'Panel Color',
+                                                    'conf_frame_color' => 'Frame Color',
+                                                    'conf_icon_color' => 'Icon Color',
+                                                    'conf_door_lock' => 'Digital Door Lock',
+                                                    'conf_room' => 'Room',
+                                                    'conf_location_in_room' => 'Location',
+                                                    'conf_custom_icon' => 'Custom Icon',
+                                                    'conf_technology' => 'Technology'
+                                                ];
+                                                $details = [];
+                                                foreach ($configMap as $key => $label) {
+                                                    $val = $item->$key ?? null;
+                                                    if ($val !== null && $val !== '' && $val !== '0' && $val !== 0 && $val !== 'No' && $val !== 'DC') {
+                                                        $details[] = "<b>{$label}:</b> {$val}";
+                                                    }
+                                                }
+                                            @endphp
+                                            @if(!empty($details))
+                                                <div style="font-size: 10px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word;">
+                                                    {!! implode(' | ', $details) !!}
+                                                </div>
+                                            @endif
                                         @endif
                                     </td>
                                 </tr>

@@ -225,7 +225,7 @@
                                 </div>
                                 <div class="form-check ms-3">
                                         <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
-                                        <label class="form-check-label" for="homeQuotationToggle">Home Quotation</label>
+                                        <label class="form-check-label" for="homeQuotationToggle">Home Automation</label>
                                 </div>
                             </div>
                         @endif
@@ -373,25 +373,12 @@
                                 <input type="text" id="conf_color" class="form-control form-control-sm" placeholder="Color">
                             </div>
                             <div class="col-md-2 mb-2">
-                                <label class="form-label" style="font-size: 13px;">Qty <span class="text-danger">*</span></label>
+                                <label class="form-label"> Qty <span class="text-danger">*</span></label>
                                 <input type="number" id="conf_qty" class="form-control form-control-sm" value="1" min="1">
                             </div>
                             <div class="col-md-2 mb-2">
                                 <label class="form-label" style="font-size: 13px;">Price <span class="text-danger">*</span></label>
                                 <input type="number" id="conf_price" class="form-control form-control-sm" step="0.01" value="0.00">
-                            </div>
-                            <div class="col-md-2 mb-2">
-                                <label class="form-label" style="font-size: 13px;">Disc(%)</label>
-                                <input type="number" id="conf_discount_perc" class="form-control form-control-sm" step="0.01" value="0">
-                            </div>
-                            <div class="col-md-2 mb-2">
-                                <label class="form-label" style="font-size: 13px;">Disc Amt</label>
-                                <input type="number" id="conf_discount_amt" class="form-control form-control-sm" step="0.01" value="0.00">
-                            </div>
-                            <div class="col-md-2 mb-2">
-                                <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px;">
-                                    + Add More
-                                </button>
                             </div>
                         </div>
                         
@@ -401,90 +388,134 @@
                             
                             <!-- Configuration Details Layout Styles -->
                             <style>
-                                @media (min-width: 992px) {
-                                    .col-lg-9th {
-                                        flex: 0 0 11.111111%;
-                                        max-width: 11.111111%;
+                                @media (min-width: 768px) {
+                                    .col-md-20-percent {
+                                        flex: 0 0 20%;
+                                        max-width: 20%;
                                     }
                                 }
                             </style>
                             <!-- Switches -->
                             <div class="row mb-2">
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Switches (6A)</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">6A SW</label>
                                     <input type="number" id="conf_switches_6a" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switches_6a ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Switches (16A)</label>
                                     <input type="number" id="conf_switches_16a" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switches_16a ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
-                                    <label class="form-label" style="font-size: 12px;" title="2Way Switches (HV HW Relay)">2Way Switch</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="2Way Switches (HV HW Relay)">TW SW</label>
                                     <input type="number" id="conf_2way_switches" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switch_2way ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
                                     <input type="number" id="conf_heavy_switches" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switches_heavy ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Curtain Switches</label>
                                     <input type="number" id="conf_curtain_switches" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switches_curtain ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
-                                    <label class="form-label" style="font-size: 12px;">2 Dimmer Switch</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">2DIS SW</label>
                                     <input type="number" id="conf_dimmer_switches" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switch_dimmer_2 ?? '' }}">
                                 </div>
                             
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="Socket (6A) (1-Socket)">Socket (6A)</label>
                                     <input type="number" id="conf_socket_6a" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_socket_6a ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="Socket (16A) (E-Socket)">Socket (16A)</label>
                                     <input type="number" id="conf_socket_16a" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_socket_16a ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Fan Reg</label>
                                     <input type="number" id="conf_fan_regulator" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_fan_reg ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Door Bell</label>
                                     <input type="number" id="conf_door_bell" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_door_bell ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Scene Ctrl</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">SC</label>
                                     <input type="number" id="conf_scene_controller" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_scene_ctrl ?? '' }}">
                                 </div>
                             
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Panel Color</label>
-                                    <input type="text" id="conf_panel_color" class="form-control form-control-sm" placeholder="Panel Color" value="{{ $sales->conf_panel_color ?? '' }}">
+                                    <select id="conf_panel_color" class="form-control form-control-sm select2">
+                                        <option value="">Select Panel Color</option>
+                                        <option value="Black" {{ ($sales->conf_panel_color ?? '') == 'Black' ? 'selected' : '' }}>Black</option>
+                                        <option value="White" {{ ($sales->conf_panel_color ?? '') == 'White' ? 'selected' : '' }}>White</option>
+                                        <option value="Gold" {{ ($sales->conf_panel_color ?? '') == 'Gold' ? 'selected' : '' }}>Gold</option>
+                                        <option value="Royal Blue" {{ ($sales->conf_panel_color ?? '') == 'Royal Blue' ? 'selected' : '' }}>Royal Blue</option>
+                                        <option value="Light Gray" {{ ($sales->conf_panel_color ?? '') == 'Light Gray' ? 'selected' : '' }}>Light Gray</option>
+                                        <option value="Gray" {{ ($sales->conf_panel_color ?? '') == 'Gray' ? 'selected' : '' }}>Gray</option>
+                                    </select>
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Frame Color</label>
-                                    <input type="text" id="conf_frame_color" class="form-control form-control-sm" placeholder="Frame Color" value="{{ $sales->conf_frame_color ?? '' }}">
+                                    <select id="conf_frame_color" class="form-control form-control-sm select2">
+                                        <option value="">Select Frame Color</option>
+                                        <option value="Chrome" {{ ($sales->conf_frame_color ?? '') == 'Chrome' ? 'selected' : '' }}>Chrome</option>
+                                        <option value="Gold" {{ ($sales->conf_frame_color ?? '') == 'Gold' ? 'selected' : '' }}>Gold</option>
+                                        <option value="Rose Gold" {{ ($sales->conf_frame_color ?? '') == 'Rose Gold' ? 'selected' : '' }}>Rose Gold</option>
+                                        <option value="Black" {{ ($sales->conf_frame_color ?? '') == 'Black' ? 'selected' : '' }}>Black</option>
+                                        <option value="Silver" {{ ($sales->conf_frame_color ?? '') == 'Silver' ? 'selected' : '' }}>Silver</option>
+                                    </select>
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Icon Color</label>
+                                    <select id="conf_icon_color" class="form-control form-control-sm select2">
+                                        <option value="DC" {{ ($sales->conf_icon_color ?? 'DC') == 'DC' ? 'selected' : '' }}>DC</option>
+                                        <option value="RGB" {{ ($sales->conf_icon_color ?? '') == 'RGB' ? 'selected' : '' }}>RGB</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Digital Door Lock</label>
-                                    <input type="text" id="conf_door_lock" class="form-control form-control-sm" placeholder="Door Lock details" value="{{ $sales->conf_door_lock ?? '' }}">
+                                    <select id="conf_door_lock" class="form-control form-control-sm select2">
+                                        <option value="">Select Option</option>
+                                        <option value="Yes" {{ ($sales->conf_door_lock ?? '') == 'Yes' ? 'selected' : '' }}>Yes</option>
+                                        <option value="No" {{ ($sales->conf_door_lock ?? '') == 'No' ? 'selected' : '' }}>No</option>
+                                        <option value="Fingerprint / Biometric" {{ ($sales->conf_door_lock ?? '') == 'Fingerprint / Biometric' ? 'selected' : '' }}>Fingerprint / Biometric</option>
+                                        <option value="RFID / Key Card" {{ ($sales->conf_door_lock ?? '') == 'RFID / Key Card' ? 'selected' : '' }}>RFID / Key Card</option>
+                                        <option value="Password / Keypad" {{ ($sales->conf_door_lock ?? '') == 'Password / Keypad' ? 'selected' : '' }}>Password / Keypad</option>
+                                        <option value="Smart / App Controlled" {{ ($sales->conf_door_lock ?? '') == 'Smart / App Controlled' ? 'selected' : '' }}>Smart / App Controlled</option>
+                                    </select>
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Room</label>
-                                    <input type="text" id="conf_room" class="form-control form-control-sm" placeholder="Room Name" value="{{ $sales->conf_room ?? '' }}">
+                                    <select id="conf_room" class="form-control form-control-sm select2">
+                                        <option value="">Select Room</option>
+                                        <option value="Living Room" {{ ($sales->conf_room ?? '') == 'Living Room' ? 'selected' : '' }}>Living Room</option>
+                                        <option value="Master Bedroom" {{ ($sales->conf_room ?? '') == 'Master Bedroom' ? 'selected' : '' }}>Master Bedroom</option>
+                                        <option value="Guest Bedroom" {{ ($sales->conf_room ?? '') == 'Guest Bedroom' ? 'selected' : '' }}>Guest Bedroom</option>
+                                        <option value="Kids Bedroom" {{ ($sales->conf_room ?? '') == 'Kids Bedroom' ? 'selected' : '' }}>Kids Bedroom</option>
+                                        <option value="Kitchen" {{ ($sales->conf_room ?? '') == 'Kitchen' ? 'selected' : '' }}>Kitchen</option>
+                                        <option value="Dining Room" {{ ($sales->conf_room ?? '') == 'Dining Room' ? 'selected' : '' }}>Dining Room</option>
+                                        <option value="Bathroom" {{ ($sales->conf_room ?? '') == 'Bathroom' ? 'selected' : '' }}>Bathroom</option>
+                                        <option value="Hall" {{ ($sales->conf_room ?? '') == 'Hall' ? 'selected' : '' }}>Hall</option>
+                                        <option value="Balcony" {{ ($sales->conf_room ?? '') == 'Balcony' ? 'selected' : '' }}>Balcony</option>
+                                        <option value="Office / Study" {{ ($sales->conf_room ?? '') == 'Office / Study' ? 'selected' : '' }}>Office / Study</option>
+                                        <option value="Home Theater" {{ ($sales->conf_room ?? '') == 'Home Theater' ? 'selected' : '' }}>Home Theater</option>
+                                        <option value="Garage" {{ ($sales->conf_room ?? '') == 'Garage' ? 'selected' : '' }}>Garage</option>
+                                    </select>
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Location in Room</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Location</label>
                                     <input type="text" id="conf_location_room" class="form-control form-control-sm" placeholder="Location" value="{{ $sales->conf_location_in_room ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Custom Icon</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Custom Icon Selection</label>
                                     <select id="conf_custom_icon" class="form-control form-control-sm select2">
                                         <option value="">Select Option</option>
                                         <option value="Yes" {{ ($sales->conf_custom_icon ?? '') == 'Yes' ? 'selected' : '' }}>Yes</option>
-                                        <option value="No" {{ ($sales->conf_custom_icon ?? '') == 'No' ? 'selected' : '' }}>No</option>
+                                        <option value="No" {{ ($sales->conf_custom_icon ?? 'No') == 'No' ? 'selected' : '' }}>No</option>
                                     </select>
                                 </div>
-                                <div class="col-6 col-md-4 col-lg-9th mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;">Technology</label>
                                     <select id="conf_technology" class="form-control form-control-sm select2">
                                         <option value="">Select Tech</option>
@@ -492,6 +523,11 @@
                                             <option value="{{ $connectivity->connectivity_name }}" {{ ($sales->conf_technology ?? '') == $connectivity->connectivity_name ? 'selected' : '' }}>{{ $connectivity->connectivity_name }}</option>
                                         @endforeach
                                     </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px; margin-top: 26px;">
+                                        + Add More
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -569,8 +605,6 @@
                                 <tr>
                                     <th>#</th>
                                     <th>Product Name</th>
-                                    <th class="home-quotation-discount" style="display:none;">Discount(%)</th>
-                                    <th class="home-quotation-discount" style="display:none;">Discount Amt</th>
                                     <th>QTY</th>
                                     <th>Price</th>
                                     <th>Profit Amt</th>
@@ -581,7 +615,47 @@
                             <tbody id="product-table-body">
                                 <!-- Existing items (if any) -->
                                 @forelse ($sales->order_items as $index => $item)
-                                    <tr data-product-id="{{ $item->product_id }}">
+                                    @php
+                                        $configData = is_string(optional($item->product)->configuration_json) ? json_decode(optional($item->product)->configuration_json, true) : optional($item->product)->configuration_json;
+                                        $configDetailsHtml = '';
+                                        if (!empty($configData)) {
+                                            $details = [];
+                                            $map = [
+                                                'quotationName' => 'Quotation Name',
+                                                'socket' => 'Socket',
+                                                'color' => 'Color',
+                                                'switches_6a' => '6A SW',
+                                                'switches_16a' => 'Switches (16A)',
+                                                'switches_2way' => 'TW SW',
+                                                'switches_heavy' => 'HV Switches',
+                                                'switches_curtain' => 'Curtain Switches',
+                                                'switch_dimmer_2' => '2DIS SW',
+                                                'socket_6a' => 'Socket (6A)',
+                                                'socket_16a' => 'Socket (16A)',
+                                                'fan_reg' => 'Fan Reg',
+                                                'door_bell' => 'Door Bell',
+                                                'scene_ctrl' => 'SC',
+                                                'panel_color' => 'Panel Color',
+                                                'frame_color' => 'Frame Color',
+                                                'icon_color' => 'Icon Color',
+                                                'door_lock' => 'Digital Door Lock',
+                                                'room' => 'Room',
+                                                'location_in_room' => 'Location',
+                                                'custom_icon' => 'Custom Icon',
+                                                'technology' => 'Technology'
+                                            ];
+                                            foreach ($map as $key => $label) {
+                                                $val = $configData[$key] ?? null;
+                                                if ($val !== null && $val !== '' && $val !== '0' && $val != 0 && $val !== 'No' && $val !== 'DC') {
+                                                    $details[] = "<b>{$label}:</b> {$val}";
+                                                }
+                                            }
+                                            if (count($details) > 0) {
+                                                $configDetailsHtml = '<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">' . implode(' | ', $details) . '</div>';
+                                            }
+                                        }
+                                    @endphp
+                                    <tr data-product-id="{{ $item->product_id }}" {!! !empty($configData) ? "data-config='" . htmlspecialchars(json_encode($configData), ENT_QUOTES, 'UTF-8') . "'" : "" !!}>
                                         <td>{{ $index + 1 }}</td>
                                         <td class="product-name-cell">
                                             @php
@@ -597,18 +671,7 @@
                                                 @endif
                                             </a>
                                             <a href="javascript:void(0);">{{ $item->product->full_name ?? $item->product->name ?? 'N/A' }}</a>
-                                        </td>
-                                        <td class="home-quotation-discount" style="{{ $sales->quotation_status == 'home_quotation' ? '' : 'display:none;' }}">
-                                            <input type="number" name="item_discounts[{{ $item->product_id }}]"
-                                                class="form-control item-discount-input"
-                                                value="{{ number_format($item->discount ?? 0, 2, '.', '') }}" step="0.01"
-                                                min="0" data-product-id="{{ $item->product_id }}" style="width: 80px;">
-                                        </td>
-                                        <td class="home-quotation-discount" style="{{ $sales->quotation_status == 'home_quotation' ? '' : 'display:none;' }}">
-                                            <input type="number" name="item_discount_amounts[{{ $item->product_id }}]"
-                                                class="form-control item-discount-amount-input"
-                                                value="{{ number_format($item->discount_amount ?? 0, 2, '.', '') }}" step="0.01"
-                                                min="0" data-product-id="{{ $item->product_id }}" style="width: 80px;">
+                                            {!! $configDetailsHtml !!}
                                         </td>
                                         <td>
                                             <input type="number" name="quantities[{{ $item->product_id }}]"
@@ -662,13 +725,6 @@
                             <input type="number" class="form-control" name="discount" id="discount-input"
                                 value="{{ $sales->discount ?? 0 }}" min="0" step="0.01">
                             <div id="discount-error" class="text-danger mt-1" style="display:none;"></div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-sm-6 col-6" id="discount-amount-wrapper">
-                        <div class="form-group">
-                            <label>Discount Amount</label>
-                            <input type="number" class="form-control" name="discount_amount" id="discount-amount-input"
-                                value="{{ $sales->discount_amount ?? 0 }}" min="0" step="0.01">
                         </div>
                     </div>
                     <div class="col-lg-3 col-sm-6 col-6">
@@ -1233,6 +1289,45 @@ $(document).ready(function () {
                 const profitPercent = parseFloat($('#profit-input').val()) || 0;
                 const sellingPrice = parseFloat(productPrice) * (1 + profitPercent / 100);
                 const rowCount = $('tbody tr[data-product-id]').length + 1;
+                
+                let configDetailsHtml = '';
+                if (configData) {
+                    const details = [];
+                    const map = {
+                        quotationName: 'Quotation Name',
+                        socket: 'Socket',
+                        color: 'Color',
+                        switches_6a: '6A SW',
+                        switches_16a: 'Switches (16A)',
+                        switches_2way: 'TW SW',
+                        switches_heavy: 'HV Switches',
+                        switches_curtain: 'Curtain Switches',
+                        switch_dimmer_2: '2DIS SW',
+                        socket_6a: 'Socket (6A)',
+                        socket_16a: 'Socket (16A)',
+                        fan_reg: 'Fan Reg',
+                        door_bell: 'Door Bell',
+                        scene_ctrl: 'SC',
+                        panel_color: 'Panel Color',
+                        frame_color: 'Frame Color',
+                        icon_color: 'Icon Color',
+                        door_lock: 'Digital Door Lock',
+                        room: 'Room',
+                        location_in_room: 'Location',
+                        custom_icon: 'Custom Icon',
+                        technology: 'Technology'
+                    };
+                    for (const [key, label] of Object.entries(map)) {
+                        const val = configData[key];
+                        if (val && val !== '0' && val !== 0 && val !== 'No' && val !== 'DC') {
+                            details.push(`<b>${label}:</b> ${val}`);
+                        }
+                    }
+                    if (details.length > 0) {
+                        configDetailsHtml = `<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">${details.join(' | ')}</div>`;
+                    }
+                }
+
                 const newRow = `
             <tr data-product-id="${productId}" ${configData ? `data-config='${JSON.stringify(configData).replace(/'/g, "&apos;")}'` : ''}>
                 <td>${rowCount}</td>
@@ -1241,26 +1336,7 @@ $(document).ready(function () {
                         <img src="${productImage}" alt="product" width="40">
                     </a>
                     <a href="javascript:void(0);">${productName}</a>
-                </td>
-                <td class="home-quotation-discount" style="${$('#homeQuotationToggle').is(':checked') ? '' : 'display:none;'}">
-                    <input type="number"
-                           name="item_discounts[${productId}]"
-                           class="form-control item-discount-input"
-                           value="${(configData ? (parseFloat(configData.discountPerc) || 0) : 0).toFixed(2)}"
-                           step="0.01"
-                           min="0"
-                           data-product-id="${productId}"
-                           style="width: 80px;">
-                </td>
-                <td class="home-quotation-discount" style="${$('#homeQuotationToggle').is(':checked') ? '' : 'display:none;'}">
-                    <input type="number"
-                           name="item_discount_amounts[${productId}]"
-                           class="form-control item-discount-amount-input"
-                           value="${(configData ? (parseFloat(configData.discountAmt) || 0) : 0).toFixed(2)}"
-                           step="0.01"
-                           min="0"
-                           data-product-id="${productId}"
-                           style="width: 80px;">
+                    ${configDetailsHtml}
                 </td>
                 <td>
                     <input type="number"
@@ -1401,7 +1477,8 @@ $(document).ready(function () {
                 });
 
                 // 2. Calculate Global Discount on Products only
-                let totalDiscountAmount = parseFloat($('#discount-amount-input').val()) || 0;
+                let globalDiscountPerc = parseFloat($('#discount-input').val()) || 0;
+                let totalDiscountAmount = productsSubtotal * (globalDiscountPerc / 100);
                 
                 // If Home Quotation, include item discounts in the total discount
                 if ($('#homeQuotationToggle').is(':checked')) {
@@ -1507,7 +1584,7 @@ $(document).ready(function () {
             });
 
             // Bind events for recalculation (other inputs)
-            $(document).on('input', '.quantity-input, .price-input, #shipping-input', function() {
+            $(document).on('input', '.quantity-input, .price-input, #shipping-input, #discount-input', function() {
                 // If price changed, we should also update the discount amount based on the current percentage
                 if ($(this).hasClass('price-input')) {
                     const $row = $(this).closest('tr');
@@ -1761,11 +1838,8 @@ $(document).ready(function () {
                 // Auto-calculate Discount Amount
                 function calculateConfDiscount() {
                     let price = parseFloat($('#conf_price').val()) || 0;
-                    let discountPerc = parseFloat($('#conf_discount_perc').val()) || 0;
-                    let discountAmt = (price * discountPerc) / 100;
-                    $('#conf_discount_amt').val(discountAmt.toFixed(2));
                 }
-                $('#conf_price, #conf_discount_perc').on('input', calculateConfDiscount);
+                $('#conf_price').on('input', calculateConfDiscount);
 
                 // Add More logic
                 $('#btn-add-configured-product').on('click', function() {
@@ -1778,8 +1852,8 @@ $(document).ready(function () {
                     let color = $('#conf_color').val().trim();
                     let qty = parseInt($('#conf_qty').val()) || 1;
                     let price = parseFloat($('#conf_price').val()) || 0;
-                    let discountPerc = parseFloat($('#conf_discount_perc').val()) || 0;
-                    let discountAmt = parseFloat($('#conf_discount_amt').val()) || 0;
+                    let discountPerc = 0;
+                    let discountAmt = 0;
 
                     // Validation
                     if (!seriesId || !material || !moduleVal || qty < 1 || price <= 0) {
@@ -1795,11 +1869,8 @@ $(document).ready(function () {
                     let quotationName = $('#quotation_name').val().trim();
                     let formattedSeries = series.replace(/\s*Series\s*/i, '');
                     let parts = [];
-                    if (quotationName) parts.push(quotationName);
                     parts.push(formattedSeries, material, moduleVal);
                     if (childModule) parts.push(childModule);
-                    if (socket) parts.push(socket);
-                    if (color) parts.push(color);
 
                     let productName = parts.join(' - ');
                     let productId = 'custom_' + Date.now();
@@ -1833,7 +1904,7 @@ $(document).ready(function () {
                     $('#conf_series, #conf_material').val('').trigger('change');
                     $('#conf_socket, #conf_color').val('');
                     $('#conf_qty').val(1);
-                    $('#conf_price, #conf_discount_perc, #conf_discount_amt').val('0');
+                    $('#conf_price').val('0');
                     
                     Swal.fire({
                         icon: 'success',
@@ -1960,6 +2031,13 @@ $(document).ready(function () {
                 });
                 
                 formData.sale_profit = $('#profit-input').val() || 0;
+                
+                // Calculate discount_amount before sending
+                const productsSubtotalStr = $('#subtotal-display').text().replace(/[^0-9.-]+/g,"");
+                const productsSubtotalVal = parseFloat(productsSubtotalStr) || 0;
+                const globalDiscountPerc = parseFloat($('#discount-input').val()) || 0;
+                formData.discount_amount = (productsSubtotalVal * (globalDiscountPerc / 100)).toFixed(2);
+                
                 // console.log(formData);
 
                 // Send AJAX request to update order
@@ -2013,7 +2091,7 @@ $(document).ready(function () {
                         if (response.success) {
                             let successText = "Order updated successfully!";
                             if ($('#homeQuotationToggle').length && $('#homeQuotationToggle').is(':checked')) {
-                                successText = "Home quotation updated successfully!";
+                                successText = "Home automation updated successfully!";
                             } else if ($('#quotationToggle').length && $('#quotationToggle').is(':checked')) {
                                 successText = "Quotation updated successfully!";
                             }
@@ -2130,12 +2208,9 @@ $(document).ready(function () {
         function toggleDiscountVisibility() {
             var isHome = $('#homeQuotationToggle').is(':checked');
             if (isHome) {
-                $('#discount-wrapper').hide();
-                $('.home-quotation-discount').show();
-                $('#discount-input').val(0).trigger('input');
+                $('.page-title h4').text('Edit Home Automation');
             } else {
-                $('#discount-wrapper').show();
-                $('.home-quotation-discount').hide();
+                $('.page-title h4').text('Edit Sales');
             }
         }
         
