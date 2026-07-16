@@ -1537,13 +1537,91 @@ class SalesController extends Controller
         try {
             DB::beginTransaction();
 
+            
+            $userData = Auth::guard('api')->user();
+            $userRole = $userData->role;
+            if ($userRole == 'staff') {
+                $branchIdToUse = $userData->branch_id;
+            } elseif (! empty($request->selectedSubAdminId) && $userRole == 'admin') {
+                $branchIdToUse = $request->selectedSubAdminId ?? null;
+            } else {
+                $branchIdToUse = $userData->id;
+            }
+
+            // --- Multi-Product Configurator Custom Products Interception ---
+            $updatedProductIds = [];
+            $updatedQuantities = [];
+            $updatedPrices = [];
+            $updatedProfitAmts = [];
+            
+            if ($request->has('product_ids') && is_array($request->product_ids)) {
+                foreach ($request->product_ids as $idx => $productId) {
+                    if (is_string($productId) && strpos($productId, 'custom_') === 0) {
+                        $config = $request->configuration_details[$productId] ?? [];
+                        
+                        $existingProductQuery = \App\Models\Product::where('name', $config['quotationName'] ?? 'Custom Product');
+                        if (!empty($config['series_id'])) $existingProductQuery->where('category_id', $config['series_id']);
+                        if (!empty($config['material'])) $existingProductQuery->where('frame_material', $config['material']);
+                        if (!empty($config['moduleVal'])) $existingProductQuery->where('module', $config['moduleVal']);
+                        if (!empty($config['socket'])) $existingProductQuery->where('socket', $config['socket']);
+                        if (!empty($config['color'])) $existingProductQuery->where('frame_color', $config['color']);
+                        $existingProduct = $existingProductQuery->first();
+
+                        $qty = $request->quantities[$productId] ?? 1;
+                        $price = $request->prices[$productId] ?? 0;
+                        $profitAmt = $request->profit_amts[$productId] ?? 0;
+
+                        if ($existingProduct) {
+                            $newProductId = $existingProduct->id;
+                        } else {
+                            $newProduct = \App\Models\Product::create([
+                                'name' => $config['quotationName'] ?? 'Custom Product',
+                                'price' => $price,
+                                'quantity' => $qty, // default stock
+                                'category_id' => $config['series_id'] ?? null,
+                                'status' => 1,
+                                'created_by' => $userData->id ?? null,
+                                'branch_id' => $branchIdToUse,
+                                'frame_material' => $config['material'] ?? null,
+                                'module' => $config['moduleVal'] ?? null,
+                                'socket' => $config['socket'] ?? null,
+                                'frame_color' => $config['color'] ?? null,
+                                'config_discount_perc' => $config['discountPerc'] ?? 0,
+                                'config_discount_amt' => $config['discountAmt'] ?? 0,
+                                'configuration_json' => json_encode($config),
+                            ]);
+                            $newProductId = $newProduct->id;
+                        }
+                        
+                        $updatedProductIds[] = $newProductId;
+                        $updatedQuantities[$newProductId] = $qty;
+                        $updatedPrices[$newProductId] = $price;
+                        $updatedProfitAmts[$newProductId] = $profitAmt;
+                    } else {
+                        $updatedProductIds[] = $productId;
+                        $updatedQuantities[$productId] = $request->quantities[$productId] ?? 1;
+                        $updatedPrices[$productId] = $request->prices[$productId] ?? 0;
+                        $updatedProfitAmts[$productId] = $request->profit_amts[$productId] ?? 0;
+                    }
+                }
+                
+                // Replace request data with new mappings
+                $request->merge([
+                    'product_ids' => $updatedProductIds,
+                    'quantities' => $updatedQuantities,
+                    'prices' => $updatedPrices,
+                    'profit_amts' => $updatedProfitAmts
+                ]);
+            }
+            // --- End Custom Products Interception ---
+
             $order = Order::findOrFail($request->update_id);
 
             // Fetch old order items
             $oldItems      = OrderItem::where('order_id', $order->id)->get();
             $oldQuantities = $oldItems->pluck('quantity', 'product_id')->toArray();
-            $isQuotation   = ($request->quotation_status === 'quotation');
-            $wasQuotation  = ($order->quotation_status === 'quotation');
+            $isQuotation   = ($request->quotation_status === 'quotation' || $request->quotation_status === 'home_quotation' || $request->is_home_quotation == 1);
+            $wasQuotation  = ($order->quotation_status === 'quotation' || $order->quotation_status === 'home_quotation' || $order->is_home_quotation == 1);
 
             // If sale -> quotation, restore old deducted stock.
             if (! $wasQuotation && $isQuotation) {
@@ -1603,7 +1681,10 @@ class SalesController extends Controller
 
                     $profitAmt = $request->profit_amts[$productId] ?? 0;
 
-                    $subtotal += $price * $quantity;
+                    $itemDiscountPerc = $request->item_discounts[$productId] ?? 0;
+                    $itemDiscountAmt = $price * ($itemDiscountPerc / 100);
+                    $finalPrice = $price - $itemDiscountAmt;
+                    $subtotal += $finalPrice * $quantity;
                 }
             }
 
@@ -1744,6 +1825,27 @@ class SalesController extends Controller
                 'sale_profit'      => $request->sale_profit ?? 0,
                                                                              // 'payment_status'   => $request->status ?? 'pending',
                 'quotation_status' => $request->quotation_status ?? 'sales', // Add quotation_status
+                'is_home_quotation'=> $request->is_home_quotation == 1 ? 1 : 0,
+
+                'conf_switches_6a' => $request->order_configuration_details['switches_6a'] ?? null,
+                'conf_switches_16a' => $request->order_configuration_details['switches_16a'] ?? null,
+                'conf_switch_2way' => $request->order_configuration_details['switches_2way'] ?? null,
+                'conf_switches_heavy' => $request->order_configuration_details['switches_heavy'] ?? null,
+                'conf_switches_curtain' => $request->order_configuration_details['switches_curtain'] ?? null,
+                'conf_switch_dimmer_2' => $request->order_configuration_details['switch_dimmer_2'] ?? null,
+                'conf_socket_6a' => $request->order_configuration_details['socket_6a'] ?? null,
+                'conf_socket_16a' => $request->order_configuration_details['socket_16a'] ?? null,
+                'conf_fan_reg' => $request->order_configuration_details['fan_reg'] ?? null,
+                'conf_door_bell' => $request->order_configuration_details['door_bell'] ?? null,
+                'conf_scene_ctrl' => $request->order_configuration_details['scene_ctrl'] ?? null,
+                'conf_panel_color' => $request->order_configuration_details['panel_color'] ?? null,
+                'conf_frame_color' => $request->order_configuration_details['frame_color'] ?? null,
+                'conf_door_lock' => $request->order_configuration_details['door_lock'] ?? null,
+                'conf_room' => $request->order_configuration_details['room'] ?? null,
+                'conf_location_in_room' => $request->order_configuration_details['location_in_room'] ?? null,
+                'conf_custom_icon' => $request->order_configuration_details['custom_icon'] ?? null,
+                'conf_technology' => $request->order_configuration_details['technology'] ?? null,
+
                 'remarks'          => $request->remarks,                     // Add remarks field
                 'created_at'       => $request->order_date ? \Carbon\Carbon::parse($request->order_date) : $order->created_at,
             ]);
@@ -1765,7 +1867,10 @@ class SalesController extends Controller
                         : $product->price;
 
                     $profitAmt = $request->profit_amts[$productId] ?? 0;
-                    $total = $price * $quantity;
+                    $itemDiscountPerc = $request->item_discounts[$productId] ?? 0;
+                    $itemDiscountAmt = $price * ($itemDiscountPerc / 100);
+                    $finalPrice = $price - $itemDiscountAmt;
+                    $total = $finalPrice * $quantity;
 
                     OrderItem::create([
                         'order_id'     => $order->id,
@@ -1774,6 +1879,8 @@ class SalesController extends Controller
                         'product_id'   => $productId,
                         'quantity'     => $quantity,
                         'price'        => $price,
+                        'discount'     => $itemDiscountPerc,
+                        'discount_amount' => $itemDiscountAmt,
                         'profit_amt'   => $profitAmt,
                         'total_amount' => $total,
                         'branch_id'    => $branchIdToUse,
