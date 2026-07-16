@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Home Quotation')
+@section('title', 'Home Automation')
 
 @section('content')
     <style>
@@ -71,6 +71,13 @@
             /* border: 1px solid #1b2850; */
             /* Optional: border to define shape */
         }
+        
+        @media (min-width: 768px) {
+            .col-md-20-percent {
+                flex: 0 0 20%;
+                max-width: 20%;
+            }
+        }
 
         .tabs_wrapper ul.tabs {
             display: flex;
@@ -134,10 +141,7 @@
         }
 
         .payment_panel {
-            position: fixed;
-            bottom: 40px;
-            /* background-color: white; */
-            width: 30.5%;
+            width: 100%;
         }
 
         .body_space {
@@ -831,7 +835,7 @@
     <div class="content">
         <div class="page-header d-flex justify-content-between align-items-center">
             <div class="page-title">
-                <h4>Home Quotation</h4>
+                <h4>Home Automation</h4>
             </div>
             <div>
                 <a href="{{ route('sales.list') }}" class="btn btn-secondary shadow-sm" style="background-color: #2f198a; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 500;">
@@ -903,110 +907,133 @@
                                     <label class="form-label"> Price <span class="text-danger">*</span></label>
                                     <input type="number" id="conf_price" class="form-control " step="0.01" value="0.00">
                                 </div>
-                                <div class="col-md-2 mb-2">
-                                    <label class="form-label"> Disc(%)</label>
-                                    <input type="number" id="conf_discount_perc" class="form-control " step="0.01" value="0">
-                                </div>
-                                <div class="col-md-2 mb-2">
-                                    <label class="form-label"> Disc Amt</label>
-                                    <input type="number" id="conf_discount_amt" class="form-control " step="0.01" value="0.00">
-                                </div>
-                                <div class="col-md-2 mb-2">
-                                    <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px; height: 40px;">
-                                        + Add More
-                                    </button>
-                                </div>
                             </div>
                             
                             <!-- Custom Configuration Fields for Order -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-7 col-sm-12 tabs_wrapper pos-products-column">
-                <div class="card card-order">
-                    <div class="card-body" style="padding: 15px;">
+                            <hr class="mt-4 mb-3">
                             <h5 class="mb-2" >Configuration Details</h5>
                             
                             <!-- Switches -->
                             <div class="row mb-2">
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label">Switches (6A)</label>
+                                 <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">6A SW</label>
                                     <input type="number" id="conf_switches_6a" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                 <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Switches (16A)</label>
                                     <input type="number" id="conf_switches_16a" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label" title="2Way Switches (HV HW Relay)">2Way Switch</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" title="2Way Switches (HV HW Relay)">TW SW</label>
                                     <input type="number" id="conf_2way_switches" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
                                     <input type="number" id="conf_heavy_switches" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Curtain Switches</label>
                                     <input type="number" id="conf_curtain_switches" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label">2 Dimmer Switch</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">2DIS SW</label>
                                     <input type="number" id="conf_dimmer_switches" class="form-control" min="0" placeholder="0">
                                 </div>
                             
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" title="Socket (6A) (1-Socket)">Socket (6A)</label>
                                     <input type="number" id="conf_socket_6a" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" title="Socket (16A) (E-Socket)">Socket (16A)</label>
                                     <input type="number" id="conf_socket_16a" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Fan Reg</label>
                                     <input type="number" id="conf_fan_regulator" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Door Bell</label>
                                     <input type="number" id="conf_door_bell" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label">Scene Ctrl</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">SC</label>
                                     <input type="number" id="conf_scene_controller" class="form-control" min="0" placeholder="0">
                                 </div>
                             
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Panel Color</label>
-                                    <input type="text" id="conf_panel_color" class="form-control" placeholder="Panel Color">
+                                    <select id="conf_panel_color" class="form-control select2">
+                                        <option value="">Select Panel Color</option>
+                                        <option value="Black">Black</option>
+                                        <option value="White">White</option>
+                                        <option value="Gold">Gold</option>
+                                        <option value="Royal Blue">Royal Blue</option>
+                                        <option value="Light Gray">Light Gray</option>
+                                        <option value="Gray">Gray</option>
+                                    </select>
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Frame Color</label>
-                                    <input type="text" id="conf_frame_color" class="form-control" placeholder="Frame Color">
+                                    <select id="conf_frame_color" class="form-control select2">
+                                        <option value="">Select Frame Color</option>
+                                        <option value="Chrome">Chrome</option>
+                                        <option value="Gold">Gold</option>
+                                        <option value="Rose Gold">Rose Gold</option>
+                                        <option value="Black">Black</option>
+                                        <option value="Silver">Silver</option>
+                                    </select>
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">Icon Color</label>
+                                    <select id="conf_icon_color" class="form-control select2">
+                                        <option value="DC" selected>DC</option>
+                                        <option value="RGB">RGB</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Digital Door Lock</label>
-                                    <input type="text" id="conf_door_lock" class="form-control" placeholder="Door Lock details">
+                                    <select id="conf_door_lock" class="form-control select2">
+                                        <option value="">Select Option</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                        <option value="Fingerprint / Biometric">Fingerprint / Biometric</option>
+                                        <option value="RFID / Key Card">RFID / Key Card</option>
+                                        <option value="Password / Keypad">Password / Keypad</option>
+                                        <option value="Smart / App Controlled">Smart / App Controlled</option>
+                                    </select>
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Room</label>
-                                    <input type="text" id="conf_room" class="form-control" placeholder="Room Name">
+                                    <select id="conf_room" class="form-control select2">
+                                        <option value="">Select Room</option>
+                                        <option value="Living Room">Living Room</option>
+                                        <option value="Master Bedroom">Master Bedroom</option>
+                                        <option value="Guest Bedroom">Guest Bedroom</option>
+                                        <option value="Kids Bedroom">Kids Bedroom</option>
+                                        <option value="Kitchen">Kitchen</option>
+                                        <option value="Dining Room">Dining Room</option>
+                                        <option value="Bathroom">Bathroom</option>
+                                        <option value="Hall">Hall</option>
+                                        <option value="Balcony">Balcony</option>
+                                        <option value="Office / Study">Office / Study</option>
+                                        <option value="Home Theater">Home Theater</option>
+                                        <option value="Garage">Garage</option>
+                                    </select>
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
-                                    <label class="form-label">Location in Room</label>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">Location</label>
                                     <input type="text" id="conf_location_room" class="form-control" placeholder="Location">
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Custom Icon Selection</label>
                                     <select id="conf_custom_icon" class="form-control select2">
                                         <option value="">Select Option</option>
                                         <option value="Yes">Yes</option>
-                                        <option value="No">No</option>
+                                        <option value="No" selected>No</option>
                                     </select>
                                 </div>
-                                <div class="col-6 col-md-3 mb-2">
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label">Technology</label>
                                     <select id="conf_technology" class="form-control select2">
                                         <option value="">Select Tech</option>
@@ -1015,11 +1042,20 @@
                                         @endforeach
                                     </select>
                                 </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label d-none d-md-block">&nbsp;</label>
+                                    <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px; height: 40px;">
+                                        + Add More
+                                    </button>
+                                </div>
                             </div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-lg-5 col-sm-12 pos-summary-column">
+        </div>
+        <div class="row">
+            <div class="col-lg-12 col-sm-12 pos-summary-column">
 
                 <div class="card card-order">
                     <div class="card-body body_space">
@@ -1043,7 +1079,7 @@
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
-                                        <label class="form-check-label" for="homeQuotationToggle">Home Quotation</label>
+                                        <label class="form-check-label" for="homeQuotationToggle">Home Automation</label>
                                     </div>
                                 </div>
                             @endif
@@ -1185,7 +1221,7 @@
                             <!-- End Labour Items Section -->
                             @endif
                             <div class="row">
-                            {{-- <div class="col-lg-6">
+                            <div class="col-lg-6">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
                                         <label for="discount">Discount (%)</label>
@@ -1194,8 +1230,8 @@
                                         <span class="error_discount"></span>
                                     </div>
                                 </div>
-                            </div> --}}
-                            <div class="col-lg-12">
+                            </div> 
+                            <div class="col-lg-6">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
                                         <div class="d-flex justify-content-between align-items-center mb-1">
@@ -1930,6 +1966,43 @@
 
                     selectedItems.forEach(function(item) {
 
+                                        let configDetailsHtml = '';
+                                        if (item.config) {
+                                            const details = [];
+                                            const map = {
+                                                quotationName: 'Quotation Name',
+                                                socket: 'Socket',
+                                                color: 'Color',
+                                                switches_6a: '6A SW',
+                                                switches_16a: 'Switches (16A)',
+                                                switch_2way: 'TW SW',
+                                                switches_heavy: 'HV Switches',
+                                                switches_curtain: 'Curtain Switches',
+                                                switch_dimmer_2: '2DIS SW',
+                                                socket_6a: 'Socket (6A)',
+                                                socket_16a: 'Socket (16A)',
+                                                fan_reg: 'Fan Reg',
+                                                door_bell: 'Door Bell',
+                                                scene_ctrl: 'SC',
+                                                panel_color: 'Panel Color',
+                                                frame_color: 'Frame Color',
+                                                icon_color: 'Icon Color',
+                                                door_lock: 'Digital Door Lock',
+                                                room: 'Room',
+                                                location_in_room: 'Location',
+                                                custom_icon: 'Custom Icon',
+                                                technology: 'Technology'
+                                            };
+                                            for (const [key, label] of Object.entries(map)) {
+                                                const val = item.config[key];
+                                                if (val && val !== '0' && val !== 0 && val !== 'No' && val !== 'DC') {
+                                                    details.push(`<b>${label}:</b> ${val}`);
+                                                }
+                                            }
+                                            if (details.length > 0) {
+                                                configDetailsHtml = `<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">${details.join(' | ')}</div>`;
+                                            }
+                                        }
 
                         productHtml += `
                         <ul class="product-lists">
@@ -1938,28 +2011,17 @@
                                     <div class="productimgs">
                                         <img src="${item.image}" alt="${item.name}">
                                     </div>
-                                    <div class="productcontet">
-                                        <h4 style="text-transform: capitalize;">${item.name}</h4>
-
-                                        <div class="increment-decrement">
+                                    <div class="productcontet" style="text-align: left;">
+                                        <h4 style="text-transform: capitalize; white-space: normal; line-height: 1.2; text-align: left;">${item.name}</h4>
+                                        ${configDetailsHtml}
+                                        <div class="increment-decrement" style="margin-top: 6px;">
                                             <div class="input-groups">
                                                 <input type="button" value="-" class="button-minus dec button" data-id="${item.id}">
                                                 <input type="text" name="quantity" value="${item.quantity}" class="quantity-field" data-id="${item.id}" data-stock="${item.stock}">
                                                 <input type="button" value="+" class="button-plus inc button" data-id="${item.id}">
                                             </div>
                                         </div>
-                                        ${(item.config) ? `
-                                        <div style="font-size: 11px; margin-top: 5px; font-weight: 600; display: flex; align-items: center; gap: 10px;">
-                                            <div style="display: flex; flex-direction: column; gap: 2px;">
-                                                <span>Disc(%)</span>
-                                                <input type="number" class="form-control cart-disc-perc" data-id="${item.id}" value="${parseFloat(item.config.discountPerc || 0).toFixed(2)}" style="width: 60px; height: 30px; padding: 0 5px; font-size: 11px; text-align: center;" min="0" step="0.01">
-                                            </div>
-                                            <div style="display: flex; flex-direction: column; gap: 2px;">
-                                                <span>Disc Amt</span>
-                                                <input type="number" class="form-control cart-disc-amt" data-id="${item.id}" value="${parseFloat(item.config.discountAmt || 0).toFixed(2)}" style="width: 70px; height: 30px; padding: 0 5px; font-size: 11px; text-align: center;" min="0" step="0.01">
-                                            </div>
-                                        </div>
-                                        ` : ''}
+
                                     </div>
                                 </div>
                             </li>
@@ -2238,12 +2300,12 @@
                     let isValid = true;
                     
                     let quotationName = $("#quotation_name").val();
-                    if (!quotationName || quotationName.trim() === "") {
-                        $(".error_quotationname").text("Quotation name is required").css("color", "red");
-                        isValid = false;
-                    } else {
-                        $(".error_quotationname").text("");
-                    }
+                    // if (!quotationName || quotationName.trim() === "") {
+                    //     $(".error_quotationname").text("Quotation name is required").css("color", "red");
+                    //     isValid = false;
+                    // } else {
+                    //     $(".error_quotationname").text("");
+                    // }
 
                     // if (name === "") {
                     //     $(".error_customername").text("Customer name is required").css("color", "red");
@@ -2320,8 +2382,8 @@
 
                     // Check if quotationToggle checkbox is checked (already declared above, reuse it)
                     const confirmationMessage = quotationStatus === 'quotation'
-                        ? 'Are you sure create Quotation?'
-                        : 'Are you sure create Quotation?';
+                        ? 'Are you sure create Automation ?'
+                        : 'Are you sure create Automation?';
 
                     // Show confirmation dialog
                     Swal.fire({
@@ -2430,68 +2492,6 @@
                         }
                     let quotationName = $("#quotation_name").val() || "";
 
-                    // Extract Configuration Details to append to Remarks
-                    let confDetails = [];
-                    let sw6a = $('#conf_switches_6a').val().trim();
-                    let sw16a = $('#conf_switches_16a').val().trim();
-                    let sw2way = $('#conf_2way_switches').val().trim();
-                    let swHeavy = $('#conf_heavy_switches').val().trim();
-                    let swCurtain = $('#conf_curtain_switches').val().trim();
-                    let swDimmer = $('#conf_dimmer_switches').val().trim();
-                    let sock6a = $('#conf_socket_6a').val().trim();
-                    let sock16a = $('#conf_socket_16a').val().trim();
-                    let fanReg = $('#conf_fan_regulator').val().trim();
-                    let doorBell = $('#conf_door_bell').val().trim();
-                    let sceneCtrl = $('#conf_scene_controller').val().trim();
-                    let panelColor = $('#conf_panel_color').val().trim();
-                    let frameColor = $('#conf_frame_color').val().trim();
-                    let doorLock = $('#conf_door_lock').val().trim();
-                    let room = $('#conf_room').val().trim();
-                    let locRoom = $('#conf_location_room').val().trim();
-                    let customIcon = $('#conf_custom_icon').val();
-                    let tech = $('#conf_technology').val();
-
-                    if (sw6a) confDetails.push(`Switches (6A): ${sw6a}`);
-                    if (sw16a) confDetails.push(`Switches (16A): ${sw16a}`);
-                    if (sw2way) confDetails.push(`2Way Switch: ${sw2way}`);
-                    if (swHeavy) confDetails.push(`HV Switches: ${swHeavy}`);
-                    if (swCurtain) confDetails.push(`Curtain Switches: ${swCurtain}`);
-                    if (swDimmer) confDetails.push(`2 Dimmer Switch: ${swDimmer}`);
-                    if (sock6a) confDetails.push(`Socket (6A): ${sock6a}`);
-                    if (sock16a) confDetails.push(`Socket (16A): ${sock16a}`);
-                    if (fanReg) confDetails.push(`Fan Reg: ${fanReg}`);
-                    if (doorBell) confDetails.push(`Door Bell: ${doorBell}`);
-                    if (sceneCtrl) confDetails.push(`Scene Ctrl: ${sceneCtrl}`);
-                    if (panelColor) confDetails.push(`Panel Color: ${panelColor}`);
-                    if (frameColor) confDetails.push(`Frame Color: ${frameColor}`);
-                    if (doorLock) confDetails.push(`Digital Door Lock: ${doorLock}`);
-                    if (room) confDetails.push(`Room: ${room}`);
-                    if (locRoom) confDetails.push(`Location in Room: ${locRoom}`);
-                    if (customIcon) confDetails.push(`Custom Icon: ${customIcon}`);
-                    if (tech) confDetails.push(`Technology: ${tech}`);
-
-
-                    let configurationDetails = {
-                        switches_6a: sw6a,
-                        switches_16a: sw16a,
-                        switch_2way: sw2way,
-                        switches_heavy: swHeavy,
-                        switches_curtain: swCurtain,
-                        switch_dimmer_2: swDimmer,
-                        socket_6a: sock6a,
-                        socket_16a: sock16a,
-                        fan_reg: fanReg,
-                        door_bell: doorBell,
-                        scene_ctrl: sceneCtrl,
-                        panel_color: panelColor,
-                        frame_color: frameColor,
-                        door_lock: doorLock,
-                        room: room,
-                        location_in_room: locRoom,
-                        custom_icon: customIcon,
-                        technology: tech
-                    };
-
                     // Prepare order data
                     let orderData = {
                         selectedSubAdminId: selectedSubAdminId,
@@ -2512,8 +2512,7 @@
                         labour_items: labourItemsData,
                         quotation_status:quotationStatus,
                         quotation_name: quotationName,
-                        remarks: remarks,
-                        configuration_details: configurationDetails
+                        remarks: remarks
                     };
 
                     // Submit order via AJAX
@@ -2538,7 +2537,7 @@
                                 if (quotationStatus === 'quotation') {
                                     successMsg = "Quotation processed successfully";
                                 } else if (quotationStatus === 'home_quotation') {
-                                    successMsg = "Home Quotation processed successfully";
+                                    successMsg = "Home Automation processed successfully";
                                 }
 
                                 Swal.fire({
@@ -3264,26 +3263,6 @@ $(document).on('click', '.remove-labour-item', function () {
                     }
                 });
 
-                // Auto-calculate Discount Amount
-                function calculateConfDiscount() {
-                    let price = parseFloat($('#conf_price').val()) || 0;
-                    let discountPerc = parseFloat($('#conf_discount_perc').val()) || 0;
-                    let discountAmt = (price * discountPerc) / 100;
-                    $('#conf_discount_amt').val(discountAmt.toFixed(2));
-                }
-                $('#conf_price, #conf_discount_perc').on('input change keyup', calculateConfDiscount);
-
-                $('#conf_discount_amt').on('input change keyup', function() {
-                    let price = parseFloat($('#conf_price').val()) || 0;
-                    let discountAmt = parseFloat($(this).val()) || 0;
-                    if (price > 0) {
-                        let discountPerc = (discountAmt / price) * 100;
-                        $('#conf_discount_perc').val(discountPerc.toFixed(2));
-                    } else {
-                        $('#conf_discount_perc').val('0');
-                    }
-                });
-
                 // Add More logic
                 $('#btn-add-configured-product').on('click', function() {
                     let seriesId = $('#conf_series').val();
@@ -3295,8 +3274,8 @@ $(document).on('click', '.remove-labour-item', function () {
                     let color = $('#conf_color').val().trim();
                     let qty = parseInt($('#conf_qty').val()) || 1;
                     let price = parseFloat($('#conf_price').val()) || 0;
-                    let discountPerc = parseFloat($('#conf_discount_perc').val()) || 0;
-                    let discountAmt = parseFloat($('#conf_discount_amt').val()) || 0;
+                    let discountPerc = 0;
+                    let discountAmt = 0;
 
                     // Validation
                     if (!seriesId || !material || !moduleVal || qty < 1 || price <= 0) {
@@ -3312,11 +3291,8 @@ $(document).on('click', '.remove-labour-item', function () {
                     let quotationName = $('#quotation_name').val().trim();
                     let formattedSeries = series.replace(/\s*Series\s*/i, '');
                     let parts = [];
-                    if (quotationName) parts.push(quotationName);
                     parts.push(formattedSeries, material, moduleVal);
                     if (childModule) parts.push(childModule);
-                    if (socket) parts.push(socket);
-                    if (color) parts.push(color);
 
                     let productName = parts.join(' - ');
                     let productId = 'custom_' + Date.now();
@@ -3346,7 +3322,27 @@ $(document).on('click', '.remove-labour-item', function () {
                             color: color,
                             price: price,
                             discountPerc: discountPerc,
-                            discountAmt: discountAmt
+                            discountAmt: discountAmt,
+                            
+                            switches_6a: $('#conf_switches_6a').val().trim(),
+                            switches_16a: $('#conf_switches_16a').val().trim(),
+                            switch_2way: $('#conf_2way_switches').val().trim(),
+                            switches_heavy: $('#conf_heavy_switches').val().trim(),
+                            switches_curtain: $('#conf_curtain_switches').val().trim(),
+                            switch_dimmer_2: $('#conf_dimmer_switches').val().trim(),
+                            socket_6a: $('#conf_socket_6a').val().trim(),
+                            socket_16a: $('#conf_socket_16a').val().trim(),
+                            fan_reg: $('#conf_fan_regulator').val().trim(),
+                            door_bell: $('#conf_door_bell').val().trim(),
+                            scene_ctrl: $('#conf_scene_controller').val().trim(),
+                            panel_color: $('#conf_panel_color').val().trim(),
+                            frame_color: $('#conf_frame_color').val().trim(),
+                            door_lock: $('#conf_door_lock').val().trim(),
+                            room: $('#conf_room').val().trim(),
+                            location_in_room: $('#conf_location_room').val().trim(),
+                            custom_icon: $('#conf_custom_icon').val(),
+                            icon_color: $('#conf_icon_color').val(),
+                            technology: $('#conf_technology').val()
                         }
                     });
 
@@ -3354,11 +3350,14 @@ $(document).on('click', '.remove-labour-item', function () {
                     updateTotalItems();
 
                     // Reset form
-                    // Do not clear quotation_name as it applies to the entire quotation
+                    $('#quotation_name').val('');
                     $('#conf_series, #conf_material').val('').trigger('change');
                     $('#conf_socket, #conf_color').val('');
                     $('#conf_qty').val(1);
-                    $('#conf_price, #conf_discount_perc, #conf_discount_amt').val('0');
+                    $('#conf_price').val('0');
+                    $('#conf_switches_6a, #conf_switches_16a, #conf_2way_switches, #conf_heavy_switches, #conf_curtain_switches, #conf_dimmer_switches, #conf_socket_6a, #conf_socket_16a, #conf_fan_regulator, #conf_door_bell, #conf_scene_controller').val('');
+                    $('#conf_door_lock, #conf_room, #conf_location_room').val('');
+                    $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_custom_icon, #conf_technology').val('').trigger('change');
                     
                     Swal.fire({
                         icon: 'success',
@@ -3387,8 +3386,27 @@ $(document).on('click', '.remove-labour-item', function () {
                         $('#conf_color').val(item.config.color);
                         $('#conf_qty').val(item.quantity);
                         $('#conf_price').val(item.config.price);
-                        $('#conf_discount_perc').val(item.config.discountPerc);
-                        $('#conf_discount_amt').val(item.config.discountAmt);
+
+                        // Populate config fields
+                        $('#conf_switches_6a').val(item.config.switches_6a);
+                        $('#conf_switches_16a').val(item.config.switches_16a);
+                        $('#conf_2way_switches').val(item.config.switch_2way);
+                        $('#conf_heavy_switches').val(item.config.switches_heavy);
+                        $('#conf_curtain_switches').val(item.config.switches_curtain);
+                        $('#conf_dimmer_switches').val(item.config.switch_dimmer_2);
+                        $('#conf_socket_6a').val(item.config.socket_6a);
+                        $('#conf_socket_16a').val(item.config.socket_16a);
+                        $('#conf_fan_regulator').val(item.config.fan_reg);
+                        $('#conf_door_bell').val(item.config.door_bell);
+                        $('#conf_scene_controller').val(item.config.scene_ctrl);
+                        $('#conf_panel_color').val(item.config.panel_color).trigger('change');
+                        $('#conf_frame_color').val(item.config.frame_color).trigger('change');
+                        $('#conf_icon_color').val(item.config.icon_color || 'DC').trigger('change');
+                        $('#conf_door_lock').val(item.config.door_lock);
+                        $('#conf_room').val(item.config.room);
+                        $('#conf_location_room').val(item.config.location_in_room);
+                        $('#conf_custom_icon').val(item.config.custom_icon).trigger('change');
+                        $('#conf_technology').val(item.config.technology).trigger('change');
 
                         selectedItems.delete(id);
                         updateTotalItems();

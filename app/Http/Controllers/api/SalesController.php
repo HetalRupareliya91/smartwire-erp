@@ -838,25 +838,7 @@ class SalesController extends Controller
                 'created_by'       => $userData->id,
                 'approved_status'  => $approvedStatus,
                 'is_home_quotation' => $isHomeQuotation ? 1 : 0,
-                'configuration_json' => $request->has('configuration_details') ? json_encode($request->configuration_details) : null,
-                'conf_switches_6a' => $request->configuration_details['switches_6a'] ?? null,
-                'conf_switches_16a' => $request->configuration_details['switches_16a'] ?? null,
-                'conf_switch_2way' => $request->configuration_details['switch_2way'] ?? null,
-                'conf_switches_heavy' => $request->configuration_details['switches_heavy'] ?? null,
-                'conf_switches_curtain' => $request->configuration_details['switches_curtain'] ?? null,
-                'conf_switch_dimmer_2' => $request->configuration_details['switch_dimmer_2'] ?? null,
-                'conf_socket_6a' => $request->configuration_details['socket_6a'] ?? null,
-                'conf_socket_16a' => $request->configuration_details['socket_16a'] ?? null,
-                'conf_fan_reg' => $request->configuration_details['fan_reg'] ?? null,
-                'conf_door_bell' => $request->configuration_details['door_bell'] ?? null,
-                'conf_scene_ctrl' => $request->configuration_details['scene_ctrl'] ?? null,
-                'conf_panel_color' => $request->configuration_details['panel_color'] ?? null,
-                'conf_frame_color' => $request->configuration_details['frame_color'] ?? null,
-                'conf_door_lock' => $request->configuration_details['door_lock'] ?? null,
-                'conf_room' => $request->configuration_details['room'] ?? null,
-                'conf_location_in_room' => $request->configuration_details['location_in_room'] ?? null,
-                'conf_custom_icon' => $request->configuration_details['custom_icon'] ?? null,
-                'conf_technology' => $request->configuration_details['technology'] ?? null,
+                'configuration_json' => null,
                 'created_at'       => $request->order_date ? \Carbon\Carbon::parse($request->order_date) : \Carbon\Carbon::now('Asia/Kolkata'),
             ]);
 
@@ -942,6 +924,25 @@ class SalesController extends Controller
                         'total_amount' => $item['price'] * $item['quantity'],
                         'branch_id'    => $branchIdToUse,
                         'created_by'   => $userData->id,
+                        'conf_switches_6a'      => $item['config']['switches_6a'] ?? null,
+                        'conf_switches_16a'     => $item['config']['switches_16a'] ?? null,
+                        'conf_switch_2way'      => $item['config']['switch_2way'] ?? null,
+                        'conf_switches_heavy'   => $item['config']['switches_heavy'] ?? null,
+                        'conf_switches_curtain' => $item['config']['switches_curtain'] ?? null,
+                        'conf_switch_dimmer_2'  => $item['config']['switch_dimmer_2'] ?? null,
+                        'conf_socket_6a'        => $item['config']['socket_6a'] ?? null,
+                        'conf_socket_16a'       => $item['config']['socket_16a'] ?? null,
+                        'conf_fan_reg'          => $item['config']['fan_reg'] ?? null,
+                        'conf_door_bell'        => $item['config']['door_bell'] ?? null,
+                        'conf_scene_ctrl'       => $item['config']['scene_ctrl'] ?? null,
+                        'conf_panel_color'      => $item['config']['panel_color'] ?? null,
+                        'conf_frame_color'      => $item['config']['frame_color'] ?? null,
+                        'conf_icon_color'       => $item['config']['icon_color'] ?? null,
+                        'conf_door_lock'        => $item['config']['door_lock'] ?? null,
+                        'conf_room'             => $item['config']['room'] ?? null,
+                        'conf_location_in_room' => $item['config']['location_in_room'] ?? null,
+                        'conf_custom_icon'      => $item['config']['custom_icon'] ?? null,
+                        'conf_technology'       => $item['config']['technology'] ?? null,
                     ]);
 
                     // ✅ Inventory log ONLY for sales and only if stock was deducted
@@ -1402,7 +1403,7 @@ class SalesController extends Controller
 
         $message = 'Order deleted successfully.';
         if ($order->quotation_status === 'home_quotation') {
-            $message = 'Home quotation deleted successfully.';
+            $message = 'Home Automation deleted successfully.';
         } elseif ($order->quotation_status === 'quotation') {
             $message = 'Quotation deleted successfully.';
         }

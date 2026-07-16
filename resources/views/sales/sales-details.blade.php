@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', isset($sales) ? ($sales->quotation_status == 'quotation' ? 'Quotation Details' : ($sales->quotation_status == 'home_quotation' ? 'Home Quotation Details' : 'Sales Details')) : 'Sales Details')
+@section('title', isset($sales) ? ($sales->quotation_status == 'quotation' ? 'Quotation Details' : ($sales->quotation_status == 'home_quotation' ? 'Home Automation Details' : 'Sales Details')) : 'Sales Details')
 
 @section('content')
     <style>
@@ -96,7 +96,7 @@
         <div class="page-header">
             <div class="page-title">
                 <h4>
-                    {{ $sales->quotation_status == 'quotation' ? 'Quotation Details' : ($sales->quotation_status == 'home_quotation' ? 'Home Quotation Details' : 'Sale Details') }}
+                    {{ $sales->quotation_status == 'quotation' ? 'Quotation Details' : ($sales->quotation_status == 'home_quotation' ? 'Home Automation Details' : 'Sale Details') }}
                 </h4>
 
 
@@ -108,7 +108,7 @@
                 </a>
                 
                 <a href="{{ route('sales.invoice', $view_id) }}" class="btn btn-primary me-2">
-                    <i class="fa fa-file"></i> {{ $sales->quotation_status == 'quotation' ? 'Quotation Invoice' : ($sales->quotation_status == 'home_quotation' ? 'Home Quotation Invoice' : 'Invoice') }}
+                    <i class="fa fa-file"></i> {{ $sales->quotation_status == 'quotation' ? 'Quotation Invoice' : ($sales->quotation_status == 'home_quotation' ? 'Home Automation Invoice' : 'Invoice') }}
                 </a>
                 <a href="{{ route('sales.invoice.pdf', $view_id) }}" target="_blank" class="btn btn-danger me-2">
                     <i class="fa fa-file-pdf"></i> Print
@@ -559,13 +559,13 @@
                                                         </td>
                                                         <td style="padding:5px;vertical-align:top;text-align:left;padding-bottom:20px; width: 20%;">
                                                             <font style="vertical-align: inherit;margin-bottom:25px;">
-                                                                <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">${sale.quotation_status === 'quotation' ? 'Quotation Info' : (sale.quotation_status === 'home_quotation' ? 'Home Quotation Info' : 'Order Info')}</font>
+                                                                <font style="vertical-align: inherit;font-size:14px;color:#7367F0;font-weight:600;line-height: 35px; ">${sale.quotation_status === 'quotation' ? 'Quotation Info' : (sale.quotation_status === 'home_quotation' ? 'Home Automation Info' : 'Order Info')}</font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
-                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Number' : (sale.quotation_status === 'home_quotation' ? 'Home Quotation Number' : 'Order Number')}  </font>
+                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Number' : (sale.quotation_status === 'home_quotation' ? 'Home Automation Number' : 'Order Number')}  </font>
                                                             </font><br>
                                                             <font style="vertical-align: inherit;">
-                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Date' : (sale.quotation_status === 'home_quotation' ? 'Home Quotation Date' : 'Order Date')}  </font>
+                                                                <font style="vertical-align: inherit;font-size: 14px;font-weight: 400;"> ${sale.quotation_status === 'quotation' ? 'Quotation Date' : (sale.quotation_status === 'home_quotation' ? 'Home Automation Date' : 'Order Date')}  </font>
                                                             </font><br>
                                                             ${(sale.quotation_status !== 'quotation' && sale.quotation_status !== 'home_quotation') ? `
                                                             <font style="vertical-align: inherit;">
@@ -702,6 +702,38 @@
                                 let discAmt = item.discount_amount || 0;
                                 if (discPerc > 0 || discAmt > 0) {
                                     configDetailsHTML += `<div style="font-size: 12px; color: #28c76f; margin-top: 5px; font-weight: 500;">Disc: ${discPerc}% (Amt: ${formatCurrency(discAmt, response.currency_symbol, response.currency_position)})</div>`;
+                                }
+                                
+                                const configMap = {
+                                    conf_switches_6a: '6A SW',
+                                    conf_switches_16a: '16A SW',
+                                    conf_switch_2way: 'TW SW',
+                                    conf_switches_heavy: 'HV SW',
+                                    conf_switches_curtain: 'Curtain SW',
+                                    conf_switch_dimmer_2: '2DIS SW',
+                                    conf_socket_6a: '6A SK',
+                                    conf_socket_16a: '16A SK',
+                                    conf_fan_reg: 'Fan Reg',
+                                    conf_door_bell: 'Door Bell',
+                                    conf_scene_ctrl: 'SC',
+                                    conf_panel_color: 'Panel Color',
+                                    conf_frame_color: 'Frame Color',
+                                    conf_icon_color: 'Icon Color',
+                                    conf_door_lock: 'Digital Door Lock',
+                                    conf_room: 'Room',
+                                    conf_location_in_room: 'Location',
+                                    conf_custom_icon: 'Custom Icon',
+                                    conf_technology: 'Technology'
+                                };
+                                const details = [];
+                                for (const [key, label] of Object.entries(configMap)) {
+                                    const val = item[key];
+                                    if (val && val !== '0' && val !== 0 && val !== 'No' && val !== 'DC') {
+                                        details.push(`<b>${label}:</b> ${val}`);
+                                    }
+                                }
+                                if (details.length > 0) {
+                                    configDetailsHTML += `<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word;">${details.join(' | ')}</div>`;
                                 }
                             }
 
