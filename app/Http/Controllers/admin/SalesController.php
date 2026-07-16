@@ -331,7 +331,11 @@ class SalesController extends Controller
         $labourItems = LabourItem::where('isDeleted', false)
             ->get();
 
-        return view('sales/edit-sales', compact('sales', 'TaxRate', 'category', 'usernames', 'products', 'update_id', 'setting', 'labourItems'));
+        $materials = \App\Models\ProductMaterial::where('isDeleted', 0)->where('branch_id', $branchIdToUse)->get();
+        $modules = \App\Models\ProductModule::where('isDeleted', 0)->where('branch_id', $branchIdToUse)->get();
+        $connectivities = \App\Models\Connectivity::where('isDeleted', 0)->get();
+
+        return view('sales/edit-sales', compact('sales', 'TaxRate', 'category', 'usernames', 'products', 'update_id', 'setting', 'labourItems', 'materials', 'modules', 'connectivities'));
     }
     // public function sales_details($id)
     // {
