@@ -889,6 +889,17 @@ class SalesController extends Controller
                                 'config_discount_amt' => $config['discountAmt'] ?? 0,
                                 'configuration_json' => json_encode($config['configurationDetails'] ?? []),
                             ]);
+                            
+                            // Create initial inventory record
+                            \App\Models\ProductInventory::create([
+                                'product_id' => $product->id,
+                                'initial_stock' => 0,
+                                'current_stock' => $item['quantity'],
+                                'branch_id' => $branchIdToUse,
+                                'create_by' => $userData->id ?? null,
+                                'type' => 'Custom Product Created',
+                                'date' => now(),
+                            ]);
                         }
                         $item['product_id'] = $product->id;
                         $productId = $product->id; // Update for OrderItem creation below
@@ -1505,7 +1516,16 @@ class SalesController extends Controller
             'customer_id'    => 'required',
             'customer_phone' => 'nullable|string',
             'product_ids'    => 'required|array',
-            'product_ids.*'  => 'exists:products,id',
+            'product_ids.*'  => [
+                function ($attribute, $value, $fail) {
+                    if (is_string($value) && strpos($value, 'custom_') === 0) {
+                        return; // Allow custom products
+                    }
+                    if (!\App\Models\Product::where('id', $value)->exists()) {
+                        $fail("The selected $attribute is invalid.");
+                    }
+                },
+            ],
             'quantities'     => 'required|array',
             'quantities.*'   => 'numeric|min:0',
             'prices'         => 'nullable|array',
@@ -1591,6 +1611,17 @@ class SalesController extends Controller
                                 'configuration_json' => json_encode($config),
                             ]);
                             $newProductId = $newProduct->id;
+
+                            // Create initial inventory record
+                            \App\Models\ProductInventory::create([
+                                'product_id' => $newProductId,
+                                'initial_stock' => 0,
+                                'current_stock' => $qty,
+                                'branch_id' => $branchIdToUse,
+                                'create_by' => $userData->id ?? null,
+                                'type' => 'Custom Product Created',
+                                'date' => now(),
+                            ]);
                         }
                         
                         $updatedProductIds[] = $newProductId;
@@ -1850,13 +1881,16 @@ class SalesController extends Controller
                 'created_at'       => $request->order_date ? \Carbon\Carbon::parse($request->order_date) : $order->created_at,
             ]);
             // dd($order);
-            // Remove old order items
-            OrderItem::where('order_id', $order->id)->delete();
+            // Remove order items that are no longer in the order
+            $requestedProductIds = $request->product_ids ?? [];
+            OrderItem::where('order_id', $order->id)
+                ->whereNotIn('product_id', $requestedProductIds)
+                ->delete();
 
             // Remove old labour items
             Sales_Labour_Items::where('order_id', $order->id)->delete();
 
-            // Reinsert updated order items
+            // Update or insert order items
             foreach ($request->product_ids as $productId) {
                 $product = $products->firstWhere('id', $productId);
                 if ($product) {
@@ -1868,24 +1902,34 @@ class SalesController extends Controller
 
                     $profitAmt = $request->profit_amts[$productId] ?? 0;
                     $itemDiscountPerc = $request->item_discounts[$productId] ?? 0;
-                    $itemDiscountAmt = $price * ($itemDiscountPerc / 100);
+                    
+                    if (isset($request->item_discount_amounts[$productId]) && is_numeric($request->item_discount_amounts[$productId])) {
+                        $itemDiscountAmt = (float)$request->item_discount_amounts[$productId];
+                    } else {
+                        $itemDiscountAmt = $price * ($itemDiscountPerc / 100);
+                    }
+                    
                     $finalPrice = $price - $itemDiscountAmt;
                     $total = $finalPrice * $quantity;
 
-                    OrderItem::create([
-                        'order_id'     => $order->id,
-                        'user_id'      => $order->user_id ?? null,
-                        'category_id'  => $product->category_id ?? null,
-                        'product_id'   => $productId,
-                        'quantity'     => $quantity,
-                        'price'        => $price,
-                        'discount'     => $itemDiscountPerc,
-                        'discount_amount' => $itemDiscountAmt,
-                        'profit_amt'   => $profitAmt,
-                        'total_amount' => $total,
-                        'branch_id'    => $branchIdToUse,
-                        'created_by'   => $userData->id,
-                    ]);
+                    OrderItem::updateOrCreate(
+                        [
+                            'order_id'   => $order->id,
+                            'product_id' => $productId,
+                        ],
+                        [
+                            'user_id'      => $order->user_id ?? null,
+                            'category_id'  => $product->category_id ?? null,
+                            'quantity'     => $quantity,
+                            'price'        => $price,
+                            'discount'     => $itemDiscountPerc,
+                            'discount_amount' => $itemDiscountAmt,
+                            'profit_amt'   => $profitAmt,
+                            'total_amount' => $total,
+                            'branch_id'    => $branchIdToUse,
+                            'created_by'   => $userData->id,
+                        ]
+                    );
 
                     $lastInventory = ProductInventory::where('product_id', $productId)
                         ->orderBy('id', 'desc')
