@@ -561,6 +561,7 @@
                                     <th>#</th>
                                     <th>Product Name</th>
                                     <th class="home-quotation-discount" style="display:none;">Discount(%)</th>
+                                    <th class="home-quotation-discount" style="display:none;">Discount Amt</th>
                                     <th>QTY</th>
                                     <th>Price</th>
                                     <th>Profit Amt</th>
@@ -594,6 +595,12 @@
                                                 value="{{ number_format($item->discount ?? 0, 2, '.', '') }}" step="0.01"
                                                 min="0" data-product-id="{{ $item->product_id }}" style="width: 80px;">
                                         </td>
+                                        <td class="home-quotation-discount" style="display:none;">
+                                            <input type="number" name="item_discount_amounts[{{ $item->product_id }}]"
+                                                class="form-control item-discount-amount-input"
+                                                value="{{ number_format($item->discount_amount ?? 0, 2, '.', '') }}" step="0.01"
+                                                min="0" data-product-id="{{ $item->product_id }}" style="width: 80px;">
+                                        </td>
                                         <td>
                                             <input type="number" name="quantities[{{ $item->product_id }}]"
                                                 class="form-control quantity-input"
@@ -625,7 +632,7 @@
                                     </tr>
                                 @empty
                                     <tr id="no-products-row">
-                                        <td colspan="7" class="text-center">No products selected</td>
+                                        <td colspan="8" class="text-center">No products selected</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -731,15 +738,29 @@
                     </div>
                         <div class="col-lg-6 justify-content-end">
                             @php
-                                // 1. Calculate Product Subtotal
-                                $productsSubtotal = $sales->order_items->sum('total_amount');
+                                // 1. Calculate Product Subtotal (Pre-discount sum)
+                                $productsSubtotal = 0;
+                                $itemDiscountTotal = 0;
+                                foreach ($sales->order_items as $item) {
+                                    $discountPerc = $item->discount ?? 0;
+                                    $originalPrice = $item->price;
+                                    
+                                    $rowPreDiscountTotal = $originalPrice * $item->quantity;
+                                    $rowDiscountAmt = $rowPreDiscountTotal * ($discountPerc / 100);
+                                    
+                                    $productsSubtotal += $rowPreDiscountTotal;
+                                    $itemDiscountTotal += $rowDiscountAmt;
+                                }
                                 
-                                // 2. Calculate Discount on Products only
-                                $discountPercent = $sales->discount ?? 0;
-                                $discountAmount = ($productsSubtotal * $discountPercent) / 100;
+                                // 2. Calculate Global Discount on Products only
+                                $globalDiscountPercent = $sales->discount ?? 0;
+                                $postItemDiscountSubtotal = $productsSubtotal - $itemDiscountTotal;
+                                $globalDiscountAmount = ($postItemDiscountSubtotal * $globalDiscountPercent) / 100;
+                                
+                                $totalDiscountAmount = $itemDiscountTotal + $globalDiscountAmount;
                                 
                                 // 3. After Discount (Products only)
-                                $productsAfterDiscount = $productsSubtotal - $discountAmount;
+                                $productsAfterDiscount = $productsSubtotal - $totalDiscountAmount;
                                 
                                 // 4. Calculate Labour Subtotal
                                 $labourSubtotal = 0;
@@ -804,24 +825,20 @@
                                     </li>
 
                                     <li class="discount">
-                                        <h4>Discount</h4>
+                                        <h4>Discount Amount</h4>
                                         <h5>
-                                            <span
-                                                id="discount-percent">{{ number_format($discountPercent, 2) }}</span>%
-                                            (
                                             @if ($setting->currency_position === 'right')
                                                 <span
-                                                    id="discount-amount">{{ number_format($discountAmount, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
+                                                    id="discount-amount">{{ number_format($totalDiscountAmount, 2) }}</span>{{ $setting->currency_symbol ?? '₹' }}
                                             @else
                                                 {{ $setting->currency_symbol ?? '₹' }}<span
-                                                    id="discount-amount">{{ number_format($discountAmount, 2) }}</span>
+                                                    id="discount-amount">{{ number_format($totalDiscountAmount, 2) }}</span>
                                             @endif
-                                            )
                                         </h5>
                                     </li>
 
                                     <li class="after-discount">
-                                        <h4>After Discount</h4>
+                                        <h4>Price After Discount</h4>
                                         <h5>
                                             @if ($setting->currency_position === 'right')
                                                 <span
@@ -854,7 +871,7 @@
                                             </li>
                                         @endforeach
                                     </div>
-<li class="labour-cost">
+<li class="labour-cost" style="display: {{ $labourSubtotal > 0 ? 'flex' : 'none' }};">
                                         <h4>Labour Cost</h4>
                                         <h5>
                                             @if ($setting->currency_position === 'right')
@@ -867,7 +884,7 @@
                                         </h5>
                                     </li>
 
-                                    <li class="shipping-cost">
+                                    <li class="shipping-cost" style="display: {{ $shippingCost > 0 ? 'flex' : 'none' }};">
                                         <h4>Shipping Cost</h4>
                                         <h5>
                                             @if ($setting->currency_position === 'right')
@@ -1221,6 +1238,16 @@ $(document).ready(function () {
                            data-product-id="${productId}"
                            style="width: 80px;">
                 </td>
+                <td class="home-quotation-discount" style="${$('#homeQuotationToggle').is(':checked') ? '' : 'display:none;'}">
+                    <input type="number"
+                           name="item_discount_amounts[${productId}]"
+                           class="form-control item-discount-amount-input"
+                           value="${(configData ? (parseFloat(configData.discountAmt) || 0) : 0).toFixed(2)}"
+                           step="0.01"
+                           min="0"
+                           data-product-id="${productId}"
+                           style="width: 80px;">
+                </td>
                 <td>
                     <input type="number"
                            name="quantities[${productId}]"
@@ -1259,9 +1286,7 @@ $(document).ready(function () {
                 $('tbody').append(newRow);
 
                 // Add event listeners to the new row
-                $('tbody tr[data-product-id="' + productId + '"] .quantity-input').on('input', calculateAllTotals);
-                $('tbody tr[data-product-id="' + productId + '"] .price-input').on('input', calculateAllTotals);
-                $('tbody tr[data-product-id="' + productId + '"] .item-discount-input').on('input', calculateAllTotals);
+                // (Event listeners are now handled via delegated $(document).on(...) at the bottom)
                 $('tbody tr[data-product-id="' + productId + '"] .delete-set').on('click', function() {
                     $(this).closest('tr').remove();
                     updateProductSelection();
@@ -1282,7 +1307,7 @@ $(document).ready(function () {
             function toggleNoProductsMessage() {
                 if ($('tbody tr[data-product-id]').length === 0) {
                     $('tbody').append(
-                        '<tr id="no-products-row"><td colspan="7" class="text-center">No products selected</td></tr>'
+                        '<tr id="no-products-row"><td colspan="8" class="text-center">No products selected</td></tr>'
                     );
                 }
             }
@@ -1332,6 +1357,7 @@ $(document).ready(function () {
             window.calculateAllTotals = function() {
                 // 1. Calculate products subtotal
                 let productsSubtotal = 0;
+                let itemDiscountTotal = 0;
 
                 $('tbody tr[data-product-id]').each(function() {
                     const $row = $(this);
@@ -1347,21 +1373,28 @@ $(document).ready(function () {
                     $row.find('.profit-amount').text(profitPerUnit.toFixed(2));
                     
                     const itemDiscountPerc = parseFloat($row.find('.item-discount-input').val()) || 0;
+                    
+                    const rowPreDiscountTotal = quantity * sellingPrice;
                     const itemDiscountAmt = sellingPrice * (itemDiscountPerc / 100);
+                    const rowDiscountAmt = quantity * itemDiscountAmt;
                     const finalSellingPrice = sellingPrice - itemDiscountAmt;
                     const rowTotal = quantity * finalSellingPrice;
 
-                    // Update row total display
+                    // Update row displays
                     $row.find('.total-amount').text(rowTotal.toFixed(2));
-                    productsSubtotal += rowTotal;
+                    productsSubtotal += rowPreDiscountTotal;
+                    itemDiscountTotal += rowDiscountAmt;
                 });
 
-                // 2. Calculate Discount on Products only
-                const discountPercentage = parseFloat($('#discount-input').val()) || 0;
-                const discountAmount = productsSubtotal * (discountPercentage / 100);
+                // 2. Calculate Global Discount on Products only
+                const postItemDiscountSubtotal = productsSubtotal - itemDiscountTotal;
+                const globalDiscountPercentage = parseFloat($('#discount-input').val()) || 0;
+                const globalDiscountAmount = postItemDiscountSubtotal * (globalDiscountPercentage / 100);
+                
+                const totalDiscountAmount = itemDiscountTotal + globalDiscountAmount;
                 
                 // 3. Products after discount
-                const productsAfterDiscount = productsSubtotal - discountAmount;
+                const productsAfterDiscount = productsSubtotal - totalDiscountAmount;
 
                 // 4. Calculate labour items subtotal
                 let labourSubtotal = 0;
@@ -1380,14 +1413,27 @@ $(document).ready(function () {
 
                 // 5. Update UI displays
                 $('#subtotal-display').text(productsSubtotal.toFixed(2));
-                $('#discount-percent').text(discountPercentage.toFixed(2));
-                $('#discount-amount').text(discountAmount.toFixed(2));
+                $('#discount-amount').text(totalDiscountAmount.toFixed(2));
                 $('#after-discount-display').text(productsAfterDiscount.toFixed(2));
                 $('#labour-cost-display').text(labourSubtotal.toFixed(2));
+                
+                if (labourSubtotal > 0) {
+                    $('.labour-cost').show();
+                    $('.labour-cost').css('display', 'flex');
+                } else {
+                    $('.labour-cost').hide();
+                }
 
                 // 6. Shipping cost
                 const shippingCost = parseFloat($('#shipping-input').val()) || 0;
                 $('#shipping-cost-display').text(shippingCost.toFixed(2));
+                
+                if (shippingCost > 0) {
+                    $('.shipping-cost').show();
+                    $('.shipping-cost').css('display', 'flex');
+                } else {
+                    $('.shipping-cost').hide();
+                }
 
                 // 7. Taxes (calculated on products after discount)
                 const gstOption = $('input[name="gst_option"]:checked').val();
@@ -1422,8 +1468,39 @@ $(document).ready(function () {
                 $('#grand-total').text(grandTotal.toFixed(2));
             };
 
-            // Bind events for recalculation
+            // Handle per-item discount percentage change
+            $(document).on('input', '.item-discount-input', function() {
+                const $row = $(this).closest('tr');
+                const perc = parseFloat($(this).val()) || 0;
+                const price = parseFloat($row.find('.price-input').val()) || 0;
+                const amt = price * (perc / 100);
+                $row.find('.item-discount-amount-input').val(amt.toFixed(2));
+                window.calculateAllTotals();
+            });
+
+            // Handle per-item discount amount change
+            $(document).on('input', '.item-discount-amount-input', function() {
+                const $row = $(this).closest('tr');
+                const amt = parseFloat($(this).val()) || 0;
+                const price = parseFloat($row.find('.price-input').val()) || 0;
+                let perc = 0;
+                if (price > 0) {
+                    perc = (amt / price) * 100;
+                }
+                $row.find('.item-discount-input').val(perc.toFixed(2));
+                window.calculateAllTotals();
+            });
+
+            // Bind events for recalculation (other inputs)
             $(document).on('input', '.quantity-input, .price-input, #discount-input, #shipping-input', function() {
+                // If price changed, we should also update the discount amount based on the current percentage
+                if ($(this).hasClass('price-input')) {
+                    const $row = $(this).closest('tr');
+                    const perc = parseFloat($row.find('.item-discount-input').val()) || 0;
+                    const price = parseFloat($(this).val()) || 0;
+                    const amt = price * (perc / 100);
+                    $row.find('.item-discount-amount-input').val(amt.toFixed(2));
+                }
                 window.calculateAllTotals();
             });
             $(document).on('change', 'input[name="gst_option"]', function() {
@@ -1768,6 +1845,8 @@ $(document).ready(function () {
                     quantities: {},
                     prices: {},
                     profit_amts: {},
+                    item_discounts: {},
+                    item_discount_amounts: {},
                     sale_profit: 0,
                     discount: $('#discount-input').val(),
                     shipping: $('#shipping-input').val(),
@@ -1821,6 +1900,19 @@ $(document).ready(function () {
                     const profitPerUnit = parseFloat($(this).text()) || 0;
                     formData.profit_amts[productId] = profitPerUnit;
                 });
+
+                // Collect item_discounts
+                $('.item-discount-input').each(function() {
+                    const productId = $(this).closest('tr').data('product-id');
+                    formData.item_discounts[productId] = $(this).val();
+                });
+
+                // Collect item_discount_amounts
+                $('.item-discount-amount-input').each(function() {
+                    const productId = $(this).closest('tr').data('product-id');
+                    formData.item_discount_amounts[productId] = $(this).val();
+                });
+                
                 formData.sale_profit = $('#profit-input').val() || 0;
                 // console.log(formData);
 
@@ -1873,9 +1965,16 @@ $(document).ready(function () {
                     data: formData,
                     success: function(response) {
                         if (response.success) {
+                            let successText = "Order updated successfully!";
+                            if ($('#homeQuotationToggle').length && $('#homeQuotationToggle').is(':checked')) {
+                                successText = "Home quotation updated successfully!";
+                            } else if ($('#quotationToggle').length && $('#quotationToggle').is(':checked')) {
+                                successText = "Quotation updated successfully!";
+                            }
+
                             Swal.fire({
                                 title: "Success!",
-                                text: "Order updated successfully!",
+                                text: successText,
                                 icon: "success",
                                 confirmButtonText: "OK",
                                 confirmButtonColor: "#2f198a"
