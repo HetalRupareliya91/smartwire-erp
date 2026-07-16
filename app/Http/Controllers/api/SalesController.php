@@ -805,13 +805,27 @@ class SalesController extends Controller
                 $remarks = "Quotation Name: " . $request->quotation_name . "\n" . $remarks;
             }
 
+            $preDiscountSubtotalStore = 0;
+            if ($hasItems) {
+                foreach ($items as $item) {
+                    $itemPrice = $item['price'] ?? 0;
+                    $itemQuantity = $item['quantity'] ?? 0;
+                    $preDiscountSubtotalStore += ($itemPrice * $itemQuantity);
+                }
+            }
+            $effectiveDiscountPercentStore = $request->discount ?? 0;
+            if (($request->quotation_status ?? 'sales') === 'home_quotation' && $preDiscountSubtotalStore > 0) {
+                $effectiveDiscountPercentStore = (($request->discount_amount ?? 0) / $preDiscountSubtotalStore) * 100;
+            }
+
             // Create Order
             $order = Order::create([
                 'order_number'     => $orderNumber,
                 'user_id'          => $customer_id,
                 'payment_method'   => $request->payment_method ?? 'pending',
                 'shipping'         => $request->shipping ?? 0,
-                'discount'         => $request->discount_amount ?? $request->discount ?? 0,
+                'discount'         => $effectiveDiscountPercentStore,
+                'discount_amount'  => $request->discount_amount ?? 0,
                 'tax_id'           => $taxJson,
                 'gst_option'       => $normalizedGstOption,
                 'total_amount'     => $request->total,
@@ -925,7 +939,7 @@ class SalesController extends Controller
                         'discount'        => $item['discount'] ?? 0,
                         'discount_amount' => $item['discount_amount'] ?? 0,
                         'profit_amt'      => $item['profit_amt'] ?? 0,
-                        'total_amount' => $item['total'],
+                        'total_amount' => $item['price'] * $item['quantity'],
                         'branch_id'    => $branchIdToUse,
                         'created_by'   => $userData->id,
                     ]);
@@ -1370,12 +1384,14 @@ class SalesController extends Controller
             ], 404);
         }
 
-        // ❌ Prevent deletion if payment is pending
-        if ($order->payment_status === 'pending') {
-            return response()->json([
-                'status' => false,
-                'error'  => 'This order cannot be deleted because its payment status is pending.',
-            ], 400);
+        // ❌ Prevent deletion if payment is pending (unless it's a quotation or home_quotation)
+        if ($order->quotation_status !== 'quotation' && $order->quotation_status !== 'home_quotation') {
+            if ($order->payment_status === 'pending') {
+                return response()->json([
+                    'status' => false,
+                    'error'  => 'This order cannot be deleted because its payment status is pending.',
+                ], 400);
+            }
         }
         // Soft delete: set isDeleted = 1
         $order->isDeleted = 1;
@@ -1384,9 +1400,16 @@ class SalesController extends Controller
         // Soft delete related order items
         OrderItem::where('order_id', $order->id)->update(['isDeleted' => 1]);
 
+        $message = 'Order deleted successfully.';
+        if ($order->quotation_status === 'home_quotation') {
+            $message = 'Home quotation deleted successfully.';
+        } elseif ($order->quotation_status === 'quotation') {
+            $message = 'Quotation deleted successfully.';
+        }
+
         return response()->json([
             'status'  => true,
-            'message' => 'Order deleted successfully.',
+            'message' => $message,
         ]);
     }
 
@@ -1573,9 +1596,14 @@ class SalesController extends Controller
             $updatedQuantities = [];
             $updatedPrices = [];
             $updatedProfitAmts = [];
+            $updatedDiscounts = [];
+            $updatedDiscountAmts = [];
             
             if ($request->has('product_ids') && is_array($request->product_ids)) {
                 foreach ($request->product_ids as $idx => $productId) {
+                    $discountPerc = $request->item_discounts[$productId] ?? 0;
+                    $discountAmt = $request->item_discount_amounts[$productId] ?? 0;
+
                     if (is_string($productId) && strpos($productId, 'custom_') === 0) {
                         $config = $request->configuration_details[$productId] ?? [];
                         
@@ -1628,11 +1656,15 @@ class SalesController extends Controller
                         $updatedQuantities[$newProductId] = $qty;
                         $updatedPrices[$newProductId] = $price;
                         $updatedProfitAmts[$newProductId] = $profitAmt;
+                        $updatedDiscounts[$newProductId] = $discountPerc;
+                        $updatedDiscountAmts[$newProductId] = $discountAmt;
                     } else {
                         $updatedProductIds[] = $productId;
                         $updatedQuantities[$productId] = $request->quantities[$productId] ?? 1;
                         $updatedPrices[$productId] = $request->prices[$productId] ?? 0;
                         $updatedProfitAmts[$productId] = $request->profit_amts[$productId] ?? 0;
+                        $updatedDiscounts[$productId] = $discountPerc;
+                        $updatedDiscountAmts[$productId] = $discountAmt;
                     }
                 }
                 
@@ -1641,7 +1673,9 @@ class SalesController extends Controller
                     'product_ids' => $updatedProductIds,
                     'quantities' => $updatedQuantities,
                     'prices' => $updatedPrices,
-                    'profit_amts' => $updatedProfitAmts
+                    'profit_amts' => $updatedProfitAmts,
+                    'item_discounts' => $updatedDiscounts,
+                    'item_discount_amounts' => $updatedDiscountAmts
                 ]);
             }
             // --- End Custom Products Interception ---
@@ -1680,6 +1714,8 @@ class SalesController extends Controller
             // dd($oldQuantities);
             // Calculate subtotal & adjust stock
             $subtotal = 0;
+            $totalItemDiscountAmt = 0;
+            $preDiscountSubtotal = 0;
             foreach ($request->product_ids as $productId) {
                 $product = $products->firstWhere('id', $productId);
                 if ($product) {
@@ -1713,9 +1749,17 @@ class SalesController extends Controller
                     $profitAmt = $request->profit_amts[$productId] ?? 0;
 
                     $itemDiscountPerc = $request->item_discounts[$productId] ?? 0;
-                    $itemDiscountAmt = $price * ($itemDiscountPerc / 100);
+                    
+                    if (isset($request->item_discount_amounts[$productId]) && is_numeric($request->item_discount_amounts[$productId])) {
+                        $itemDiscountAmt = (float)$request->item_discount_amounts[$productId];
+                    } else {
+                        $itemDiscountAmt = $price * ($itemDiscountPerc / 100);
+                    }
+                    
+                    $totalItemDiscountAmt += ($itemDiscountAmt * $quantity);
                     $finalPrice = $price - $itemDiscountAmt;
                     $subtotal += $finalPrice * $quantity;
+                    $preDiscountSubtotal += $price * $quantity;
                 }
             }
 
@@ -1753,8 +1797,9 @@ class SalesController extends Controller
                 $branchIdToUse = $userData->id;
             }
             // Tax & discount calculations
-            $discountAmount = $subtotal * ($request->discount / 100);
-            $taxableAmount  = $subtotal - $discountAmount;
+            $globalDiscountAmount = $subtotal * ($request->discount / 100);
+            $discountAmount = $totalItemDiscountAmt + $globalDiscountAmount;
+            $taxableAmount  = $subtotal - $globalDiscountAmount;
 
             $totalTax = 0;
             $taxJson  = null;
@@ -1838,13 +1883,18 @@ class SalesController extends Controller
             // If you track payments, subtract paid_amount; if not, just set = grandTotal
             // $remainingAmount = $grandTotal;
 
+            $effectiveDiscountPercent = $request->discount ?? 0;
+            if (($request->quotation_status === 'home_quotation' || $request->is_home_quotation == 1) && $preDiscountSubtotal > 0) {
+                $effectiveDiscountPercent = ($discountAmount / $preDiscountSubtotal) * 100;
+            }
+
             // Update Order
             $order->update([
                 'user_id'          => $request->customer_id,
                 'user_phone'       => $request->customer_phone,
                 'payment_method'   => $request->payment_method ?? $order->payment_method,
                 'shipping'         => $shippingCost,
-                'discount'         => $request->discount,
+                'discount'         => $effectiveDiscountPercent,
                 'discount_amount'  => $discountAmount,
                 'gst_option'       => $normalizedGstOption,
                 'tax_id'           => $taxJson,
@@ -1910,7 +1960,7 @@ class SalesController extends Controller
                     }
                     
                     $finalPrice = $price - $itemDiscountAmt;
-                    $total = $finalPrice * $quantity;
+                    $total = $price * $quantity; // Store total_amount without discount
 
                     OrderItem::updateOrCreate(
                         [
