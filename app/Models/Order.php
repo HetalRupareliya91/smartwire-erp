@@ -16,6 +16,7 @@ class Order extends Model
         'shipping',
         'user_id',
         'discount',
+        'discount_amount',
         'tax_id',
         'gst_option',
         'branch_id',

@@ -187,6 +187,10 @@
             }
         }
 
+        #configurator-section .form-control-sm {
+            height: 38px !important;
+        }
+
     </style>
     <div class="content">
         <div class="page-header sales-edit-header">
@@ -495,9 +499,14 @@
                 </div>
 
                     </div>
-                    <div class="col-lg-12 col-sm-6 col-6">
-                        <div class="form-group">
-                            <label>Product Name</label>
+                </div> <!-- Close previous row -->
+
+                <div class="card card-order">
+                    <div class="card-body" style="padding: 15px;">
+                        <div class="row">
+                            <div class="col-lg-12 col-sm-6 col-6">
+                                <div class="form-group">
+                                    <label>Product Name</label>
                             <div class="input-groupicon">
                                 <!-- Product Select Dropdown -->
 
@@ -621,7 +630,7 @@
                                             <span class="profit-amount">{{ number_format($item->profit_amt ?? 0, 2, '.', '') }}</span>
                                         </td>
                                         <td>
-                                            <span class="total-amount">{{ number_format($item->total_amount, 2) }}</span>
+                                            <span class="total-amount">{{ number_format($item->price * $item->quantity, 2) }}</span>
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="delete-set">
@@ -921,6 +930,8 @@
                             </span>
                         </button>
                         <a href="{{ route('sales.list') }}" class="btn btn-cancel">Cancel</a>
+                    </div>
+                        </div>
                     </div>
             </div>
         </div>
@@ -1381,7 +1392,7 @@ $(document).ready(function () {
                     const rowTotal = quantity * finalSellingPrice;
 
                     // Update row displays
-                    $row.find('.total-amount').text(rowTotal.toFixed(2));
+                    $row.find('.total-amount').text(rowPreDiscountTotal.toFixed(2));
                     productsSubtotal += rowPreDiscountTotal;
                     itemDiscountTotal += rowDiscountAmt;
                 });
