@@ -284,15 +284,9 @@
                             $productsSubtotal = $totalAmount;
 
                             // 3. Discount Percentage & Amount (on Products only)
-                            $discountAmount = $sales->discount ?? 0;
-                            
-                            if (isset($sales) && $sales->quotation_status == 'home_quotation') {
-                                $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
-                                $discountPercentage = round($discountPercentage, 2);
-                            } else {
-                                $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
-                                $discountPercentage = round($discountPercentage, 2);
-                            }
+                            $discountAmount = $sales->discount_amount ?? 0;
+                            $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
+                            $discountPercentage = round($discountPercentage, 2);
 
                             // 5. Products After Discount
                             $productsAfterDiscount = $productsSubtotal - $discountAmount;
@@ -333,7 +327,7 @@
                                     </li>
 
                                     <li>
-                                        <h4>Discount</h4>
+                                        <h4>Discount Amount</h4>
                                         <h5>
                                             <!-- {{ $discountPercentage }}% -->
                                             
@@ -347,7 +341,7 @@
                                     </li>
 
                                     <li>
-                                        <h4>After Discount</h4>
+                                        <h4>Price After Discount</h4>
                                         <h5>
                                             @if ($currencyPosition === 'left')
                                                 {{ $currencySymbol }}{{ number_format($productsAfterDiscount, 2) }}
