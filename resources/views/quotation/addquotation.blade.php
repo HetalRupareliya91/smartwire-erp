@@ -2321,7 +2321,7 @@
                     // Check if quotationToggle checkbox is checked (already declared above, reuse it)
                     const confirmationMessage = quotationStatus === 'quotation'
                         ? 'Are you sure create Quotation?'
-                        : 'Are you sure create order?';
+                        : 'Are you sure create Quotation?';
 
                     // Show confirmation dialog
                     Swal.fire({
@@ -2534,9 +2534,16 @@
                                 orderId = response.order_id;
                                 // alert("Order placed successfully!");
                                 // location.reload();
+                                let successMsg = response.message;
+                                if (quotationStatus === 'quotation') {
+                                    successMsg = "Quotation processed successfully";
+                                } else if (quotationStatus === 'home_quotation') {
+                                    successMsg = "Home Quotation processed successfully";
+                                }
+
                                 Swal.fire({
                                     title: "Success",
-                                    text: response.message,
+                                    text: successMsg,
                                     icon: "success",
                                     confirmButtonText: "OK",
                                     confirmButtonColor: "#2f198a" // Set custom button color
