@@ -287,11 +287,8 @@
                             $discountAmount = $sales->discount ?? 0;
                             
                             if (isset($sales) && $sales->quotation_status == 'home_quotation') {
-                                $originalProductsSubtotal = $productsSubtotal + $discountAmount;
-                                $discountPercentage = $originalProductsSubtotal > 0 ? ($discountAmount / $originalProductsSubtotal) * 100 : 0;
+                                $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
                                 $discountPercentage = round($discountPercentage, 2);
-                                
-                                $productsSubtotal = $originalProductsSubtotal;
                             } else {
                                 $discountPercentage = $productsSubtotal > 0 ? ($discountAmount / $productsSubtotal) * 100 : 0;
                                 $discountPercentage = round($discountPercentage, 2);

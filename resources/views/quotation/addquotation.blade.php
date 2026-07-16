@@ -135,9 +135,9 @@
 
         .payment_panel {
             position: fixed;
-            bottom: 0;
-            background-color: white;
-            width: 27.5%;
+            bottom: 40px;
+            /* background-color: white; */
+            width: 30.5%;
         }
 
         .body_space {
@@ -160,6 +160,16 @@
             display: block;
         }
 
+        .product-table:empty {
+            display: none !important;
+        }
+
+        .split-card:empty {
+            display: none !important;
+        }
+.setvalue {
+    padding: 0px 0px !important;
+}
         .productsetbtn button {
             display: none;
         }
@@ -1157,7 +1167,7 @@
                             {{-- @dd($subAdminId) --}}
                             @if ($subAdminId == 1)
                             <!-- Labour Items Section -->
-                            <div class="col-lg-12 mb-3">
+                            <div class="col-lg-12 mb-3 d-none" id="labour-section-wrapper">
                                 <div class="select-split">
                                     <div class="select-group w-100">
                                         <hr>
@@ -1188,7 +1198,21 @@
                             <div class="col-lg-12">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
-                                        <label for="shipping">Shipping Cost</label>
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label for="shipping" class="mb-0">Shipping Cost</label>
+                                            <div class="d-flex gap-3 align-items-center">
+                                                @if ($subAdminId == 1)
+                                                <div style="cursor: pointer;" id="add-labour-item">
+                                                    <span style="color: #495057; font-size: 14px; font-weight: 500;">Labour</span> 
+                                                    <span style="border: 1px solid #1b2850; border-radius: 4px; padding: 1px 6px; color: #1b2850; margin-left: 5px;">+</span>
+                                                </div>
+                                                @endif
+                                                <div style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#remarksModal">
+                                                    <span style="color: #495057; font-size: 14px; font-weight: 500;">Remarks</span> 
+                                                    <span style="border: 1px solid #1b2850; border-radius: 4px; padding: 1px 6px; color: #1b2850; margin-left: 5px;">+</span>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <input type="number" class="form-control" placeholder="Shipping Cost." name="shipping"
                                             id="shipping">
                                         <span class="error_shipping"></span>
@@ -1196,7 +1220,7 @@
                                 </div>
                             </div>
                             </div>
-                              <div class="col-lg-12">
+                              <div class="col-lg-12 d-none">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
                                         <label for="remarks">Remarks (Optional)</label>
@@ -1204,7 +1228,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="setvalue" style="    margin-bottom: 100px;">
+                            <div class="setvalue" style="margin-bottom: 10px;">
                                 <ul>
                                     <li>
 
@@ -1417,7 +1441,7 @@
                                     <h6 id="total-amount-label">Total Amount : ₹00.00</h6>
                                     <h5 id="pay-now-btn-text">
                                         {{-- Pay Now --}}
-                                        Generate Bill
+                                        Generate Quotation
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-right" viewBox="0 0 16 16" style="margin-bottom: 0.1rem;">
                                             <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
                                         </svg>
@@ -1453,7 +1477,24 @@
                 </div>
             </div>
         </div>
-
+        <!-- Remarks Modal -->
+        <div class="modal fade" id="remarksModal" tabindex="-1" aria-labelledby="remarksModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="remarksModalLabel">Add Remarks</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">x</button>
+                    </div>
+                    <div class="modal-body">
+                        <textarea class="form-control" id="modalRemarksText" rows="4" placeholder="Enter remarks"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="saveRemarksBtn" style="background-color: #2f198a; color: white; border: none;">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     @endsection
     @push('js')
         <script>
@@ -1510,6 +1551,15 @@
                     }
                 });
 
+                // Remarks Modal Logic
+                $('#remarksModal').on('show.bs.modal', function () {
+                    $('#modalRemarksText').val($('#remarks').val());
+                });
+
+                $('#saveRemarksBtn').on('click', function () {
+                    $('#remarks').val($('#modalRemarksText').val());
+                    $('#remarksModal').modal('hide');
+                });
             });
 
             $(document).ready(function() {
@@ -1898,9 +1948,16 @@
                                                 <input type="button" value="+" class="button-plus inc button" data-id="${item.id}">
                                             </div>
                                         </div>
-                                        ${(item.config && parseFloat(item.config.discountAmt) > 0) ? `
-                                        <div style="font-size: 11px; color: #258b18d3; margin-top: 5px; font-weight: 600;">
-                                            Disc: ${item.config.discountPerc}% (Amt: ${parseFloat(item.config.discountAmt).toFixed(2)})
+                                        ${(item.config) ? `
+                                        <div style="font-size: 11px; margin-top: 5px; font-weight: 600; display: flex; align-items: center; gap: 10px;">
+                                            <div style="display: flex; flex-direction: column; gap: 2px;">
+                                                <span>Disc(%)</span>
+                                                <input type="number" class="form-control cart-disc-perc" data-id="${item.id}" value="${parseFloat(item.config.discountPerc || 0).toFixed(2)}" style="width: 60px; height: 30px; padding: 0 5px; font-size: 11px; text-align: center;" min="0" step="0.01">
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; gap: 2px;">
+                                                <span>Disc Amt</span>
+                                                <input type="number" class="form-control cart-disc-amt" data-id="${item.id}" value="${parseFloat(item.config.discountAmt || 0).toFixed(2)}" style="width: 70px; height: 30px; padding: 0 5px; font-size: 11px; text-align: center;" min="0" step="0.01">
+                                            </div>
                                         </div>
                                         ` : ''}
                                     </div>
@@ -2044,8 +2101,53 @@
 
                         // Update item price
                         item.price = formattedPrice;
+                        if (item.config && item.config.price !== undefined) {
+                            item.config.price = newPrice;
+                            if (item.config.discountPerc !== undefined) {
+                                item.config.discountAmt = (newPrice * parseFloat(item.config.discountPerc)) / 100;
+                            }
+                        }
                         selectedItems.set(itemId, item);
                         updateTotalItems();
+                    }
+                });
+
+                // Handle cart discount percentage change
+                $(document).on("input change", ".cart-disc-perc", function() {
+                    var itemId = $(this).data("id");
+                    var item = selectedItems.get(itemId);
+                    if (item && item.config) {
+                        var newPerc = parseFloat($(this).val()) || 0;
+                        var price = parseFloat(item.config.price) || 0;
+                        var newAmt = (price * newPerc) / 100;
+                        
+                        item.config.discountPerc = newPerc;
+                        item.config.discountAmt = newAmt;
+                        selectedItems.set(itemId, item);
+                        
+                        $(this).closest("li").find(".cart-disc-amt").val(newAmt.toFixed(2));
+                        calculateTotals();
+                    }
+                });
+
+                // Handle cart discount amount change
+                $(document).on("input change", ".cart-disc-amt", function() {
+                    var itemId = $(this).data("id");
+                    var item = selectedItems.get(itemId);
+                    if (item && item.config) {
+                        var newAmt = parseFloat($(this).val()) || 0;
+                        var price = parseFloat(item.config.price) || 0;
+                        var newPerc = 0;
+                        if (price > 0) {
+                            newPerc = (newAmt / price) * 100;
+                        }
+                        
+                        item.config.discountPerc = newPerc;
+                        item.config.discountAmt = newAmt;
+                        selectedItems.set(itemId, item);
+                        
+                        $(this).closest("li").find(".cart-disc-perc").val(newPerc.toFixed(2));
+                        calculateTotals();
                     }
                 });
 
@@ -3010,7 +3112,14 @@ $(document).on('click', '.remove-labour-item', function () {
 
                     // Add new labour item row
                     $('#add-labour-item').on('click', function() {
-                        addLabourItemRow();
+                        var $wrapper = $('#labour-section-wrapper');
+                        $wrapper.toggleClass('d-none');
+                        
+                        // if they show it and there are no rows, ensure there is at least one row
+                        if (!$wrapper.hasClass('d-none') && $('.labour-item-row').length === 0) {
+                            addLabourItemRow();
+                        }
+                        
                         setTimeout(function() {
                             calculateTotals();
                         }, 100); // Small delay to ensure DOM is updated
@@ -3155,7 +3264,18 @@ $(document).on('click', '.remove-labour-item', function () {
                     let discountAmt = (price * discountPerc) / 100;
                     $('#conf_discount_amt').val(discountAmt.toFixed(2));
                 }
-                $('#conf_price, #conf_discount_perc').on('input', calculateConfDiscount);
+                $('#conf_price, #conf_discount_perc').on('input change keyup', calculateConfDiscount);
+
+                $('#conf_discount_amt').on('input change keyup', function() {
+                    let price = parseFloat($('#conf_price').val()) || 0;
+                    let discountAmt = parseFloat($(this).val()) || 0;
+                    if (price > 0) {
+                        let discountPerc = (discountAmt / price) * 100;
+                        $('#conf_discount_perc').val(discountPerc.toFixed(2));
+                    } else {
+                        $('#conf_discount_perc').val('0');
+                    }
+                });
 
                 // Add More logic
                 $('#btn-add-configured-product').on('click', function() {
@@ -3203,7 +3323,7 @@ $(document).on('click', '.remove-labour-item', function () {
                         categoryId: seriesId || 'Configured',
                         category_name: series || 'Custom',
                         name: productName,
-                        price: finalPrice.toFixed(2),
+                        price: price.toFixed(2),
                         image: '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', // generic icon
                         code: "CFG",
                         quantity: qty,
