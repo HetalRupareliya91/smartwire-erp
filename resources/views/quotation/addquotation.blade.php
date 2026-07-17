@@ -582,10 +582,9 @@
     }
 
     .pos-summary-column .product-lists .productimg {
-        display: grid;
-        grid-template-columns: 54px minmax(0, 1fr);
-        gap: 10px;
-        align-items: center;
+        display: flex;
+        align-items: left;
+        width: 100%;
     }
 
     .pos-summary-column .product-lists .productimgs {
@@ -831,6 +830,10 @@
         color: inherit;
     }
 }
+.product-table {
+    height: 20vh !important;
+    overflow: auto;
+}
     </style>
     <div class="content">
         <div class="page-header d-flex justify-content-between align-items-center">
@@ -1045,7 +1048,7 @@
                                 <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label d-none d-md-block">&nbsp;</label>
                                     <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px; height: 40px;">
-                                        + Add More
+                                        + Save 
                                     </button>
                                 </div>
                             </div>
@@ -1970,7 +1973,6 @@
                                         if (item.config) {
                                             const details = [];
                                             const map = {
-                                                quotationName: 'Quotation Name',
                                                 socket: 'Socket',
                                                 color: 'Color',
                                                 switches_6a: '6A SW',
@@ -2006,13 +2008,10 @@
 
                         productHtml += `
                         <ul class="product-lists">
-                            <li>
+                            <li style="max-width: 800px !important;">
                                 <div class="productimg">
-                                    <div class="productimgs">
-                                        <img src="${item.image}" alt="${item.name}">
-                                    </div>
                                     <div class="productcontet" style="text-align: left;">
-                                        <h4 style="text-transform: capitalize; white-space: normal; line-height: 1.2; text-align: left;">${item.name}</h4>
+                                        <h4 style="text-transform: capitalize; white-space: normal; line-height: 1.2; text-align: left;justify-content: left;">${item.name}</h4>
                                         ${configDetailsHtml}
                                         <div class="increment-decrement" style="margin-top: 6px;">
                                             <div class="input-groups">
@@ -2382,8 +2381,8 @@
 
                     // Check if quotationToggle checkbox is checked (already declared above, reuse it)
                     const confirmationMessage = quotationStatus === 'quotation'
-                        ? 'Are you sure create Automation ?'
-                        : 'Are you sure create Automation?';
+                        ? 'Are you sure to create Quotation ?'
+                        : 'Are you sure to create Quotation ?';
 
                     // Show confirmation dialog
                     Swal.fire({
@@ -3121,6 +3120,14 @@ $(document).on('click', '.remove-labour-item', function () {
                         var $wrapper = $('#labour-section-wrapper');
                         $wrapper.toggleClass('d-none');
                         
+                        // Toggle the + and - icon based on visibility
+                        var $icon = $(this).find('span').eq(1);
+                        if ($wrapper.hasClass('d-none')) {
+                            $icon.text('+');
+                        } else {
+                            $icon.text('-');
+                        }
+                        
                         // if they show it and there are no rows, ensure there is at least one row
                         if (!$wrapper.hasClass('d-none') && $('.labour-item-row').length === 0) {
                             addLabourItemRow();
@@ -3291,6 +3298,9 @@ $(document).on('click', '.remove-labour-item', function () {
                     let quotationName = ($('#quotation_name').val() || '').trim();
                     let formattedSeries = series.replace(/\s*Series\s*/i, '');
                     let parts = [];
+                    if (quotationName) {
+                        parts.push(quotationName);
+                    }
                     parts.push(formattedSeries, material, moduleVal);
                     if (childModule) parts.push(childModule);
 
@@ -3307,7 +3317,7 @@ $(document).on('click', '.remove-labour-item', function () {
                         category_name: series || 'Custom',
                         name: productName,
                         price: price.toFixed(2),
-                        image: '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', // generic icon
+                        image: '{{ asset("admin/assets/img/icons/product.svg") }}', // generic icon
                         code: "CFG",
                         quantity: qty,
                         stock: 999,

@@ -651,6 +651,12 @@
                                 imagePath =
                                     `${imageBasePath}/admin/assets/img/product/noimage.png`;
                             }
+                            
+                            // Use product.svg icon for Home Automation items specifically
+                            if (sale.quotation_status === 'home_quotation') {
+                                imagePath = `{{ asset('admin/assets/img/icons/product.svg') }}`;
+                            }
+
                             const unitPrice = formatCurrency(item.price, company_info
                                 .currency_symbol, company_info.currency_position);
                             const totalAmount = formatCurrency(item.total_amount, company_info
@@ -735,7 +741,7 @@
                                             <tr class="details" style="border-bottom:1px solid #E9ECEF;">
                                                <td style="padding: 10px; vertical-align: top; white-space: normal; word-wrap: break-word; word-break: break-word; max-width: 300px;">
                                                 <div class="d-flex align-items-start text-decoration-none text-dark" style="word-wrap: break-word; word-break: break-word; white-space: normal;">
-                                                    <img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0; object-fit: cover; border-radius: 4px;">
+                                                    ${sale.quotation_status !== 'home_quotation' ? `<img src="${imagePath}" alt="img" class="me-2" style="width:40px; height:40px; flex-shrink: 0; object-fit: cover; border-radius: 4px;">` : ''}
                                                     <div style="word-wrap: break-word; word-break: break-word; white-space: normal; display: flex; flex-direction: column;">
                                                         <a href="/product-view/${product.id}" class="text-dark"><strong>${productName}</strong></a>
                                                         ${configDetailsHTML}
@@ -849,16 +855,17 @@
                             }
                         }
 
-                        if (globalConfigDetails.length > 0 && sale.quotation_status !== 'quotation') {
-                            $("#order-configuration-content").html(`
-                                <div style="font-size: 12px; color: #555; background: #f8f9fa; padding: 15px; border-radius: 6px; line-height: 1.8;">
-                                    
-                                    ${globalConfigDetails.join(' | ')}
-                                </div>
-                            `);
-                        } else {
-                            $("#order-configuration-content").empty();
-                        }
+                        // if (globalConfigDetails.length > 0 && sale.quotation_status !== 'quotation') {
+                        //     $("#order-configuration-content").html(`
+                        //         <div style="font-size: 12px; color: #555; background: #f8f9fa; padding: 15px; border-radius: 6px; line-height: 1.8;">
+                        //             
+                        //             ${globalConfigDetails.join(' | ')}
+                        //         </div>
+                        //     `);
+                        // } else {
+                        //     $("#order-configuration-content").empty();
+                        // }
+                        $("#order-configuration-content").empty();
 
                         // Update delivery buttons visibility based on quotation_status
                         updateDeliveryButtons(sale.quotation_status);
