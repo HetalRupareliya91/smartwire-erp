@@ -33,6 +33,16 @@
     <link rel="stylesheet" href="{{ env('ImagePath').'/admin/assets/plugins/fontawesome/css/all.min.css' }}">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ env('ImagePath').'/admin/assets/css/style.css' }}">
+
+    <!-- Global Font Integration -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <style>
+        body, h1, h2, h3, h4, h5, h6, p, span, a, div, td, th, input, button, select, textarea, label {
+            font-family: 'Nunito', sans-serif !important;
+        }
+    </style>
 </head>
 
 <body style="min-height: 100vh; display: flex; flex-direction: column;">

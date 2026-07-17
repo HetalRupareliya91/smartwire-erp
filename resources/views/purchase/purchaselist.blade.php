@@ -237,14 +237,14 @@
         }
         @media (max-width: 768px) {
 
-    .vendor-name{
-        word-break: break-word !important;
-        overflow-wrap: break-word !important;
-        white-space: normal !important;
-        display:block !important;
-        max-width:120px !important;
-    }
-}
+        .vendor-name{
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: normal !important;
+            display:block !important;
+            max-width:120px !important;
+        }
+        }
 
         /* Tablet range: show export buttons in header, hide from filter row */
         @media (min-width: 768px) and (max-width: 1280px) {
@@ -788,13 +788,12 @@
 
         function actionLinks(o, isMobile = false) {
             let buttons = '';
-            const marginClass = 'me-3';
 
             // Show "Make Payment" button only if remaining amount > 0
             if (parseFloat(o.remaining_amount) > 0) {
                 buttons += `
-                            <button type="button"
-                                class="btn btn-sm btn-primary ${marginClass} make-payment-btn"
+                            <li><a href="javascript:void(0);"
+                                class="dropdown-item make-payment-btn d-flex align-items-center"
                                 data-bs-toggle="modal"
                                 data-bs-target="#makePaymentModal"
                                 data-id="${o.id}"
@@ -802,63 +801,59 @@
                                 data-method="${o.payment_mode || ''}"
                                 data-total-amount="${o.grand_total || 0}"
                                 data-remaining-amount="${parseFloat(o.remaining_amount).toFixed(2)}">
-                                Make Payment
-                            </button>
+                                <i class="fas fa-credit-card text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Make Payment
+                            </a></li>
                         `;
             }
 
             // Other actions
             buttons += `
-                                    <button class="btn open-history" data-id="${o.id}" title="Payment History">
-                                                <i class="fas fa-history" style="font-size: 16px;"></i>
-                                            </button>
-                                                                            <a class="me-3" href="/print-purchase/${o.id}">
-                                                                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 32 32"><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" fill="#092C4C"></path></svg>
-                                                                            </a>`;
+                                    <li><a class="dropdown-item open-history d-flex align-items-center" href="javascript:void(0);" data-id="${o.id}">
+                                                <i class="fas fa-history text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> History
+                                            </a></li>
+                                                                            <li><a class="dropdown-item d-flex align-items-center" href="/print-purchase/${o.id}">
+                                                                                <i class="fas fa-file-alt text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Invoice
+                                                                            </a></li>`;
 
             @if (app('hasPermission')(3, 'edit'))
                 buttons += `
-                            <a class="me-3" href="/edit-purchase/${o.id}" title="Edit Purchase">
-                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521
-                                        15.631 3.987C15.631 3.453 15.423 2.951
-                                        15.045 2.573L13.459 0.987001C13.081
-                                        0.609001 12.579 0.401001 12.045
-                                        0.401001C11.511 0.401001 11.009
-                                        0.609001 10.632 0.986001L0
-                                        11.585V16H4.413L15.045 5.401Z"
-                                        fill="#092C4C"/>
-                                </svg>
-                            </a>`;
+                            <li><a class="dropdown-item d-flex align-items-center" href="/edit-purchase/${o.id}">
+                                <i class="fas fa-edit text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Edit
+                            </a></li>`;
             @endif
 
 
             @if (app('hasPermission')(3, 'view'))
                 buttons += `
-                            <a class="${marginClass}" href="javascript:void(0);" onclick="window.open('/purchase/invoice/pdf/' + ${o.id});" title="View PDF">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
-                                    <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
-                                </svg>
-                            </a>
+                            <li><a class="dropdown-item d-flex align-items-center" href="javascript:void(0);" onclick="window.open('/purchase/invoice/pdf/' + ${o.id});">
+                                <i class="fas fa-print text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Print Invoice
+                            </a></li>
                         `;
             @endif
 
             @if (app('hasPermission')(3, 'delete'))
                 buttons += `
-                            <a class="${marginClass} confirm-text delete-order" data-id="${o.id}" href="javascript:void(0);" title="Delete Purchase">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
-                                    <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
-                                </svg>
-                            </a>
+                            <li><a class="dropdown-item confirm-text delete-order d-flex align-items-center text-danger" data-id="${o.id}" href="javascript:void(0);">
+                                <i class="fas fa-trash" style="width: 24px; text-align: center; margin-right: 8px;"></i> Delete
+                            </a></li>
                         `;
             @endif
 
+            let dropdownWrapper = `
+                <div class="dropdown">
+                    <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: transparent; border: 1px solid #ccc; color: #092C4C; padding: 2px 8px; border-radius: 4px;">
+                        <i class="fas fa-ellipsis-h"></i> ${isMobile ? 'Actions' : ''}
+                    </button>
+                    <ul class="dropdown-menu ${isMobile ? '' : 'dropdown-menu-end'}" style="${isMobile ? '' : 'min-width: 150px;'}">
+                        ${buttons}
+                    </ul>
+                </div>
+            `;
+
             if (isMobile) {
-                return `<div class="mobile-actions">${buttons}</div>`;
+                return `<div class="mobile-actions mt-3">${dropdownWrapper}</div>`;
             }
-            return buttons;
+            return `<div class="desktop-actions">${dropdownWrapper}</div>`;
         }
 
         $(document).ready(function() {
