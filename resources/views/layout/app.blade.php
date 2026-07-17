@@ -34,13 +34,20 @@
     <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ env('ImagePath').'/admin/assets/css/style.css' }}">
 
-    <!-- Global Font Integration -->
+    <!-- Google Fonts: Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body, h1, h2, h3, h4, h5, h6, p, span, a, div, td, th, input, button, select, textarea, label {
-            font-family: 'Nunito', sans-serif !important;
+        /* Globally apply Outfit font family to all primary text elements */
+        body, h1, h2, h3, h4, h5, h6, p, span, a, div, td, th, input, button, select, textarea, label, table,
+        .form-control, .btn, .nav-link, .dropdown-item, .card-title, .dash-label-std, .dash-val-std {
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif !important;
+        }
+
+        /* Ensure font-weights are applied correctly based on existing styles */
+        strong, b {
+            font-weight: 700 !important;
         }
     </style>
 </head>

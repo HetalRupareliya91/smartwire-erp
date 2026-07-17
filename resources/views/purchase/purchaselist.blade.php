@@ -19,6 +19,7 @@
         @media screen and (max-width: 768px) {
             .table-scroll-top {
                 display: block;
+                overflow-x: auto !important;
                 -webkit-overflow-scrolling: touch !important;
             }
 
@@ -28,7 +29,7 @@
             }
 
             .search-set {
-                margin-right: 1rem !important;
+                margin-right: 0 !important;
             }
 
             button.btn.btn-sm.btn-primary.me-3.make-payment-btn {
@@ -268,54 +269,88 @@
 
         /* Tablet filter section improvements (768px–1024px) */
         @media (min-width: 768px) and (max-width: 1024px) {
-            .table-top .row {
+            .table-top > .row {
                 flex-wrap: wrap !important;
             }
 
-            /* Search box */
-            .table-top .col-md-2:nth-child(1) {
+            /* 1. Search box */
+            .table-top > .row > div:nth-child(1) {
                 flex: 0 0 100% !important;
                 max-width: 100% !important;
                 margin-bottom: 8px !important;
             }
 
-            /* Total display */
-            .table-top .col-md-2:nth-child(2) {
-                flex: 0 0 48% !important;
-                max-width: 48% !important;
+            /* 2. Totals display */
+            .table-top > .row > div:nth-child(2) {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
                 margin-bottom: 8px !important;
             }
 
-            /* Month filter */
-            .table-top .col-md-2:nth-child(3) {
-                flex: 0 0 48% !important;
-                max-width: 48% !important;
+            /* Totals inner row */
+            .table-top > .row > div:nth-child(2) > .row {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 8px 0 !important;
+            }
+            .table-top > .row > div:nth-child(2) > .row > div:nth-child(1) {
+                flex: 0 0 calc(50% - 4px) !important;
+                max-width: calc(50% - 4px) !important;
+                margin-right: 8px !important;
+                padding: 0 !important;
+            }
+            .table-top > .row > div:nth-child(2) > .row > div:nth-child(2) {
+                flex: 0 0 calc(50% - 4px) !important;
+                max-width: calc(50% - 4px) !important;
+                margin-right: 0 !important;
+                padding: 0 !important;
+            }
+            .table-top > .row > div:nth-child(2) > .row > div:nth-child(3) {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
+                margin-top: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* Make text match mobile styling for pending/paid boxes on tablet */
+            .table-top > .row > div:nth-child(2) > .row .h-100 span.d-none.d-md-inline {
+                display: none !important;
+            }
+            .table-top > .row > div:nth-child(2) > .row .h-100 span.d-inline.d-md-none {
+                display: inline !important;
+            }
+
+            /* 3. Month filter */
+            .table-top > .row > div:nth-child(3) {
+                flex: 0 0 calc(50% - 4px) !important;
+                max-width: calc(50% - 4px) !important;
+                margin-right: 8px !important;
                 margin-bottom: 8px !important;
             }
 
-            /* Year filter */
-            .table-top .col-md-1:nth-child(4) {
-                flex: 0 0 30% !important;
-                max-width: 30% !important;
+            /* 4. Year filter */
+            .table-top > .row > div:nth-child(4) {
+                flex: 0 0 calc(50% - 4px) !important;
+                max-width: calc(50% - 4px) !important;
                 margin-bottom: 8px !important;
             }
 
-            /* Date filter */
-            .table-top .col-md-1:nth-child(5) {
-                flex: 0 0 30% !important;
-                max-width: 30% !important;
+            /* 5. Date filter */
+            .table-top > .row > div:nth-child(5) {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
                 margin-bottom: 8px !important;
             }
 
-            /* Vendor filter */
-            .table-top .col-md-2:nth-child(6) {
-                flex: 0 0 38% !important;
-                max-width: 38% !important;
+            /* 6. Vendor filter */
+            .table-top > .row > div:nth-child(6) {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
                 margin-bottom: 8px !important;
             }
 
             /* Hide export buttons column (moved to header) */
-            .table-top .col-md-2:nth-child(7) {
+            .table-top > .row > div:nth-child(7) {
                 display: none !important;
             }
 
@@ -343,6 +378,37 @@
                 width: 100% !important;
             }
         }
+
+        /* Mobile: full-width search input */
+        @media (max-width: 1024px) {
+            .search-set,
+            .search-set .search-input,
+            .search-set .search-input input[type="search"],
+            .dataTables_filter,
+            .dataTables_filter label,
+            .dataTables_filter input {
+                width: 100% !important;
+                display: block !important;
+            }
+
+            .dataTables_filter {
+                text-align: left !important;
+            }
+        }
+        /* Z-Fold / Very small screens specific fixes */
+        @media (max-width: 360px) {
+            /* #exportAllChallan i, #exportPdf i {
+                display: none !important;
+            } */
+            #exportAllChallan, #exportPdf, .page-btn .btn-added {
+                padding: 5px 8px !important;
+                font-size: 11px !important;
+            }
+            .page-btn {
+                gap: 4px !important;
+            }
+        }
+        
     </style>
     @if (session('error'))
         <div class="alert alert-danger" id="error-message">
@@ -379,19 +445,18 @@
                 <h4>Purchases List</h4>
                 <!-- <h6>Manage your purchases</h6> -->
             </div>
-            <div class="page-btn d-flex align-items-center gap-2">
-                <!-- Export buttons shown only on tablet breakpoints (769px–1280px) -->
-                <button id="exportAllChallanHeader" class="btn btn-sm btn-success d-none d-tablet-inline-flex">
+            <div class="page-btn d-flex gap-2 align-items-center">
+                @if (app('hasPermission')(3, 'add'))
+                    <a href="{{ route('purchase.add') }}" class="btn btn-sm btn-added"><img
+                            src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" alt="img" class="me-1">
+                        Purchases</a>
+                @endif
+                <button id="exportAllChallan" class="btn btn-sm btn-success">
                     <i class="fas fa-file-excel"></i> Excel
                 </button>
-                <button id="exportPdfHeader" class="btn btn-sm btn-danger d-none d-tablet-inline-flex">
+                <button id="exportPdf" class="btn btn-sm btn-danger">
                     <i class="fas fa-file-pdf"></i> PDF
                 </button>
-                @if (app('hasPermission')(3, 'add'))
-                    <a href="{{ route('purchase.add') }}" class="btn btn-sm btn-added">
-                        <img src="{{ env('ImagePath') . 'admin/assets/img/icons/plus.svg' }}" alt="img">New Purchases
-                    </a>
-                @endif
             </div>
         </div>
 
@@ -401,7 +466,7 @@
                 <div class="table-top mb-3">
                     <div class="row w-100 align-items-center">
                         <!-- Search -->
-                        <div class="col-md-2 col-6 d-flex align-items-center mb-1 mb-md-0">
+                        <div class="col-md-2 col-12 d-flex align-items-center mb-1 mb-md-0">
                             <div class="search-set w-100">
                                 <div class="search-path"></div>
                                 <div class="search-input d-flex align-items-center">
@@ -413,18 +478,27 @@
                             </div>
                         </div>
 
-                        <!-- Month Filter -->
-                        <div class="col-md-2 col-6">
-                            <!-- Total (only for admin/sub-admin) -->
-
+                        <!-- Totals Filter -->
+                        <div class="col-md-auto col-12 mb-1 p-md-0">
                             @if (in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                                <div class="mb-1"
-                                    style="color: #1b2850;border: 1px solid #0d1b3e;border-radius: 5px;padding: 4px;font-size: 14px;     font-weight: bold;">
-                                    Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
+                                <div class="row g-2 w-100 m-0">
+                                    <div class="col-6 col-md-auto p-0 pe-1 pe-md-0 me-md-2">
+                                        <div class="h-100" style="color: #dc3545; border: 1px solid #dc3545; background-color: #fff8f8; border-radius: 5px; padding: 6px 8px; font-size: 13px; font-weight: bold; text-align: center;">
+                                            <span class="d-none d-md-inline">Total Pending:</span><span class="d-inline d-md-none">Pending:<br></span> <span id="filtered-pending">₹0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-auto p-0 ps-1 ps-md-0 me-md-2">
+                                        <div class="h-100" style="color: #28a745; border: 1px solid #28a745; background-color: #f8fff9; border-radius: 5px; padding: 6px 8px; font-size: 13px; font-weight: bold; text-align: center;">
+                                            <span class="d-none d-md-inline">Total Paid:</span><span class="d-inline d-md-none">Paid:<br></span> <span id="filtered-paid">₹0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-auto p-0 mt-2 mt-md-0">
+                                        <div class="h-100" style="color: #1b2850; border: 1px solid #0d1b3e; border-radius: 5px; padding: 6px 8px; font-size: 13px; font-weight: bold; text-align: center;">
+                                            Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
+                                        </div>
+                                    </div>
                                 </div>
                             @endif
-
-
                         </div>
 
 
@@ -460,28 +534,20 @@
                         </div>
 
                         <!-- Date -->
-                        <div class="col-md-1 col-6">
+                        <div class="col-md-1 col-12">
                             <div class="mb-1">
                                 <input type="text" id="filter-date" placeholder="Date"
                                     class="datetimepicker form-control form-control-sm">
                             </div>
                         </div>
-                        <div class="col-md-2 col-6">
+                        <div class="col-md-2 col-12">
                             <div class="mb-1">
                                 <select id="filter-customer" class="form-control form-control-sm">
                                     <option value="">-- Select Vendor --</option>
                                 </select>
                             </div>
                         </div>
-                        <!-- Export Buttons -->
-                        <div class="col-md-2 col-12 d-flex justify-content-md-end gap-2 mb-1">
-                            <button id="exportAllChallan" class="btn btn-sm btn-success w-100">
-                                <i class="fas fa-file-excel"></i> Excel
-                            </button>
-                            <button id="exportPdf" class="btn btn-sm btn-danger w-100">
-                                <i class="fas fa-file-pdf"></i> PDF
-                            </button>
-                        </div>
+
                     </div>
                 </div>
 
@@ -1737,6 +1803,8 @@
                                         </div>`,
                                     purchaseDate,
                                     `<span style="text-transform:capitalize;">${o.vendor_name || ''}</span>`,
+                                    `<span class="d-none hidden-total">${o.grand_total || 0}</span>` + 
+                                    `<span class="d-none hidden-remaining">${o.remaining_amount || 0}</span>` + 
                                     formattedAmount,
                                     purchaseStatus,
                                     paymentStatus,
@@ -1749,19 +1817,37 @@
 
                             function updateTotal(dt) {
                                 let total = 0;
+                                let pending = 0;
+                                let paid = 0;
                                 dt.rows({
                                     filter: 'applied'
                                 }).every(function() {
-                                    const amountText = this.data()[3];
-                                    const raw = parseFloat(amountText.replace(
-                                        /[^0-9.-]+/g, '')) || 0;
-                                    total += raw;
+                                    const totalHtml = this.data()[3];
+                                    const $temp = $('<div>').html(totalHtml);
+                                    
+                                    // Fallback to text parsing if span is missing
+                                    let rawTotal = parseFloat($temp.find('.hidden-total').text());
+                                    let rawRemaining = parseFloat($temp.find('.hidden-remaining').text());
+                                    
+                                    if (isNaN(rawTotal)) {
+                                        rawTotal = parseFloat(totalHtml.replace(/[^0-9.-]+/g, '')) || 0;
+                                    }
+                                    if (isNaN(rawRemaining)) {
+                                        rawRemaining = 0; // Default if not found
+                                    }
+                                    
+                                    total += rawTotal;
+                                    pending += rawRemaining;
+                                    paid += (rawTotal - rawRemaining);
                                 });
 
-                                const formatted = currencyPosition === 'right' ?
-                                    `${total.toFixed(2)}${currencySymbol}` :
-                                    `${currencySymbol}${total.toFixed(2)}`;
-                                $('#filtered-total').text(`${formatted}`);
+                                const formatMoney = (val) => currencyPosition === 'right' ?
+                                    `${val.toFixed(2)}${currencySymbol}` :
+                                    `${currencySymbol}${val.toFixed(2)}`;
+
+                                $('#filtered-total').text(formatMoney(total));
+                                $('#filtered-pending').text(formatMoney(pending));
+                                $('#filtered-paid').text(formatMoney(paid));
                             }
 
                             if ($.fn.DataTable.isDataTable($tbl)) {
