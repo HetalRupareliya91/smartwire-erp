@@ -195,7 +195,7 @@
     <div class="content">
         <div class="page-header sales-edit-header">
             <div class="page-title">
-                <h4>Edit Sales</h4>
+                <h4 id="main-page-title">Edit Sales</h4>
                 <!-- <h6>Edit your sale details</h6> -->
 
             </div>
@@ -402,19 +402,19 @@
                                     <input type="number" id="conf_switches_6a" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switches_6a ?? '' }}">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Switches (16A)</label>
+                                    <label class="form-label" style="font-size: 12px;">Switch (16A)</label>
                                     <input type="number" id="conf_switches_16a" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switches_16a ?? '' }}">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" style="font-size: 12px;" title="2Way Switches (HV HW Relay)">TW SW</label>
                                     <input type="number" id="conf_2way_switches" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switch_2way ?? '' }}">
                                 </div>
-                                <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label" style="font-size: 12px;" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
+                                <!-- <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;" title="Heavy (HV) Switches (HV Relay)">HV Switch</label>
                                     <input type="number" id="conf_heavy_switches" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switches_heavy ?? '' }}">
-                                </div>
+                                </div> -->
                                 <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Curtain Switches</label>
+                                    <label class="form-label" style="font-size: 12px;">Curtain Switch</label>
                                     <input type="number" id="conf_curtain_switches" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_switches_curtain ?? '' }}">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
@@ -431,7 +431,7 @@
                                     <input type="number" id="conf_socket_16a" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_socket_16a ?? '' }}">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label" style="font-size: 12px;">Fan Reg</label>
+                                    <label class="form-label" style="font-size: 12px;">Fan Regulator</label>
                                     <input type="number" id="conf_fan_regulator" class="form-control form-control-sm" min="0" placeholder="0" value="{{ $sales->conf_fan_reg ?? '' }}">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
@@ -706,7 +706,7 @@
                                                 }
                                             }
                                             if (count($details) > 0) {
-                                                $configDetailsHtml = '<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">' . implode(' | ', $details) . '</div>';
+                                                $configDetailsHtml = '<div class="config-details-container" style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">' . implode(' | ', $details) . '</div>';
                                             }
                                         }
                                     @endphp
@@ -1409,7 +1409,7 @@ $(document).ready(function () {
                         }
                     }
                     if (details.length > 0) {
-                        configDetailsHtml = `<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">${details.join(' | ')}</div>`;
+                        configDetailsHtml = `<div class="config-details-container" style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">${details.join(' | ')}</div>`;
                     }
                 }
 
@@ -1803,16 +1803,27 @@ $(document).ready(function () {
 
             // Function to toggle payment fields based on quotation status
             const togglePaymentFields = () => {
-                if ((quotationCheckbox && quotationCheckbox.checked) || (homeQuotationCheckbox && homeQuotationCheckbox.checked)) {
-                    // Hide payment fields when quotation is selected
+                const pageTitle = $('#main-page-title');
+                
+                if (quotationCheckbox && quotationCheckbox.checked) {
                     paymentMethodField.hide();
                     paymentStatusField.hide();
-                    submitButton.text('Save Quotation');
+                    submitButton.text('Update Quotation');
+                    $('.config-details-container').hide();
+                    if (pageTitle.length) pageTitle.text('Edit Quotation');
+                } else if (homeQuotationCheckbox && homeQuotationCheckbox.checked) {
+                    paymentMethodField.hide();
+                    paymentStatusField.hide();
+                    submitButton.text('Save Automation');
+                    $('.config-details-container').show();
+                    if (pageTitle.length) pageTitle.text('Edit Home Automation');
                 } else {
                     // Show payment fields when quotation is deselected
                     paymentMethodField.show();
                     paymentStatusField.show();
                     submitButton.text('Update Order');
+                    $('.config-details-container').show();
+                    if (pageTitle.length) pageTitle.text('Edit Sales');
                 }
             };
 

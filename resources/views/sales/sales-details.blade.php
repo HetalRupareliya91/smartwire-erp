@@ -908,7 +908,7 @@
                             }
                         }
 
-                        if (globalConfigDetails.length > 0) {
+                        if (globalConfigDetails.length > 0 && sale.quotation_status !== 'quotation') {
                             $("#order-configuration-content").html(`
                                 <div style="font-size: 12px; color: #555; background: #f8f9fa; padding: 15px; border-radius: 6px; line-height: 1.8;">
                                  ${globalConfigDetails.join(' | ')}

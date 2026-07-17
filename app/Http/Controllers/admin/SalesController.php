@@ -173,7 +173,7 @@ class SalesController extends Controller
                             continue;
                         }
 
-                        if ($product->quantity < $item->quantity) {
+                        if ($product->quantity < $item->quantity && empty($product->configuration_json)) {
                             $productName = trim((string) ($product->name ?? ''));
                             if ($productName === '') {
                                 $productName = "Product ID {$item->product_id}";
