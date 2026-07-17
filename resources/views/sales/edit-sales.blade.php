@@ -573,12 +573,26 @@
                                                 $currencyPosition === 'right'
                                                     ? $priceFormatted . ' ' . $currencySymbol
                                                     : $currencySymbol . $priceFormatted;
+                                                    
+                                            $prodName = $product->full_name ?? $product->name ?? 'N/A';
+                                            $pConfigData = is_string(optional($product)->configuration_json) ? json_decode(optional($product)->configuration_json, true) : optional($product)->configuration_json;
+                                            if (!empty($pConfigData)) {
+                                                $pParts = [];
+                                                if (!empty($pConfigData['quotationName'])) $pParts[] = $pConfigData['quotationName'];
+                                                if (!empty($pConfigData['series'])) $pParts[] = trim(preg_replace('/\s*Series\s*/i', '', $pConfigData['series']));
+                                                if (!empty($pConfigData['material'])) $pParts[] = $pConfigData['material'];
+                                                if (!empty($pConfigData['moduleVal'])) $pParts[] = $pConfigData['moduleVal'];
+                                                if (!empty($pConfigData['childModule'])) $pParts[] = $pConfigData['childModule'];
+                                                if (count($pParts) > 0) {
+                                                    $prodName = implode(' ', $pParts);
+                                                }
+                                            }
                                         @endphp
 
                                         <option value="{{ $product->id }}" data-image="{{ $imageUrl }}"
-                                            data-price="{{ $product->price }}" data-name="{{ $product->full_name ?? $product->name }}"
+                                            data-price="{{ $product->price }}" data-name="{{ $prodName }}"
                                             {{ in_array((string) $product->id, $selectedProductIds) ? 'selected' : '' }}>
-                                            {{ $product->full_name ?? $product->name }} - {{ $displayPrice }}
+                                            {{ $prodName }} - {{ $displayPrice }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -617,12 +631,53 @@
                                 @forelse ($sales->order_items as $index => $item)
                                     @php
                                         $configData = is_string(optional($item->product)->configuration_json) ? json_decode(optional($item->product)->configuration_json, true) : optional($item->product)->configuration_json;
+                                        $isLegacy = false;
+                                        if (empty($configData)) {
+                                            $isLegacy = true;
+                                            $configData = [];
+                                            $legacyMap = [
+                                                'switches_6a' => 'conf_switches_6a',
+                                                'switches_16a' => 'conf_switches_16a',
+                                                'switches_2way' => 'conf_switch_2way',
+                                                'switches_heavy' => 'conf_switches_heavy',
+                                                'switches_curtain' => 'conf_switches_curtain',
+                                                'switch_dimmer_2' => 'conf_switch_dimmer_2',
+                                                'socket_6a' => 'conf_socket_6a',
+                                                'socket_16a' => 'conf_socket_16a',
+                                                'fan_reg' => 'conf_fan_reg',
+                                                'door_bell' => 'conf_door_bell',
+                                                'scene_ctrl' => 'conf_scene_ctrl',
+                                                'panel_color' => 'conf_panel_color',
+                                                'frame_color' => 'conf_frame_color',
+                                                'icon_color' => 'conf_icon_color',
+                                                'door_lock' => 'conf_door_lock',
+                                                'room' => 'conf_room',
+                                                'location_in_room' => 'conf_location_in_room',
+                                                'custom_icon' => 'conf_custom_icon',
+                                                'technology' => 'conf_technology'
+                                            ];
+                                            foreach ($legacyMap as $newKey => $oldKey) {
+                                                if (isset($item->$oldKey) && $item->$oldKey !== '' && $item->$oldKey !== null) {
+                                                    $configData[$newKey] = $item->$oldKey;
+                                                }
+                                            }
+                                            
+                                            // Top level config fields for legacy products
+                                            if (isset($item->product)) {
+                                                $configData['series_id'] = $item->product->category_id ?? null;
+                                                $configData['material'] = $item->product->frame_material ?? null;
+                                                $configData['moduleVal'] = $item->product->module ?? null;
+                                                $configData['socket'] = $item->product->socket ?? null;
+                                                $configData['color'] = $item->product->frame_color ?? null;
+                                            }
+                                            // clean up nulls so it behaves correctly
+                                            $configData = array_filter($configData, function($v) { return $v !== null && $v !== ''; });
+                                        }
+
                                         $configDetailsHtml = '';
                                         if (!empty($configData)) {
                                             $details = [];
                                             $map = [
-                                                'quotationName' => 'Quotation Name',
-                                                'socket' => 'Socket',
                                                 'color' => 'Color',
                                                 'switches_6a' => '6A SW',
                                                 'switches_16a' => 'Switches (16A)',
@@ -655,7 +710,7 @@
                                             }
                                         }
                                     @endphp
-                                    <tr data-product-id="{{ $item->product_id }}" {!! !empty($configData) ? "data-config='" . htmlspecialchars(json_encode($configData), ENT_QUOTES, 'UTF-8') . "'" : "" !!}>
+                                    <tr data-product-id="{{ $item->product_id }}" data-base-name="{{ $item->product->full_name ?? $item->product->name ?? '' }}" {!! !empty($configData) ? "data-config='" . htmlspecialchars(json_encode($configData), ENT_QUOTES, 'UTF-8') . "'" : "" !!}>
                                         <td>{{ $index + 1 }}</td>
                                         <td class="product-name-cell">
                                             @php
@@ -670,7 +725,39 @@
                                                         alt="No image" width="40">
                                                 @endif
                                             </a>
-                                            <a href="javascript:void(0);">{{ $item->product->full_name ?? $item->product->name ?? 'N/A' }}</a>
+                                            @php
+                                                $displayName = $item->product->full_name ?? $item->product->name ?? 'N/A';
+                                                
+                                                if ($isLegacy && isset($sales) && $sales->quotation_status == 'home_quotation') {
+                                                    $parts = [];
+                                                    if (!empty($item->product->name)) $parts[] = $item->product->name;
+                                                    
+                                                    $seriesName = $item->product->category->name ?? '';
+                                                    if (!empty($seriesName)) {
+                                                        $parts[] = trim(preg_replace('/\s*Series\s*/i', '', $seriesName));
+                                                    }
+                                                    
+                                                    if (!empty($item->product->frame_material)) $parts[] = $item->product->frame_material;
+                                                    if (!empty($item->product->module)) $parts[] = $item->product->module;
+                                                    if (!empty($item->product->socket)) $parts[] = $item->product->socket;
+                                                    if (!empty($item->product->frame_color)) $parts[] = $item->product->frame_color;
+                                                    
+                                                    if (count($parts) > 1) {
+                                                        $displayName = implode(' ', $parts);
+                                                    }
+                                                } elseif (!empty($configData) && !$isLegacy) {
+                                                    $cParts = [];
+                                                    if (!empty($configData['quotationName'])) $cParts[] = $configData['quotationName'];
+                                                    if (!empty($configData['series'])) $cParts[] = trim(preg_replace('/\s*Series\s*/i', '', $configData['series']));
+                                                    if (!empty($configData['material'])) $cParts[] = $configData['material'];
+                                                    if (!empty($configData['moduleVal'])) $cParts[] = $configData['moduleVal'];
+                                                    if (!empty($configData['childModule'])) $cParts[] = $configData['childModule'];
+                                                    if (count($cParts) > 0) {
+                                                        $displayName = implode(' ', $cParts);
+                                                    }
+                                                }
+                                            @endphp
+                                            <a href="javascript:void(0);">{{ $displayName }}</a>
                                             {!! $configDetailsHtml !!}
                                         </td>
                                         <td>
@@ -1294,8 +1381,6 @@ $(document).ready(function () {
                 if (configData) {
                     const details = [];
                     const map = {
-                        quotationName: 'Quotation Name',
-                        socket: 'Socket',
                         color: 'Color',
                         switches_6a: '6A SW',
                         switches_16a: 'Switches (16A)',
@@ -1841,6 +1926,78 @@ $(document).ready(function () {
                 }
                 $('#conf_price').on('input', calculateConfDiscount);
 
+                let editConfigProductId = null;
+                let editConfigRowElement = null;
+                
+                $(document).on('click', '.product-name-cell a:not(.product-img)', function(e) {
+                    e.preventDefault();
+                    let tr = $(this).closest('tr');
+                    editConfigRowElement = tr;
+                    let configDataStr = tr.attr('data-config');
+                    let baseName = tr.attr('data-base-name') || '';
+                    
+                    let configData = {};
+                    if (configDataStr) {
+                        try {
+                            configData = JSON.parse(configDataStr);
+                        } catch (err) {
+                            return;
+                        }
+                    }
+                    
+                    editConfigProductId = tr.data('product-id');
+                    
+                    $('#quotation_name').val(configData.quotationName || baseName || '');
+
+                    if (configData.series_id) {
+                        $('#conf_series').val(configData.series_id).trigger('change');
+                    } else if (configData.series) {
+                        let seriesOpt = $('#conf_series option').filter(function() { return $(this).text().trim() === configData.series.trim(); });
+                        if (seriesOpt.length) $('#conf_series').val(seriesOpt.val()).trigger('change');
+                    }
+
+                    $('#conf_material').val(configData.material || '').trigger('change');
+                    $('#conf_module').val(configData.moduleVal || '').trigger('change');
+                    if (configData.childModule) {
+                        $('#conf_child_module').val(configData.childModule).trigger('change');
+                    } else {
+                        $('#conf_child_module').val('').trigger('change');
+                    }
+
+                    $('#conf_socket').val(configData.socket || '');
+                    $('#conf_color').val(configData.color || '');
+
+                    let qty = tr.find('.quantity-input').val();
+                    $('#conf_qty').val(qty || 1);
+
+                    $('#conf_price').val(configData.price || tr.find('.price-input').val() || 0);
+
+                    $('#conf_switches_6a').val(configData.switches_6a !== undefined && configData.switches_6a !== '' ? configData.switches_6a : '');
+                    $('#conf_switches_16a').val(configData.switches_16a !== undefined && configData.switches_16a !== '' ? configData.switches_16a : '');
+                    $('#conf_2way_switches').val(configData.switches_2way !== undefined && configData.switches_2way !== '' ? configData.switches_2way : '');
+                    $('#conf_heavy_switches').val(configData.switches_heavy !== undefined && configData.switches_heavy !== '' ? configData.switches_heavy : '');
+                    $('#conf_curtain_switches').val(configData.switches_curtain !== undefined && configData.switches_curtain !== '' ? configData.switches_curtain : '');
+                    $('#conf_dimmer_switches').val(configData.switch_dimmer_2 !== undefined && configData.switch_dimmer_2 !== '' ? configData.switch_dimmer_2 : '');
+                    $('#conf_socket_6a').val(configData.socket_6a !== undefined && configData.socket_6a !== '' ? configData.socket_6a : '');
+                    $('#conf_socket_16a').val(configData.socket_16a !== undefined && configData.socket_16a !== '' ? configData.socket_16a : '');
+                    $('#conf_fan_regulator').val(configData.fan_reg !== undefined && configData.fan_reg !== '' ? configData.fan_reg : '');
+                    $('#conf_door_bell').val(configData.door_bell !== undefined && configData.door_bell !== '' ? configData.door_bell : '');
+                    $('#conf_scene_controller').val(configData.scene_ctrl !== undefined && configData.scene_ctrl !== '' ? configData.scene_ctrl : '');
+                    $('#conf_panel_color').val(configData.panel_color || '').trigger('change');
+                    $('#conf_frame_color').val(configData.frame_color || '').trigger('change');
+                    $('#conf_icon_color').val(configData.icon_color || 'DC').trigger('change');
+                    $('#conf_door_lock').val(configData.door_lock || '').trigger('change');
+                    $('#conf_room').val(configData.room || '').trigger('change');
+                    $('#conf_location_room').val(configData.location_in_room || '');
+                    $('#conf_custom_icon').val(configData.custom_icon || 'No').trigger('change');
+                    $('#conf_technology').val(configData.technology || '').trigger('change');
+
+                    $('#btn-add-configured-product').text('Update Item');
+                    if ($('#configurator-section').length) {
+                        $('html, body').animate({ scrollTop: $("#configurator-section").offset().top - 100 }, 500);
+                    }
+                });
+
                 // Add More logic
                 $('#btn-add-configured-product').on('click', function() {
                     let seriesId = $('#conf_series').val();
@@ -1869,13 +2026,14 @@ $(document).ready(function () {
                     let quotationName = $('#quotation_name').val().trim();
                     let formattedSeries = series.replace(/\s*Series\s*/i, '');
                     let parts = [];
-                    parts.push(formattedSeries, material, moduleVal);
+                    if (quotationName) parts.push(quotationName);
+                    if (formattedSeries) parts.push(formattedSeries);
+                    if (material) parts.push(material);
+                    if (moduleVal) parts.push(moduleVal);
                     if (childModule) parts.push(childModule);
 
-                    let productName = parts.join(' - ');
-                    let productId = 'custom_' + Date.now();
+                    let productName = parts.join(' ');
                     
-                    // Final price for the item (Price after discount)
                     let finalPrice = price - discountAmt;
                     
                     const configData = {
@@ -1889,15 +2047,118 @@ $(document).ready(function () {
                             color: color,
                             price: price,
                             discountPerc: discountPerc,
-                            discountAmt: discountAmt
+                            discountAmt: discountAmt,
+                            switches_6a: $('#conf_switches_6a').val() || 0,
+                            switches_16a: $('#conf_switches_16a').val() || 0,
+                            switches_2way: $('#conf_2way_switches').val() || 0,
+                            switches_heavy: $('#conf_heavy_switches').val() || 0,
+                            switches_curtain: $('#conf_curtain_switches').val() || 0,
+                            switch_dimmer_2: $('#conf_dimmer_switches').val() || 0,
+                            socket_6a: $('#conf_socket_6a').val() || 0,
+                            socket_16a: $('#conf_socket_16a').val() || 0,
+                            fan_reg: $('#conf_fan_regulator').val() || 0,
+                            door_bell: $('#conf_door_bell').val() || 0,
+                            scene_ctrl: $('#conf_scene_controller').val() || 0,
+                            panel_color: $('#conf_panel_color').val() || '',
+                            frame_color: $('#conf_frame_color').val() || '',
+                            icon_color: $('#conf_icon_color').val() || '',
+                            door_lock: $('#conf_door_lock').val() || '',
+                            room: $('#conf_room').val() || '',
+                            location_in_room: $('#conf_location_room').val() || '',
+                            custom_icon: $('#conf_custom_icon').val() || '',
+                            technology: $('#conf_technology').val() || ''
                     };
-
-                    // Insert product into the table directly instead of selectedItems Map
-                    addProductToTable(productId, productName, '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', price, qty, configData);
                     
-                    // Select it in the select box as well (dynamically added)
-                    const newOption = new Option(productName, productId, false, true);
-                    $('.product-select').append(newOption).trigger('change');
+                    if (editConfigProductId && editConfigRowElement) {
+                        let tr = editConfigRowElement;
+                        if (tr.length) {
+                            tr.attr('data-config', JSON.stringify(configData).replace(/'/g, "&apos;"));
+                            
+                            let configDetailsHtml = '';
+                            const details = [];
+                            const map = {
+                                color: 'Color',
+                                switches_6a: '6A SW',
+                                switches_16a: 'Switches (16A)',
+                                switches_2way: 'TW SW',
+                                switches_heavy: 'HV Switches',
+                                switches_curtain: 'Curtain Switches',
+                                switch_dimmer_2: '2DIS SW',
+                                socket_6a: 'Socket (6A)',
+                                socket_16a: 'Socket (16A)',
+                                fan_reg: 'Fan Reg',
+                                door_bell: 'Door Bell',
+                                scene_ctrl: 'SC',
+                                panel_color: 'Panel Color',
+                                frame_color: 'Frame Color',
+                                icon_color: 'Icon Color',
+                                door_lock: 'Digital Door Lock',
+                                room: 'Room',
+                                location_in_room: 'Location',
+                                custom_icon: 'Custom Icon',
+                                technology: 'Technology'
+                            };
+                            for (const [key, label] of Object.entries(map)) {
+                                const val = configData[key];
+                                if (val && val !== '0' && val !== 0 && val !== 'No' && val !== 'DC') {
+                                    details.push(`<b>${label}:</b> ${val}`);
+                                }
+                            }
+                            if (details.length > 0) {
+                                configDetailsHtml = `<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">${details.join(' | ')}</div>`;
+                            }
+                            
+                            tr.find('.product-name-cell a:not(.product-img)').text(productName);
+                            tr.find('.product-name-cell div').remove(); 
+                            if (configDetailsHtml) {
+                                tr.find('.product-name-cell').append(configDetailsHtml);
+                            }
+                            
+                            tr.find('.quantity-input').val(qty);
+                            const profitPercent = parseFloat($('#profit-input').val()) || 0;
+                            const sellingPrice = parseFloat(price) * (1 + profitPercent / 100);
+                            tr.find('.price-input').val(sellingPrice.toFixed(2));
+                            
+                            let option = $('.product-select option[value="' + editConfigProductId + '"]');
+                            if (option.length) {
+                                option.text(productName + ' - ' + sellingPrice.toFixed(2));
+                                option.data('name', productName);
+                                option.data('price', price); 
+                            }
+                            
+                            if (typeof window.calculateAllTotals === 'function') {
+                                window.calculateAllTotals();
+                            } else {
+                                $('.quantity-input').first().trigger('change');
+                            }
+                            
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Updated',
+                                text: 'Product updated successfully!',
+                                timer: 1000,
+                                showConfirmButton: false
+                            });
+                        }
+                        
+                        editConfigProductId = null;
+                        $('#btn-add-configured-product').text('+ Add More');
+                        
+                    } else {
+                        let productId = 'custom_' + Date.now();
+                        addProductToTable(productId, productName, '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', price, qty, configData);
+                        
+                        const newOption = new Option(productName, productId, false, true);
+                        $('.product-select').append(newOption).trigger('change');
+                        
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Added',
+                            text: 'Product added to cart!',
+                            timer: 1000,
+                            showConfirmButton: false
+                        });
+                    }
 
                     // Reset form
                     $('#quotation_name').val('');
@@ -1905,14 +2166,8 @@ $(document).ready(function () {
                     $('#conf_socket, #conf_color').val('');
                     $('#conf_qty').val(1);
                     $('#conf_price').val('0');
-                    
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Added',
-                        text: 'Product added to cart!',
-                        timer: 1000,
-                        showConfirmButton: false
-                    });
+                    $('#conf_switches_6a, #conf_switches_16a, #conf_2way_switches, #conf_heavy_switches, #conf_curtain_switches, #conf_dimmer_switches, #conf_socket_6a, #conf_socket_16a, #conf_fan_regulator, #conf_door_bell, #conf_scene_controller, #conf_location_room').val('');
+                    $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_door_lock, #conf_room, #conf_custom_icon, #conf_technology').val('').trigger('change');
                 });
                 
                 // Toggle Configurator Visibility

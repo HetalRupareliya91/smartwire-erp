@@ -1292,7 +1292,10 @@
                     let quotationStatusHtml = '';
                     if (order.quotation_status === 'quotation') {
                         quotationStatusHtml =
-                            `<span class="badges bg-lightyellow" style="text-transform: capitalize;">${order.quotation_status}</span>`;
+                            `<span class="badges bg-lightyellow" style="text-transform: capitalize;">Quotation</span>`;
+                    } else if (order.quotation_status === 'home_quotation') {
+                        quotationStatusHtml =
+                            `<span class="badges bg-lightgreen" style="text-transform: capitalize;">Home Automation</span>`;
                     } else {
                         quotationStatusHtml =
                             `<span class="badges bg-lightgreen" style="text-transform: capitalize;">${order.quotation_status}</span>`;

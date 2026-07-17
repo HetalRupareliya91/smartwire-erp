@@ -686,8 +686,41 @@
                                     conf_technology: 'Technology'
                                 };
                                 const details = [];
+                                
+                                let prodConfig = {};
+                                try {
+                                    if (product.configuration_json) {
+                                        prodConfig = typeof product.configuration_json === 'string' ? JSON.parse(product.configuration_json) : product.configuration_json;
+                                    }
+                                } catch(e) {}
+                                
+                                const keyMapping = {
+                                    conf_switches_6a: 'switches_6a',
+                                    conf_switches_16a: 'switches_16a',
+                                    conf_switch_2way: 'switches_2way',
+                                    conf_switches_heavy: 'switches_heavy',
+                                    conf_switches_curtain: 'switches_curtain',
+                                    conf_switch_dimmer_2: 'switch_dimmer_2',
+                                    conf_socket_6a: 'socket_6a',
+                                    conf_socket_16a: 'socket_16a',
+                                    conf_fan_reg: 'fan_reg',
+                                    conf_door_bell: 'door_bell',
+                                    conf_scene_ctrl: 'scene_ctrl',
+                                    conf_panel_color: 'panel_color',
+                                    conf_frame_color: 'frame_color',
+                                    conf_icon_color: 'icon_color',
+                                    conf_door_lock: 'door_lock',
+                                    conf_room: 'room',
+                                    conf_location_in_room: 'location_in_room',
+                                    conf_custom_icon: 'custom_icon',
+                                    conf_technology: 'technology'
+                                };
+                                
                                 for (const [key, label] of Object.entries(configMap)) {
-                                    const val = item[key];
+                                    let val = item[key];
+                                    if (val === undefined || val === null || val === '') {
+                                        val = prodConfig[keyMapping[key]];
+                                    }
                                     if (val && val !== '0' && val !== 0 && val !== 'No' && val !== 'DC') {
                                         details.push(`<b>${label}:</b> ${val}`);
                                     }
