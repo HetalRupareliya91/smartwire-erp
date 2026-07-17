@@ -390,7 +390,9 @@
                                 $firstImage = !empty($images) ? $images[0] : null;
                                 $base64 = null;
 
-                                if ($firstImage) {
+                                if (isset($sales) && $sales->quotation_status == 'home_quotation') {
+                                    $imagePath = public_path('admin/assets/img/icons/product.svg');
+                                } else if ($firstImage) {
                                     $imagePath = storage_path('app/public/' . $firstImage);
                                 } else {
                                     $imagePath = public_path('admin/assets/img/product/noimage.png');
@@ -405,10 +407,12 @@
 
                             <table style="border-collapse: collapse;">
                                 <tr>
+                                    @if (!(isset($sales) && $sales->quotation_status == 'home_quotation'))
                                     <td style="padding: 0; vertical-align: middle;">
                                         <img src="{{ $base64 }}" alt="img"
                                             style="width: 85px; height: 85px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
                                     </td>
+                                    @endif
                                     <td style="padding: 0 0 0 5px; vertical-align: middle;">
                                         @php
                                             $productName = $item->product->full_name ?? $item->product->name ?? 'Product';
@@ -431,7 +435,7 @@
                                                 }
                                             }
                                         @endphp
-                                        {{ $productName }}
+                                        <strong>{{ $productName }}</strong>
                                         @if(isset($sales) && $sales->quotation_status == 'home_quotation')
                                             @if((($item->discount ?? 0) > 0 || ($item->discount_amount ?? 0) > 0))
                                             <div style="font-size: 10px; color: #28c76f; margin-top: 2px; font-weight: bold;">
@@ -498,12 +502,12 @@
                                                     }
                                                     
                                                     if ($val !== null && $val !== '' && $val !== '0' && $val !== 0 && $val !== 'No' && $val !== 'DC') {
-                                                        $details[] = "<b>{$label}:</b> {$val}";
+                                                        $details[] = "{$label}: {$val}";
                                                     }
                                                 }
                                             @endphp
                                             @if(!empty($details))
-                                                <div style="font-size: 10px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word;">
+                                                <div style="font-size: 10px; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word;">
                                                     {!! implode(' | ', $details) !!}
                                                 </div>
                                             @endif
@@ -783,12 +787,12 @@
             }
         @endphp
         
-        @if(count($globalConfigDetails) > 0 && isset($sales) && $sales->quotation_status !== 'quotation')
+        {{-- @if(count($globalConfigDetails) > 0 && isset($sales) && $sales->quotation_status !== 'quotation')
             <div style="margin: 10px 0; padding: 10px; border: 1px solid #ddd; background-color: #f9f9f9; border-radius: 4px; font-size: 11px; color: #333;">
                 <!-- <strong style="display: block; margin-bottom: 5px; color: #2f198a; text-transform: uppercase;">Configuration Details:</strong> -->
                 {{ implode(' | ', $globalConfigDetails) }}
             </div>
-        @endif
+        @endif --}}
 
          <div class="footer-section">
             <!-- Bank Details + Totals: table layout -->

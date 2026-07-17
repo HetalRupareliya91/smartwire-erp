@@ -526,7 +526,7 @@
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
                                     <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px; margin-top: 26px;">
-                                        + Add More
+                                        + Save
                                     </button>
                                 </div>
                             </div>
@@ -716,6 +716,7 @@
                                             @php
                                                 $images = json_decode($item->product->images ?? '', true);
                                             @endphp
+                                            @if (isset($sales) && $sales->quotation_status !== 'home_quotation')
                                             <a class="product-img">
                                                 @if (!empty($images) && isset($images[0]))
                                                     <img src="{{ env('ImagePath') . 'storage/' . $images[0] }}"
@@ -725,6 +726,7 @@
                                                         alt="No image" width="40">
                                                 @endif
                                             </a>
+                                            @endif
                                             @php
                                                 $displayName = $item->product->full_name ?? $item->product->name ?? 'N/A';
                                                 
@@ -1417,9 +1419,10 @@ $(document).ready(function () {
             <tr data-product-id="${productId}" ${configData ? `data-config='${JSON.stringify(configData).replace(/'/g, "&apos;")}'` : ''}>
                 <td>${rowCount}</td>
                 <td class="product-name-cell">
+                    ${($('#homeQuotationToggle').length && $('#homeQuotationToggle').is(':checked')) || ('{{ $sales->quotation_status ?? "" }}' === 'home_quotation') ? '' : `
                     <a class="product-img">
                         <img src="${productImage}" alt="product" width="40">
-                    </a>
+                    </a>`}
                     <a href="javascript:void(0);">${productName}</a>
                     ${configDetailsHtml}
                 </td>
@@ -1814,7 +1817,7 @@ $(document).ready(function () {
                 } else if (homeQuotationCheckbox && homeQuotationCheckbox.checked) {
                     paymentMethodField.hide();
                     paymentStatusField.hide();
-                    submitButton.text('Save Automation');
+                    submitButton.text('Update Automation');
                     $('.config-details-container').show();
                     if (pageTitle.length) pageTitle.text('Edit Home Automation');
                 } else {
@@ -2003,7 +2006,7 @@ $(document).ready(function () {
                     $('#conf_custom_icon').val(configData.custom_icon || 'No').trigger('change');
                     $('#conf_technology').val(configData.technology || '').trigger('change');
 
-                    $('#btn-add-configured-product').text('Update Item');
+                    $('#btn-add-configured-product').text('Update');
                     if ($('#configurator-section').length) {
                         $('html, body').animate({ scrollTop: $("#configurator-section").offset().top - 100 }, 500);
                     }
@@ -2153,7 +2156,7 @@ $(document).ready(function () {
                         }
                         
                         editConfigProductId = null;
-                        $('#btn-add-configured-product').text('+ Add More');
+                        $('#btn-add-configured-product').text('+ Save');
                         
                     } else {
                         let productId = 'custom_' + Date.now();
