@@ -322,6 +322,12 @@
 
                         <!-- Total (admin/sub-admin only) -->
                         @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                            <div style="color: #dc3545; border: 1px solid #dc3545; background-color: #fff8f8; border-radius: 5px; padding: 5px 10px; font-size: 14px; font-weight: bold; white-space: nowrap;">
+                                Total Pending: <span class="filtered-pending" id="filtered-pending-desktop">₹0.00</span>
+                            </div>
+                            <div style="color: #28a745; border: 1px solid #28a745; background-color: #f8fff9; border-radius: 5px; padding: 5px 10px; font-size: 14px; font-weight: bold; white-space: nowrap;">
+                                Total Paid: <span class="filtered-paid" id="filtered-paid-desktop">₹0.00</span>
+                            </div>
                             <div style="color: #1b2850; border: 1px solid #0d1b3e; border-radius: 5px; padding: 5px 10px; font-size: 14px; font-weight: bold; white-space: nowrap;">
                                 Total: <span style="color: #2f198a" class="filtered-total" id="filtered-total-desktop">₹0.00</span>
                             </div>
@@ -383,7 +389,15 @@
 
                         <!-- Total (admin/sub-admin only) -->
                         @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                            <div style="color: #1b2850; border: 1px solid #0d1b3e; border-radius: 5px; padding: 6px 10px; font-size: 14px; font-weight: bold; width: 100%;">
+                            <div class="d-flex gap-2 w-100">
+                                <div style="flex: 1; color: #dc3545; border: 1px solid #dc3545; background-color: #fff8f8; border-radius: 5px; padding: 6px 10px; font-size: 14px; font-weight: bold; text-align: center;">
+                                    Pending: <br><span class="filtered-pending" id="filtered-pending-mobile">₹0.00</span>
+                                </div>
+                                <div style="flex: 1; color: #28a745; border: 1px solid #28a745; background-color: #f8fff9; border-radius: 5px; padding: 6px 10px; font-size: 14px; font-weight: bold; text-align: center;">
+                                    Paid: <br><span class="filtered-paid" id="filtered-paid-mobile">₹0.00</span>
+                                </div>
+                            </div>
+                            <div style="color: #1b2850; border: 1px solid #0d1b3e; border-radius: 5px; padding: 6px 10px; font-size: 14px; font-weight: bold; width: 100%; text-align: center;">
                                 Total: <span style="color: #2f198a" class="filtered-total" id="filtered-total-mobile">₹0.00</span>
                             </div>
                         @endif
@@ -1043,9 +1057,9 @@
                         .creator.role === 'sub-admin');
                     if ((order.quotation_status === 'quotation' || order.quotation_status === 'home_quotation') && userRole === 'admin' && isApproved) {
                         actionBtns += `
-                            <a class="quotation" href="javascript:void(0);" data-quotation-id="${order.id}" title="Convert to Sales">
-                                <span class="badge bg-success" style="font-size: 12px;">Convert to Sales</span>
-                            </a>
+                            <li><a class="dropdown-item quotation d-flex align-items-center" href="javascript:void(0);" data-quotation-id="${order.id}">
+                                <i class="fas fa-exchange-alt text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Convert to Sales
+                            </a></li>
                         `;
                     }
 
@@ -1069,60 +1083,44 @@
                     ) {
                         if (canShowActions) {
                             actionBtns += `
-                                <a href="javascript:void(0);"
-                                class="me-3 make-payment-btn"
+                                <li><a href="javascript:void(0);"
+                                class="dropdown-item make-payment-btn d-flex align-items-center"
                                 data-bs-toggle="modal"
                                 data-bs-target="#makePaymentModal"
                                 data-id="${order.id}"
                                 data-amount="${order.remaining_amount}"
                                 data-method="${order.payment_method || ''}"
                                 data-total-amount="${order.total_amount || 0}"
-                                data-remaining-amount="${order.remaining_amount}"
-                                title="Make Payment">
-
-                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                        width="24" height="24"
-                                        fill="#092C4C" viewBox="0 0 24 24">
-                                        <path d="M21 7H3V5h18v2zm0 2v10a2
-                                            2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h18z"/>
-                                    </svg>
-                                </a>`;
+                                data-remaining-amount="${order.remaining_amount}">
+                                    <i class="fas fa-credit-card text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Make Payment
+                                </a></li>`;
                         }
                     }
 
                     // Payment History button
                     if (order.quotation_status && order.quotation_status !== 'quotation' && order.quotation_status !== 'home_quotation') {
                         if (canShowActions) {
-                            actionBtns += `<button class="btn open-history" data-id="${order.id}" title="Payment History">
-                                                <i class="fas fa-history" style="font-size: 16px;"></i>
-                                            </button>`;
+                            actionBtns += `<li><a class="dropdown-item open-history d-flex align-items-center" href="javascript:void(0);" data-id="${order.id}">
+                                                <i class="fas fa-history text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> History
+                                            </a></li>`;
                         }
                     }
 
                     // View Details button
                     @if (app('hasPermission')(2, 'view'))
                         if (canShowActions || canStaffSeeLimitedActions || canAdminSeeLimitedActions) {
-                            actionBtns += `<a href="/sales-details/${order.id}">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M12 9C11.206 9.00524 10.4459 9.32299 9.88447 9.88447C9.32299 10.4459 9.00524 11.206 9 12C9 13.642 10.358 15 12 15C13.641 15 15 13.642 15 12C15 10.359 13.641 9 12 9Z" fill="#092C4C"/>
-                                        <path d="M12 5C4.36704 5 2.07304 11.617 2.05204 11.684L1.94604 12L2.05105 12.316C2.07305 12.383 4.36704 19 12 19C19.633 19 21.927 12.383 21.948 12.316L22.054 12L21.949 11.684C21.927 11.617 19.633 5 12 5ZM12 17C6.64904 17 4.57604 13.154 4.07404 12C4.57804 10.842 6.65204 7 12 7C17.351 7 19.424 10.846 19.926 12C19.422 13.158 17.348 17 12 17Z" fill="#092C4C"/>
-                                    </svg>
-                                </a>`;
+                            actionBtns += `<li><a class="dropdown-item d-flex align-items-center" href="/sales-details/${order.id}">
+                                    <i class="fas fa-eye text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> View
+                                </a></li>`;
                         }
                     @endif
 
                     // Delivery button
                     if (order.quotation_status && order.quotation_status !== 'quotation' && order.quotation_status !== 'home_quotation') {
                         if (canShowActions) {
-                            actionBtns += `<a href="/delivery/${order.id}" title="Delivery">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M3 5H15V15H3V5Z" stroke="#092C4C" stroke-width="2"/>
-                                            <path d="M15 8H19L22 11V15H15V8Z" stroke="#092C4C" stroke-width="2"/>
-                                            <circle cx="7" cy="17" r="2" stroke="#092C4C" stroke-width="2"/>
-                                            <circle cx="17" cy="17" r="2" stroke="#092C4C" stroke-width="2"/>
-                                        </svg>
-                                    </a>`;
+                            actionBtns += `<li><a class="dropdown-item d-flex align-items-center" href="/delivery/${order.id}">
+                                        <i class="fas fa-truck text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Delivery
+                                    </a></li>`;
                         }
                     }
 
@@ -1130,23 +1128,11 @@
                     if (order.quotation_status && order.quotation_status !== 'quotation' && order.quotation_status !== 'home_quotation') {
                         if (canShowActions) {
                             actionBtns += `
-                                <a class="delivery-tooltip showDeliveryChallan"
+                                <li><a class="dropdown-item showDeliveryChallan d-flex align-items-center"
                                 href="#"
-                                data-order-id="${order.id}" title="Delivery Challan">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M6 2H14L18 6V22H6V2Z"
-                                            stroke="#092C4C" stroke-width="2"/>
-                                        <path d="M14 2V6H18"
-                                            stroke="#092C4C" stroke-width="2"/>
-                                        <path d="M12 10V16"
-                                            stroke="#092C4C" stroke-width="2" stroke-linecap="round"/>
-                                        <path d="M9 13L12 16L15 13"
-                                            stroke="#092C4C" stroke-width="2"
-                                            stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                    <span class="tooltip-text"></span>
-                                </a>`;
+                                data-order-id="${order.id}">
+                                    <i class="fas fa-file-invoice text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Delivery Challan
+                                </a></li>`;
                         }
                     }
 
@@ -1176,11 +1162,9 @@
 
                             // ✅ ALWAYS allow edit (even if completed)
                             actionBtns += `
-                                <a class="me-3" href="/edit-sales/${order.id}">
-                                                <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M15.045 5.401C15.423 5.023 15.631 4.521 15.631 3.987C15.631 3.453 15.423 2.951 15.045 2.573L13.459 0.987001C13.081 0.609001 12.579 0.401001 12.045 0.401001C11.511 0.401001 11.009 0.609001 10.632 0.986001L0 11.585V16H4.413L15.045 5.401ZM12.045 2.401L13.632 3.986L12.042 5.57L10.456 3.985L12.045 2.401ZM2 14V12.415L9.04 5.397L10.626 6.983L3.587 14H2ZM0 18H16V20H0V18Z" fill="#092C4C"/>
-                                                </svg>
-                                            </a>`;
+                                <li><a class="dropdown-item d-flex align-items-center" href="/edit-sales/${order.id}">
+                                    <i class="fas fa-edit text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Edit
+                                </a></li>`;
                         }
                     @endif
 
@@ -1189,14 +1173,12 @@
                     @if (app('hasPermission')(2, 'view'))
                         if (canShowActions) {
                             actionBtns += `
-                                <a href="/sales-invoice/${order.id}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="25" height="25" x="0" y="0" viewBox="0 0 32 32" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M28 24v-4a1 1 0 0 0-2 0v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 0-2 0v4a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3zm-6.38-5.22-5 4a1 1 0 0 1-1.24 0l-5-4a1 1 0 0 1 1.24-1.56l3.38 2.7V6a1 1 0 0 1 2 0v13.92l3.38-2.7a1 1 0 1 1 1.24 1.56z" data-name="Download" fill="#092C4C" opacity="1" data-original="#092C4C" class=""></path></g></svg>
-                                </a>
-                                <a href="javascript:void(0);" onclick="window.open('/sales/invoice/pdf/' + ${order.id});"  title="Print Invoice">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#092C4C" viewBox="0 0 24 24">
-                                        <path d="M19 7V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3H3a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h2v3h12v-3h2a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2zM7 4h10v3H7V4zm10 16H7v-4h10v4zm3-6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9h16v5z"/>
-                                    </svg>
-                                </a>`;
+                                <li><a class="dropdown-item d-flex align-items-center" href="/sales-invoice/${order.id}">
+                                    <i class="fas fa-file-alt text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Invoice
+                                </a></li>
+                                <li><a class="dropdown-item d-flex align-items-center" href="javascript:void(0);" onclick="window.open('/sales/invoice/pdf/' + ${order.id});">
+                                    <i class="fas fa-print text-secondary" style="width: 24px; text-align: center; margin-right: 8px;"></i> Print Invoice
+                                </a></li>`;
                         }
                     @endif
 
@@ -1210,12 +1192,9 @@
                         @if (app('hasPermission')(2, 'delete'))
                             if (canShowActions || canStaffSeeLimitedActions || canAdminSeeLimitedActions) {
                                 actionBtns += `
-                                    <a class="delete-order" href="javascript:void(0);" data-id="${order.id}">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M5 20C5 20.5304 5.21071 21.0391 5.58579 21.4142C5.96086 21.7893 6.46957 22 7 22H17C17.5304 22 18.0391 21.7893 18.4142 21.4142C18.7893 21.0391 19 20.5304 19 20V8H21V6H17V4C17 3.46957 16.7893 2.96086 16.4142 2.58579C16.0391 2.21071 15.5304 2 15 2H9C8.46957 2 7.96086 2.21071 7.58579 2.58579C7.21071 2.96086 7 3.46957 7 4V6H3V8H5V20ZM9 4H15V6H9V4ZM8 8H17V20H7V8H8Z" fill="#092C4C"/>
-                                            <path d="M9 10H11V18H9V10ZM13 10H15V18H13V10Z" fill="#092C4C"/>
-                                        </svg>
-                                    </a>
+                                    <li><a class="dropdown-item delete-order d-flex align-items-center text-danger" href="javascript:void(0);" data-id="${order.id}">
+                                        <i class="fas fa-trash" style="width: 24px; text-align: center; margin-right: 8px;"></i> Delete
+                                    </a></li>
                                 `;
                             }
                         @endif
@@ -1385,8 +1364,15 @@
                                         <span class="detail-value">${order.biller || 'Admin'}</span>
                                     </div>
                                     
-                                    <div class="mobile-actions">
-                                        ${actionBtns}
+                                    <div class="mobile-actions mt-3">
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: transparent; border: 1px solid #ccc; color: #092C4C; padding: 2px 8px; border-radius: 4px;">
+                                                <i class="fas fa-ellipsis-h"></i> Actions
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                ${actionBtns}
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1413,9 +1399,20 @@
 
                     // Add remaining columns
                     rowData.push(
-                        displayAmount || '0.00',
+                        `<span class="d-none hidden-total">${order.total_amount || 0}</span>` +
+                        `<span class="d-none hidden-remaining">${order.remaining_amount || 0}</span>` +
+                        (displayAmount || '0.00'),
                         order.biller || 'Admin',
-                        `<div class="desktop-actions">${actionBtns}</div>`,
+                        `<div class="desktop-actions">
+                            <div class="dropdown">
+                                <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: transparent; border: 1px solid #ccc; color: #092C4C; padding: 2px 8px; border-radius: 4px;">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" style="min-width: 150px;">
+                                    ${actionBtns}
+                                </ul>
+                            </div>
+                        </div>`,
                         detailsToggle
                     );
 
@@ -1466,17 +1463,27 @@
             // ============================
             function calculateFilteredTotal() {
                 let total = 0;
+                let totalPending = 0;
+                let totalPaid = 0;
 
                 table.rows({
                     filter: 'applied'
                 }).every(function() {
                     const row = this.data();
-                    const amountText = row[8]; // column index of amount (Total column)
-                    const rawAmount = parseFloat(amountText.toString().replace(/[^0-9.-]+/g, '')) || 0;
-                    total += rawAmount;
+                    const totalHtml = row[row.length - 4] || ''; // Total column HTML
+                    
+                    const $temp = $('<div>').html(totalHtml);
+                    const totalAmount = parseFloat($temp.find('.hidden-total').text()) || 0;
+                    const remainingAmount = parseFloat($temp.find('.hidden-remaining').text()) || 0;
+                    
+                    total += totalAmount;
+                    totalPending += remainingAmount;
+                    totalPaid += (totalAmount - remainingAmount);
                 });
 
                 $('.filtered-total').text(`${currencySymbol}${total.toFixed(2)}`);
+                $('.filtered-pending').text(`${currencySymbol}${totalPending.toFixed(2)}`);
+                $('.filtered-paid').text(`${currencySymbol}${totalPaid.toFixed(2)}`);
             }
 
             // ============================
