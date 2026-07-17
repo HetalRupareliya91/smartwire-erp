@@ -920,19 +920,19 @@
                                     <input type="number" id="conf_switches_6a" class="form-control" min="0" placeholder="0">
                                 </div>
                                  <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label">Switches (16A)</label>
+                                    <label class="form-label">Switch (16A)</label>
                                     <input type="number" id="conf_switches_16a" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label" title="2Way Switches (HV HW Relay)">TW SW</label>
                                     <input type="number" id="conf_2way_switches" class="form-control" min="0" placeholder="0">
                                 </div>
-                                <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label" title="Heavy (HV) Switches (HV Relay)">HV Switches</label>
+                                <!-- <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" title="Heavy (HV) Switches (HV Relay)">HV Switch</label>
                                     <input type="number" id="conf_heavy_switches" class="form-control" min="0" placeholder="0">
-                                </div>
+                                </div> -->
                                 <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label">Curtain Switches</label>
+                                    <label class="form-label">Curtain Switch</label>
                                     <input type="number" id="conf_curtain_switches" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
@@ -949,7 +949,7 @@
                                     <input type="number" id="conf_socket_16a" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label">Fan Reg</label>
+                                    <label class="form-label">Fan Regulator</label>
                                     <input type="number" id="conf_fan_regulator" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
@@ -1234,7 +1234,7 @@
                             <div class="col-lg-6">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div class="d-flex justify-content-between align-items-center ">
                                             <label for="shipping" class="mb-0">Shipping Cost</label>
                                             <div class="d-flex gap-3 align-items-center">
                                                 @if ($subAdminId == 1)
@@ -1477,7 +1477,7 @@
                                     <h6 id="total-amount-label">Total Amount : ₹00.00</h6>
                                     <h5 id="pay-now-btn-text">
                                         {{-- Pay Now --}}
-                                        Generate Quotation
+                                        Generate Automation
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-right" viewBox="0 0 16 16" style="margin-bottom: 0.1rem;">
                                             <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
                                         </svg>

@@ -783,7 +783,7 @@
             }
         @endphp
         
-        @if(count($globalConfigDetails) > 0)
+        @if(count($globalConfigDetails) > 0 && isset($sales) && $sales->quotation_status !== 'quotation')
             <div style="margin: 10px 0; padding: 10px; border: 1px solid #ddd; background-color: #f9f9f9; border-radius: 4px; font-size: 11px; color: #333;">
                 <!-- <strong style="display: block; margin-bottom: 5px; color: #2f198a; text-transform: uppercase;">Configuration Details:</strong> -->
                 {{ implode(' | ', $globalConfigDetails) }}
