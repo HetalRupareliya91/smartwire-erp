@@ -1659,6 +1659,7 @@ class SalesController extends Controller
                         $updatedProfitAmts[$newProductId] = $profitAmt;
                         $updatedDiscounts[$newProductId] = $discountPerc;
                         $updatedDiscountAmts[$newProductId] = $discountAmt;
+                        $updatedConfigs[$newProductId] = $config;
                     } else {
                         $updatedProductIds[] = $productId;
                         $updatedQuantities[$productId] = $request->quantities[$productId] ?? 1;
@@ -1666,6 +1667,25 @@ class SalesController extends Controller
                         $updatedProfitAmts[$productId] = $request->profit_amts[$productId] ?? 0;
                         $updatedDiscounts[$productId] = $discountPerc;
                         $updatedDiscountAmts[$productId] = $discountAmt;
+                        
+                        $config = $request->configuration_details[$productId] ?? [];
+                        $updatedConfigs[$productId] = $config;
+                        
+                        if (!empty($config)) {
+                            $existingProductToUpdate = \App\Models\Product::find($productId);
+                            if ($existingProductToUpdate) {
+                                $productUpdates = [];
+                                if (isset($config['quotationName'])) $productUpdates['name'] = $config['quotationName'];
+                                if (isset($config['series_id'])) $productUpdates['category_id'] = $config['series_id'];
+                                if (isset($config['material'])) $productUpdates['frame_material'] = $config['material'];
+                                if (isset($config['moduleVal'])) $productUpdates['module'] = $config['moduleVal'];
+                                if (isset($config['socket'])) $productUpdates['socket'] = $config['socket'];
+                                if (isset($config['color'])) $productUpdates['frame_color'] = $config['color'];
+                                $productUpdates['configuration_json'] = json_encode($config);
+                                
+                                $existingProductToUpdate->update($productUpdates);
+                            }
+                        }
                     }
                 }
                 
@@ -1676,7 +1696,8 @@ class SalesController extends Controller
                     'prices' => $updatedPrices,
                     'profit_amts' => $updatedProfitAmts,
                     'item_discounts' => $updatedDiscounts,
-                    'item_discount_amounts' => $updatedDiscountAmts
+                    'item_discount_amounts' => $updatedDiscountAmts,
+                    'configuration_details' => $updatedConfigs
                 ]);
             }
             // --- End Custom Products Interception ---
@@ -1963,6 +1984,8 @@ class SalesController extends Controller
                     $finalPrice = $price - $itemDiscountAmt;
                     $total = $price * $quantity; // Store total_amount without discount
 
+                    $itemConfig = $request->configuration_details[$productId] ?? [];
+
                     OrderItem::updateOrCreate(
                         [
                             'order_id'   => $order->id,
@@ -1979,6 +2002,25 @@ class SalesController extends Controller
                             'total_amount' => $total,
                             'branch_id'    => $branchIdToUse,
                             'created_by'   => $userData->id,
+                            
+                            'conf_switches_6a' => $itemConfig['switches_6a'] ?? null,
+                            'conf_switches_16a' => $itemConfig['switches_16a'] ?? null,
+                            'conf_switch_2way' => $itemConfig['switches_2way'] ?? null,
+                            'conf_switches_heavy' => $itemConfig['switches_heavy'] ?? null,
+                            'conf_switches_curtain' => $itemConfig['switches_curtain'] ?? null,
+                            'conf_switch_dimmer_2' => $itemConfig['switch_dimmer_2'] ?? null,
+                            'conf_socket_6a' => $itemConfig['socket_6a'] ?? null,
+                            'conf_socket_16a' => $itemConfig['socket_16a'] ?? null,
+                            'conf_fan_reg' => $itemConfig['fan_reg'] ?? null,
+                            'conf_door_bell' => $itemConfig['door_bell'] ?? null,
+                            'conf_scene_ctrl' => $itemConfig['scene_ctrl'] ?? null,
+                            'conf_panel_color' => $itemConfig['panel_color'] ?? null,
+                            'conf_frame_color' => $itemConfig['frame_color'] ?? null,
+                            'conf_door_lock' => $itemConfig['door_lock'] ?? null,
+                            'conf_room' => $itemConfig['room'] ?? null,
+                            'conf_location_in_room' => $itemConfig['location_in_room'] ?? null,
+                            'conf_custom_icon' => $itemConfig['custom_icon'] ?? null,
+                            'conf_technology' => $itemConfig['technology'] ?? null,
                         ]
                     );
 

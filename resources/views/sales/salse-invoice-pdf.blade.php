@@ -461,8 +461,42 @@
                                                     'conf_technology' => 'Technology'
                                                 ];
                                                 $details = [];
+                                                
+                                                $prodConfig = [];
+                                                $confJson = $item->product->configuration_json ?? null;
+                                                if (!empty($confJson)) {
+                                                    $prodConfig = is_string($confJson) ? json_decode($confJson, true) : $confJson;
+                                                }
+                                                
+                                                $keyMapping = [
+                                                    'conf_switches_6a' => 'switches_6a',
+                                                    'conf_switches_16a' => 'switches_16a',
+                                                    'conf_switch_2way' => 'switches_2way',
+                                                    'conf_switches_heavy' => 'switches_heavy',
+                                                    'conf_switches_curtain' => 'switches_curtain',
+                                                    'conf_switch_dimmer_2' => 'switch_dimmer_2',
+                                                    'conf_socket_6a' => 'socket_6a',
+                                                    'conf_socket_16a' => 'socket_16a',
+                                                    'conf_fan_reg' => 'fan_reg',
+                                                    'conf_door_bell' => 'door_bell',
+                                                    'conf_scene_ctrl' => 'scene_ctrl',
+                                                    'conf_panel_color' => 'panel_color',
+                                                    'conf_frame_color' => 'frame_color',
+                                                    'conf_icon_color' => 'icon_color',
+                                                    'conf_door_lock' => 'door_lock',
+                                                    'conf_room' => 'room',
+                                                    'conf_location_in_room' => 'location_in_room',
+                                                    'conf_custom_icon' => 'custom_icon',
+                                                    'conf_technology' => 'technology'
+                                                ];
+                                                
                                                 foreach ($configMap as $key => $label) {
                                                     $val = $item->$key ?? null;
+                                                    if ($val === null || $val === '') {
+                                                        $prodKey = $keyMapping[$key] ?? '';
+                                                        $val = $prodConfig[$prodKey] ?? null;
+                                                    }
+                                                    
                                                     if ($val !== null && $val !== '' && $val !== '0' && $val !== 0 && $val !== 'No' && $val !== 'DC') {
                                                         $details[] = "<b>{$label}:</b> {$val}";
                                                     }
