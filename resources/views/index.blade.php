@@ -14,6 +14,37 @@
             color: inherit;
         }
 
+        /* New White Card Styles */
+        .white-dash-card {
+            background: #fff !important;
+            border: 1px solid #e2e5e8;
+            box-shadow: 0 0 10px rgba(0,0,0,0.02);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .white-dash-card .dash-counts h4 {
+            color: #1f1f1f !important;
+            font-weight: 700;
+        }
+        .white-dash-card .dash-counts h5 {
+            color: #6c757d !important;
+            font-size: 13px;
+        }
+        .white-dash-card .dash-imgs {
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .white-dash-card .dash-imgs svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+
         @media screen and (min-width: 768px) and (max-width: 991.98px) {
             .tablet-summary-card {
                 width: 33.333333%;
@@ -296,7 +327,7 @@
             @endif
             @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
+                    'col-xl col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
@@ -304,12 +335,12 @@
                     'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'sales-manager',
                 ])>
                     <a href="{{ route('sales.list') }}" class="color_box box1">
-                        <div class="dash-count das3">
+                        <div class="dash-count white-dash-card">
                             <div class="dash-counts">
                                 <h4>{{ $salesInvoiceCount }}</h4>
                                 <h5>Sales Invoice</h5>
                             </div>
-                            <div class="dash-imgs">
+                            <div class="dash-imgs" style="background-color: rgba(40, 199, 111, 0.12); color: #28c76f;">
                                 <i data-feather="file"></i>
                             </div>
                         </div>
@@ -318,7 +349,7 @@
             @endif
             @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
+                    'col-xl col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
@@ -326,12 +357,12 @@
                     'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'purchase-manager',
                 ])>
                     <a href="{{ route('purchase.lists') }}" class="color_box box2">
-                        <div class="dash-count das2">
+                        <div class="dash-count white-dash-card">
                             <div class="dash-counts">
                                 <h4>{{ $purchaseInvoiceCount }}</h4>
                                 <h5>Purchase Invoice</h5>
                             </div>
-                            <div class="dash-imgs">
+                            <div class="dash-imgs" style="background-color: rgba(94, 88, 115, 0.12); color: #5e5873;">
                                 <i data-feather="file-text"></i>
                             </div>
                         </div>
@@ -340,7 +371,29 @@
             @endif
             @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
+                    'col-xl col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
+                        'inventory-manager',
+                        'admin',
+                        'sub-admin',
+                    ]),
+                    'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'sales-manager',
+                ])>
+                    <a href="{{ route('sales.list') }}" class="color_box box5">
+                        <div class="dash-count white-dash-card">
+                            <div class="dash-counts">
+                                <h4>{{ $quotationCount ?? 0 }}</h4>
+                                <h5>Total Quotations</h5>
+                            </div>
+                            <div class="dash-imgs" style="background-color: rgba(255, 159, 67, 0.12); color: #ff9f43;">
+                                <i data-feather="file"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            @endif
+            @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
+                <div @class([
+                    'col-xl col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
@@ -348,13 +401,13 @@
                     'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'sales-manager',
                 ])>
                     <a href="{{ route('customer.list') }}" class="color_box box3" >
-                        <div class="dash-count" style="background-color:#db6a13">
+                        <div class="dash-count white-dash-card">
                             <div class="dash-counts">
                                 <h4>{{ $customerCount }}</h4>
-                                <h5>Total Customers</h5>
+                                <h5>Customers</h5>
                             </div>
-                            <div class="dash-imgs">
-                                <i data-feather="user"></i>
+                            <div class="dash-imgs" style="background-color: rgba(255, 159, 67, 0.12); color: #ff9f43;">
+                                <i data-feather="users"></i>
                             </div>
                         </div>
                     </a>
@@ -362,7 +415,7 @@
             @endif
             @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
                 <div @class([
-                    'col-lg-3 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
+                    'col-xl col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => in_array($role, [
                         'inventory-manager',
                         'admin',
                         'sub-admin',
@@ -370,12 +423,12 @@
                     'col-lg-4 col-sm-6 col-6 d-flex tablet-stat-card' => $role === 'purchase-manager',
                 ])>
                     <a href="{{ route('vendor.list') }}" class="color_box box4">
-                        <div class="dash-count das1">
+                        <div class="dash-count white-dash-card">
                             <div class="dash-counts">
                                 <h4>{{ $vendorCount }}</h4>
-                                <h5>Total Vendors</h5>
+                                <h5>Vendors</h5>
                             </div>
-                            <div class="dash-imgs">
+                            <div class="dash-imgs" style="background-color: rgba(0, 207, 232, 0.12); color: #00cfe8;">
                                 <i data-feather="user-check"></i>
                             </div>
                         </div>

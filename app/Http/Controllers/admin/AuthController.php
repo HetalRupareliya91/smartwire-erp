@@ -92,6 +92,12 @@ class AuthController extends Controller
 
         $salesInvoiceCount = Order::where('isDeleted', '!=', 1)
             ->where('branch_id', $BranchID)
+            ->where('quotation_status', 'sales')
+            ->count();
+
+        $quotationCount = Order::where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
+            ->whereIn('quotation_status', ['quotation', 'home_quotation'])
             ->count();
 
         // ✅ Recent products (branch-wise)
@@ -212,6 +218,7 @@ class AuthController extends Controller
             'vendorCount',
             'purchaseInvoiceCount',
             'salesInvoiceCount',
+            'quotationCount',
             'recentProducts',
             'latestSales',
             'latestPurchases',

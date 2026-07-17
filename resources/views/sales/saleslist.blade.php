@@ -14,6 +14,7 @@
         @media screen and (max-width: 1024px) {
             .table-scroll-top {
                 display: block;
+                overflow-x: auto !important;
                 -webkit-overflow-scrolling: touch !important;
             }
 
