@@ -2160,6 +2160,7 @@ $(document).ready(function () {
                         addProductToTable(productId, productName, '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', price, qty, configData);
                         
                         const newOption = new Option(productName, productId, false, true);
+                        $(newOption).attr('data-price', price);
                         $('.product-select').append(newOption).trigger('change');
                         
                         Swal.fire({
