@@ -481,20 +481,20 @@
                         <!-- Totals Filter -->
                         <div class="col-md-auto col-12 mb-1 p-md-0">
                             @if (in_array(auth()->user()->role, ['admin', 'sub-admin']))
-                                <div class="row g-2 w-100 m-0">
-                                    <div class="col-6 col-md-auto p-0 pe-1 pe-md-0 me-md-2">
-                                        <div class="h-100" style="color: #dc3545; border: 1px solid #dc3545; background-color: #fff8f8; border-radius: 5px; padding: 6px 8px; font-size: 13px; font-weight: bold; text-align: center;">
-                                            <span class="d-none d-md-inline">Total Pending:</span><span class="d-inline d-md-none">Pending:<br></span> <span id="filtered-pending">₹0.00</span>
+                                <div class="row w-100 m-0 align-items-center">
+                                    <div class="col-6 col-md-auto p-0 pe-1 pe-md-0 me-md-2 mb-1 mb-md-0">
+                                        <div style="color: #dc3545; border: 1px solid #dc3545; background-color: #fff8f8; border-radius: 5px; padding: 4px 8px; font-size: 13px; font-weight: bold; text-align: center; display: flex; align-items: center; justify-content: center; height: 32px;">
+                                            <span class="d-none d-md-inline me-1">Total Pending:</span><span class="d-inline d-md-none">Pending:<br></span> <span id="filtered-pending">₹0.00</span>
                                         </div>
                                     </div>
-                                    <div class="col-6 col-md-auto p-0 ps-1 ps-md-0 me-md-2">
-                                        <div class="h-100" style="color: #28a745; border: 1px solid #28a745; background-color: #f8fff9; border-radius: 5px; padding: 6px 8px; font-size: 13px; font-weight: bold; text-align: center;">
-                                            <span class="d-none d-md-inline">Total Paid:</span><span class="d-inline d-md-none">Paid:<br></span> <span id="filtered-paid">₹0.00</span>
+                                    <div class="col-6 col-md-auto p-0 ps-1 ps-md-0 me-md-2 mb-1 mb-md-0">
+                                        <div style="color: #28a745; border: 1px solid #28a745; background-color: #f8fff9; border-radius: 5px; padding: 4px 8px; font-size: 13px; font-weight: bold; text-align: center; display: flex; align-items: center; justify-content: center; height: 32px;">
+                                            <span class="d-none d-md-inline me-1">Total Paid:</span><span class="d-inline d-md-none">Paid:<br></span> <span id="filtered-paid">₹0.00</span>
                                         </div>
                                     </div>
-                                    <div class="col-12 col-md-auto p-0 mt-2 mt-md-0">
-                                        <div class="h-100" style="color: #1b2850; border: 1px solid #0d1b3e; border-radius: 5px; padding: 6px 8px; font-size: 13px; font-weight: bold; text-align: center;">
-                                            Total: <span style="color: #2f198a" id="filtered-total">₹0.00</span>
+                                    <div class="col-12 col-md-auto p-0 mb-1 mb-md-0 me-md-2">
+                                        <div style="color: #1b2850; border: 1px solid #0d1b3e; border-radius: 5px; padding: 4px 8px; font-size: 13px; font-weight: bold; text-align: center; display: flex; align-items: center; justify-content: center; height: 32px;">
+                                            <span class="me-1">Total:</span> <span style="color: #2f198a" id="filtered-total">₹0.00</span>
                                         </div>
                                     </div>
                                 </div>
