@@ -3270,8 +3270,8 @@ $(document).on('click', '.remove-labour-item', function () {
                     let material = $('#conf_material').val();
                     let moduleVal = $('#conf_module').val();
                     let childModule = $('#conf_child_module').val();
-                    let socket = $('#conf_socket').val().trim();
-                    let color = $('#conf_color').val().trim();
+                    let socket = ($('#conf_socket').val() || '').trim();
+                    let color = ($('#conf_color').val() || '').trim();
                     let qty = parseInt($('#conf_qty').val()) || 1;
                     let price = parseFloat($('#conf_price').val()) || 0;
                     let discountPerc = 0;
@@ -3288,7 +3288,7 @@ $(document).on('click', '.remove-labour-item', function () {
                     }
 
                     // Construct product name
-                    let quotationName = $('#quotation_name').val().trim();
+                    let quotationName = ($('#quotation_name').val() || '').trim();
                     let formattedSeries = series.replace(/\s*Series\s*/i, '');
                     let parts = [];
                     parts.push(formattedSeries, material, moduleVal);
@@ -3324,22 +3324,22 @@ $(document).on('click', '.remove-labour-item', function () {
                             discountPerc: discountPerc,
                             discountAmt: discountAmt,
                             
-                            switches_6a: $('#conf_switches_6a').val().trim(),
-                            switches_16a: $('#conf_switches_16a').val().trim(),
-                            switch_2way: $('#conf_2way_switches').val().trim(),
-                            switches_heavy: $('#conf_heavy_switches').val().trim(),
-                            switches_curtain: $('#conf_curtain_switches').val().trim(),
-                            switch_dimmer_2: $('#conf_dimmer_switches').val().trim(),
-                            socket_6a: $('#conf_socket_6a').val().trim(),
-                            socket_16a: $('#conf_socket_16a').val().trim(),
-                            fan_reg: $('#conf_fan_regulator').val().trim(),
-                            door_bell: $('#conf_door_bell').val().trim(),
-                            scene_ctrl: $('#conf_scene_controller').val().trim(),
-                            panel_color: $('#conf_panel_color').val().trim(),
-                            frame_color: $('#conf_frame_color').val().trim(),
-                            door_lock: $('#conf_door_lock').val().trim(),
-                            room: $('#conf_room').val().trim(),
-                            location_in_room: $('#conf_location_room').val().trim(),
+                            switches_6a: ($('#conf_switches_6a').val() || '').trim(),
+                            switches_16a: ($('#conf_switches_16a').val() || '').trim(),
+                            switch_2way: ($('#conf_2way_switches').val() || '').trim(),
+                            switches_heavy: ($('#conf_heavy_switches').val() || '').trim(),
+                            switches_curtain: ($('#conf_curtain_switches').val() || '').trim(),
+                            switch_dimmer_2: ($('#conf_dimmer_switches').val() || '').trim(),
+                            socket_6a: ($('#conf_socket_6a').val() || '').trim(),
+                            socket_16a: ($('#conf_socket_16a').val() || '').trim(),
+                            fan_reg: ($('#conf_fan_regulator').val() || '').trim(),
+                            door_bell: ($('#conf_door_bell').val() || '').trim(),
+                            scene_ctrl: ($('#conf_scene_controller').val() || '').trim(),
+                            panel_color: ($('#conf_panel_color').val() || '').trim(),
+                            frame_color: ($('#conf_frame_color').val() || '').trim(),
+                            door_lock: ($('#conf_door_lock').val() || '').trim(),
+                            room: ($('#conf_room').val() || '').trim(),
+                            location_in_room: ($('#conf_location_room').val() || '').trim(),
                             custom_icon: $('#conf_custom_icon').val(),
                             icon_color: $('#conf_icon_color').val(),
                             technology: $('#conf_technology').val()
