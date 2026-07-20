@@ -61,7 +61,8 @@
             table.datanew tbody td:nth-child(12) {
                 display: table-cell !important;
                 text-align: center;
-                vertical-align: middle;
+                vertical-align: top !important;
+                padding-top: 15px !important;
                 width: 50px;
             }
 
@@ -128,6 +129,8 @@
             table.datanew thead th.details-column,
             table.datanew tbody td:nth-child(12) {
                 display: table-cell !important;
+                vertical-align: top !important;
+                padding-top: 15px !important;
                 width: 60px !important;
                 min-width: 60px !important;
                 max-width: 60px !important;
@@ -135,7 +138,7 @@
 
             .toggle-details {
                 display: inline-block !important;
-                padding: 8px !important;
+                /* padding: 8px !important; */
                 z-index: 10 !important;
             }
 
@@ -151,7 +154,7 @@
         .collapse-details {
             margin-top: 10px;
             padding: 10px;
-            background-color: #f8f9fa;
+            /* background-color: #f8f9fa; */
             border-radius: 5px;
             width: 100%;
             /* border-left: 3px solid #2f198a; */
@@ -214,6 +217,13 @@
             width: 20px;
             height: 20px;
             margin: 0;
+        }
+
+        .mobile-action-container {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+             /* Align action dropdown to right */
         }
 
         /* Desktop spacing for action buttons */
@@ -1365,12 +1375,12 @@
                                         <span class="detail-value">${order.biller || 'Admin'}</span>
                                     </div>
                                     
-                                    <div class="mobile-actions mt-3">
+                                    <div class="mobile-action-container mt-3">
                                         <div class="dropdown">
-                                            <button class="btn btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: transparent; border: 1px solid #ccc; color: #092C4C; padding: 2px 8px; border-radius: 4px;">
-                                                <i class="fas fa-ellipsis-h"></i> Actions
+                                            <button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: transparent; border: 1px solid #ccc; color: #092C4C; padding: 4px 12px; border-radius: 4px; font-weight: 500;">
+                                                <i class="fas fa-ellipsis-v me-1"></i> Actions
                                             </button>
-                                            <ul class="dropdown-menu">
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                                 ${actionBtns}
                                             </ul>
                                         </div>

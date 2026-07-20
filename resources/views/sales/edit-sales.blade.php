@@ -104,7 +104,10 @@
 
         @media (max-width: 767.98px) {
             .sales-edit-header {
-                display: block;
+                /* display: block; */
+            }
+            .checkboxes{
+                gap:15px;
             }
 
             .sales-edit-header .page-title {
@@ -134,6 +137,91 @@
             .custom-radio-label {
                 font-size: 14px;
                 line-height: 1.4;
+            }
+
+            /* Product Name Select2 full width on mobile */
+            .product-select + .select2-container,
+            .product-select + .select2-container .select2-selection,
+            .product-select + .select2-container .select2-selection--multiple,
+            .card-order .select2-container {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .card-order .input-groupicon,
+            .card-order .form-group {
+                width: 100% !important;
+            }
+            .card-order .select2-selection--multiple {
+                min-height: 80px;
+                width: 100% !important;
+            }
+            
+            /* Table Card Layout for Mobile */
+            .table-responsive .table thead {
+                display: none;
+            }
+            .table-responsive .table tbody,
+            .table-responsive .table tr,
+            .table-responsive .table td {
+                display: block;
+                width: 100%;
+            }
+            .table-responsive .table tr {
+                margin-bottom: 15px;
+                border: 1px solid #dee2e6;
+                border-radius: 8px;
+                padding: 15px 15px 5px 15px;
+                position: relative;
+                background-color: #fff;
+            }
+            .table-responsive .table td {
+                border: none;
+                padding: 10px 0;
+                border-bottom: 1px solid #f1f1f1;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                text-align: right;
+            }
+            .table-responsive .table td:last-child {
+                border-bottom: none;
+                padding: 0;
+                justify-content: flex-end;
+            }
+            .table-responsive .table td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #495057;
+                text-align: left;
+                padding-right: 15px;
+            }
+            .table-responsive .table td.product-name-cell {
+                display: block;
+                text-align: left;
+                padding-bottom: 15px;
+                border-bottom: 1px dashed #dee2e6;
+            }
+            .table-responsive .table td.product-name-cell::before {
+                display: none;
+            }
+            .table-responsive .table td.product-name-cell .product-img {
+                float: left;
+                margin-right: 10px;
+            }
+            .table-responsive .table td input {
+                width: 120px !important;
+                text-align: right;
+            }
+            .table-responsive .table td .delete-set {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+            }
+            .table-responsive .table td:last-child::before {
+                display: none;
+            }
+            .table-responsive .table td:first-child {
+                display: none;
             }
 
             #labour-items-container .labour-item-row {
@@ -218,7 +306,7 @@
                             $initialGstTaxMode = ($hasIgst && ! $hasCgstOrSgst) ? 'out_state' : 'in_state';
                         @endphp
                         @if ($subAdminId == 1  &&  $role == 'admin')
-                            <div class="d-flex align-items-center">
+                            <div class="d-flex align-items-center checkboxes">
                                 <div class="form-check ms-3">
                                         <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
                                         <label class="form-check-label" for="quotationToggle">Quotation</label>
@@ -322,7 +410,7 @@
                         <!-- Quotation Name and Row 1 -->
                         <div class="row mb-2">
                             <!-- Quotation Name removed -->
-                            <div class="col-md-2 mb-2">
+                            <div class="col-md-2 col-6 mb-2">
                                 <label class="form-label" style="font-size: 13px;">Series <span class="text-danger">*</span></label>
                                 <select id="conf_series" class="form-control form-control-sm select2">
                                     <option value="">Select Series</option>
@@ -331,7 +419,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-2 mb-2">
+                            <div class="col-md-2 col-6 mb-2">
                                 <label class="form-label" style="font-size: 13px;">Material <span class="text-danger">*</span></label>
                                 <select id="conf_material" class="form-control form-control-sm select2">
                                     <option value="">Select Material</option>
@@ -340,24 +428,24 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-2 mb-2">
+                            <div class="col-md-2 col-6 mb-2">
                                 <label class="form-label" style="font-size: 13px;">Module <span class="text-danger">*</span></label>
                                 <select id="conf_module" class="form-control form-control-sm select2" disabled>
                                     <option value="">Select Material first</option>
                                 </select>
                             </div>
-                            <div class="col-md-3 mb-2" id="child-module-container" style="display:none;">
+                            <div class="col-md-3 col-6 mb-2" id="child-module-container" style="display:none;">
                                 <label class="form-label" style="font-size: 13px;">Child Module</label>
                                 <select id="conf_child_module" class="form-control form-control-sm select2">
                                     <option value="">Select Child Module</option>
                                 </select>
                             </div>
                             <!-- Socket removed -->
-                            <div class="col-md-2 mb-2">
+                            <div class="col-md-2 col-6 mb-2">
                                 <label class="form-label"> Qty <span class="text-danger">*</span></label>
                                 <input type="number" id="conf_qty" class="form-control form-control-sm" value="1" min="1">
                             </div>
-                            <div class="col-md-2 mb-2">
+                            <div class="col-md-2 col-6 mb-2">
                                 <label class="form-label" style="font-size: 13px;">Price <span class="text-danger">*</span></label>
                                 <input type="number" id="conf_price" class="form-control form-control-sm" step="1" value="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                             </div>
@@ -562,7 +650,7 @@
                 <div class="card card-order">
                     <div class="card-body" style="padding: 15px;">
                         <div class="row">
-                            <div class="col-lg-12 col-sm-6 col-6">
+                            <div class="col-lg-12 col-sm-12 col-12">
                                 <div class="form-group">
                                     <label>Product Name</label>
                             <div class="input-groupicon">
@@ -743,8 +831,8 @@
                                         }
                                     @endphp
                                     <tr data-product-id="{{ $item->product_id }}" data-base-name="{{ $item->product->full_name ?? $item->product->name ?? '' }}" {!! !empty($configData) ? "data-config='" . htmlspecialchars(json_encode($configData), ENT_QUOTES, 'UTF-8') . "'" : "" !!}>
-                                        <td>{{ $index + 1 }}</td>
-                                        <td class="product-name-cell">
+                                        <td data-label="#">{{ $index + 1 }}</td>
+                                        <td data-label="Product Name" class="product-name-cell">
                                             @php
                                                 $images = json_decode($item->product->images ?? '', true);
                                             @endphp
@@ -794,13 +882,13 @@
                                             <a href="javascript:void(0);">{{ $displayName }}</a>
                                             {!! $configDetailsHtml !!}
                                         </td>
-                                        <td>
+                                        <td data-label="QTY">
                                             <input type="number" name="quantities[{{ $item->product_id }}]"
                                                 class="form-control quantity-input"
                                                 value="{{ number_format($item->quantity, 2, '.', '') }}" step="1"
                                                 min="0" data-product-id="{{ $item->product_id }}" style="width: 80px;">
                                         </td>
-                                        <td>
+                                        <td data-label="Price">
                                             <input type="number"
                                                    name="prices[{{ $item->product_id }}]"
                                                    class="form-control price-input"
@@ -810,13 +898,13 @@
                                                    data-product-id="{{ $item->product_id }}"
                                                    style="width: 100px;" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                                         </td>
-                                        <td>
+                                        <td data-label="Profit Amt">
                                             <span class="profit-amount">{{ number_format($item->profit_amt ?? 0, 2, '.', '') }}</span>
                                         </td>
-                                        <td>
+                                        <td data-label="Subtotal">
                                             <span class="total-amount">{{ number_format($item->price * $item->quantity, 2) }}</span>
                                         </td>
-                                        <td>
+                                        <td data-label="Action">
                                             <a href="javascript:void(0);" class="delete-set">
                                                 <img src="{{ env('ImagePath') . 'admin/assets/img/icons/delete.svg' }}"
                                                     alt="svg">
@@ -1454,8 +1542,8 @@ $(document).ready(function () {
 
                 const newRow = `
             <tr data-product-id="${productId}" ${configData ? `data-config='${JSON.stringify(configData).replace(/'/g, "&apos;")}'` : ''}>
-                <td>${rowCount}</td>
-                <td class="product-name-cell">
+                <td data-label="#">${rowCount}</td>
+                <td data-label="Product Name" class="product-name-cell">
                     ${($('#homeQuotationToggle').length && $('#homeQuotationToggle').is(':checked')) || ('{{ $sales->quotation_status ?? "" }}' === 'home_quotation') ? '' : `
                     <a class="product-img">
                         <img src="${productImage}" alt="product" width="40">
@@ -1463,7 +1551,7 @@ $(document).ready(function () {
                     <a href="javascript:void(0);">${productName}</a>
                     ${configDetailsHtml}
                 </td>
-                <td>
+                <td data-label="QTY">
                     <input type="number"
                            name="quantities[${productId}]"
                            class="form-control quantity-input"
@@ -1473,7 +1561,7 @@ $(document).ready(function () {
                            data-product-id="${productId}"
                            style="width: 80px;">
                 </td>
-                <td>
+                <td data-label="Price">
                     <input type="number"
                            name="prices[${productId}]"
                            class="form-control price-input"
@@ -1483,13 +1571,13 @@ $(document).ready(function () {
                            data-product-id="${productId}"
                            style="width: 100px;" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                 </td>
-                <td>
+                <td data-label="Profit Amt">
                     <span class="profit-amount">0.00</span>
                 </td>
-                <td>
+                <td data-label="Subtotal">
                     <span class="total-amount">${sellingPrice.toFixed(2)}</span>
                 </td>
-                <td>
+                <td data-label="Action">
                     <a href="javascript:void(0);" class="delete-set">
                         <img src="{{ env('ImagePath') . 'admin/assets/img/icons/delete.svg' }}" alt="svg">
                     </a>

@@ -112,7 +112,8 @@
             table.datanew tbody td:nth-child(2) {
                 display: table-cell !important;
                 text-align: center;
-                vertical-align: middle;
+                vertical-align: top !important;
+                padding-top: 15px !important;
                 width: 50px;
             }
 
@@ -540,7 +541,7 @@
 
                                   <!-- Collapsible Details (visible only on mobile) -->
                                     <div class="collapse mt-2 d-md-none" id="details-${product.id}">
-                                        <div class="card card-body p-2 bg-light border">
+                                        <div class="card-body p-2">
                                             <p class="mb-1"><strong>SKU:</strong> ${sku}</p>
                                             <p class="mb-1"><strong>Category:</strong> ${categoryName}</p>
                                             ${isFirstBranch ? `<p class="mb-1"><strong>Brand:</strong> ${brandName}</p>` : ''}

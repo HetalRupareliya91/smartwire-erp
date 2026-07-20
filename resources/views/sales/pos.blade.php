@@ -868,34 +868,41 @@
                         @endphp
 
                        @if (($subAdminId == 1 && $role == 'admin') || $role == 'staff')
-                            <div class="d-flex ms-3 position-absolute" style="gap: 15px;">
-                                <div class="form-check">
+                            <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 10px 20px;">
+                                <div class="form-check mb-0">
                                     <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
                                     <label class="form-check-label" for="quotationToggle">Quotation</label>
                                 </div>
-                                <div class="form-check">
+                                <div class="form-check mb-0">
                                     <input class="form-check-input" type="checkbox" id="homeQuotationToggle" value="home_quotation">
                                     <label class="form-check-label" for="homeQuotationToggle">Home Automation</label>
                                 </div>
+                                <div class="d-flex align-items-center" style="gap: 12px; margin-left: auto;">
+                                    <label class="custom-radio-label mb-0">
+                                        <input type="radio" name="gst_option" id="without_gst" value="without" checked />
+                                        Without GST
+                                    </label>
+                                    <label class="custom-radio-label mb-0">
+                                        <input type="radio" name="gst_option" id="with_gst" value="with" />
+                                        With GST
+                                    </label>
+                                </div>
+                            </div>
+                        @else
+                            <div class="gst-header mb-2"
+                                style="display: flex; align-items: center; justify-content: end;">
+                                <div class="d-flex align-items-center">
+                                    <label class="custom-radio-label" style="margin-right: 1rem;">
+                                        <input type="radio" name="gst_option" id="without_gst" value="without" checked />
+                                        Without GST
+                                    </label>
+                                    <label class="custom-radio-label">
+                                        <input type="radio" name="gst_option" id="with_gst" value="with" />
+                                        With GST
+                                    </label>
+                                </div>
                             </div>
                         @endif
-                        <div class="gst-header mb-2"
-                            style="display: flex; align-items: center; justify-content: end;">
-
-                            <div class="d-flex align-items-center">
-                                <label class="custom-radio-label" style="margin-right: 1rem;">
-                                    <input type="radio" name="gst_option" id="without_gst" value="without" checked />
-                                    Without GST
-                                </label>
-
-                                <label class="custom-radio-label">
-                                    <input type="radio" name="gst_option" id="with_gst" value="with" />
-                                    With GST
-                                </label>
-
-
-                            </div>
-                        </div>
                         <div id="gst-tax-type" class="gst-tax-type">
                             <label class="custom-radio-label" style="margin-right: 1rem;">
                                 <input type="radio" name="gst_tax_mode" id="in_state_gst" value="in_state" checked />
@@ -928,7 +935,7 @@
                                 </div>
                                 <div class="row">
                                     <!-- Customer Name -->
-                                    <div class="col-md-6">
+                                    <div class="col-6 col-md-6">
                                         <div class="select-split">
                                             <div class="select-group w-100">
                                                 <label>Customer Name</label>
@@ -948,7 +955,7 @@
                                     </div>
 
                                     <!-- Customer Phone -->
-                                    <div class="col-md-6">
+                                    <div class="col-6 col-md-6">
                                         <div class="select-split">
                                             <div class="select-group w-100">
                                                 <label>Customer Phone</label>
@@ -1020,7 +1027,7 @@
                             <!-- End Labour Items Section -->
                             @endif
                             <div class="row">
-                            <div class="col-lg-6">
+                            <div class="col-lg-6 col-6">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
                                         <label for="discount">Discount (%)</label>
@@ -1030,7 +1037,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-lg-6">
+                            <div class="col-lg-6 col-6">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
                                         <label for="shipping">Shipping Cost</label>
