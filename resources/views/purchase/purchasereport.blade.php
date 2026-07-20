@@ -43,6 +43,26 @@
         /* Responsive breakpoints for all screen sizes */
 
         /* Extra small devices (phones, less than 576px) */
+        @media screen and (max-width: 768px) {
+            div.dataTables_wrapper div.dataTables_length {
+                text-align: left;
+                margin-top: 15px;
+                margin-bottom: 10px;
+            }
+            div.dataTables_wrapper div.dataTables_length label {
+                display: flex !important;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                font-size: 13px;
+            }
+            div.dataTables_wrapper div.dataTables_length select {
+                width: auto !important;
+                display: inline-block !important;
+                padding: 4px 8px;
+            }
+        }
+        
         @media screen and (max-width: 575.98px) {
             /* Page header - stack vertically */
             .page-header {
@@ -863,7 +883,8 @@
                 paging: true,
                 searching: true,
                 ordering: true,
-                responsive: true,
+                responsive: false,
+                dom: '<"top"f>rt<"bottom d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"lp><"clear">',
                 language: {
                     emptyTable: "No purchases found.",
                     zeroRecords: "No purchase record found.",

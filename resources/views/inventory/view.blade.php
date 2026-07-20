@@ -36,7 +36,10 @@
             th.details-col,
             td.details-col {
                 display: table-cell !important;
-                vertical-align: middle !important;
+                vertical-align: top !important;
+                padding-top: 15px !important;
+                text-align: center;
+                width: 50px;
             }
 
             .toggle-details {
@@ -44,6 +47,26 @@
                 font-size: 18px;
                 display: inline-block !important;
                 visibility: visible !important;
+            }
+
+            div.dataTables_wrapper div.dataTables_length {
+                text-align: left;
+                margin-top: 15px;
+                margin-bottom: 10px;
+            }
+
+            div.dataTables_wrapper div.dataTables_length label {
+                display: flex !important;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                font-size: 13px;
+            }
+
+            div.dataTables_wrapper div.dataTables_length select {
+                width: auto !important;
+                display: inline-block !important;
+                padding: 4px 8px;
             }
         }
 
@@ -111,6 +134,7 @@
                 info: true,
                 autoWidth: false,
                 ordering: false,
+                dom: '<"top"f>rt<"bottom d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"lp><"clear">',
                 createdRow: function(row, data, dataIndex) {
                     // Add details-col class to the last cell (Details column)
                     $('td:last', row).addClass('details-col');
@@ -180,7 +204,7 @@
 
                                 // Collapsed details content (mobile)
                                 let detailsRow = `
-                                <div class="collapse mt-2" id="${detailsId}">
+                                <div class="collapse mt-2 d-md-none" id="${detailsId}">
                                     <div><strong>Quantity:</strong> ${signedQty}</div>
                                     <div><strong>Initial Stock:</strong> ${initialStock}</div>
                                     <div><strong>Current Stock:</strong> ${currentStock}</div>
@@ -191,13 +215,13 @@
 
                                 // Push each row (Quantity column added after Type)
                                 tableBody.push([
-                                    type,
+                                    `<span>${type}</span> ${detailsRow}`, // Type + details row (expands in first column)
                                     // initialStock,
                                     currentStock,
                                     signedQty,
                                     createdBy,
                                     date,
-                                    `${detailsToggle} ${detailsRow}`
+                                    `${detailsToggle}` // Toggle icon only in the last column
                                 ]);
 
                             });

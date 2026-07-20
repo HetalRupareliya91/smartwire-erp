@@ -4,24 +4,24 @@
 
 @section('content')
 <style>
+    /* ── Default: show table, hide cards (desktop) ── */
+    .return-table-wrapper {
+        display: block;
+    }
+    .return-cards-wrapper {
+        display: none;
+    }
+
+    /* ── Mobile: hide table, show cards ── */
     @media screen and (max-width: 768px) {
-        span.pro_purhcaes {
-            white-space: normal;
-            word-break: break-word;
-            overflow-wrap: anywhere;
-        }
-        .category-word-break {
-            max-width: 120px;
-            width: 120px;
-            white-space: normal !important;
-            word-break: break-word !important;
-            overflow-wrap: break-word !important;
-        }
         .form-group {
-            margin-bottom: 15px !important
+            margin-bottom: 15px !important;
         }
-        .category-word-break {
-            padding-left: 15px !important;
+        .return-table-wrapper {
+            display: none !important;
+        }
+        .return-cards-wrapper {
+            display: block !important;
         }
     }
 
@@ -30,14 +30,12 @@
             display: flex !important;
             align-items: flex-start !important;
         }
-
         span.pro_purhcaes {
             min-width: 0;
             white-space: normal !important;
             word-break: break-word !important;
             overflow-wrap: anywhere !important;
         }
-
         .category-word-break {
             min-width: 0;
             max-width: 160px;
@@ -52,18 +50,15 @@
             display: flex !important;
             align-items: flex-start !important;
         }
-
         td.productimgname {
             max-width: 520px;
         }
-
         span.pro_purhcaes {
             min-width: 0;
             white-space: normal !important;
             word-break: break-word !important;
             overflow-wrap: anywhere !important;
         }
-
         .category-word-break {
             min-width: 0;
             max-width: 220px;
@@ -72,7 +67,73 @@
             overflow-wrap: anywhere !important;
         }
     }
+
+    /* ── Card styles ── */
+    .return-product-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 14px;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .return-product-card .card-product-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+        text-decoration: none;
+        color: inherit;
+    }
+    .return-product-card .card-product-header img {
+        width: 52px;
+        height: 52px;
+        object-fit: cover;
+        border-radius: 6px;
+        flex-shrink: 0;
+    }
+    .return-product-card .card-product-header .product-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: #1b2850;
+        line-height: 1.4;
+    }
+    .return-product-card .card-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        font-size: 13px;
+        border-bottom: 1px solid #f9f9f9;
+    }
+    .return-product-card .card-row .card-label {
+        color: #6b7280;
+        font-weight: 500;
+    }
+    .return-product-card .card-row .card-value {
+        font-weight: 600;
+        color: #1b2850;
+    }
+    .return-product-card .card-row .card-value input.form-control {
+        width: 90px;
+        text-align: right;
+        display: inline-block;
+        padding: 4px 8px;
+    }
+    .return-product-card .card-subtotal {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 2px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 700;
+        color: #2f198a;
+    }
 </style>
+
 <div class="content">
     <div class="page-header">
         <div class="page-title">
@@ -106,7 +167,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="table-responsive">
+                <div class="return-table-wrapper table-responsive">
                     <table class="table">
                         <thead>
                             <tr>
@@ -118,21 +179,12 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- <tr>
-                                                        <td class="productimgname">
-                                                            <a class="product-img">
-                                                                <img src="admin/assets/img/product/product7.jpg" alt="product">
-                                                            </a>
-                                                            <a href="javascript:void(0);">Apple Earpods</a>
-                                                        </td>
-                                                        <td>Tops</td>
-                                                        <td>10.00</td>
-                                                        <td>2000.00</td>
-                                                        <td>500.00</td>
-                                                    </tr> -->
+                            <!-- rows injected by JS -->
                         </tbody>
                     </table>
                 </div>
+                <!-- Mobile card layout -->
+                <div class="return-cards-wrapper" id="purchase-cards-body"></div>
             </div>
             <div class="row">
                 <div class="col-lg-12 float-md-right">
@@ -266,83 +318,128 @@
 
     function updateProductTable(products) {
         let tableBody = '';
+        let cardsHtml = '';
+
         products.forEach((item, index) => {
             const cleanSubtotal = parseFloat((item.subtotal + '').replace(/,/g, '')) || 0;
             const cleanPrice = parseFloat((item.price + '').replace(/,/g, '')) || 0;
 
+            // ── Desktop table row ──
             tableBody += `
                 <tr data-purchase-id="${item.purchase_id}" data-product-id="${item.product_id}">
                     <td class="productimgname">
-                            <a href="/product-view/${item.product_id}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
-                                <img src="${item.image}" alt="${item.product_name}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 10px;">
-                                <span class="pro_purhcaes">${item.product_name || 'N/A'}</span>
-                            </a>
-                        </td>
-
+                        <a href="/product-view/${item.product_id}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+                            <img src="${item.image}" alt="${item.product_name}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 10px;">
+                            <span class="pro_purhcaes">${item.product_name || 'N/A'}</span>
+                        </a>
+                    </td>
                     <td class="category-word-break">${item.category}</td>
-                    <td class="price">${cleanPrice}</td> 
+                    <td class="price">${cleanPrice}</td>
                     <td>
                         <input type="number" class="form-control quantity-input" style="width: 80px;" step="1" min="0" max="${item.quantity}" value="${item.quantity}" />
                     </td>
                     <td class="subtotal">${formatCurrency(cleanSubtotal)}</td>
-                </tr> `;
+                </tr>`;
+
+            // ── Mobile card ──
+            cardsHtml += `
+                <div class="return-product-card" data-purchase-id="${item.purchase_id}" data-product-id="${item.product_id}">
+                    <a href="/product-view/${item.product_id}" class="card-product-header">
+                        <img src="${item.image}" alt="${item.product_name}">
+                        <span class="product-title">${item.product_name || 'N/A'}</span>
+                    </a>
+                    <div class="card-row">
+                        <span class="card-label">Category</span>
+                        <span class="card-value">${item.category}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Price</span>
+                        <span class="card-value">${formatCurrency(cleanPrice)}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">Return Qty</span>
+                        <span class="card-value">
+                            <input type="number" class="form-control quantity-input card-qty-input" style="width:90px;text-align:right;" step="1" min="0" max="${item.quantity}" value="${item.quantity}" data-purchase-id="${item.purchase_id}" data-product-id="${item.product_id}" />
+                        </span>
+                    </div>
+                    <div class="card-subtotal">
+                        <span>Subtotal</span>
+                        <span class="card-subtotal-value">${formatCurrency(cleanSubtotal)}</span>
+                    </div>
+                </div>`;
         });
+
         $('table tbody').html(tableBody);
+        $('#purchase-cards-body').html(cardsHtml);
         attachQuantityListeners();
     }
 
     function attachQuantityListeners() {
-        $('.quantity-input').on('input', function() {
-            let subtotal = 0;
-            $('table tbody tr').each(function() {
-                const $row = $(this);
-                const quantity = parseInt($row.find('.quantity-input').val()) || 0; 
-                $row.next(".quantity-error").remove();
-                $row.find(".quantity-error1").remove();
+        // Desktop table qty inputs
+        $('table tbody .quantity-input').off('input').on('input', function() {
+            recalcFromTable();
+        });
 
-                if (quantity < 0) {
-                    // Reset to 0
-                    $row.val(0);
+        // Mobile card qty inputs — sync to table row then recalc
+        $(document).off('input.purchaseCardSync').on('input.purchaseCardSync', '.card-qty-input', function() {
+            const purchaseId = $(this).data('purchase-id');
+            const productId  = $(this).data('product-id');
+            const val = $(this).val();
+            const price = parseFloat($(`table tbody tr[data-purchase-id="${purchaseId}"][data-product-id="${productId}"] .price`).text()) || 0;
+            const lineTotal = price * (parseInt(val) || 0);
 
-                    // Show error message just below the input
-                    $row.after('<small class="text-danger quantity-error">Quantity cannot be negative.</small>');
-                }
-                const price = parseFloat($row.find('.price').text()) || 0;
-                const itemSubtotal = price * quantity;
+            // Mirror to table row
+            $(`table tbody tr[data-purchase-id="${purchaseId}"][data-product-id="${productId}"] .quantity-input`).val(val);
 
-                $row.find('.subtotal').text(formatCurrency(itemSubtotal));
-                subtotal += itemSubtotal;
-            });
+            // Update card subtotal
+            $(this).closest('.return-product-card').find('.card-subtotal-value').text(formatCurrency(lineTotal.toFixed(2)));
 
-            const discountAmount = (subtotal * currentDiscountPercent) / 100;
-            const taxableAmount = Math.max(0, subtotal - discountAmount);
+            recalcFromTable();
+        });
+    }
 
-            // Recalculate tax and grand total
-            let taxDetails = currentTaxDetails.map(tax => {
-                const taxRate = parseNumber(tax.rate);
-                const taxAmount = (taxableAmount * taxRate) / 100;
-                return {
-                    name: tax.name,
-                    rate: taxRate,
-                    amount: taxAmount.toFixed(2)
-                };
-            });
+    function recalcFromTable() {
+        let subtotal = 0;
+        $('table tbody tr').each(function() {
+            const $row = $(this);
+            const quantity = parseInt($row.find('.quantity-input').val()) || 0;
+            $row.next(".quantity-error").remove();
+            $row.find(".quantity-error1").remove();
 
-            updateTaxDetails(taxDetails);
+            if (quantity < 0) {
+                $row.val(0);
+                $row.after('<small class="text-danger quantity-error">Quantity cannot be negative.</small>');
+            }
+            const price = parseFloat($row.find('.price').text()) || 0;
+            const itemSubtotal = price * quantity;
 
-            const taxTotal = taxDetails.reduce((sum, t) => sum + parseFloat(t.amount), 0);
-            const shipping = parseNumber($('#shipping').text());
-            const grandTotal = taxableAmount + taxTotal + shipping + currentRounding;
+            $row.find('.subtotal').text(formatCurrency(itemSubtotal));
+            subtotal += itemSubtotal;
+        });
 
-            updateTotals({
-                subtotal: subtotal.toFixed(2),
-                discount_per: currentDiscountPercent.toFixed(2),
-                discount_amount: discountAmount.toFixed(2),
-                taxes: taxTotal.toFixed(2),
-                shipping: shipping.toFixed(2),
-                rounding: currentRounding.toFixed(2),
-                grand_total: grandTotal.toFixed(2)
-            });
+        const discountAmount = (subtotal * currentDiscountPercent) / 100;
+        const taxableAmount = Math.max(0, subtotal - discountAmount);
+
+        let taxDetails = currentTaxDetails.map(tax => {
+            const taxRate = parseNumber(tax.rate);
+            const taxAmount = (taxableAmount * taxRate) / 100;
+            return { name: tax.name, rate: taxRate, amount: taxAmount.toFixed(2) };
+        });
+
+        updateTaxDetails(taxDetails);
+
+        const taxTotal = taxDetails.reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        const shipping = parseNumber($('#shipping').text());
+        const grandTotal = taxableAmount + taxTotal + shipping + currentRounding;
+
+        updateTotals({
+            subtotal: subtotal.toFixed(2),
+            discount_per: currentDiscountPercent.toFixed(2),
+            discount_amount: discountAmount.toFixed(2),
+            taxes: taxTotal.toFixed(2),
+            shipping: shipping.toFixed(2),
+            rounding: currentRounding.toFixed(2),
+            grand_total: grandTotal.toFixed(2)
         });
     }
 
@@ -393,6 +490,7 @@
 
     function clearProductTable() {
         $('table tbody').html('');
+        $('#purchase-cards-body').html('');
         currentTaxDetails = [];
         currentDiscountPercent = 0;
         currentRounding = 0;
