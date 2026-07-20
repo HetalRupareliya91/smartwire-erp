@@ -253,13 +253,23 @@
         } */
              @media screen and (max-width: 768px) {
     .payment_panel {
-        position: fixed;
-        bottom: 50px;
+        position: static;
         background-color: white;
-        width: 80%;
-        margin-left: -6px;
+        width: 100%;
+        margin-left: 0;
     }
+    .btn-totallabel {
+    color: #fff;
+    background: #2f198a;
+    border-radius: 5px;
+    margin: 0px -15px 0px !important;
+    padding: 12px;
+    cursor: pointer;
+}
 
+    .res{
+        margin-bottom:5px;
+    }
     .productset {
         display: flex;
         position: relative; /* Add this line only */
@@ -834,6 +844,55 @@
     height: 20vh !important;
     overflow: auto;
 }
+
+/* ===== Mobile Configurator Fix ===== */
+@media screen and (max-width: 767px) {
+    /* Prevent horizontal overflow / white space on right side */
+    html, body {
+        overflow-x: hidden;
+        max-width: 100%;
+    }
+
+    .content,
+    .content > .row,
+    .card-body {
+        overflow-x: hidden;
+        /* max-width: 100%; */
+    }
+
+    /* Make configurator top-row labels + selects stack properly */
+    #configurator-form .row > div[class*="col-12"],
+    #configurator-form .row > div[class*="col-6"] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #configurator-form .form-label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 13px;
+    }
+
+    #configurator-form .select2-container,
+    #configurator-form .form-control {
+        width: 100% !important;
+    }
+
+    #configurator-form .select2-container .selection,
+    #configurator-form .select2-container .select2-selection {
+        width: 100% !important;
+    }
+
+    /* Payment panel should not be sticky/fixed on mobile — stay in document flow */
+    .pos-summary-column .payment_panel,
+    .payment_panel {
+        position: static !important;
+        bottom: auto !important;
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-top: 12px;
+    }
+}
     </style>
     <div class="content">
         <div class="page-header d-flex justify-content-between align-items-center">
@@ -856,7 +915,7 @@
                             <!-- Quotation Name & Product Selection Flow -->
                             <div class="row mb-2">
                                 <!-- Quotation Name removed -->
-                                <div class="col-md-2 mb-2">
+                                <div class="col-6 col-md-2 mb-2">
                                     <label class="form-label"> Series <span class="text-danger">*</span></label>
                                     <select id="conf_series" class="form-control select2">
                                         <option value="">Select Series</option>
@@ -865,7 +924,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-2 mb-2">
+                                <div class="col-6 col-md-2 mb-2">
                                     <label class="form-label"> Material <span class="text-danger">*</span></label>
                                     <select id="conf_material" class="form-control select2">
                                         <option value="">Select Material</option>
@@ -874,24 +933,24 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-2 mb-2">
+                                <div class="col-6 col-md-2 mb-2">
                                     <label class="form-label"> Module <span class="text-danger">*</span></label>
                                     <select id="conf_module" class="form-control select2" disabled>
                                         <option value="">Select Material first</option>
                                     </select>
                                 </div>
-                                <div class="col-md-2 mb-2" id="child-module-container" style="display:none;">
+                                <div class="col-6 col-md-2 mb-2" id="child-module-container" style="display:none;">
                                     <label class="form-label"> Child Module</label>
                                     <select id="conf_child_module" class="form-control select2">
                                         <option value="">Select Child Module</option>
                                     </select>
                                 </div>
                                 <!-- Socket removed -->
-                                <div class="col-md-2 mb-2">
+                                <div class="col-6 col-md-2 mb-2">
                                     <label class="form-label"> Qty <span class="text-danger">*</span></label>
-                                    <input type="number" id="conf_qty" class="form-control " value="1" min="1">
+                                    <input type="number" id="conf_qty" class="form-control" value="1" min="1">
                                 </div>
-                                <div class="col-md-2 mb-2">
+                                <div class="col-6 col-md-2 mb-2">
                                     <label class="form-label"> Price <span class="text-danger">*</span></label>
                                     <input type="number" id="conf_price" class="form-control" step="1" value="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                                 </div>
@@ -1072,7 +1131,7 @@
                                     <input type="text" id="conf_track_size" class="form-control" placeholder="Feet">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label d-none d-md-block">&nbsp;</label>
+                                    <label class="form-label  d-md-block">&nbsp;</label>
                                     <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px; height: 40px;">
                                         + Save 
                                     </button>
@@ -1156,37 +1215,29 @@
                                         style="z-index: 1050; max-height: 300px; overflow-y: auto; display: none; top: 100%; left: 0;">
                                     </div>
                                 </div>
-                                <div class="row">
+                                <div class="row mb-3" style="margin:5px;">
                                     <!-- Customer Name -->
-                                    <div class="col-md-6">
-                                        <div class="select-split">
-                                            <div class="select-group w-100">
-                                                <label>Customer Name</label>
-                                                <select id="customer_name" name="customer_name" style="z-index:1;"
-                                                    class="form-control select2">
-                                                    <option value="">Select Customer</option>
-                                                    @foreach ($customers as $username)
-                                                        <option value="{{ $username->id }}"
-                                                            data-phone="{{ $username->phone }}">
-                                                            {{ $username->name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                <span class="error_customername text-danger"></span>
-                                            </div>
-                                        </div>
+                                    <div class="col-6 col-md-6">
+                                        <label class="form-label mb-1" style="font-size:13px; font-weight:500;">Customer Name</label>
+                                        <select id="customer_name" name="customer_name" style="z-index:1; width:100%;"
+                                            class="form-control select2">
+                                            <option value="">Select Customer</option>
+                                            @foreach ($customers as $username)
+                                                <option value="{{ $username->id }}"
+                                                    data-phone="{{ $username->phone }}">
+                                                    {{ $username->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <span class="error_customername text-danger"></span>
                                     </div>
 
                                     <!-- Customer Phone -->
-                                    <div class="col-md-6">
-                                        <div class="select-split">
-                                            <div class="select-group w-100">
-                                                <label>Customer Phone</label>
-                                                <input type="tel" id="customer_phone" class="form-control"
-                                                    placeholder="Customer number" name="customer_phone">
-                                                <span class="error_customerphone text-danger"></span>
-                                            </div>
-                                        </div>
+                                    <div class="col-6 col-md-6">
+                                        <label class="form-label mb-1" style="font-size:13px; font-weight:500;">Customer Phone</label>
+                                        <input type="tel" id="customer_phone" class="form-control"
+                                            placeholder="Customer number" name="customer_phone">
+                                        <span class="error_customerphone text-danger"></span>
                                     </div>
                                 </div>
                             </div>
@@ -1263,7 +1314,7 @@
                             <div class="col-lg-6">
                                 <div class="select-split ">
                                     <div class="select-group w-100">
-                                        <div class="d-flex justify-content-between align-items-center ">
+                                        <div class="d-flex justify-content-between align-items-center res">
                                             <label for="shipping" class="mb-0">Shipping Cost</label>
                                             <div class="d-flex gap-3 align-items-center">
                                                 @if ($subAdminId == 1)

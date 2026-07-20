@@ -47,6 +47,88 @@ $admin = App\Models\User::where('role', 'admin')->first();
     div#subBranchContainer {
         width: 200px !important;
     }
+
+    @media (max-width: 991px) {
+        /* Hide the desktop branch container on mobile — it will appear in the mobile menu instead */
+        #subBranchContainer {
+            display: none !important;
+        }
+    }
+
+    /* Mobile header branch select */
+    @media (max-width: 991px) {
+        #subBranchContainer {
+            display: none !important;
+        }
+
+        #mobileBranchSelectWrapper {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+        }
+
+        @media (max-width: 767px) {
+            #mobileBranchSelectWrapper {
+                right: 45px; /* Leave room for the 3-dots menu on phones */
+                width: 100px;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 991px) {
+            #mobileBranchSelectWrapper {
+                right: auto;
+                left: 320px; /* targeted area for iPads */
+                width: 150px;
+            }
+        }
+
+        #mobileBranchSelectWrapper select {
+            width: 100%;
+            font-size: 11px;
+            height: 28px;
+            padding: 0 6px;
+            border: 1px solid #d0d5e8;
+            border-radius: 6px;
+            background-color: #f4f5fb;
+            color: #1b2850;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: auto;
+            appearance: auto;
+        }
+        
+        /* Force hide any select2 generated elements for the mobile select */
+        #mobileBranchSelectWrapper .select2-container {
+            display: none !important;
+        }
+
+        /* Move logo to the left side proper align */
+        .header .header-left {
+            position: absolute !important;
+            left: 70px !important; /* Space for hamburger menu */
+            top: 0;
+            width: auto !important;
+            display: flex !important;
+            align-items: center !important;
+            height: 100%;
+            justify-content: flex-start;
+            border: none !important; /* Remove the vertical center line */
+        }
+
+        .header .header-left .logo img {
+            width: 110px !important;
+            float: left !important;
+            margin: 0 !important;
+        }
+    }
+
+    @media (min-width: 992px) {
+        #mobileBranchSelectWrapper {
+            display: none !important;
+        }
+    }
 </style>
 @php
 $user = auth()->user();
@@ -195,10 +277,22 @@ $user = auth()->user();
     </ul>
 
 
+    <!-- Mobile-only inline branch select (shown in header between logo and ⋮) -->
+    @if(in_array($user->role, ['admin']))
+    <div id="mobileBranchSelectWrapper">
+        <select id="subBrandSelectMobileHeader" style="">
+            <option value="">Main Branch</option>
+        </select>
+    </div>
+    @endif
+
     <div class="dropdown mobile-user-menu">
         <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
             aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
         <div class="dropdown-menu dropdown-menu-right">
+            @if(in_array($user->role, ['admin']))
+            {{-- Branch select moved to inline mobile header --}}
+            @endif
             <a class="dropdown-item" href="{{route('auth.profile')}}">My Profile</a>
             @if($user->role === 'admin')
             <a class="dropdown-item" href="{{route('setting.generalsettings')}}">Settings</a>
@@ -485,9 +579,11 @@ $user = auth()->user();
 
     // Ensure dropdown is visible and has Main Branch before fetching
     (function initializeBranchDropdown() {
+        const isMobile = window.innerWidth <= 991;
         const container = document.getElementById('subBranchContainer');
         const select = document.getElementById('subBrandSelect');
-        if (container) {
+        // Only show desktop container on non-mobile
+        if (container && !isMobile) {
             container.style.display = 'block';
         }
         if (select) {
@@ -498,7 +594,7 @@ $user = auth()->user();
             mainOption.textContent = 'Main Branch';
             select.appendChild(mainOption);
             // Init Select2 early (idempotent)
-            if (window.$ && $.fn && $.fn.select2) {
+            if (!isMobile && window.$ && $.fn && $.fn.select2) {
                 $('#subBrandSelect').select2({ placeholder: 'Select a branch', allowClear: true });
             }
         }
@@ -507,7 +603,9 @@ $user = auth()->user();
     // Wait for DOM and jQuery to be ready before loading sub-admin list
     (function() {
         function loadSubAdminList() {
+            const isMobile = window.innerWidth <= 991;
             const select = document.getElementById("subBrandSelect");
+            const mobileSelect = document.getElementById("subBrandSelectMobileHeader");
             const container = document.getElementById('subBranchContainer');
 
             // Check if elements exist
@@ -537,27 +635,44 @@ $user = auth()->user();
                         return;
                     }
 
-                    const role = response.role;
-
-                    // Reset options to avoid duplicates
-                    select.innerHTML = "";
-
-                    // Always show container and add Main Branch option
-                    container.style.display = 'block';
-                    const mainOption = document.createElement("option");
-                    mainOption.value = "";
-                    mainOption.textContent = "Main Branch";
-                    select.appendChild(mainOption);
-
-                    // Append options
+                    // Build options list
+                    const options = [{ value: '', text: 'Main Branch' }];
                     (response.data || []).forEach(function(item) {
-                        const option = document.createElement("option");
-                        option.value = item.id;
-                        option.textContent = item.name;
-                        select.appendChild(option);
+                        options.push({ value: item.id, text: item.name });
                     });
 
-                    // Initialize Select2 with placeholder - wait for jQuery
+                    // Populate desktop select (only show container on non-mobile)
+                    select.innerHTML = "";
+                    if (!isMobile) {
+                        container.style.display = 'block';
+                    }
+                    options.forEach(function(opt) {
+                        const o = document.createElement("option");
+                        o.value = opt.value;
+                        o.textContent = opt.text;
+                        select.appendChild(o);
+                    });
+
+                    // Populate mobile select (inside mobile-user-menu dropdown)
+                    if (mobileSelect) {
+                        mobileSelect.innerHTML = "";
+                        options.forEach(function(opt) {
+                            const o = document.createElement("option");
+                            o.value = opt.value;
+                            o.textContent = opt.text;
+                            mobileSelect.appendChild(o);
+                        });
+                        
+                        // Destroy select2 if some global script applied it
+                        setTimeout(function() {
+                            if (typeof $ !== 'undefined' && $(mobileSelect).hasClass('select2-hidden-accessible')) {
+                                $(mobileSelect).select2('destroy');
+                                $(mobileSelect).show();
+                            }
+                        }, 500);
+                    }
+
+                    // Initialize Select2 for desktop only
                     if (typeof $ !== 'undefined' && $.fn && $.fn.select2) {
                         $('#subBrandSelect').select2({
                             placeholder: 'Select a branch',
@@ -572,6 +687,7 @@ $user = auth()->user();
                             });
                             if (exists) {
                                 $('#subBrandSelect').val(savedId).trigger('change.select2');
+                                if (mobileSelect) mobileSelect.value = savedId;
                                 setTimeout(function() {
                                     if (typeof loadFilteredDashboardData === 'function') {
                                         loadFilteredDashboardData(savedId);
@@ -588,11 +704,9 @@ $user = auth()->user();
                                 }
                             }
                         } else {
-                            // Default to Main Branch if nothing saved
                             $('#subBrandSelect').val("").trigger('change.select2');
                         }
                     } else {
-                        // jQuery not ready yet, try again after a delay
                         setTimeout(loadSubAdminList, 100);
                     }
                 })
@@ -605,7 +719,6 @@ $user = auth()->user();
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', loadSubAdminList);
         } else {
-            // DOM is already ready, but wait a bit for jQuery
             setTimeout(loadSubAdminList, 100);
         }
     })();
@@ -614,29 +727,59 @@ $user = auth()->user();
     $('#subBrandSelect').on('change', function() {
         const selectedId = $(this).val();
         const selectedText = $(this).find('option:selected').text() || '';
-
-        // Update visible current selection text
         $('#currentSelection').text(selectedId ? ('Selected: ' + selectedText) : '');
-
         if (selectedId) {
             localStorage.setItem('selectedSubAdminId', selectedId);
             $.post('/set-subadmin-session', {
                 _token: $('meta[name="csrf-token"]').attr('content'),
                 subAdminId: selectedId
             }, function() {
-                // Redirect to dashboard after session is set
                 window.location.href = "{{ route('auth.dashboard') }}";
             });
+        } else if (selectedText === "Main Branch") {
+            $.post('/clear-subadmin-session', {
+                _token: $('meta[name="csrf-token"]').attr('content')
+            }, function() {
+                localStorage.removeItem('selectedSubAdminId');
+                window.location.href = '/dashboard';
+            });
+        }
+    });
 
-    } else if (selectedText === "Main Branch") {
-        $.post('/clear-subadmin-session', {
-            _token: $('meta[name="csrf-token"]').attr('content')
-        }, function() {
-            console.log('Session cleared');
-            localStorage.removeItem('selectedSubAdminId');
-            window.location.href = '/dashboard';
-        });
-    }
+    // Mobile inline header branch select handler
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileSelect = document.getElementById('subBrandSelectMobileHeader');
+        if (mobileSelect) {
+            mobileSelect.addEventListener('change', function() {
+                const selectedId = this.value;
+                const selectedText = this.options[this.selectedIndex].text || '';
+                if (selectedId) {
+                    localStorage.setItem('selectedSubAdminId', selectedId);
+                    fetch('/set-subadmin-session', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
+                        body: '_token=' + encodeURIComponent(document.querySelector('meta[name="csrf-token"]').getAttribute('content')) + '&subAdminId=' + encodeURIComponent(selectedId)
+                    }).then(function() {
+                        window.location.href = "{{ route('auth.dashboard') }}";
+                    });
+                } else if (selectedText === 'Main Branch') {
+                    fetch('/clear-subadmin-session', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
+                        body: '_token=' + encodeURIComponent(document.querySelector('meta[name="csrf-token"]').getAttribute('content'))
+                    }).then(function() {
+                        localStorage.removeItem('selectedSubAdminId');
+                        window.location.href = '/dashboard';
+                    });
+                }
+            });
+        }
     });
 </script>
 <style>

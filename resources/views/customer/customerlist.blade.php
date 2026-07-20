@@ -1,4 +1,4 @@
-﻿@extends('layout.app')
+@extends('layout.app')
 
 @section('title', 'Customer List')
 
@@ -73,7 +73,8 @@
             table.datanew tbody td:nth-child(9) {
                 display: table-cell !important;
                 text-align: center;
-                vertical-align: middle;
+                vertical-align: top !important;
+                padding-top: 15px !important;
                 width: 50px;
             }
 
@@ -141,6 +142,8 @@
             table.datanew thead th.details-column,
             table.datanew tbody td:nth-child(9) {
                 display: table-cell !important;
+                vertical-align: top !important;
+                padding-top: 15px !important;
                 width: 60px !important;
                 min-width: 60px !important;
                 max-width: 60px !important;
@@ -199,9 +202,9 @@
         .collapse-details {
             margin-top: 10px;
             padding: 10px;
-            background-color: #f8f9fa;
-            border-radius: 5px;
-            border-left: 3px solid #2f198a;
+            /* background-color: #f8f9fa; */
+            /* border-radius: 5px; */
+            /* border-left: 3px solid #2f198a; */
         }
 
         .detail-item {
