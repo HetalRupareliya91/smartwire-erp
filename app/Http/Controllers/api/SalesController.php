@@ -943,6 +943,11 @@ class SalesController extends Controller
                         'conf_location_in_room' => $item['config']['location_in_room'] ?? null,
                         'conf_custom_icon'      => $item['config']['custom_icon'] ?? null,
                         'conf_technology'       => $item['config']['technology'] ?? null,
+                        'conf_curtain_motor'    => $item['config']['curtain_motor'] ?? null,
+                        'conf_curtain_type'     => $item['config']['curtain_type'] ?? null,
+                        'conf_curtain_capacity' => $item['config']['curtain_capacity'] ?? null,
+                        'conf_curtain_track_type'=> $item['config']['curtain_track_type'] ?? null,
+                        'conf_track_size'       => $item['config']['track_size'] ?? null,
                     ]);
 
                     // ✅ Inventory log ONLY for sales and only if stock was deducted

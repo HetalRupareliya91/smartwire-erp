@@ -650,10 +650,11 @@
                             items.forEach((item) => {
                             const product = item.product;
                             let productName = product.full_name || product.name || 'Product';
+                            const hasConfig = product.configuration_json ? true : false;
                             
-                            if (sale.quotation_status === 'home_quotation') {
+                            if (sale.quotation_status === 'home_quotation' || hasConfig || product.name === 'Custom Product') {
                                 let parts = [];
-                                if (product.name) parts.push(product.name);
+                                if (product.name && product.name.toLowerCase() !== 'custom product') parts.push(product.name);
                                 let seriesName = product.category ? product.category.name : '';
                                 if (seriesName) parts.push(seriesName.replace(/\s*Series\s*/i, ''));
                                 if (product.frame_material) parts.push(product.frame_material);
@@ -702,7 +703,7 @@
 
                             // Configuration details will be shown globally at the bottom
                             let configDetailsHTML = '';
-                            if (sale.quotation_status === 'home_quotation') {
+                            if (sale.quotation_status === 'home_quotation' || hasConfig || product.name === 'Custom Product') {
                                 let discPerc = item.discount || 0;
                                 let discAmt = item.discount_amount || 0;
                                 if (discPerc > 0 || discAmt > 0) {
@@ -728,7 +729,12 @@
                                     conf_room: 'Room',
                                     conf_location_in_room: 'Location',
                                     conf_custom_icon: 'Custom Icon',
-                                    conf_technology: 'Technology'
+                                    conf_technology: 'Technology',
+                                    conf_curtain_motor: 'Curtain Motor',
+                                    conf_curtain_type: 'Type',
+                                    conf_curtain_capacity: 'Capacity',
+                                    conf_curtain_track_type: 'Curtain Track Type',
+                                    conf_track_size: 'Track Size'
                                 };
                                 const details = [];
                                 
@@ -758,7 +764,12 @@
                                     conf_room: 'room',
                                     conf_location_in_room: 'location_in_room',
                                     conf_custom_icon: 'custom_icon',
-                                    conf_technology: 'technology'
+                                    conf_technology: 'technology',
+                                    conf_curtain_motor: 'curtain_motor',
+                                    conf_curtain_type: 'curtain_type',
+                                    conf_curtain_capacity: 'curtain_capacity',
+                                    conf_curtain_track_type: 'curtain_track_type',
+                                    conf_track_size: 'track_size'
                                 };
                                 
                                 for (const [key, label] of Object.entries(configMap)) {

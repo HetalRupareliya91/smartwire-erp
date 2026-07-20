@@ -855,11 +855,7 @@
                         <div id="configurator-form">
                             <!-- Quotation Name & Product Selection Flow -->
                             <div class="row mb-2">
-                                <div class="col-md-3 mb-2">
-                                    <label class="form-label">Quotation Name <span class="text-danger">*</span></label>
-                                    <input type="text" id="quotation_name" name="quotation_name" class="form-control " placeholder="Enter Quotation Name">
-                                    <span class="error_quotationname text-danger" style="font-size: 11px;"></span>
-                                </div>
+                                <!-- Quotation Name removed -->
                                 <div class="col-md-2 mb-2">
                                     <label class="form-label"> Series <span class="text-danger">*</span></label>
                                     <select id="conf_series" class="form-control select2">
@@ -890,25 +886,14 @@
                                         <option value="">Select Child Module</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3 mb-2">
-                                    <label class="form-label"> Socket</label>
-                                    <input type="text" id="conf_socket" class="form-control " placeholder="Socket Details">
-                                </div>
-                            </div>
-                            
-                            <!-- Additional Config & Product Details -->
-                            <div class="row mb-2 align-items-end">
-                                <div class="col-md-2 mb-2">
-                                    <label class="form-label"> Color</label>
-                                    <input type="text" id="conf_color" class="form-control " placeholder="Color">
-                                </div>
+                                <!-- Socket removed -->
                                 <div class="col-md-2 mb-2">
                                     <label class="form-label"> Qty <span class="text-danger">*</span></label>
                                     <input type="number" id="conf_qty" class="form-control " value="1" min="1">
                                 </div>
                                 <div class="col-md-2 mb-2">
                                     <label class="form-label"> Price <span class="text-danger">*</span></label>
-                                    <input type="number" id="conf_price" class="form-control " step="0.01" value="0.00">
+                                    <input type="number" id="conf_price" class="form-control" step="1" value="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                                 </div>
                             </div>
                             
@@ -1044,6 +1029,47 @@
                                             <option value="{{ $connectivity->connectivity_name }}">{{ $connectivity->connectivity_name }}</option>
                                         @endforeach
                                     </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">Curtain Motor</label>
+                                    <select id="conf_curtain_motor" class="form-control select2">
+                                        <option value="">Select Option</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">Type</label>
+                                    <select id="conf_curtain_type" class="form-control select2">
+                                        <option value="">Select Type</option>
+                                        <option value="American">American</option>
+                                        <option value="Arabian">Arabian</option>
+                                        <option value="Roller">Roller</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">Capacity</label>
+                                    <select id="conf_curtain_capacity" class="form-control select2">
+                                        <option value="">Select Capacity</option>
+                                        <option value="1.2nm">1.2nm</option>
+                                        <option value="2.5nm">2.5nm</option>
+                                        <option value="3nm">3nm</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">Curtain Track Type</label>
+                                    <select id="conf_curtain_track_type" class="form-control select2">
+                                        <option value="">Select Track Type</option>
+                                        <option value="Imported Track">Imported Track</option>
+                                        <option value="Imported Ripple Track">Imported Ripple Track</option>
+                                        <option value="Super Silent Track">Super Silent Track</option>
+                                        <option value="Super Silent Ripple Track">Super Silent Ripple Track</option>
+                                        <option value="Manual Hand Bending Track">Manual Hand Bending Track</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label">Track Size (Feet)</label>
+                                    <input type="text" id="conf_track_size" class="form-control" placeholder="Feet">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
                                     <label class="form-label d-none d-md-block">&nbsp;</label>
@@ -1781,7 +1807,7 @@
 
                     // Calculate subtotal from selected items
                     selectedItems.forEach(function(item) {
-                        const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                        const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
                         if (item.config && item.config.price !== undefined && item.config.discountAmt !== undefined) {
                             const originalPrice = parseFloat(item.config.price);
                             const discountAmt = parseFloat(item.config.discountAmt);
@@ -1812,7 +1838,7 @@
                     // Calculate products subtotal
                     let productsSubtotal = 0;
                     selectedItems.forEach(function(item) {
-                        const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                        const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
                         if (item.config && item.config.price !== undefined) {
                             const originalPrice = parseFloat(item.config.price);
                             productsSubtotal += (originalPrice * item.quantity);
@@ -1993,7 +2019,12 @@
                                                 room: 'Room',
                                                 location_in_room: 'Location',
                                                 custom_icon: 'Custom Icon',
-                                                technology: 'Technology'
+                                                technology: 'Technology',
+                                                curtain_motor: 'Curtain Motor',
+                                                curtain_type: 'Type',
+                                                curtain_capacity: 'Capacity',
+                                                curtain_track_type: 'Curtain Track Type',
+                                                track_size: 'Track Size'
                                             };
                                             for (const [key, label] of Object.entries(map)) {
                                                 const val = item.config[key];
@@ -2028,9 +2059,10 @@
                                 <input type="number" 
                                        class="form-control price-field" 
                                        data-id="${item.id}" 
-                                       value="${parseFloat(item.price.replace(/[^0-9.-]+/g, '')).toFixed(2)}" 
-                                       step="0.01" 
+                                       value="${parseInt(String(item.price).replace(/[^0-9.-]+/g, '')) || 0}" 
+                                       step="1" 
                                        min="0" 
+                                       onkeypress="return event.charCode >= 48 && event.charCode <= 57"
                                        style="width: 100px; text-align: center; display: inline-block;">
                             </li>
                             <li style="display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex: 0 0 60px !important; max-width: 60px !important;">
@@ -2145,7 +2177,7 @@
                                 confirmButtonText: 'OK'
                             });
                             // Reset to original price
-                            var originalPrice = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                            var originalPrice = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
                             $(this).val(originalPrice.toFixed(2));
                             return;
                         }
@@ -3276,11 +3308,11 @@ $(document).on('click', '.remove-labour-item', function () {
                     let series = $('#conf_series option:selected').data('name') || '';
                     let material = $('#conf_material').val();
                     let moduleVal = $('#conf_module').val();
-                    let childModule = $('#conf_child_module').val();
-                    let socket = ($('#conf_socket').val() || '').trim();
-                    let color = ($('#conf_color').val() || '').trim();
+                    let childModule = ($('#conf_child_module').length ? $('#conf_child_module').val() : '');
+                    let socket = ($('#conf_socket').length ? $('#conf_socket').val() : '').trim();
+                    let color = ($('#conf_color').length ? $('#conf_color').val() : '').trim();
                     let qty = parseInt($('#conf_qty').val()) || 1;
-                    let price = parseFloat($('#conf_price').val()) || 0;
+                    let price = parseInt($('#conf_price').val()) || 0;
                     let discountPerc = 0;
                     let discountAmt = 0;
 
@@ -3295,7 +3327,10 @@ $(document).on('click', '.remove-labour-item', function () {
                     }
 
                     // Construct product name
-                    let quotationName = ($('#quotation_name').val() || '').trim();
+                    let quotationName = ($('#quotation_name').length ? $('#quotation_name').val() : '').trim();
+                    if (quotationName.toLowerCase() === 'custom product') {
+                        quotationName = '';
+                    }
                     let formattedSeries = series.replace(/\s*Series\s*/i, '');
                     let parts = [];
                     if (quotationName) {
@@ -3316,7 +3351,7 @@ $(document).on('click', '.remove-labour-item', function () {
                         categoryId: seriesId || 'Configured',
                         category_name: series || 'Custom',
                         name: productName,
-                        price: price.toFixed(2),
+                        price: price,
                         image: '{{ asset("admin/assets/img/icons/product.svg") }}', // generic icon
                         code: "CFG",
                         quantity: qty,
@@ -3352,7 +3387,12 @@ $(document).on('click', '.remove-labour-item', function () {
                             location_in_room: ($('#conf_location_room').val() || '').trim(),
                             custom_icon: $('#conf_custom_icon').val(),
                             icon_color: $('#conf_icon_color').val(),
-                            technology: $('#conf_technology').val()
+                            technology: $('#conf_technology').val(),
+                            curtain_motor: $('#conf_curtain_motor').val(),
+                            curtain_type: $('#conf_curtain_type').val(),
+                            curtain_capacity: $('#conf_curtain_capacity').val(),
+                            curtain_track_type: $('#conf_curtain_track_type').val(),
+                            track_size: $('#conf_track_size').val()
                         }
                     });
 
@@ -3363,11 +3403,13 @@ $(document).on('click', '.remove-labour-item', function () {
                     $('#quotation_name').val('');
                     $('#conf_series, #conf_material').val('').trigger('change');
                     $('#conf_socket, #conf_color').val('');
-                    $('#conf_qty').val(1);
-                    $('#conf_price').val('0');
+                    $('#conf_qty').val('');
+                    $('#conf_price').val('');
                     $('#conf_switches_6a, #conf_switches_16a, #conf_2way_switches, #conf_heavy_switches, #conf_curtain_switches, #conf_dimmer_switches, #conf_socket_6a, #conf_socket_16a, #conf_fan_regulator, #conf_door_bell, #conf_scene_controller').val('');
-                    $('#conf_door_lock, #conf_room, #conf_location_room').val('');
+                    $('#conf_door_lock, #conf_room, #conf_location_room').val('').trigger('change');
                     $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_custom_icon, #conf_technology').val('').trigger('change');
+                    $('#conf_curtain_motor, #conf_curtain_type, #conf_curtain_capacity, #conf_curtain_track_type').val('').trigger('change');
+                    $('#conf_track_size').val('');
                     
                     Swal.fire({
                         icon: 'success',
@@ -3417,6 +3459,11 @@ $(document).on('click', '.remove-labour-item', function () {
                         $('#conf_location_room').val(item.config.location_in_room);
                         $('#conf_custom_icon').val(item.config.custom_icon).trigger('change');
                         $('#conf_technology').val(item.config.technology).trigger('change');
+                        $('#conf_curtain_motor').val(item.config.curtain_motor).trigger('change');
+                        $('#conf_curtain_type').val(item.config.curtain_type).trigger('change');
+                        $('#conf_curtain_capacity').val(item.config.curtain_capacity).trigger('change');
+                        $('#conf_curtain_track_type').val(item.config.curtain_track_type).trigger('change');
+                        $('#conf_track_size').val(item.config.track_size);
 
                         selectedItems.delete(id);
                         updateTotalItems();
