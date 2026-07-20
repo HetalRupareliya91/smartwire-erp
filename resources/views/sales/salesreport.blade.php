@@ -30,6 +30,26 @@
             height: 1px;
         }
 
+        @media screen and (max-width: 768px) {
+            div.dataTables_wrapper div.dataTables_length {
+                text-align: left;
+                margin-top: 15px;
+                margin-bottom: 10px;
+            }
+            div.dataTables_wrapper div.dataTables_length label {
+                display: flex !important;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                font-size: 13px;
+            }
+            div.dataTables_wrapper div.dataTables_length select {
+                width: auto !important;
+                display: inline-block !important;
+                padding: 4px 8px;
+            }
+        }
+
         /* Dropdown fixes for GST menu: closed by default, vertical list, proper alignment */
         .wordset .dropdown-menu {
             display: none;
@@ -771,7 +791,8 @@
                         table.destroy();
                         $(".datanew tbody").html(tbody);
                         let dt = $('.datanew').DataTable({
-                            responsive: true
+                            responsive: false,
+                            dom: '<"top"f>rt<"bottom d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"lp><"clear">'
                         });
 
                         // Add expandable rows after table draws

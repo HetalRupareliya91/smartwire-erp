@@ -7,24 +7,89 @@
         #DataTables_Table_0_info {
             float: left;
         }
+        @media (min-width: 769px) {
+            table.datanew thead th,
+            table.datanew tbody td {
+                display: table-cell !important;
+            }
+            /* Hide the Details toggle column on desktop */
+            table.datanew thead th.details-column,
+            table.datanew tbody td.details-col {
+                display: none !important;
+            }
+        }
+
         @media screen and (max-width: 768px) {
+            .table-scroll-top {
+                display: none !important;
+            }
+
+            .table-responsive {
+                overflow-x: hidden !important;
+            }
+
+            table.datanew thead th:nth-child(n+3):not(.details-column),
+            table.datanew tbody td:nth-child(n+3):not(.details-col) {
+                display: none !important;
+            }
+
+            table.datanew tbody td:first-child {
+                width: 100% !important;
+            }
+
+            table.datanew thead th.details-column,
+            table.datanew tbody td.details-col {
+                display: table-cell !important;
+                text-align: center;
+                vertical-align: top !important;
+                padding-top: 15px !important;
+                width: 50px !important;
+                min-width: 50px !important;
+            }
+
+            .toggle-details i {
+                font-size: 18px;
+            }
+
+            div#DataTables_Table_0_filter {
+                margin-top: 10px !important;
+            }
+
             .table-top {
                 flex-direction: row;
                 margin-bottom: 0 !important;
             }
+
             .table-top .wordset {
                 margin-top: 0 !important;
             }
-            .dataTables_length {
-                margin-left: .8rem !important;
-                margin-bottom: 1rem !important;
+
+            div.dataTables_wrapper div.dataTables_length {
+                text-align: left;
+                margin-top: 15px;
+                margin-bottom: 10px;
             }
+
+            div.dataTables_wrapper div.dataTables_length label {
+                display: flex !important;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                font-size: 13px;
+            }
+
+            div.dataTables_wrapper div.dataTables_length select {
+                width: auto !important;
+                display: inline-block !important;
+                padding: 4px 8px;
+            }
+
             .dataTables_filter {
                 text-align: left !important;
             }
-           
+
             .form-group {
-                margin-bottom: 15px !important
+                margin-bottom: 15px !important;
             }
         }
     </style>
@@ -51,6 +116,7 @@
                             <tr>
 
                                 <th>Tax name</th>
+                                <th class="details-column">Details</th>
                                 <th>Tax (%)</th>
                                 <th>Status</th>
                                 <th class="text-end">Action</th>
@@ -169,7 +235,13 @@
                 searching: true,
                 paging: true,
                 ordering: true,
-                destroy: true // Allow reinitialization
+                destroy: true, // Allow reinitialization
+                responsive: false,
+                dom: '<"top"f>rt<"bottom d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"lp><"clear">',
+                language: {
+                    searchPlaceholder: " ",
+                    search: "Search:",
+                },
             });
             loadTaxRates(); // Load tax rates when page loads
 
@@ -183,26 +255,51 @@
                     success: function (response) {
                         let tableRows = "";
                         response.taxRates.forEach(function (tax) {
+                            let collapseId = `details-${tax.id}`;
                             let statusBadge = tax.status === "active" ?
                                 '<span class="badge bg-success">Active</span>' :
                                 '<span class="badge bg-danger">DeActive</span>';
 
-                            tableRows += `
-                                    <tr>
-                                        <td>${tax.tax_name}</td>
-                                        <td>${tax.tax_rate}%</td>
-                                        <td>${statusBadge}</td>
-                                        <td class="text-end">
+                            let actions = `
                                             @if (app('hasPermission')(15, 'edit'))
-                                            <a href="javascript:void(0);" class="edit-tax" data-id="${tax.id}" data-bs-toggle="modal" data-bs-target="#editpayment">
+                                            <a href="javascript:void(0);" class="edit-tax me-3" data-id="${tax.id}" data-bs-toggle="modal" data-bs-target="#editpayment">
                                                 <img src="{{env('ImagePath').'admin/assets/img/icons/edit.svg'}}" alt="Edit">
                                             </a>
                                             @endif
                                             @if (app('hasPermission')(15, 'delete'))
-                                            <a href="javascript:void(0);" class="delete-tax mx-3" data-id="${tax.id}">
+                                            <a href="javascript:void(0);" class="delete-tax" data-id="${tax.id}">
                                                 <img src="{{env('ImagePath').'admin/assets/img/icons/delete.svg'}}" alt="Delete">
                                             </a>
                                             @endif
+                            `;
+
+                            let mobileDetails = `
+                                <div class="collapse d-md-none mt-2" id="${collapseId}">
+                                    <div class="card-body p-2" style="background-color: transparent;">
+                                        <p class="mb-1"><strong>Tax (%):</strong> ${tax.tax_rate}%</p>
+                                        <p class="mb-1"><strong>Status:</strong> ${statusBadge}</p>
+                                        <div class="mt-2">
+                                            ${actions}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+
+                            tableRows += `
+                                    <tr>
+                                        <td>
+                                            ${tax.tax_name}
+                                            ${mobileDetails}
+                                        </td>
+                                        <td class="details-col">
+                                            <a href="#${collapseId}" class="toggle-details d-md-none" data-bs-toggle="collapse">
+                                                <i class="fas fa-plus-circle" style="color:#2f198a;"></i>
+                                            </a>
+                                        </td>
+                                        <td>${tax.tax_rate}%</td>
+                                        <td>${statusBadge}</td>
+                                        <td class="text-end">
+                                            ${actions}
                                         </td>
                                     </tr>`;
                         });
@@ -212,11 +309,28 @@
                         table = $("table.datanew").DataTable({
                             searching: true,
                             paging: true,
-                            ordering: true
+                            ordering: true,
+                            destroy: true,
+                            responsive: false,
+                            dom: '<"top"f>rt<"bottom d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"lp><"clear">',
+                            language: {
+                                searchPlaceholder: " ",
+                                search: "Search:",
+                            },
                         });
                     }
                 });
             }
+
+            // Toggle + / − icon color on click
+            $(document).on('click', '.toggle-details', function() {
+                let icon = $(this).find('i');
+                if (icon.hasClass('fa-plus-circle')) {
+                    icon.removeClass('fa-plus-circle').addClass('fa-minus-circle').css('color', '#dc3545');
+                } else {
+                    icon.removeClass('fa-minus-circle').addClass('fa-plus-circle').css('color', '#2f198a');
+                }
+            });
 
             function clearErrors() {
                 $(".error-text").remove();

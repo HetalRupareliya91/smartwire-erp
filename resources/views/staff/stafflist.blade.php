@@ -1,4 +1,4 @@
-﻿
+
 @extends('layout.app')
 
 @section('title', 'Staff List')
@@ -74,7 +74,8 @@
             table.datanew tbody td:nth-child(10) {
                 display: table-cell !important;
                 text-align: center;
-                vertical-align: middle;
+                vertical-align: top !important;
+                padding-top: 15px !important;
                 width: 50px;
             }
 
@@ -90,9 +91,11 @@
             }
 
             table.datanew tbody td:first-child a {
+                display: flex !important;
                 align-items: center !important;
                 text-align: left !important;
                 max-width: 100% !important;
+                min-width: 0 !important;
                 word-wrap: break-word !important;
                 word-break: break-word !important;
                 overflow-wrap: break-word !important;
@@ -102,10 +105,12 @@
 
             .staff-name {
                 display: inline-block !important;
-                /* max-width: calc(100% - 60px) !important; */
+                min-width: 0 !important;
+                max-width: 100% !important;
                 margin-left: 8px !important;
                 font-size: 14px !important;
                 word-break: break-word !important;
+                overflow-wrap: anywhere !important;
                 hyphens: auto !important;
                 -webkit-hyphens: auto !important;
                 -ms-hyphens: auto !important;
@@ -131,6 +136,8 @@
             table.datanew thead th.details-column,
             table.datanew tbody td:nth-child(10) {
                 display: table-cell !important;
+                vertical-align: top !important;
+                padding-top: 15px !important;
                 width: 60px !important;
                 min-width: 60px !important;
                 max-width: 60px !important;
@@ -185,9 +192,9 @@
         .collapse-details {
             margin-top: 10px;
             padding: 10px;
-            background-color: #f8f9fa;
+            /* background-color: #f8f9fa;
             border-radius: 5px;
-            border-left: 3px solid #2f198a;
+            border-left: 3px solid #2f198a; */
         }
 
         .detail-item {

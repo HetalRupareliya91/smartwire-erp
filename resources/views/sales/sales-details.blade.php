@@ -651,10 +651,9 @@
                             const product = item.product;
                             let productName = product.full_name || product.name || 'Product';
                             const hasConfig = product.configuration_json ? true : false;
-                            
-                            if (sale.quotation_status === 'home_quotation' || hasConfig || product.name === 'Custom Product') {
+                            const nameIsGeneric = (product.name || '').trim().toLowerCase() === 'custom product';
+                            if ((sale.quotation_status === 'home_quotation' || hasConfig || nameIsGeneric) && nameIsGeneric) {
                                 let parts = [];
-                                if (product.name && product.name.toLowerCase() !== 'custom product') parts.push(product.name);
                                 let seriesName = product.category ? product.category.name : '';
                                 if (seriesName) parts.push(seriesName.replace(/\s*Series\s*/i, ''));
                                 if (product.frame_material) parts.push(product.frame_material);
@@ -662,7 +661,7 @@
                                 if (product.socket) parts.push(product.socket);
                                 if (product.frame_color) parts.push(product.frame_color);
                                 
-                                if (parts.length > 1) {
+                                if (parts.length > 0) {
                                     productName = parts.join('  ');
                                 }
                             }

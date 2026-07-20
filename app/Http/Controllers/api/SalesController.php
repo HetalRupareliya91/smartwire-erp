@@ -857,7 +857,9 @@ class SalesController extends Controller
                     if (is_string($productId) && strpos($productId, 'custom_') === 0) {
                         $config = $item['config'] ?? [];
 
-                        $existingProductQuery = \App\Models\Product::where('name', $config['quotationName'] ?? 'Custom Product');
+                        $productNameToUse = $item['name'] ?? ($config['quotationName'] ?? 'Custom Product');
+
+                        $existingProductQuery = \App\Models\Product::where('name', $productNameToUse);
                         if (!empty($config['series_id'])) $existingProductQuery->where('category_id', $config['series_id']);
                         if (!empty($config['material'])) $existingProductQuery->where('frame_material', $config['material']);
                         if (!empty($config['moduleVal'])) $existingProductQuery->where('module', $config['moduleVal']);
@@ -870,7 +872,7 @@ class SalesController extends Controller
                         } else {
                             // Create a new product on the fly for custom configurations
                             $product = \App\Models\Product::create([
-                                'name' => $config['quotationName'] ?? 'Custom Product',
+                                'name' => $productNameToUse,
                                 'price' => $item['price'],
                                 'quantity' => $item['quantity'], // default stock matches requested quantity for custom items
                                 'category_id' => $config['series_id'] ?? null,
@@ -1613,7 +1615,17 @@ class SalesController extends Controller
                     if (is_string($productId) && strpos($productId, 'custom_') === 0) {
                         $config = $request->configuration_details[$productId] ?? [];
                         
-                        $existingProductQuery = \App\Models\Product::where('name', $config['quotationName'] ?? 'Custom Product');
+                        // Build the full product name the same way the frontend does
+                        $quotationName = isset($config['quotationName']) && strtolower(trim($config['quotationName'])) !== 'custom product' ? trim($config['quotationName']) : '';
+                        $series = $config['series'] ?? '';
+                        $formattedSeries = trim(preg_replace('/\s*Series\s*/i', '', $series));
+                        $material = $config['material'] ?? '';
+                        $moduleVal = $config['moduleVal'] ?? '';
+                        $childModule = $config['childModule'] ?? '';
+                        $nameParts = array_filter([$quotationName, $formattedSeries, $material, $moduleVal, $childModule]);
+                        $productNameToUse = !empty($nameParts) ? implode(' ', $nameParts) : 'Custom Product';
+
+                        $existingProductQuery = \App\Models\Product::where('name', $productNameToUse);
                         if (!empty($config['series_id'])) $existingProductQuery->where('category_id', $config['series_id']);
                         if (!empty($config['material'])) $existingProductQuery->where('frame_material', $config['material']);
                         if (!empty($config['moduleVal'])) $existingProductQuery->where('module', $config['moduleVal']);
@@ -1629,7 +1641,7 @@ class SalesController extends Controller
                             $newProductId = $existingProduct->id;
                         } else {
                             $newProduct = \App\Models\Product::create([
-                                'name' => $config['quotationName'] ?? 'Custom Product',
+                                'name' => $productNameToUse,
                                 'price' => $price,
                                 'quantity' => $qty, // default stock
                                 'category_id' => $config['series_id'] ?? null,

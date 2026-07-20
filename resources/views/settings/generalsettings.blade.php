@@ -151,7 +151,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4 col-4">
+                            <div class="col-lg-4 col-sm-6 col-6">
                                 <div class="form-group">
                                     <label>Shop Logo</label>
                                     <div class="image-upload">
@@ -167,7 +167,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4 col-4">
+                            <div class="col-lg-4 col-sm-6 col-6">
                                 <div class="form-group">
                                     <label>Shop Favicon</label>
                                     <div class="image-upload">
@@ -183,7 +183,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4 col-4">
+                            <div class="col-lg-4 col-sm-6 col-6">
                                 <div class="form-group">
                                     <label>Shop QR Code Image</label>
                                     <div class="image-upload">

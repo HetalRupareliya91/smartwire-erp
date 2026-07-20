@@ -8,15 +8,6 @@
             display: none !important;
         }
 
-        /* .select2-container--default .select2-selection--single {
-                height: 38px;
-                padding-top: 4px;
-            }
-
-            .select2-container--default .select2-selection--single .select2-selection__arrow {
-                height: 36px;
-            } */
-
         .img-flag {
             vertical-align: middle;
         }
@@ -27,13 +18,103 @@
             word-wrap: break-word;
             max-width: 200px;
         }
-        
+
+        /* ── Default: show table, hide cards (desktop) ── */
+        .return-table-wrapper {
+            display: block;
+        }
+
+        .return-cards-wrapper {
+            display: none;
+        }
+
+        /* ── Mobile: hide table, show cards ── */
         @media screen and (max-width: 768px) {
             .form-group {
-                margin-bottom: 15px !important
+                margin-bottom: 15px !important;
+            }
+
+            .return-table-wrapper {
+                display: none !important;
+            }
+
+            .return-cards-wrapper {
+                display: block !important;
             }
         }
+
+        /* Card styles */
+        .return-product-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .return-product-card .card-product-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .return-product-card .card-product-header img {
+            width: 52px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .return-product-card .card-product-header .product-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1b2850;
+            line-height: 1.4;
+        }
+
+        .return-product-card .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 13px;
+            border-bottom: 1px solid #f9f9f9;
+        }
+
+        .return-product-card .card-row .card-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .return-product-card .card-row .card-value {
+            font-weight: 600;
+            color: #1b2850;
+        }
+
+        .return-product-card .card-row .card-value input.form-control {
+            width: 90px;
+            text-align: right;
+            display: inline-block;
+            padding: 4px 8px;
+        }
+
+        .return-product-card .card-subtotal {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 700;
+            color: #2f198a;
+        }
     </style>
+
     <div class="content">
         <div class="page-header">
             <div class="page-title">
@@ -84,7 +165,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="table-responsive mb-3">
+                    <div class="return-table-wrapper table-responsive mb-3">
                         <table class="table">
                             <thead>
                                 <tr>
@@ -103,6 +184,8 @@
 
                         </table>
                     </div>
+                    <!-- Mobile card layout -->
+                    <div class="return-cards-wrapper" id="product-cards-body"></div>
                 </div>
                 <div class="row">
                     <div class="col-lg-4 col-sm-6 col-12">
@@ -348,47 +431,99 @@
                         originalShippingCost = parseFloat(data.order.shipping ?? 0) || 0;
 
                         let $tableBody = $('#product-table-body').empty();
+                        let $cardsBody = $('#product-cards-body').empty();
                         let subtotal = 0;
 
                         $.each(data.items, function (index, item) {
                             let price = parseFloat(item.price);
                             let quantity = parseFloat(item.quantity);
+                            let alreadyReturned = parseFloat(item.already_returned ?? 0);
+                            let maxQty = quantity - alreadyReturned;
                             let lineTotal = price * quantity;
                             subtotal += lineTotal;
 
+                            let imgSrc = item.product_image
+                                ? '{{ env("ImagePath")."/storage/" }}' + item.product_image
+                                : '{{ env("ImagePath")."/admin/assets/img/product/noimage.png" }}';
+
+                            let discountAmt = parseFloat(item.discount_amount ?? 0).toFixed(2);
+
+                            // ── Desktop table row ──
                             let row = `
-                                        <tr data-product-id="${item.id}">
-                                            <td>${index + 1}</td>
-                                            <td class="productimgname" style="width: 100%;">
-                                                <a href="/product-view/${item.product_id}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
-                                                    <img
-                                                    src="${item.product_image ? '{{ env('ImagePath').'/storage/' }}' + item.product_image : '{{ env('ImagePath').'/admin/assets/img/product/noimage.png' }}'}"
-                                                    alt="${item.product_name}"
-                                                    width="40"
-                                                    height="40"
-                                                    style="object-fit: cover; border-radius: 4px; margin-right: 10px; flex-shrink: 0;">
-                                                    <span class="product-name-cell" style="flex: 1;">${item.product_name || 'N/A'}</span>
-                                                </a>
-                                            </td>
-
-                                            <td>
-                                                <input type="number"
-                                                    class="form-control quantity-input"
-                                                    value="${quantity}"
-                                                    step="1"
-                                                    min="0"
-                                                    max="${quantity}"
-                                                    data-price="${price}"
-                                                    style="width: 80px;">
-                                            </td>
-                                            <td>${formatCurrency(price.toFixed(2))}</td>
-                                            <td>${formatCurrency(lineTotal.toFixed(2))}</td>
-                                            <td></td>
-                                        </tr>
-                                    `;
-
+                                <tr data-product-id="${item.id}">
+                                    <td>${index + 1}</td>
+                                    <td class="productimgname" style="width: 100%;">
+                                        <a href="/product-view/${item.product_id}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+                                            <img src="${imgSrc}" alt="${item.product_name}" width="40" height="40" style="object-fit: cover; border-radius: 4px; margin-right: 10px; flex-shrink: 0;">
+                                            <span class="product-name-cell" style="flex: 1;">${item.product_name || 'N/A'}</span>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control quantity-input" value="${quantity}" step="1" min="0" max="${maxQty}" data-price="${price}" style="width: 80px;">
+                                    </td>
+                                    <td>${formatCurrency(price.toFixed(2))}</td>
+                                    <td>${formatCurrency(lineTotal.toFixed(2))}</td>
+                                    <td></td>
+                                </tr>
+                            `;
                             $tableBody.append(row);
+
+                            // ── Mobile card ──
+                            let card = `
+                                <div class="return-product-card" data-card-id="${item.id}">
+                                    <div class="card-product-header">
+                                        <a href="/product-view/${item.product_id}" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;">
+                                            <img src="${imgSrc}" alt="${item.product_name}">
+                                            <span class="product-title">${item.product_name || 'N/A'}</span>
+                                        </a>
+                                    </div>
+                                    <div class="card-row">
+                                        <span class="card-label">Sold Qty</span>
+                                        <span class="card-value">${quantity}</span>
+                                    </div>
+                                    <div class="card-row">
+                                        <span class="card-label">Already Returned</span>
+                                        <span class="card-value">${alreadyReturned}</span>
+                                    </div>
+                                    <div class="card-row">
+                                        <span class="card-label">Return Qty</span>
+                                        <span class="card-value">
+                                            <input type="number" class="form-control quantity-input card-qty-input" value="${quantity}" step="1" min="0" max="${maxQty}" data-price="${price}" data-table-id="${item.id}" style="width:90px;text-align:right;">
+                                        </span>
+                                    </div>
+                                    <div class="card-row">
+                                        <span class="card-label">Price</span>
+                                        <span class="card-value">${formatCurrency(price.toFixed(2))}</span>
+                                    </div>
+                                    <div class="card-row">
+                                        <span class="card-label">Discount Amt</span>
+                                        <span class="card-value">${formatCurrency(discountAmt)}</span>
+                                    </div>
+                                    <div class="card-subtotal">
+                                        <span>Subtotal</span>
+                                        <span class="card-subtotal-value">${formatCurrency(lineTotal.toFixed(2))}</span>
+                                    </div>
+                                </div>
+                            `;
+                            $cardsBody.append(card);
                         });
+
+                        // Sync card qty input → hidden table row qty input (for calculateTotals)
+                        $(document).off('input.cardSync').on('input.cardSync', '.card-qty-input', function () {
+                            let tableId = $(this).data('table-id');
+                            let val = $(this).val();
+                            let price = parseFloat($(this).data('price')) || 0;
+                            let lineTotal = price * (parseFloat(val) || 0);
+
+                            // Mirror value to the table row
+                            $(`#product-table-body tr[data-product-id="${tableId}"] .quantity-input`).val(val);
+
+                            // Update the card's subtotal display
+                            $(this).closest('.return-product-card').find('.card-subtotal-value').text(formatCurrency(lineTotal.toFixed(2)));
+
+                            calculateTotals();
+                        });
+
 
                         $('#subtotal').text(subtotal.toFixed(2));
 

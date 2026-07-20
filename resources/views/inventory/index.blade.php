@@ -201,16 +201,18 @@
             }
         }
 
-        @media screen and (min-width: 340px) and (max-width: 360px) {
+        @media screen and (max-width: 768px) {
             .inventory-date-filter {
                 width: 100%;
                 justify-content: space-between;
-                gap: 6px;
+                gap: 10px;
+                display: flex;
             }
 
             .inventory-date-field {
                 min-width: 0;
-                flex: 1 1 0;
+                flex: 1 1 50%;
+                width: 50%;
             }
 
             .inventory-date-field .form-control {
@@ -218,36 +220,32 @@
                 min-width: 0;
                 padding-left: 0.35rem;
                 padding-right: 0.35rem;
-                font-size: 11px !important;
+                font-size: 12px !important;
             }
 
             .inventory-date-field label {
-                font-size: 11px;
+                font-size: 12px;
+                margin-bottom: 5px;
             }
-        }
-
-        @media screen and (width: 375px) {
-            .inventory-date-filter {
-                width: 100%;
-                justify-content: space-between;
-                gap: 6px;
-            }
-
-            .inventory-date-field {
-                min-width: 0;
-                flex: 1 1 0;
+            
+            div.dataTables_wrapper div.dataTables_length {
+                text-align: left;
+                margin-top: 15px;
+                margin-bottom: 10px;
             }
 
-            .inventory-date-field .form-control {
-                width: 100%;
-                min-width: 0;
-                padding-left: 0.35rem;
-                padding-right: 0.35rem;
-                font-size: 11px !important;
+            div.dataTables_wrapper div.dataTables_length label {
+                display: flex !important;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                font-size: 13px;
             }
 
-            .inventory-date-field label {
-                font-size: 11px;
+            div.dataTables_wrapper div.dataTables_length select {
+                width: auto !important;
+                display: inline-block !important;
+                padding: 4px 8px;
             }
         }
 
@@ -362,8 +360,8 @@
 
         <div class="card">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div class="search-set d-flex mt-2 mx-2">
+                <div class=" justify-content-between align-items-center">
+                    <!-- <div class="search-set d-flex mt-2 mx-2">
                         <div class="search-path"></div>
                         <div class="search-input">
                             <a class="btn btn-searchset">
@@ -371,7 +369,7 @@
                                     alt="img">
                             </a>
                         </div>
-                    </div>
+                    </div> -->
 
                     <div class="search-set d-flex mt-2 mx-2 mb-2">
                         <div class="inventory-date-filter">
@@ -785,6 +783,7 @@
                 info: true,
                 autoWidth: false,
                 ordering: false,
+                dom: '<"top"f>rt<"bottom d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"lp><"clear">',
                 columnDefs: [{
                         targets: 1,
                         visible: true,

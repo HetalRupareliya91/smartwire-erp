@@ -24,9 +24,48 @@
             height: 1px;
         }
 
-        @media screen and (max-width: 767px) {
+        @media (min-width: 769px) {
+            table.datanew thead th,
+            table.datanew tbody td {
+                display: table-cell !important;
+            }
+            /* Hide the Details toggle column on desktop */
+            table.datanew thead th.details-column,
+            table.datanew tbody td.details-col {
+                display: none !important;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
             .table-scroll-top {
-                display: block;
+                display: none !important;
+            }
+
+            .table-responsive {
+                overflow-x: hidden !important;
+            }
+
+            table.datanew thead th:nth-child(n+3):not(.details-column),
+            table.datanew tbody td:nth-child(n+3):not(.details-col) {
+                display: none !important;
+            }
+
+            table.datanew tbody td:first-child {
+                width: 100% !important;
+            }
+
+            table.datanew thead th.details-column,
+            table.datanew tbody td.details-col {
+                display: table-cell !important;
+                text-align: center;
+                vertical-align: top !important;
+                padding-top: 15px !important;
+                width: 50px !important;
+                min-width: 50px !important;
+            }
+
+            .toggle-details i {
+                font-size: 18px;
             }
 
             div#DataTables_Table_0_filter {
@@ -42,9 +81,24 @@
                 margin-top: 0 !important;
             }
 
-            .dataTables_length {
-                margin-left: .8rem !important;
-                margin-bottom: .1rem !important;
+            div.dataTables_wrapper div.dataTables_length {
+                text-align: left;
+                margin-top: 15px;
+                margin-bottom: 10px;
+            }
+
+            div.dataTables_wrapper div.dataTables_length label {
+                display: flex !important;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                font-size: 13px;
+            }
+
+            div.dataTables_wrapper div.dataTables_length select {
+                width: auto !important;
+                display: inline-block !important;
+                padding: 4px 8px;
             }
 
             .dataTables_filter {
@@ -77,8 +131,8 @@
                     <table class="table datanew">
                         <thead>
                             <tr>
-
                                 <th>Branch Name</th>
+                                <th class="details-column">Details</th>
                                 <th>Branch Role</th>
                                 <th>Phone</th>
                                 <th>Email</th>
@@ -128,34 +182,66 @@
                             }
 
                             $.each(customers, function(index, customer) {
+                                let collapseId = `details-${customer.id}`;
+                                let role = capitalizeFirstLetter(customer.role) || 'N/A';
+                                let phone = customer.phone || 'N/A';
+                                let email = customer.email || 'N/A';
+                                let country = capitalizeFirstLetter(customer.user_detail?.country) || 'N/A';
+                                let city = capitalizeFirstLetter(customer.user_detail?.city) || 'N/A';
+                                let actions = `
+                                    <a class="me-3" href="/view-subbranch/${customer.id}">
+                                        <img src="{{ env('ImagePath') }}admin/assets/img/icons/eye.svg" alt="View">
+                                    </a>
+                                    <a class="me-3" href="/edit-subbranch/${customer.id}">
+                                        <img src="{{ env('ImagePath') }}admin/assets/img/icons/edit.svg" alt="Edit">
+                                    </a>
+                                    <a class="me-3 confirm-text delete-btn" href="javascript:void(0);" data-id="${customer.id}">
+                                        <img src="{{ env('ImagePath') }}admin/assets/img/icons/delete.svg" alt="Delete">
+                                    </a>
+                                `;
+                                let mobileDetails = `
+                                    <div class="collapse d-md-none mt-2" id="${collapseId}">
+                                        <div class="card-body p-2" style="background-color: transparent;">
+                                            <p class="mb-1"><strong>Branch Role:</strong> ${role}</p>
+                                            <p class="mb-1"><strong>Phone:</strong> ${phone}</p>
+                                            <p class="mb-1"><strong>Email:</strong> ${email}</p>
+                                            <p class="mb-1"><strong>Country:</strong> ${country}</p>
+                                            <p class="mb-1"><strong>City:</strong> ${city}</p>
+                                            <div class="mt-2">
+                                                ${actions}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+
                                 tableBody += `
         <tr>
-            <td class="productimgname">
-                <a href="/view-subbranch/${customer.id}" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;">
-                    <p class="product-img mb-0" style="margin: 0;">
+            <td>
+                <div style="display: flex; align-items: center;">
+                    <a href="/view-subbranch/${customer.id}" class="product-img mb-1">
                         <img src="${customer.profile_image ? imagePath + '/storage/' + customer.profile_image : imagePath + 'admin/assets/img/customer/customer5.jpg'}"
                             alt="Product"
                             style="width: 50px; height: auto;"
                         >
-                    </p>
-                    <p style="margin: 0;">${capitalizeFirstLetter(customer.name)}</p>
+                    </a>
+                    <a href="/view-subbranch/${customer.id}" style="color: #1b2850; font-weight: 500; text-align: left; margin-left: 8px; word-wrap: break-word; word-break: break-word; white-space: normal; max-width: 250px; display: inline-block; text-decoration: none;">
+                        ${capitalizeFirstLetter(customer.name)}
+                    </a>
+                </div>
+                ${mobileDetails}
+            </td>
+            <td class="details-col">
+                <a href="#${collapseId}" class="toggle-details d-md-none" data-bs-toggle="collapse">
+                    <i class="fas fa-plus-circle" style="color:#2f198a;"></i>
                 </a>
             </td>
-            <td>${capitalizeFirstLetter(customer.role) || 'N/A'}</td>
-            <td>${customer.phone || 'N/A'}</td>
-            <td>${customer.email || 'N/A'}</td>
-            <td>${capitalizeFirstLetter(customer.user_detail?.country) || 'N/A'}</td>
-            <td>${capitalizeFirstLetter(customer.user_detail?.city) || 'N/A'}</td>
+            <td>${role}</td>
+            <td>${phone}</td>
+            <td>${email}</td>
+            <td>${country}</td>
+            <td>${city}</td>
             <td>
-                <a class="me-3" href="/view-subbranch/${customer.id}">
-                    <img src="{{ env('ImagePath') }}admin/assets/img/icons/eye.svg" alt="View">
-                </a>
-                <a class="me-3" href="/edit-subbranch/${customer.id}">
-                    <img src="{{ env('ImagePath') }}admin/assets/img/icons/edit.svg" alt="Edit">
-                </a>
-                <a class="me-3 confirm-text delete-btn" href="javascript:void(0);" data-id="${customer.id}">
-                    <img src="{{ env('ImagePath') }}admin/assets/img/icons/delete.svg" alt="Delete">
-                </a>
+                ${actions}
             </td>
         </tr>
     `;
@@ -172,13 +258,14 @@
 
                             // Reinitialize DataTable
                             $(".datanew").DataTable({
-                                responsive: true,
+                                responsive: false,
                                 autoWidth: false,
                                 pageLength: 10,
                                 ordering: false,
                                 searching: true,
                                 paging: true,
                                 destroy: true,
+                                dom: '<"top"f>rt<"bottom d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"lp><"clear">',
                                 language: {
                                     searchPlaceholder: " ",
                                     search: "Search:",
@@ -275,6 +362,15 @@
                 });
             });
 
+            // Toggle + / − icon color on click
+            $(document).on('click', '.toggle-details', function() {
+                let icon = $(this).find('i');
+                if (icon.hasClass('fa-plus-circle')) {
+                    icon.removeClass('fa-plus-circle').addClass('fa-minus-circle').css('color', '#dc3545');
+                } else {
+                    icon.removeClass('fa-minus-circle').addClass('fa-plus-circle').css('color', '#2f198a');
+                }
+            });
 
         });
     </script>

@@ -417,21 +417,20 @@
                                         @php
                                             $productName = $item->product->full_name ?? $item->product->name ?? 'Product';
                                             $hasConfig = !empty($item->product->configuration_json);
-                                            if (isset($sales) && ($sales->quotation_status == 'home_quotation' || $hasConfig || $item->product->name == 'Custom Product')) {
+                                            // Only re-compose name if stored name is the old generic placeholder
+                                            $nameIsGeneric = (strcasecmp(trim($item->product->name ?? ''), 'Custom Product') === 0);
+                                            if (isset($sales) && ($sales->quotation_status == 'home_quotation' || $hasConfig || $nameIsGeneric) && $nameIsGeneric) {
                                                 $parts = [];
-                                                if (!empty($item->product->name) && strcasecmp(trim($item->product->name), 'Custom Product') !== 0) $parts[] = $item->product->name;
-                                                
                                                 $seriesName = $item->product->category->name ?? '';
                                                 if (!empty($seriesName)) {
                                                     $parts[] = preg_replace('/\s*Series\s*/i', '', $seriesName);
                                                 }
-                                                
                                                 if (!empty($item->product->frame_material)) $parts[] = $item->product->frame_material;
                                                 if (!empty($item->product->module)) $parts[] = $item->product->module;
                                                 if (!empty($item->product->socket)) $parts[] = $item->product->socket;
                                                 if (!empty($item->product->frame_color)) $parts[] = $item->product->frame_color;
                                                 
-                                                if (count($parts) > 1) {
+                                                if (count($parts) > 0) {
                                                     $productName = implode('  ', $parts);
                                                 }
                                             }

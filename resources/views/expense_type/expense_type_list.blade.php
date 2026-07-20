@@ -18,9 +18,24 @@
                 margin-top: 0 !important;
             }
 
-            .dataTables_length {
-                margin-left: .8rem !important;
-                margin-bottom: .1rem !important;
+            div.dataTables_wrapper div.dataTables_length {
+                text-align: left;
+                margin-top: 15px;
+                margin-bottom: 10px;
+            }
+
+            div.dataTables_wrapper div.dataTables_length label {
+                display: flex !important;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                font-size: 13px;
+            }
+
+            div.dataTables_wrapper div.dataTables_length select {
+                width: auto !important;
+                display: inline-block !important;
+                padding: 4px 8px;
             }
 
             .dataTables_filter {
@@ -134,13 +149,14 @@
             const selectedSubAdminId = localStorage.getItem("selectedSubAdminId");
             // Initialize DataTable with search logic enabled
             var table = $('.datanew').DataTable({
-                responsive: true,
+                responsive: false,
                 autoWidth: false,
                 pageLength: 10,
                 ordering: true,
                 searching: true, // Enable search logic
                 paging: true,
                 destroy: true,
+                dom: '<"top"f>rt<"bottom d-flex flex-column flex-md-row justify-content-between align-items-center mt-3"lp><"clear">',
                 language: {
                     emptyTable: "No expenses found.",
                     zeroRecords: "No expense record found.",

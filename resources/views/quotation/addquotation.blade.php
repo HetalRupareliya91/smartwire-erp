@@ -3387,10 +3387,12 @@ $(document).on('click', '.remove-labour-item', function () {
                     if (quotationName) {
                         parts.push(quotationName);
                     }
-                    parts.push(formattedSeries, material, moduleVal);
+                    if (formattedSeries) parts.push(formattedSeries);
+                    if (material) parts.push(material);
+                    if (moduleVal) parts.push(moduleVal);
                     if (childModule) parts.push(childModule);
 
-                    let productName = parts.join(' - ');
+                    let productName = parts.join(' ');
                     let productId = 'custom_' + Date.now();
                     
                     // Final price for the item (Price after discount)

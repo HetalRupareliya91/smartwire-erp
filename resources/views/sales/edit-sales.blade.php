@@ -851,31 +851,36 @@
                                                 $displayName = $item->product->full_name ?? $item->product->name ?? 'N/A';
                                                 
                                                 if ($isLegacy && isset($sales) && $sales->quotation_status == 'home_quotation') {
-                                                    $parts = [];
-                                                    if (!empty($item->product->name) && strcasecmp(trim($item->product->name), 'Custom Product') !== 0) $parts[] = $item->product->name;
-                                                    
-                                                    $seriesName = $item->product->category->name ?? '';
-                                                    if (!empty($seriesName)) {
-                                                        $parts[] = trim(preg_replace('/\s*Series\s*/i', '', $seriesName));
-                                                    }
-                                                    
-                                                    if (!empty($item->product->frame_material)) $parts[] = $item->product->frame_material;
-                                                    if (!empty($item->product->module)) $parts[] = $item->product->module;
-                                                    if (!empty($item->product->socket)) $parts[] = $item->product->socket;
-                                                    if (!empty($item->product->frame_color)) $parts[] = $item->product->frame_color;
-                                                    
-                                                    if (count($parts) > 1) {
-                                                        $displayName = implode(' ', $parts);
+                                                    $nameIsGeneric = (strcasecmp(trim($item->product->name ?? ''), 'Custom Product') === 0);
+                                                    if ($nameIsGeneric) {
+                                                        $parts = [];
+                                                        $seriesName = $item->product->category->name ?? '';
+                                                        if (!empty($seriesName)) {
+                                                            $parts[] = trim(preg_replace('/\s*Series\s*/i', '', $seriesName));
+                                                        }
+                                                        
+                                                        if (!empty($item->product->frame_material)) $parts[] = $item->product->frame_material;
+                                                        if (!empty($item->product->module)) $parts[] = $item->product->module;
+                                                        if (!empty($item->product->socket)) $parts[] = $item->product->socket;
+                                                        if (!empty($item->product->frame_color)) $parts[] = $item->product->frame_color;
+                                                        
+                                                        if (count($parts) > 0) {
+                                                            $displayName = implode(' ', $parts);
+                                                        }
                                                     }
                                                 } elseif (!empty($configData) && !$isLegacy) {
-                                                    $cParts = [];
-                                                    if (!empty($configData['quotationName']) && strcasecmp(trim($configData['quotationName']), 'Custom Product') !== 0) $cParts[] = $configData['quotationName'];
-                                                    if (!empty($configData['series'])) $cParts[] = trim(preg_replace('/\s*Series\s*/i', '', $configData['series']));
-                                                    if (!empty($configData['material'])) $cParts[] = $configData['material'];
-                                                    if (!empty($configData['moduleVal'])) $cParts[] = $configData['moduleVal'];
-                                                    if (!empty($configData['childModule'])) $cParts[] = $configData['childModule'];
-                                                    if (count($cParts) > 0) {
-                                                        $displayName = implode(' ', $cParts);
+                                                    $nameIsGeneric = (strcasecmp(trim($configData['quotationName'] ?? ''), 'Custom Product') === 0);
+                                                    if ($nameIsGeneric) {
+                                                        $cParts = [];
+                                                        if (!empty($configData['series'])) $cParts[] = trim(preg_replace('/\s*Series\s*/i', '', $configData['series']));
+                                                        if (!empty($configData['material'])) $cParts[] = $configData['material'];
+                                                        if (!empty($configData['moduleVal'])) $cParts[] = $configData['moduleVal'];
+                                                        if (!empty($configData['childModule'])) $cParts[] = $configData['childModule'];
+                                                        if (count($cParts) > 0) {
+                                                            $displayName = implode(' ', $cParts);
+                                                        }
+                                                    } else if (!empty($configData['quotationName'])) {
+                                                        $displayName = $configData['quotationName'];
                                                     }
                                                 }
                                             @endphp
