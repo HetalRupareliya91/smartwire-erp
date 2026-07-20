@@ -42,6 +42,11 @@ class OrderItem extends Model
         'conf_location_in_room',
         'conf_custom_icon',
         'conf_technology',
+        'conf_curtain_motor',
+        'conf_curtain_type',
+        'conf_curtain_capacity',
+        'conf_curtain_track_type',
+        'conf_track_size',
         'created_at',
         'updated_at',
     ];

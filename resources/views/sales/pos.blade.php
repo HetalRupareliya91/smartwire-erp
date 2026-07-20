@@ -1536,7 +1536,7 @@
 
                     // Calculate subtotal from selected items
                     selectedItems.forEach(function(item) {
-                        const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                        const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
                         subtotal += price * item.quantity;
                     });
 
@@ -1562,7 +1562,7 @@
                     // Calculate products subtotal
                     let productsSubtotal = 0;
                     selectedItems.forEach(function(item) {
-                        const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                        const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
                         productsSubtotal += price * item.quantity;
                     });
 
@@ -1738,7 +1738,7 @@
                                 <input type="number" 
                                        class="form-control price-field" 
                                        data-id="${item.id}" 
-                                       value="${parseFloat(item.price.replace(/[^0-9.-]+/g, '')).toFixed(2)}" 
+                                       value="${parseFloat(String(item.price).replace(/[^0-9.-]+/g, '')).toFixed(2)}" 
                                        step="0.01" 
                                        min="0" 
                                        style="width: 100px; text-align: center; display: inline-block;">
@@ -1850,7 +1850,7 @@
                                 confirmButtonText: 'OK'
                             });
                             // Reset to original price
-                            var originalPrice = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                            var originalPrice = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
                             $(this).val(originalPrice.toFixed(2));
                             return;
                         }
@@ -2053,7 +2053,7 @@
                     selectedItems.forEach(function(item) {
 
 
-                        const price = parseFloat(item.price.replace(/[^0-9.-]+/g, ""));
+                        const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
                         orderItems.push({
                             product_id: item.productId,
                             quantity: item.quantity,

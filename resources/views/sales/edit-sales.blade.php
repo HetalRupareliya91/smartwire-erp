@@ -321,11 +321,7 @@
                         
                         <!-- Quotation Name and Row 1 -->
                         <div class="row mb-2">
-                            <div class="col-md-3 mb-2">
-                                <label class="form-label" style="font-size: 13px;">Quotation Name <span class="text-danger">*</span></label>
-                                <input type="text" id="quotation_name" name="quotation_name" class="form-control form-control-sm" placeholder="Enter Quotation Name">
-                                <span class="error_quotationname text-danger" style="font-size: 11px;"></span>
-                            </div>
+                            <!-- Quotation Name removed -->
                             <div class="col-md-2 mb-2">
                                 <label class="form-label" style="font-size: 13px;">Series <span class="text-danger">*</span></label>
                                 <select id="conf_series" class="form-control form-control-sm select2">
@@ -350,35 +346,20 @@
                                     <option value="">Select Material first</option>
                                 </select>
                             </div>
-                            <div class="col-md-3 mb-2">
-                                <label class="form-label" style="font-size: 13px;">Socket</label>
-                                <input type="text" id="conf_socket" class="form-control form-control-sm" placeholder="Socket Details">
-                            </div>
-                        </div>
-
-                        <!-- Child Module (Hidden by default) -->
-                        <div class="row mb-2" id="child-module-container" style="display:none;">
-                            <div class="col-md-3 mb-2">
+                            <div class="col-md-3 mb-2" id="child-module-container" style="display:none;">
                                 <label class="form-label" style="font-size: 13px;">Child Module</label>
                                 <select id="conf_child_module" class="form-control form-control-sm select2">
                                     <option value="">Select Child Module</option>
                                 </select>
                             </div>
-                        </div>
-
-                        <!-- Row 2 -->
-                        <div class="row mb-2 align-items-end">
-                            <div class="col-md-2 mb-2">
-                                <label class="form-label" style="font-size: 13px;">Color</label>
-                                <input type="text" id="conf_color" class="form-control form-control-sm" placeholder="Color">
-                            </div>
+                            <!-- Socket removed -->
                             <div class="col-md-2 mb-2">
                                 <label class="form-label"> Qty <span class="text-danger">*</span></label>
                                 <input type="number" id="conf_qty" class="form-control form-control-sm" value="1" min="1">
                             </div>
                             <div class="col-md-2 mb-2">
                                 <label class="form-label" style="font-size: 13px;">Price <span class="text-danger">*</span></label>
-                                <input type="number" id="conf_price" class="form-control form-control-sm" step="0.01" value="0.00">
+                                <input type="number" id="conf_price" class="form-control form-control-sm" step="1" value="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                             </div>
                         </div>
                         
@@ -525,6 +506,47 @@
                                     </select>
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Curtain Motor</label>
+                                    <select id="conf_curtain_motor" class="form-control form-control-sm select2">
+                                        <option value="">Select Option</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Type</label>
+                                    <select id="conf_curtain_type" class="form-control form-control-sm select2">
+                                        <option value="">Select Type</option>
+                                        <option value="American">American</option>
+                                        <option value="Arabian">Arabian</option>
+                                        <option value="Roller">Roller</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Capacity</label>
+                                    <select id="conf_curtain_capacity" class="form-control form-control-sm select2">
+                                        <option value="">Select Capacity</option>
+                                        <option value="1.2nm">1.2nm</option>
+                                        <option value="2.5nm">2.5nm</option>
+                                        <option value="3nm">3nm</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Curtain Track Type</label>
+                                    <select id="conf_curtain_track_type" class="form-control form-control-sm select2">
+                                        <option value="">Select Track Type</option>
+                                        <option value="Imported Track">Imported Track</option>
+                                        <option value="Imported Ripple Track">Imported Ripple Track</option>
+                                        <option value="Super Silent Track">Super Silent Track</option>
+                                        <option value="Super Silent Ripple Track">Super Silent Ripple Track</option>
+                                        <option value="Manual Hand Bending Track">Manual Hand Bending Track</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
+                                    <label class="form-label" style="font-size: 12px;">Track Size (Feet)</label>
+                                    <input type="text" id="conf_track_size" class="form-control form-control-sm" placeholder="Feet">
+                                </div>
+                                <div class="col-6 col-md-20-percent mb-2">
                                     <button type="button" id="btn-add-configured-product" class="btn btn-primary w-100" style="background-color: #1b2850; border-color: #1b2850; padding: 6px 15px; font-size: 14px; margin-top: 26px;">
                                         + Save
                                     </button>
@@ -578,7 +600,7 @@
                                             $pConfigData = is_string(optional($product)->configuration_json) ? json_decode(optional($product)->configuration_json, true) : optional($product)->configuration_json;
                                             if (!empty($pConfigData)) {
                                                 $pParts = [];
-                                                if (!empty($pConfigData['quotationName'])) $pParts[] = $pConfigData['quotationName'];
+                                                if (!empty($pConfigData['quotationName']) && strcasecmp(trim($pConfigData['quotationName']), 'Custom Product') !== 0) $pParts[] = $pConfigData['quotationName'];
                                                 if (!empty($pConfigData['series'])) $pParts[] = trim(preg_replace('/\s*Series\s*/i', '', $pConfigData['series']));
                                                 if (!empty($pConfigData['material'])) $pParts[] = $pConfigData['material'];
                                                 if (!empty($pConfigData['moduleVal'])) $pParts[] = $pConfigData['moduleVal'];
@@ -654,7 +676,12 @@
                                                 'room' => 'conf_room',
                                                 'location_in_room' => 'conf_location_in_room',
                                                 'custom_icon' => 'conf_custom_icon',
-                                                'technology' => 'conf_technology'
+                                                'technology' => 'conf_technology',
+                                                'curtain_motor' => 'conf_curtain_motor',
+                                                'curtain_type' => 'conf_curtain_type',
+                                                'curtain_capacity' => 'conf_curtain_capacity',
+                                                'curtain_track_type' => 'conf_curtain_track_type',
+                                                'track_size' => 'conf_track_size'
                                             ];
                                             foreach ($legacyMap as $newKey => $oldKey) {
                                                 if (isset($item->$oldKey) && $item->$oldKey !== '' && $item->$oldKey !== null) {
@@ -697,7 +724,12 @@
                                                 'room' => 'Room',
                                                 'location_in_room' => 'Location',
                                                 'custom_icon' => 'Custom Icon',
-                                                'technology' => 'Technology'
+                                                'technology' => 'Technology',
+                                                'curtain_motor' => 'Curtain Motor',
+                                                'curtain_type' => 'Type',
+                                                'curtain_capacity' => 'Capacity',
+                                                'curtain_track_type' => 'Curtain Track Type',
+                                                'track_size' => 'Track Size'
                                             ];
                                             foreach ($map as $key => $label) {
                                                 $val = $configData[$key] ?? null;
@@ -732,7 +764,7 @@
                                                 
                                                 if ($isLegacy && isset($sales) && $sales->quotation_status == 'home_quotation') {
                                                     $parts = [];
-                                                    if (!empty($item->product->name)) $parts[] = $item->product->name;
+                                                    if (!empty($item->product->name) && strcasecmp(trim($item->product->name), 'Custom Product') !== 0) $parts[] = $item->product->name;
                                                     
                                                     $seriesName = $item->product->category->name ?? '';
                                                     if (!empty($seriesName)) {
@@ -749,7 +781,7 @@
                                                     }
                                                 } elseif (!empty($configData) && !$isLegacy) {
                                                     $cParts = [];
-                                                    if (!empty($configData['quotationName'])) $cParts[] = $configData['quotationName'];
+                                                    if (!empty($configData['quotationName']) && strcasecmp(trim($configData['quotationName']), 'Custom Product') !== 0) $cParts[] = $configData['quotationName'];
                                                     if (!empty($configData['series'])) $cParts[] = trim(preg_replace('/\s*Series\s*/i', '', $configData['series']));
                                                     if (!empty($configData['material'])) $cParts[] = $configData['material'];
                                                     if (!empty($configData['moduleVal'])) $cParts[] = $configData['moduleVal'];
@@ -772,11 +804,11 @@
                                             <input type="number"
                                                    name="prices[{{ $item->product_id }}]"
                                                    class="form-control price-input"
-                                                   value="{{ number_format($item->price, 2, '.', '') }}"
-                                                   step="0.01"
+                                                   value="{{ number_format($item->price, 0, '.', '') }}"
+                                                   step="1"
                                                    min="0"
                                                    data-product-id="{{ $item->product_id }}"
-                                                   style="width: 100px;">
+                                                   style="width: 100px;" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                                         </td>
                                         <td>
                                             <span class="profit-amount">{{ number_format($item->profit_amt ?? 0, 2, '.', '') }}</span>
@@ -1402,7 +1434,12 @@ $(document).ready(function () {
                         room: 'Room',
                         location_in_room: 'Location',
                         custom_icon: 'Custom Icon',
-                        technology: 'Technology'
+                        technology: 'Technology',
+                        curtain_motor: 'Curtain Motor',
+                        curtain_type: 'Type',
+                        curtain_capacity: 'Capacity',
+                        curtain_track_type: 'Curtain Track Type',
+                        track_size: 'Track Size'
                     };
                     for (const [key, label] of Object.entries(map)) {
                         const val = configData[key];
@@ -1440,11 +1477,11 @@ $(document).ready(function () {
                     <input type="number"
                            name="prices[${productId}]"
                            class="form-control price-input"
-                           value="${sellingPrice.toFixed(2)}"
-                           step="0.01"
+                           value="${parseInt(sellingPrice)}"
+                           step="1"
                            min="0"
                            data-product-id="${productId}"
-                           style="width: 100px;">
+                           style="width: 100px;" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                 </td>
                 <td>
                     <span class="profit-amount">0.00</span>
@@ -1817,7 +1854,7 @@ $(document).ready(function () {
                 } else if (homeQuotationCheckbox && homeQuotationCheckbox.checked) {
                     paymentMethodField.hide();
                     paymentStatusField.hide();
-                    submitButton.text('Update Automation');
+                    submitButton.text('Update Quotation');
                     $('.config-details-container').show();
                     if (pageTitle.length) pageTitle.text('Edit Home Automation');
                 } else {
@@ -1961,7 +1998,11 @@ $(document).ready(function () {
                     
                     editConfigProductId = tr.data('product-id');
                     
-                    $('#quotation_name').val(configData.quotationName || baseName || '');
+                    let populateName = configData.quotationName || baseName || '';
+                    if (populateName.trim().toLowerCase() === 'custom product') {
+                        populateName = '';
+                    }
+                    $('#quotation_name').val(populateName);
 
                     if (configData.series_id) {
                         $('#conf_series').val(configData.series_id).trigger('change');
@@ -2005,6 +2046,11 @@ $(document).ready(function () {
                     $('#conf_location_room').val(configData.location_in_room || '');
                     $('#conf_custom_icon').val(configData.custom_icon || 'No').trigger('change');
                     $('#conf_technology').val(configData.technology || '').trigger('change');
+                    $('#conf_curtain_motor').val(configData.curtain_motor || '').trigger('change');
+                    $('#conf_curtain_type').val(configData.curtain_type || '').trigger('change');
+                    $('#conf_curtain_capacity').val(configData.curtain_capacity || '').trigger('change');
+                    $('#conf_curtain_track_type').val(configData.curtain_track_type || '').trigger('change');
+                    $('#conf_track_size').val(configData.track_size || '');
 
                     $('#btn-add-configured-product').text('Update');
                     if ($('#configurator-section').length) {
@@ -2019,10 +2065,10 @@ $(document).ready(function () {
                     let material = $('#conf_material').val();
                     let moduleVal = $('#conf_module').val();
                     let childModule = $('#conf_child_module').val();
-                    let socket = $('#conf_socket').val().trim();
-                    let color = $('#conf_color').val().trim();
+                    let socket = ($('#conf_socket').length ? $('#conf_socket').val() : '').trim();
+                    let color = ($('#conf_color').length ? $('#conf_color').val() : '').trim();
                     let qty = parseInt($('#conf_qty').val()) || 1;
-                    let price = parseFloat($('#conf_price').val()) || 0;
+                    let price = parseInt($('#conf_price').val()) || 0;
                     let discountPerc = 0;
                     let discountAmt = 0;
 
@@ -2037,7 +2083,10 @@ $(document).ready(function () {
                     }
 
                     // Construct product name
-                    let quotationName = $('#quotation_name').val().trim();
+                    let quotationName = ($('#quotation_name').length ? $('#quotation_name').val() : '').trim();
+                    if (quotationName.toLowerCase() === 'custom product') {
+                        quotationName = '';
+                    }
                     let formattedSeries = series.replace(/\s*Series\s*/i, '');
                     let parts = [];
                     if (quotationName) parts.push(quotationName);
@@ -2080,7 +2129,12 @@ $(document).ready(function () {
                             room: $('#conf_room').val() || '',
                             location_in_room: $('#conf_location_room').val() || '',
                             custom_icon: $('#conf_custom_icon').val() || '',
-                            technology: $('#conf_technology').val() || ''
+                            technology: $('#conf_technology').val() || '',
+                            curtain_motor: $('#conf_curtain_motor').val() || '',
+                            curtain_type: $('#conf_curtain_type').val() || '',
+                            curtain_capacity: $('#conf_curtain_capacity').val() || '',
+                            curtain_track_type: $('#conf_curtain_track_type').val() || '',
+                            track_size: $('#conf_track_size').val() || ''
                     };
                     
                     if (editConfigProductId && editConfigRowElement) {
@@ -2110,7 +2164,12 @@ $(document).ready(function () {
                                 room: 'Room',
                                 location_in_room: 'Location',
                                 custom_icon: 'Custom Icon',
-                                technology: 'Technology'
+                                technology: 'Technology',
+                                curtain_motor: 'Curtain Motor',
+                                curtain_type: 'Type',
+                                curtain_capacity: 'Capacity',
+                                curtain_track_type: 'Curtain Track Type',
+                                track_size: 'Track Size'
                             };
                             for (const [key, label] of Object.entries(map)) {
                                 const val = configData[key];
@@ -2131,11 +2190,11 @@ $(document).ready(function () {
                             tr.find('.quantity-input').val(qty);
                             const profitPercent = parseFloat($('#profit-input').val()) || 0;
                             const sellingPrice = parseFloat(price) * (1 + profitPercent / 100);
-                            tr.find('.price-input').val(sellingPrice.toFixed(2));
+                            tr.find('.price-input').val(parseInt(sellingPrice));
                             
                             let option = $('.product-select option[value="' + editConfigProductId + '"]');
                             if (option.length) {
-                                option.text(productName + ' - ' + sellingPrice.toFixed(2));
+                                option.text(productName + ' - ' + parseInt(sellingPrice));
                                 option.data('name', productName);
                                 option.data('price', price); 
                             }
@@ -2182,7 +2241,8 @@ $(document).ready(function () {
                     $('#conf_qty').val(1);
                     $('#conf_price').val('0');
                     $('#conf_switches_6a, #conf_switches_16a, #conf_2way_switches, #conf_heavy_switches, #conf_curtain_switches, #conf_dimmer_switches, #conf_socket_6a, #conf_socket_16a, #conf_fan_regulator, #conf_door_bell, #conf_scene_controller, #conf_location_room').val('');
-                    $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_door_lock, #conf_room, #conf_custom_icon, #conf_technology').val('').trigger('change');
+                    $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_door_lock, #conf_room, #conf_custom_icon, #conf_technology, #conf_curtain_motor, #conf_curtain_type, #conf_curtain_capacity, #conf_curtain_track_type').val('').trigger('change');
+                    $('#conf_track_size').val('');
                 });
                 
                 // Toggle Configurator Visibility

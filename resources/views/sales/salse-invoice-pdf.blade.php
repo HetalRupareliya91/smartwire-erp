@@ -416,9 +416,10 @@
                                     <td style="padding: 0 0 0 5px; vertical-align: middle;">
                                         @php
                                             $productName = $item->product->full_name ?? $item->product->name ?? 'Product';
-                                            if (isset($sales) && $sales->quotation_status == 'home_quotation') {
+                                            $hasConfig = !empty($item->product->configuration_json);
+                                            if (isset($sales) && ($sales->quotation_status == 'home_quotation' || $hasConfig || $item->product->name == 'Custom Product')) {
                                                 $parts = [];
-                                                if (!empty($item->product->name)) $parts[] = $item->product->name;
+                                                if (!empty($item->product->name) && strcasecmp(trim($item->product->name), 'Custom Product') !== 0) $parts[] = $item->product->name;
                                                 
                                                 $seriesName = $item->product->category->name ?? '';
                                                 if (!empty($seriesName)) {
@@ -436,7 +437,7 @@
                                             }
                                         @endphp
                                         <strong>{{ $productName }}</strong>
-                                        @if(isset($sales) && $sales->quotation_status == 'home_quotation')
+                                        @if(isset($sales) && ($sales->quotation_status == 'home_quotation' || $hasConfig || $item->product->name == 'Custom Product'))
                                             @if((($item->discount ?? 0) > 0 || ($item->discount_amount ?? 0) > 0))
                                             <div style="font-size: 10px; color: #28c76f; margin-top: 2px; font-weight: bold;">
                                                 Disc: {{ (float)($item->discount ?? 0) }}% (Amt: {{ ($setting->currency_position === 'left' ? $setting->currency_symbol : '') . number_format($item->discount_amount ?? 0, 2) . ($setting->currency_position === 'right' ? $setting->currency_symbol : '') }})
@@ -462,7 +463,12 @@
                                                     'conf_room' => 'Room',
                                                     'conf_location_in_room' => 'Location',
                                                     'conf_custom_icon' => 'Custom Icon',
-                                                    'conf_technology' => 'Technology'
+                                                    'conf_technology' => 'Technology',
+                                                    'conf_curtain_motor' => 'Curtain Motor',
+                                                    'conf_curtain_type' => 'Type',
+                                                    'conf_curtain_capacity' => 'Capacity',
+                                                    'conf_curtain_track_type' => 'Curtain Track Type',
+                                                    'conf_track_size' => 'Track Size'
                                                 ];
                                                 $details = [];
                                                 
@@ -491,7 +497,12 @@
                                                     'conf_room' => 'room',
                                                     'conf_location_in_room' => 'location_in_room',
                                                     'conf_custom_icon' => 'custom_icon',
-                                                    'conf_technology' => 'technology'
+                                                    'conf_technology' => 'technology',
+                                                    'conf_curtain_motor' => 'curtain_motor',
+                                                    'conf_curtain_type' => 'curtain_type',
+                                                    'conf_curtain_capacity' => 'curtain_capacity',
+                                                    'conf_curtain_track_type' => 'curtain_track_type',
+                                                    'conf_track_size' => 'track_size'
                                                 ];
                                                 
                                                 foreach ($configMap as $key => $label) {
