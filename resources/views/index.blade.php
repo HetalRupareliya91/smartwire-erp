@@ -18,7 +18,7 @@
         .white-dash-card {
             background: #fff !important;
             border: 1px solid #e2e5e8;
-            box-shadow: 0 0 10px rgba(0,0,0,0.02);
+            box-shadow: 0 0 10px hsla(0, 0%, 0%, 0.02);
             border-radius: 8px;
             display: flex;
             justify-content: space-between;
@@ -181,6 +181,210 @@
             .table-responsive {
                 font-size: 12px !important;
             }
+        }
+        .card .card-header {
+    /* border-bottom: 0;
+    background: 0 0; */
+    padding: 10px !important;
+        }
+        
+        /* Latest Sales & Purchases Redesign */
+        .latest-card-wrapper {
+            border: 1px solid #e2e5e8;
+            border-radius: 8px;
+            background: #fff;
+            margin-bottom: 20px;
+        }
+        .latest-card-header {
+            background-color: #2f198a;
+            color: white;
+            border-radius: 6px 6px 0 0;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .latest-card-header h4 {
+            color: white;
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .latest-card-header .btn-view-all {
+            background-color: white;
+            color: #2f198a;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+        .latest-card-body {
+            padding: 20px;
+        }
+        .dark-volume-card {
+            background-color: #2c333f;
+            color: white;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .dark-volume-card .volume-title {
+            color: #f55a5a;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+        .dark-volume-card .volume-amount {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .dark-volume-card .icon-wrapper {
+            background-color: #2f198a;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dark-volume-card .icon-wrapper i, .dark-volume-card .icon-wrapper svg {
+            color: white;
+            font-size: 20px;
+        }
+        .stats-grid {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-box {
+            flex: 1;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stat-box.orange-border {
+            border-color: #e2e5e8;
+        }
+        .stat-box .stat-title {
+            color: #888;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .stat-box .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+        }
+        .stat-box .icon-wrapper {
+            background-color: #fff4ec;
+            color: #e67e22;
+            border-radius: 6px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stat-box .icon-wrapper.green {
+            background-color: #eaf9f0;
+            color: #28c76f;
+        }
+        .stat-box .icon-wrapper.blue {
+            background-color: #ebf2ff;
+            color: #7367f0;
+        }
+        .progress-section {
+            margin-bottom: 25px;
+        }
+        .progress-item {
+            margin-bottom: 15px;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .progress-label .count-percent {
+            font-weight: 700;
+        }
+        .progress-label.completed { color: #333; }
+        .progress-label.completed .count-percent { color: #28c76f; }
+        .progress-label.partial { color: #333; }
+        .progress-label.partial .count-percent { color: #007bff; }
+        .progress-label.pending { color: #333; }
+        .progress-label.pending .count-percent { color: #e67e22; }
+        .progress-bar-custom {
+            height: 6px;
+            border-radius: 3px;
+            background-color: #eee;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+        .progress-bar-fill.completed { background-color: #28c76f; }
+        .progress-bar-fill.partial { background-color: #007bff; }
+        .progress-bar-fill.pending { background-color: #e67e22; }
+        
+        .latest-transaction {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .transaction-info .name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .transaction-info .details {
+            font-size: 12px;
+            color: #888;
+        }
+        .transaction-amount .amount {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+            text-align: right;
+            margin-bottom: 4px;
+        }
+        .transaction-amount .status {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-align: right;
+        }
+        .transaction-amount .status.completed { color: #28c76f; }
+        .transaction-amount .status.partial { color: #007bff; }
+        .transaction-amount .status.pending { color: #e67e22; }
+        .card-footer-note {
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid #eee;
+            padding-top: 12px;
         }
     </style>
 
@@ -445,10 +649,243 @@
         @endphp
 
         <div class="row">
+          
+
+            @php
+                $salesTotal = $salesCompletedCount + $salesPartiallyPaidCount + $salesPendingCount;
+                $salesTotal = $salesTotal > 0 ? $salesTotal : 1;
+                $salesCompletedPercent = round(($salesCompletedCount / $salesTotal) * 100);
+                $salesPartiallyPaidPercent = round(($salesPartiallyPaidCount / $salesTotal) * 100);
+                $salesPendingPercent = round(($salesPendingCount / $salesTotal) * 100);
+                
+                $purchaseTotal = $purchaseCompletedCount + $purchasePartiallyPaidCount + $purchasePendingCount;
+                $purchaseTotal = $purchaseTotal > 0 ? $purchaseTotal : 1;
+                $purchaseCompletedPercent = round(($purchaseCompletedCount / $purchaseTotal) * 100);
+                $purchasePartiallyPaidPercent = round(($purchasePartiallyPaidCount / $purchaseTotal) * 100);
+                $purchasePendingPercent = round(($purchasePendingCount / $purchaseTotal) * 100);
+            @endphp
+
             @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
+                <!-- Latest Sales -->
+                <div class="col-md-6">
+                    <div class="latest-card-wrapper">
+                        <div class="latest-card-header">
+                            <h4>Latest Sales</h4>
+                            <a href="{{ route('sales.list') }}" class="btn-view-all">View All</a>
+                        </div>
+                        <div class="latest-card-body">
+                            <div class="dark-volume-card">
+                                <div>
+                                    <div class="volume-title">Total Sales Volume</div>
+                                    <div class="volume-amount">
+                                        @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif{{ number_format($totalSalesAmount, 2) }}@if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
+                                    </div>
+                                </div>
+                                <div class="icon-wrapper">
+                                    <i data-feather="trending-up"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="stats-grid">
+                                <div class="stat-box">
+                                    <div>
+                                        <div class="stat-title">Total Orders</div>
+                                        <div class="stat-value">{{ $salesInvoiceCount }}</div>
+                                    </div>
+                                    <div class="icon-wrapper">
+                                        <i data-feather="box"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-box orange-border">
+                                    <div>
+                                        <div class="stat-title">This Month</div>
+                                        <div class="stat-value">{{ $salesThisMonthCount }}</div>
+                                    </div>
+                                    <div class="icon-wrapper green">
+                                        <i data-feather="calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="progress-section">
+                                <div class="progress-item">
+                                    <div class="progress-label completed">
+                                        <span>Completed</span>
+                                        <span class="count-percent">{{ $salesCompletedCount }} ({{ $salesCompletedPercent }}%)</span>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-bar-fill completed" style="width: {{ $salesCompletedPercent }}%"></div>
+                                    </div>
+                                </div>
+                                <div class="progress-item">
+                                    <div class="progress-label partial">
+                                        <span>Partially Paid</span>
+                                        <span class="count-percent">{{ $salesPartiallyPaidCount }} ({{ $salesPartiallyPaidPercent }}%)</span>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-bar-fill partial" style="width: {{ $salesPartiallyPaidPercent }}%"></div>
+                                    </div>
+                                </div>
+                                <div class="progress-item">
+                                    <div class="progress-label pending">
+                                        <span>Pending</span>
+                                        <span class="count-percent">{{ $salesPendingCount }} ({{ $salesPendingPercent }}%)</span>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-bar-fill pending" style="width: {{ $salesPendingPercent }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            @if(count($latestSales) > 0)
+                                @php $item = $latestSales[0]; @endphp
+                                <div class="latest-transaction">
+                                    <div class="transaction-info">
+                                        <div class="name">{{ $item->customer_name ?? 'Walk-in Customer' }}</div>
+                                        <div class="details">{{ $item->order_number ?? '' }} • {{ \Carbon\Carbon::parse($item->order_date)->format('d M, Y') }}</div>
+                                    </div>
+                                    <div class="transaction-amount">
+                                        <div class="amount">
+                                            @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif{{ number_format($item->total_amount ?? 0, 2) }}@if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
+                                        </div>
+                                        @php
+                                            $statusClass = 'pending';
+                                            $statusText = 'Pending';
+                                            $s = strtolower($item->payment_status ?? '');
+                                            if (in_array($s, ['completed', 'paid'])) {
+                                                $statusClass = 'completed';
+                                                $statusText = 'Completed';
+                                            } elseif (in_array($s, ['partial', 'partially', 'partially paid'])) {
+                                                $statusClass = 'partial';
+                                                $statusText = 'Partially Paid';
+                                            }
+                                        @endphp
+                                        <div class="status {{ $statusClass }}">{{ $statusText }}</div>
+                                    </div>
+                                </div>
+                            @endif
+                            
+                            <div class="card-footer-note">
+                                <i data-feather="info" style="width: 14px; height: 14px;"></i>
+                                Overview is based on all visible sales and their statuses.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+            @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
+                <!-- Latest Purchases -->
+                <div class="col-md-6">
+                    <div class="latest-card-wrapper" style="border-color: #fff; border: 1px solid #e2e5e8; box-shadow: 0 0 10px rgba(0,0,0,0.02);">
+                        <div class="latest-card-header" style="background-color: #2f198a;">
+                            <h4>Latest Purchases</h4>
+                            <a href="{{ route('purchase.lists') }}" class="btn-view-all">View All</a>
+                        </div>
+                        <div class="latest-card-body">
+                            <div class="dark-volume-card">
+                                <div>
+                                    <div class="volume-title">Total Purchase Volume</div>
+                                    <div class="volume-amount">
+                                        @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif{{ number_format($totalPurchaseAmount, 2) }}@if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
+                                    </div>
+                                </div>
+                                <div class="icon-wrapper">
+                                    <i data-feather="shopping-cart"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="stats-grid">
+                                <div class="stat-box orange-border">
+                                    <div>
+                                        <div class="stat-title">Total Purchases</div>
+                                        <div class="stat-value">{{ $purchaseInvoiceCount }}</div>
+                                    </div>
+                                    <div class="icon-wrapper">
+                                        <i data-feather="package"></i>
+                                    </div>
+                                </div>
+                                <div class="stat-box">
+                                    <div>
+                                        <div class="stat-title">This Month</div>
+                                        <div class="stat-value">{{ $purchaseThisMonthCount }}</div>
+                                    </div>
+                                    <div class="icon-wrapper blue">
+                                        <i data-feather="calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="progress-section">
+                                <div class="progress-item">
+                                    <div class="progress-label completed">
+                                        <span>Completed</span>
+                                        <span class="count-percent">{{ $purchaseCompletedCount }} ({{ $purchaseCompletedPercent }}%)</span>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-bar-fill completed" style="width: {{ $purchaseCompletedPercent }}%"></div>
+                                    </div>
+                                </div>
+                                <div class="progress-item">
+                                    <div class="progress-label partial">
+                                        <span>Partially Paid</span>
+                                        <span class="count-percent">{{ $purchasePartiallyPaidCount }} ({{ $purchasePartiallyPaidPercent }}%)</span>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-bar-fill partial" style="width: {{ $purchasePartiallyPaidPercent }}%"></div>
+                                    </div>
+                                </div>
+                                <div class="progress-item">
+                                    <div class="progress-label pending">
+                                        <span>Pending</span>
+                                        <span class="count-percent">{{ $purchasePendingCount }} ({{ $purchasePendingPercent }}%)</span>
+                                    </div>
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-bar-fill pending" style="width: {{ $purchasePendingPercent }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            @if(count($latestPurchases) > 0)
+                                @php $item = $latestPurchases[0]; @endphp
+                                <div class="latest-transaction">
+                                    <div class="transaction-info">
+                                        <div class="name">{{ $item->vendor_name ?? 'N/A' }}</div>
+                                        <div class="details">{{ $item->invoice_number }} • {{ \Carbon\Carbon::parse($item->purchase_date)->format('d M, Y') }}</div>
+                                    </div>
+                                    <div class="transaction-amount">
+                                        <div class="amount">
+                                            @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif{{ number_format($item->grand_total ?? 0, 2) }}@if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
+                                        </div>
+                                        @php
+                                            $statusClass = 'pending';
+                                            $statusText = 'Pending';
+                                            $s = strtolower($item->payment_status ?? '');
+                                            if (in_array($s, ['paid', 'completed'])) {
+                                                $statusClass = 'completed';
+                                                $statusText = 'Completed';
+                                            } elseif (in_array($s, ['partial', 'partially', 'partially paid'])) {
+                                                $statusClass = 'partial';
+                                                $statusText = 'Partially Paid';
+                                            }
+                                        @endphp
+                                        <div class="status {{ $statusClass }}">{{ $statusText }}</div>
+                                    </div>
+                                </div>
+                            @endif
+                            
+                            <div class="card-footer-note">
+                                <i data-feather="info" style="width: 14px; height: 14px;"></i>
+                                Overview is based on all visible purchases and their statuses.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+              @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
                 <div class="col-lg-6 col-sm-12 col-12 d-flex">
                     <div class="card flex-fill">
-                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white;">
+                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white; border-radius: 6px 6px 0 0;">
                             <div class="card-title mb-0 text-white">Sales</div>
                             <div>
                                 <select class="form-select form-select-sm" id="salesYearSelect" style="width: auto;">
@@ -467,7 +904,7 @@
             @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
                 <div class="col-lg-6 col-sm-12 col-12 d-flex">
                     <div class="card flex-fill">
-                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white;">
+                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white; border-radius: 6px 6px 0 0;">
                             <div class="card-title mb-0 text-white">Purchases</div>
                             <div>
                                 <select class="form-select form-select-sm" id="purchaseYearSelect" style="width: auto;">
@@ -484,192 +921,87 @@
                 </div>
             @endif
 
+        </div>
 
+        <div class="row mt-4">
             @if (in_array($role, ['inventory-manager', 'sales-manager', 'admin', 'sub-admin']))
-                <!-- Latest Sales -->
-                <div class="col-md-6">
-                    <div class="card mb-0">
-                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white;">
-                            <h4 class="card-title mb-0 text-white">Latest Sales</h4>
-                            <a href="{{ route('sales.list') }}" class="btn btn-sm btn-light" style="color: #2f198a;">View All</a>
+                <div class="col-lg-6 col-sm-12 col-12 d-flex">
+                    <div class="card flex-fill" style="border: 1px solid #e2e5e8; box-shadow: 0 0 10px rgba(0,0,0,0.02); border-radius: 8px;">
+                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white; border-radius: 8px 8px 0 0; padding: 10px 20px !important;">
+                            <h5 class="card-title mb-0 text-white" style="font-size: 16px;">Recent Sales</h5>
+                            <a href="{{ route('sales.list') }}" class="btn btn-sm" style="background-color: white; color: #2f198a; font-weight: 600; padding: 1px 12px; border-radius: 4px;">View All</a>
                         </div>
-                        <div class="card-body">
-                            {{-- Desktop table (hidden on mobile) --}}
-                            <div class="table-responsive dataview d-none d-md-block">
-                                <table class="table">
-                                    <thead>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0" style="font-size: 13px;">
+                                    <thead style="background-color: #f8f9fa;">
                                         <tr>
-                                            <th>Order Id</th>
-                                            <th>Customer Name</th>
-                                            <th>Grand Total</th>
-                                            <th>Sale Date</th>
+                                            <th style="font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #f1f1f1;">Order ID</th>
+                                            <th style="font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #f1f1f1;">Customer Name</th>
+                                            <th style="font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #f1f1f1;">Grand Total</th>
+                                            <th style="font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #f1f1f1;">Sale Date</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse ($latestSales as $index => $item)
-                                            <tr>
-                                                <td>
-                                                    <a href="/sales-details/{{ $item->order_id }}">
-                                                        {{ $item->order_number ?? '' }}
-                                                    </a>
-                                                </td>
-                                                <td>
-                                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 250px;">
-                                                        {{ $item->customer_name ?? 'Walk-in Customer' }}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif
-                                                    {{ number_format($item->total_amount ?? 0, 2) }}
-                                                    @if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
-                                                </td>
-                                                <td>{{ Carbon::parse($item->order_date)->format('d F Y h:i A') }}</td>
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="4" class="text-center text-muted">No sales records found</td>
-                                            </tr>
-                                        @endforelse
+                                        @foreach($latestSales as $sale)
+                                        <tr>
+                                            <td style="padding: 15px 20px; border-bottom: 1px solid #f1f1f1; color: #555;">{{ $sale->order_number }}</td>
+                                            <td style="padding: 15px 20px; border-bottom: 1px solid #f1f1f1; font-weight: 500;">{{ $sale->customer_name ?? 'Walk-in Customer' }}</td>
+                                            <td style="padding: 15px 20px; border-bottom: 1px solid #f1f1f1; font-weight: 600;">@if ($currencyPosition === 'left'){{ $currencySymbol }}@endif{{ number_format($sale->total_amount ?? 0, 2) }}@if ($currencyPosition === 'right'){{ $currencySymbol }}@endif</td>
+                                            <td style="padding: 15px 20px; border-bottom: 1px solid #f1f1f1; color: #777;">{{ \Carbon\Carbon::parse($sale->order_date)->format('d F Y') }}</td>
+                                        </tr>
+                                        @endforeach
+                                        @if(count($latestSales) == 0)
+                                        <tr>
+                                            <td colspan="4" class="text-center" style="padding: 20px; color: #888;">No recent sales found</td>
+                                        </tr>
+                                        @endif
                                     </tbody>
                                 </table>
                             </div>
-
-                            {{-- Mobile card list (visible only on mobile) --}}
-                            <div class="d-md-none">
-                                <div class="mobile-list-header d-flex justify-content-between px-2 py-2 mb-1"
-                                    style="background:#f5f5f5; border-radius:6px; font-weight:600; font-size:13px;">
-                                    <span>Order ID</span>
-                                    <span>Details</span>
-                                </div>
-                                @forelse ($latestSales as $index => $item)
-                                    <div class="mobile-sale-card" style="border-bottom:1px solid #eee; padding: 10px 4px;">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <div style="font-size:12px; color:#888; margin-bottom:2px;">
-                                                    {{ $item->customer_name ?? 'Walk-in Customer' }}
-                                                </div>
-                                                <div style="font-size:14px; font-weight:600;">
-                                                    <a href="/sales-details/{{ $item->order_id }}" style="color:inherit; text-decoration:none;">
-                                                        {{ $item->order_number ?? 'N/A' }}
-                                                    </a>
-                                                </div>
-                                            </div>
-                                            <button class="btn btn-sm mobile-expand-btn"
-                                                style="background:#2F198A; color:#fff; border-radius:50%; width:32px; height:32px; padding:0; font-size:18px; line-height:1; flex-shrink:0;"
-                                                data-target="sale-detail-{{ $index }}"
-                                                onclick="toggleMobileDetail(this)">+</button>
-                                        </div>
-                                        <div id="sale-detail-{{ $index }}" style="display:none; margin-top:8px; font-size:13px; color:#555; padding-left:4px;">
-                                            <div><strong>Grand Total:</strong>
-                                                @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif
-                                                {{ number_format($item->total_amount ?? 0, 2) }}
-                                                @if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
-                                            </div>
-                                            <div><strong>Sale Date:</strong> {{ Carbon::parse($item->order_date)->format('d F Y h:i A') }}</div>
-                                        </div>
-                                    </div>
-                                @empty
-                                    <div class="text-center text-muted py-3">No sales records found</div>
-                                @endforelse
-                            </div>
-
                         </div>
                     </div>
                 </div>
             @endif
-            @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
 
-                <!-- Latest Purchases -->
-                <div class="col-md-6">
-                    <div class="card mb-0">
-                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white;">
-                            <h4 class="card-title mb-0 text-white">Latest Purchases</h4>
-                            <a href="{{ route('purchase.lists') }}" class="btn btn-sm btn-light" style="color: #2f198a;">View All</a>
+            @if (in_array($role, ['inventory-manager', 'purchase-manager', 'admin', 'sub-admin']))
+                <div class="col-lg-6 col-sm-12 col-12 d-flex">
+                    <div class="card flex-fill" style="border: 1px solid #e2e5e8; box-shadow: 0 0 10px rgba(0,0,0,0.02); border-radius: 8px;">
+                        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #2f198a; color: white; border-radius: 8px 8px 0 0; padding: 10px 20px !important;">
+                            <h5 class="card-title mb-0 text-white" style="font-size: 16px;">Recent Purchases</h5>
+                            <a href="{{ route('purchase.lists') }}" class="btn btn-sm" style="background-color: white; color: #2f198a; font-weight: 600; padding: 1px 12px; border-radius: 4px;">View All</a>
                         </div>
-                        <div class="card-body">
-                            {{-- Desktop table (hidden on mobile) --}}
-                            <div class="table-responsive dataview d-none d-md-block">
-                                <table class="table">
-                                    <thead>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0" style="font-size: 13px;">
+                                    <thead style="background-color: #f8f9fa;">
                                         <tr>
-                                            <th>Purchase Id</th>
-                                            <th>Vendor Name</th>
-                                            <th>Grand Total</th>
-                                            <th>Purchase Date</th>
+                                            <th style="font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #f1f1f1;">Bill No</th>
+                                            <th style="font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #f1f1f1;">Vendor Name</th>
+                                            <th style="font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #f1f1f1;">Grand Total</th>
+                                            <th style="font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #f1f1f1;">Purchase Date</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse ($latestPurchases as $index => $item)
-                                            <tr>
-                                                <td>
-                                                    <a href="/print-purchase/{{ $item->invoice_id }}" style="text-decoration: none;">
-                                                        {{ $item->invoice_number }}
-                                                    </a>
-                                                </td>
-                                                <td>
-                                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 250px;">
-                                                        {{ $item->vendor_name ?? 'N/A' }}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif
-                                                    {{ number_format($item->grand_total ?? 0, 2) }}
-                                                    @if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
-                                                </td>
-                                                <td>{{ \Carbon\Carbon::parse($item->purchase_date)->format('d F Y h:i A') }}</td>
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="4" class="text-center text-muted">No purchase records found</td>
-                                            </tr>
-                                        @endforelse
+                                        @foreach($latestPurchases as $purchase)
+                                        <tr>
+                                            <td style="padding: 15px 20px; border-bottom: 1px solid #f1f1f1; color: #555;">{{ $purchase->invoice_number }}</td>
+                                            <td style="padding: 15px 20px; border-bottom: 1px solid #f1f1f1; font-weight: 500;">{{ $purchase->vendor_name ?? 'N/A' }}</td>
+                                            <td style="padding: 15px 20px; border-bottom: 1px solid #f1f1f1; font-weight: 600;">@if ($currencyPosition === 'left'){{ $currencySymbol }}@endif{{ number_format($purchase->grand_total ?? 0, 2) }}@if ($currencyPosition === 'right'){{ $currencySymbol }}@endif</td>
+                                            <td style="padding: 15px 20px; border-bottom: 1px solid #f1f1f1; color: #777;">{{ \Carbon\Carbon::parse($purchase->purchase_date)->format('d F Y') }}</td>
+                                        </tr>
+                                        @endforeach
+                                        @if(count($latestPurchases) == 0)
+                                        <tr>
+                                            <td colspan="4" class="text-center" style="padding: 20px; color: #888;">No recent purchases found</td>
+                                        </tr>
+                                        @endif
                                     </tbody>
                                 </table>
                             </div>
-
-                            {{-- Mobile card list (visible only on mobile) --}}
-                            <div class="d-md-none">
-                                <div class="mobile-list-header d-flex justify-content-between px-2 py-2 mb-1"
-                                    style="background:#f5f5f5; border-radius:6px; font-weight:600; font-size:13px;">
-                                    <span>Purchase ID</span>
-                                    <span>Details</span>
-                                </div>
-                                @forelse ($latestPurchases as $index => $item)
-                                    <div class="mobile-purchase-card" style="border-bottom:1px solid #eee; padding: 10px 4px;">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <div style="font-size:12px; color:#888; margin-bottom:2px;">
-                                                    {{ $item->vendor_name ?? 'N/A' }}
-                                                </div>
-                                                <div style="font-size:14px; font-weight:600;">
-                                                    <a href="/print-purchase/{{ $item->invoice_id }}" style="color:inherit; text-decoration:none;">
-                                                        {{ $item->invoice_number }}
-                                                    </a>
-                                                </div>
-                                            </div>
-                                            <button class="btn btn-sm mobile-expand-btn"
-                                                style="background:#2F198A; color:#fff; border-radius:50%; width:32px; height:32px; padding:0; font-size:18px; line-height:1; flex-shrink:0;"
-                                                data-target="purchase-detail-{{ $index }}"
-                                                onclick="toggleMobileDetail(this)">+</button>
-                                        </div>
-                                        <div id="purchase-detail-{{ $index }}" style="display:none; margin-top:8px; font-size:13px; color:#555; padding-left:4px;">
-                                            <div><strong>Grand Total:</strong>
-                                                @if ($currencyPosition === 'left'){{ $currencySymbol }}@endif
-                                                {{ number_format($item->grand_total ?? 0, 2) }}
-                                                @if ($currencyPosition === 'right'){{ $currencySymbol }}@endif
-                                            </div>
-                                            <div><strong>Purchase Date:</strong> {{ \Carbon\Carbon::parse($item->purchase_date)->format('d F Y h:i A') }}</div>
-                                        </div>
-                                    </div>
-                                @empty
-                                    <div class="text-center text-muted py-3">No purchase records found</div>
-                                @endforelse
-                            </div>
-
                         </div>
                     </div>
                 </div>
-
             @endif
         </div>
     </div>
@@ -756,7 +1088,7 @@
         //         .filter(([, label]) => parseInt(label) % 2 === 1); // odd days only
         // }
 
-        function renderChart(containerId, label, data, barColor, isMonthly = true) {
+        function renderChart(containerId, label, data, chartColor, isMonthly = true) {
             const series = data.map((val, idx) => [idx, val]);
 
             options.xaxis.ticks = isMonthly ? [
@@ -778,13 +1110,20 @@
             $.plot(containerId, [{
                 label,
                 data: series,
-                bars: {
+                lines: {
                     show: true,
-                    barWidth: 0.3, // ✅ adjusted for tight spacing
-                    align: "center",
-                    fillColor: barColor
+                    lineWidth: 2,
+                    fill: true,
+                    fillColor: { colors: [{ opacity: 0.05 }, { opacity: 0.3 }] }
                 },
-                color: barColor
+                points: {
+                    show: true,
+                    radius: 4,
+                    lineWidth: 2,
+                    fill: true,
+                    fillColor: "#ffffff"
+                },
+                color: chartColor
             }], options);
         }
 

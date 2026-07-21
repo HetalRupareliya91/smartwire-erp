@@ -78,7 +78,7 @@ $admin = App\Models\User::where('role', 'admin')->first();
         @media (min-width: 768px) and (max-width: 991px) {
             #mobileBranchSelectWrapper {
                 right: auto;
-                left: 320px; /* targeted area for iPads */
+                left: 300px; /* targeted area for iPads */
                 width: 150px;
             }
         }
