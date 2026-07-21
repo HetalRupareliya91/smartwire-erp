@@ -100,6 +100,66 @@ class AuthController extends Controller
             ->whereIn('quotation_status', ['quotation', 'home_quotation'])
             ->count();
 
+        // ✅ Sales Status Counts
+        $salesCompletedCount = Order::where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
+            ->where('quotation_status', 'sales')
+            ->whereIn('payment_status', ['completed', 'paid', 'Completed', 'Paid'])
+            ->count();
+
+        $salesPartiallyPaidCount = Order::where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
+            ->where('quotation_status', 'sales')
+            ->whereIn('payment_status', ['partial', 'partially', 'Partial'])
+            ->count();
+
+        $salesPendingCount = Order::where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
+            ->where('quotation_status', 'sales')
+            ->whereIn('payment_status', ['unpaid', 'pending', 'Unpaid', 'Pending', null, ''])
+            ->count();
+
+        $salesThisMonthCount = Order::where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
+            ->where('quotation_status', 'sales')
+            ->whereMonth('created_at', $currentMonth)
+            ->whereYear('created_at', $currentYear)
+            ->count();
+
+        // ✅ Purchases Status Counts
+        $purchaseThisMonthCount = PurchaseInvoice::where('isDeleted', '!=', 1)
+            ->where('branch_id', $BranchID)
+            ->whereMonth('created_at', $currentMonth)
+            ->whereYear('created_at', $currentYear)
+            ->count();
+
+        $allPurchasesQuery = DB::table('purchase_invoice as pi')
+            ->leftJoin('purchases as p', 'pi.id', '=', 'p.invoice_id')
+            ->where('pi.isDeleted', '!=', 1)
+            ->where('pi.branch_id', $BranchID)
+            ->select('pi.id', 'p.payment_status')
+            ->get();
+            
+        $purchaseCompletedCount = 0;
+        $purchasePartiallyPaidCount = 0;
+        $purchasePendingCount = 0;
+        
+        $processedInvoices = [];
+        foreach ($allPurchasesQuery as $row) {
+            if (in_array($row->id, $processedInvoices)) continue;
+            $processedInvoices[] = $row->id;
+            
+            $status = strtolower($row->payment_status ?? 'pending');
+            if (in_array($status, ['paid', 'completed'])) {
+                $purchaseCompletedCount++;
+            } elseif (in_array($status, ['partial', 'partially', 'partially paid'])) {
+                $purchasePartiallyPaidCount++;
+            } else {
+                $purchasePendingCount++;
+            }
+        }
+
+
         // ✅ Recent products (branch-wise)
         $recentProducts = Product::where('isDeleted', '!=', 1)
             ->where('branch_id', $BranchID)
@@ -232,6 +292,14 @@ class AuthController extends Controller
             'purchaseChartpreviousyear',
             'salesChartThisMonth',
             'purchaseChartThisMonth',
+            'salesThisMonthCount',
+            'salesCompletedCount',
+            'salesPartiallyPaidCount',
+            'salesPendingCount',
+            'purchaseThisMonthCount',
+            'purchaseCompletedCount',
+            'purchasePartiallyPaidCount',
+            'purchasePendingCount',
         ));
     }
 
