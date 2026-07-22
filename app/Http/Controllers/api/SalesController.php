@@ -1692,7 +1692,20 @@ class SalesController extends Controller
                             $existingProductToUpdate = \App\Models\Product::find($productId);
                             if ($existingProductToUpdate) {
                                 $productUpdates = [];
-                                if (isset($config['quotationName'])) $productUpdates['name'] = $config['quotationName'];
+                                $qName = isset($config['quotationName']) && strtolower(trim($config['quotationName'])) !== 'custom product' ? trim($config['quotationName']) : '';
+                                $ser = $config['series'] ?? '';
+                                $formattedSer = trim(preg_replace('/\s*Series\s*/i', '', $ser));
+                                $mat = $config['material'] ?? '';
+                                $mod = $config['moduleVal'] ?? '';
+                                $childMod = $config['childModule'] ?? '';
+                                $nParts = array_filter([$qName, $formattedSer, $mat, $mod, $childMod]);
+                                $newProdName = !empty($nParts) ? implode(' ', $nParts) : '';
+
+                                if (!empty($newProdName)) {
+                                    $productUpdates['name'] = $newProdName;
+                                } elseif (isset($config['quotationName'])) {
+                                    $productUpdates['name'] = $config['quotationName'];
+                                }
                                 if (isset($config['series_id'])) $productUpdates['category_id'] = $config['series_id'];
                                 if (isset($config['material'])) $productUpdates['frame_material'] = $config['material'];
                                 if (isset($config['moduleVal'])) $productUpdates['module'] = $config['moduleVal'];
