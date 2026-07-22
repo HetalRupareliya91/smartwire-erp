@@ -983,7 +983,7 @@
                                     <input type="number" id="conf_curtain_switches" class="form-control" min="0" placeholder="0">
                                 </div>
                                 <div class="col-6 col-md-20-percent mb-2">
-                                    <label class="form-label">2DIS SW</label>
+                                    <label class="form-label">2DIM SW</label>
                                     <input type="number" id="conf_dimmer_switches" class="form-control" min="0" placeholder="0">
                                 </div>
                             
@@ -2057,10 +2057,10 @@
                                                 switch_2way: 'TW SW',
                                                 switches_heavy: 'HV Switches',
                                                 switches_curtain: 'Curtain Switches',
-                                                switch_dimmer_2: '2DIS SW',
+                                                switch_dimmer_2: '2DIM SW',
                                                 socket_6a: 'Socket (6A)',
                                                 socket_16a: 'Socket (16A)',
-                                                fan_reg: 'Fan Reg',
+                                                fan_reg: 'Fan Regulator',
                                                 door_bell: 'Door Bell',
                                                 scene_ctrl: 'SC',
                                                 panel_color: 'Panel Color',
