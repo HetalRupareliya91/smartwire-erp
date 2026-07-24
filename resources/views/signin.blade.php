@@ -12,7 +12,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login</title>
 
-    <link rel="shortcut icon" type="image/x-icon" href="https://smartwire-erp.fableadtech.com/public//storage/favicons/duHJ7L8dGIo0nXccWowuYDLHYc3r8L16svxuCMpS.png">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ env('ImagePath') . 'admin/assets/img/favicon-192x192.webp' }}">
 
     <link rel="stylesheet" href="{{ env('ImagePath') . 'admin/assets/css/bootstrap.min.css' }}">
 
