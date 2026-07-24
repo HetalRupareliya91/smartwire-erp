@@ -15,10 +15,48 @@
         }
     </style>
     <div class="content">
-        <div class="page-header">
+        @php
+            $user = auth()->user();
+            $userPlan = $user->plan_id ? \App\Models\Plan::find($user->plan_id) : null;
+            $planDaysRemaining = 0;
+            $planName = '';
+            $planExpireDate = '';
+            
+            if ($userPlan && $userPlan->end_date) {
+                $endDate = \Carbon\Carbon::parse($userPlan->end_date)->startOfDay();
+                $now = \Carbon\Carbon::now()->startOfDay();
+                $planDaysRemaining = $now->diffInDays($endDate, false); 
+                
+                $planName = $userPlan->name ?? 'Unknown';
+                $planExpireDate = $endDate->format('d-m-Y');
+            }
+        @endphp
+        <div class="page-header d-flex justify-content-between align-items-center">
             <div class="page-title">
                 <h4>Profile</h4>
                 <h6>User Profile</h6>
+            </div>
+            
+            <div class="d-flex align-items-center gap-3">
+                @if($userPlan)
+                <a href="{{ route('plans.myplan') }}" class="text-decoration-none">
+                    <div class="border rounded px-3 py-2 d-flex align-items-center bg-white shadow-sm" style="border-color: #f1f1f1 !important; transition: all 0.2s ease;">
+                        <div class="me-3 d-flex align-items-center justify-content-center" style="color: #f39c12; font-size: 18px; width: 36px; height: 36px; background-color: #fdf5e0; border-radius: 50%;">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="me-3">
+                            <div style="font-weight: 700; color: #333; font-size: 14px; line-height: 1.2;">{{ $planName }}</div>
+                            <div style="font-size: 11px; color: #777;">Expires: {{ $planExpireDate }}</div>
+                        </div>
+                        @if($planDaysRemaining <= 30)
+                        <span class="badge" style="background-color: #f39c12; color: #fff; font-size: 10px; padding: 4px 8px;">Expiring Soon</span>
+                        @endif
+                    </div>
+                </a>
+                @endif
+                <a href="javascript:history.back()" class="btn d-flex align-items-center" style="background-color: #2f198a; color: white; font-weight: 500; height: 42px; border-radius: 6px;">
+                    <i class="fas fa-arrow-left me-2"></i> Back
+                </a>
             </div>
         </div>
         <form id="updateProfileForm" enctype="multipart/form-data">

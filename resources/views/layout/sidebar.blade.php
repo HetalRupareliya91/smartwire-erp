@@ -502,6 +502,9 @@
                         @if (app('hasPermission')(14, 'view'))
                             <li><a href="{{ route('setting.generalsettings') }}"><i class="fas fa-store"></i><span>Shop Settings</span></a></li>
                         @endif
+                          @if (in_array(auth()->user()->role, ['admin', 'sub-admin']))
+                                <li><a href="{{ route('plans.myplan') }}"><i class="fas fa-clipboard-list"></i><span>My Plan Details</span></a></li>
+                            @endif
                         @if (app('hasPermission')(15, 'view'))
                             <li><a href="{{ route('auth.taxrates') }}"><i class="fas fa-percent"></i><span>Tax Rates</span></a></li>
                         @endif

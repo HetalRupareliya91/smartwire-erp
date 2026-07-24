@@ -640,6 +640,52 @@ overflow-x: hidden;
             </div>
         </div>
     </div>
+    
+    <!-- Plan Expiration Warning Modal -->
+    <div class="modal fade" id="planWarningModal" tabindex="-1" aria-labelledby="planWarningModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative;">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="position: absolute; right: 15px; top: 15px; z-index: 10;">x</button>
+                <div class="modal-body p-4 text-center">
+                    <div style="background-color: #ff6b6b; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 24px; font-weight: bold;">
+                        !
+                    </div>
+                    
+                    <h3 style="font-weight: 700; color: #333; margin-bottom: 15px;">Plan Expiration Warning</h3>
+                    
+                    <p style="color: #666; font-size: 15px; margin-bottom: 25px;">
+                        Your subscription plan has expired. Please renew it to avoid interruption in service.
+                    </p>
+                    
+                    <div style="background-color: #f8f9fa; border-radius: 10px; padding: 20px; text-align: left; margin-bottom: 20px; border-left: 5px solid #82d8c3;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color: #555; font-weight: 500;">Plan:</span>
+                            <span id="expiredPlanName" style="color: #ff6b6b; font-weight: 700;"></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color: #555; font-weight: 500;">Expires On:</span>
+                            <span id="expiredPlanDate" style="color: #ff6b6b; font-weight: 700;"></span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span style="color: #555; font-weight: 500;">Days Remaining:</span>
+                            <span style="color: #ff6b6b; font-weight: 700;">0 days</span>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: left; margin-bottom: 10px;">
+                        <h5 style="color: #f39c12; font-weight: 700; margin-bottom: 10px;">Contact us to Renew:</h5>
+                        <div style="color: #666; font-size: 14px; margin-bottom: 5px;">
+                            <i class="fas fa-phone-alt me-2" style="color: #888;"></i> +91 9824734531
+                        </div>
+                        <div style="color: #666; font-size: 14px;">
+                            <i class="fas fa-envelope me-2" style="color: #888;"></i> info@fableadtechnolabs.com
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <footer class="login-footer">
         <h1 style="font-size: 14px; font-weight: 600; margin: 0;">© <?= date('Y') ?> <a href="https://fableadtechnolabs.com" target="_blank" style="color: inherit; text-decoration: none;">Copyright - Fablead Developers Technolab</a></h1>
     </footer>
@@ -745,13 +791,35 @@ console.log(selectedSubAdminId);
                         localStorage.setItem("selectedSubAdminId", response.user.id);
                         window.location.href = response.redirect;
                     } else if (response.error) {
-                        $("#loginMessage").text(response.error).css("color", "red");
+                        if (response.is_expired) {
+                            $("#loginMessage").text(""); // Clear any text
+                            $('#expiredPlanName').text(response.plan_name);
+                            $('#expiredPlanDate').text(response.expire_date);
+                            var myModal = new bootstrap.Modal(document.getElementById('planWarningModal'), {
+                                keyboard: false,
+                                backdrop: 'static'
+                            });
+                            myModal.show();
+                        } else {
+                            $("#loginMessage").text(response.error).css("color", "red");
+                        }
                     }
                 },
                 error: function (xhr) {
                     console.error("Error:", xhr.responseText);
                     let msg = xhr.responseJSON?.message || xhr.responseJSON?.error || "Login failed.";
-                    $("#loginMessage").text(msg).css("color", "red");
+                    if (xhr.status === 403 && xhr.responseJSON?.is_expired) {
+                        $("#loginMessage").text(""); // Clear any text
+                        $('#expiredPlanName').text(xhr.responseJSON.plan_name);
+                        $('#expiredPlanDate').text(xhr.responseJSON.expire_date);
+                        var myModal = new bootstrap.Modal(document.getElementById('planWarningModal'), {
+                            keyboard: false,
+                            backdrop: 'static'
+                        });
+                        myModal.show();
+                    } else {
+                        $("#loginMessage").text(msg).css("color", "red");
+                    }
                 },
                 complete: function () {
                     $submitBtn.html(originalText).prop("disabled", false);

@@ -55,6 +55,8 @@ use App\Http\Controllers\api\SurgeController;
 use App\Http\Controllers\api\TemperatureController;
 use App\Http\Controllers\api\ProductMaterialController;
 use App\Http\Controllers\api\ProductModuleController;
+use App\Http\Controllers\api\PlanController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -236,6 +238,16 @@ Route::middleware(['auth.api'])->group(function () {
     // Route::get('/customer-view/{id}/data', [CustomerController::class, 'getCustomerData']);
     Route::get('staff/{id}', [StaffController::class, 'getStaffProfile']);
     Route::get('modules', [StaffController::class, 'index']);
+
+  // Plans CRUD
+    Route::get('/getAllPlans',[PlanController::class, 'getAllPlans'])->name('plans.getAll');
+    Route::get('/getPlanById/{id}',[PlanController::class, 'getPlanById'])->name('plans.getById');
+    Route::post('/createPlan',[PlanController::class, 'createPlan'])->name('plans.create');
+    Route::post('/updatePlan',[PlanController::class, 'updatePlan'])->name('plans.update');
+    Route::post('/deletePlan/{id}',[PlanController::class, 'deletePlan'])->name('plans.delete');
+    Route::post('/togglePlanStatus/{id}',[PlanController::class, 'togglePlanStatus'])->name('plans.toggleStatus');
+
+
 
     // TDS API (separate module)
     Route::post('/tds/store', [TdsController::class, 'store']);
