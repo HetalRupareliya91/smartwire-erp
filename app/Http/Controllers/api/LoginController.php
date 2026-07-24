@@ -46,6 +46,25 @@ class LoginController extends Controller
 
     if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
         $user = Auth::user();
+        
+        // Plan Expiration Check
+        if ($user->plan_id) {
+            $plan = \App\Models\Plan::find($user->plan_id);
+            if ($plan && $plan->end_date) {
+                $endDate = \Carbon\Carbon::parse($plan->end_date)->endOfDay();
+                if (now()->timezone('Asia/Kolkata')->gt($endDate)) {
+                    Auth::logout();
+                    return response()->json([
+                        'status' => false,
+                        'is_expired' => true,
+                        'plan_name' => $plan->name ?? 'Basic',
+                        'expire_date' => $endDate->format('j F Y'),
+                        'error' => 'Your subscription plan has expired. Please contact support to renew.'
+                    ], 403);
+                }
+            }
+        }
+
         $token = $user->createToken('LaravelPassportToken')->accessToken;
         $selectedSubAdminId = $request->input('selectedSubAdminId');
         session(['selectedSubAdminId' => $selectedSubAdminId]);

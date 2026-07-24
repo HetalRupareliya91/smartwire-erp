@@ -5,6 +5,32 @@
 @section('content')
     @php
         $role = auth()->user()->role ?? '';
+        
+        // Plan Expiration Check
+        $userPlan = auth()->user()->plan_id ? \App\Models\Plan::find(auth()->user()->plan_id) : null;
+        $showPlanWarning = false;
+        $planDaysRemaining = 0;
+        $planName = '';
+        $planExpireDate = '';
+
+        if ($userPlan && $userPlan->end_date) {
+            $endDate = \Carbon\Carbon::parse($userPlan->end_date)->startOfDay();
+            $now = now()->timezone('Asia/Kolkata')->startOfDay();
+            
+            if ($endDate->greaterThanOrEqualTo($now)) {
+                $planDaysRemaining = (int) $now->diffInDays($endDate); 
+                
+                if ($planDaysRemaining <= 30) {
+                    // Check if it has been shown in this login session
+                    if (!session('plan_warning_shown_session')) {
+                        $showPlanWarning = true;
+                        session(['plan_warning_shown_session' => true]);
+                    }
+                    $planName = $userPlan->name ?? 'Basic';
+                    $planExpireDate = $endDate->format('j F Y');
+                }
+            }
+        }
     @endphp
     <style>
         .color_box {
@@ -642,6 +668,7 @@
 
         </div>
 
+
         @php
             use Carbon\Carbon;
             $currentYear = Carbon::now()->year;
@@ -1006,6 +1033,53 @@
         </div>
     </div>
 
+    @if(isset($showPlanWarning) && $showPlanWarning)
+    <!-- Plan Expiration Warning Modal -->
+    <div class="modal fade" id="planWarningModal" tabindex="-1" aria-labelledby="planWarningModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative;">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="position: absolute; right: 15px; top: 15px; z-index: 10;">x</button>
+                <div class="modal-body p-4 text-center">
+                    <div style="background-color: #ff6b6b; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 24px; font-weight: bold;">
+                        !
+                    </div>
+                    
+                    <h3 style="font-weight: 700; color: #333; margin-bottom: 15px;">Plan Expiration Warning</h3>
+                    
+                    <p style="color: #666; font-size: 15px; margin-bottom: 25px;">
+                        Your subscription plan will expire in <strong>{{ $planDaysRemaining }} days</strong>. Please renew it to avoid interruption in service.
+                    </p>
+                    
+                    <div style="background-color: #f8f9fa; border-radius: 10px; padding: 20px; text-align: left; margin-bottom: 20px; border-left: 5px solid #82d8c3;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color: #555; font-weight: 500;">Plan:</span>
+                            <span style="color: #ff6b6b; font-weight: 700;">{{ $planName }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span style="color: #555; font-weight: 500;">Expires On:</span>
+                            <span style="color: #ff6b6b; font-weight: 700;">{{ $planExpireDate }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span style="color: #555; font-weight: 500;">Days Remaining:</span>
+                            <span style="color: #ff6b6b; font-weight: 700;">{{ $planDaysRemaining }} days</span>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: left; margin-bottom: 10px;">
+                        <h5 style="color: #f39c12; font-weight: 700; margin-bottom: 10px;">Contact us to Renew:</h5>
+                        <div style="color: #666; font-size: 14px; margin-bottom: 5px;">
+                            <i class="fas fa-phone-alt me-2" style="color: #888;"></i> +91 9824734531
+                        </div>
+                        <div style="color: #666; font-size: 14px;">
+                            <i class="fas fa-envelope me-2" style="color: #888;"></i> info@fableadtechnolabs.com
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
 @endsection
 
 @push('js')
@@ -1210,6 +1284,20 @@
                     console.error(xhr.responseText);
                 }
             });
+
+            // Show Plan Warning Popup
+            @if(isset($showPlanWarning) && $showPlanWarning)
+                var myModal = new bootstrap.Modal(document.getElementById('planWarningModal'), {
+                    keyboard: false,
+                    backdrop: 'static'
+                });
+                myModal.show();
+                
+                // Automatically hide after 5 seconds
+                setTimeout(function() {
+                    myModal.hide();
+                }, 5000);
+            @endif
         });
     </script>
 @endpush

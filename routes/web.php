@@ -28,6 +28,8 @@ use App\Http\Controllers\admin\InventoryController;
 use App\Http\Controllers\admin\IncomeSheetController;
 use Illuminate\Support\Facades\View;
 use App\Http\Controllers\api\GstController;
+use App\Http\Controllers\admin\PlanController;
+
 
 
 use Illuminate\Support\Facades\Artisan;
@@ -106,6 +108,15 @@ Route::middleware(['guest:web'])->group(function () {
 
 Route::middleware(['auth:web'])->group(function () {
     Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
+
+      //plans
+    Route::get('/plan', [PlanController::class,'index'])->name('plans.planlist');
+    // Route::get('/add-plan', [PlanController::class,'create'])->name('plans.addplan');
+    // Route::post('/add-plan', [PlanController::class,'store'])->name('plans.store');
+    // Route::get('/edit-plan/{plan}', [PlanController::class,'edit'])->name('plans.edit');
+    // Route::put('/edit-plan/{plan}', [PlanController::class,'update'])->name('plans.update');
+    // Route::delete('/delete-plan/{plan}', [PlanController::class,'destroy'])->name('plans.destroy');
+    Route::get('/my-plan', [PlanController::class,'myplan'])->name('plans.myplan');
 
     // Search bar
     Route::get('/search-users', [AuthController::class, 'ajaxSearch'])->name('users.ajaxSearch');
