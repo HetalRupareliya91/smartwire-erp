@@ -1292,11 +1292,6 @@
                     backdrop: 'static'
                 });
                 myModal.show();
-                
-                // Automatically hide after 5 seconds
-                setTimeout(function() {
-                    myModal.hide();
-                }, 5000);
             @endif
         });
     </script>

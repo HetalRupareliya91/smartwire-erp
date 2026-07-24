@@ -20,20 +20,20 @@ class Plan extends Model
         'storage_limit',
         'is_active',
         'sub_branch_id',
+        'features',
+        'total_amount',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'total_amount' => 'decimal:2',
         'user_limit' => 'integer',
         'branch_limit' => 'integer',
         'storage_limit' => 'integer',
         'is_active' => 'boolean',
         'start_date' => 'date',
         'end_date' => 'date',
+        'features' => 'array',
     ];
-
-    public function features()
-    {
-        return $this->hasMany(PlanFeature::class, 'plan_id');
-    }
 }
+

@@ -26,8 +26,6 @@ class PlanController extends Controller
         $subBranchId = $request->input('sub_branch_id');
 
         $query = Plan::query()
-            ->with('features')
-            ->withCount('features')
             ->when($subBranchId, fn($q) => $q->where('sub_branch_id', $subBranchId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
@@ -67,7 +65,7 @@ class PlanController extends Controller
      ========================================================== */
     public function getPlanById($id)
     {
-        $plan = Plan::with('features')->find($id);
+        $plan = Plan::find($id);
 
         if (! $plan) {
             return response()->json(['status' => false, 'error' => 'Plan not found'], 404);
@@ -87,6 +85,7 @@ class PlanController extends Controller
         $rules = [
             'name'          => 'required|string|max:255|unique:plans,name',
             'price'         => 'nullable|numeric|min:0',
+            'total_amount'  => 'nullable|numeric|min:0',
             'start_date' => 'required|date',
             'end_date'   => 'required|date|after:start_date',
             'duration'   => 'nullable|string',
@@ -95,8 +94,7 @@ class PlanController extends Controller
             'branch_limit'  => 'nullable',
             'storage_limit' => 'nullable|integer|min:0',
             'is_active'     => 'required|boolean',
-            'features'      => 'nullable|array',
-            'features.*'    => 'nullable|string|max:255',
+            'features'      => 'nullable|string',
             'sub_branch_id' => 'nullable|integer',
         ];
 
@@ -138,13 +136,19 @@ class PlanController extends Controller
 
         $duration = trim($duration);
 
+        $featuresArray = [];
+        if (!empty($validated['features'])) {
+            $featuresArray = array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', $validated['features']))));
+        }
+
         /* -------------------------------------------------
          | Create Plan + Features (atomic)
          -------------------------------------------------*/
-        DB::transaction(function () use ($validated, &$plan , $duration) {
+        DB::transaction(function () use ($validated, &$plan , $duration, $featuresArray) {
             $plan = Plan::create([
                 'name'          => $validated['name'],
                 'price'         => $validated['price']         ?? null,
+                'total_amount'  => $validated['total_amount']  ?? null,
                 'duration'   => $duration,
                 'start_date' => $validated['start_date'],
                 'end_date'   => $validated['end_date'],
@@ -154,15 +158,14 @@ class PlanController extends Controller
                 'storage_limit' => $validated['storage_limit'] ?? null,
                 'is_active'     => $validated['is_active'],
                 'sub_branch_id' => $validated['sub_branch_id'] ?? null,
+                'features'      => $featuresArray,
             ]);
-
-            $this->syncFeatures($plan, $validated['features'] ?? []);
         });
 
         return response()->json([
             'status'  => true,
             'message' => 'Plan created successfully',
-            'plan'    => $plan->load('features'),
+            'plan'    => $plan,
         ], 200);
     }
 
@@ -178,6 +181,7 @@ class PlanController extends Controller
             'plan_id'       => 'required|exists:plans,id',
             'name'          => 'required|string|max:255|unique:plans,name,' . $request->plan_id,
             'price'         => 'nullable|numeric|min:0',
+            'total_amount'  => 'nullable|numeric|min:0',
 'start_date' => 'required|date',
 'end_date'   => 'required|date|after:start_date',
 'duration'   => 'nullable|string',            'subtitle'      => 'nullable|string',
@@ -185,8 +189,7 @@ class PlanController extends Controller
             'branch_limit'  => 'nullable',
             'storage_limit' => 'nullable|integer|min:0',
             'is_active'     => 'required|boolean',
-            'features'      => 'nullable|array',
-            'features.*'    => 'nullable|string|max:255',
+            'features'      => 'nullable|string',
             'sub_branch_id' => 'nullable|integer',
         ];
 
@@ -228,15 +231,21 @@ if ($days > 0) {
 }
 
 $duration = trim($duration);
+        $featuresArray = [];
+        if (!empty($validated['features'])) {
+            $featuresArray = array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', $validated['features']))));
+        }
+
         /* -------------------------------------------------
          | Update Plan + re-sync Features (atomic)
          -------------------------------------------------*/
         $plan = Plan::findOrFail($validated['plan_id']);
 
-        DB::transaction(function () use ($plan, $validated, $duration) {
+        DB::transaction(function () use ($plan, $validated, $duration, $featuresArray) {
             $plan->update([
                 'name'          => $validated['name'],
                 'price'         => $validated['price']         ?? null,
+                'total_amount'  => $validated['total_amount']  ?? null,
                 'duration'   => $duration,
 'start_date' => $validated['start_date'],
 'end_date'   => $validated['end_date'],
@@ -246,17 +255,14 @@ $duration = trim($duration);
                 'storage_limit' => $validated['storage_limit'] ?? null,
                 'is_active'     => $validated['is_active'],
                 'sub_branch_id' => $validated['sub_branch_id'] ?? null,
+                'features'      => $featuresArray,
             ]);
-
-            // Full replace of features (mirrors admin web controller)
-            $plan->features()->delete();
-            $this->syncFeatures($plan, $validated['features'] ?? []);
         });
 
         return response()->json([
             'status'  => true,
             'message' => 'Plan updated successfully',
-            'plan'    => $plan->fresh()->load('features'),
+            'plan'    => $plan->fresh(),
         ], 200);
     }
 
@@ -272,7 +278,6 @@ $duration = trim($duration);
         }
 
         DB::transaction(function () use ($plan) {
-            $plan->features()->delete();
             $plan->delete();
         });
 
@@ -303,22 +308,5 @@ $duration = trim($duration);
         ], 200);
     }
 
-    /* ==========================================================
-     | Private Helpers
-     ========================================================== */
 
-    /**
-     * Sync feature strings to plan_features table.
-     */
-    private function syncFeatures(Plan $plan, array $features): void
-    {
-        $sanitized = collect($features)
-            ->map(fn($f) => trim((string) $f))
-            ->filter()
-            ->values();
-
-        foreach ($sanitized as $feature) {
-            $plan->features()->create(['feature' => $feature]);
-        }
-    }
 }
