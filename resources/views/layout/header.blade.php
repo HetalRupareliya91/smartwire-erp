@@ -132,6 +132,19 @@ $admin = App\Models\User::where('role', 'admin')->first();
 </style>
 @php
 $user = auth()->user();
+$userPlan = $user->plan_id ? \App\Models\Plan::find($user->plan_id) : null;
+$planDaysRemaining = 0;
+$planName = '';
+$planExpireDate = '';
+
+if ($userPlan && $userPlan->end_date) {
+    $endDate = \Carbon\Carbon::parse($userPlan->end_date)->startOfDay();
+    $now = \Carbon\Carbon::now()->startOfDay();
+    $planDaysRemaining = $now->diffInDays($endDate, false); 
+    
+    $planName = $userPlan->name ?? 'Unknown';
+    $planExpireDate = $endDate->format('d-m-Y');
+}
 @endphp
 
 <div class="header">
@@ -167,6 +180,24 @@ $user = auth()->user();
 
     <ul class="nav user-menu">
         <div class="d-flex align-items-center">
+            @if($userPlan)
+            <div class="me-3 d-none d-lg-block">
+                <a href="{{ route('plans.myplan') }}" class="text-decoration-none">
+                    <div class="border rounded px-3 py-1 d-flex align-items-center bg-white shadow-sm" style=" height: 38px;">
+                        <div class="me-2 d-flex align-items-center justify-content-center" style="color: #f39c12; font-size: 14px; width: 24px; height: 24px; background-color: #fdf5e0; border-radius: 50%;">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="me-2 text-start">
+                            <div style="font-weight: 700; color: #333; font-size: 12px; line-height: 1.2;">{{ $planName }}</div>
+                            <div style="font-size: 10px; color: #777; line-height: 1.2;">Expires: {{ $planExpireDate }}</div>
+                        </div>
+                        @if($planDaysRemaining <= 30)
+                        <span class="badge ms-1" style="background-color: #f39c12; color: #fff; font-size: 9px; padding: 4px 6px;">Expiring Soon</span>
+                        @endif
+                    </div>
+                </a>
+            </div>
+            @endif
             @if(in_array($user->role, ['admin']))
             <div class="me-3" id="subBranchContainer" style="display: none;">
                 <div class="d-flex align-items-center">

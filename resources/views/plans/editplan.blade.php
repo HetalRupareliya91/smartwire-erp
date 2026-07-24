@@ -38,6 +38,12 @@
                         </div>
 
                         <div class="col-md-3">
+                            <label class="form-label">Total Amount</label>
+                            <input type="number" name="total_amount" id="total_amount" class="form-control" step="0.01" min="0" readonly>
+                            <span class="error_total_amount text-danger"></span>
+                        </div>
+
+                        <div class="col-md-3">
                             <label class="form-label">Start Date <span class="text-danger">*</span></label>
                             <input type="date" name="start_date" id="start_date" class="form-control">
                             <span class="error_start_date text-danger"></span>
@@ -88,27 +94,18 @@
                             <span class="error_storage_limit text-danger"></span>
                         </div>
 
+                        <div class="col-md-3">
+                            <label class="form-label">Features</label>
+                            <textarea name="features" id="features" class="form-control" rows="3" placeholder="Enter features separated by new lines or commas"></textarea>
+                            <span class="error_features text-danger"></span>
+                        </div>
+
                         <div class="col-3">
                             <label class="form-label">Subtitle</label>
                             <textarea name="subtitle" id="subtitle" class="form-control" rows="3"></textarea>
                             <span class="error_subtitle text-danger"></span>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Features</h5>
-                    <button type="button" class="btn btn-sm btn-primary" id="addFeatureBtn">
-                        <i class="fa-solid fa-plus"></i> Add Feature
-                    </button>
-                </div>
-                <div class="card-body">
-                    <div id="featuresWrapper">
-                        {{-- rows populated by JS after plan data is fetched --}}
-                    </div>
-                    <span class="error_features text-danger"></span>
                 </div>
             </div>
 
@@ -124,36 +121,7 @@
 
 @push('js')
     <script>
-        // ─── Helpers ─────────────────────────────────────────────────────────────────
-        function makeFeatureRow(value) {
-            var row = document.createElement('div');
-            row.className = 'input-group mb-2 feature-row';
-            row.innerHTML =
-                '<input type="text" name="features[]" class="form-control" placeholder="Enter feature" value="' +
-                $('<div>').text(value || '').html() + '">' +
-                '<button type="button" class="btn btn-outline-danger remove-feature">Remove</button>';
-            return row;
-        }
-
-        // ─── Add / Remove feature rows ───────────────────────────────────────────────
-        document.addEventListener('DOMContentLoaded', function() {
-            var wrapper = document.getElementById('featuresWrapper');
-            var addBtn = document.getElementById('addFeatureBtn');
-
-            addBtn.addEventListener('click', function() {
-                wrapper.appendChild(makeFeatureRow(''));
-            });
-
-            wrapper.addEventListener('click', function(e) {
-                if (e.target.classList.contains('remove-feature')) {
-                    if (wrapper.querySelectorAll('.feature-row').length > 1) {
-                        e.target.closest('.feature-row').remove();
-                    } else {
-                        e.target.closest('.feature-row').querySelector('input').value = '';
-                    }
-                }
-            });
-        });
+        // Feature dynamic rows removed, features is now a text area
 
         // ─── Main logic ──────────────────────────────────────────────────────────────
         $(document).ready(function() {
@@ -197,9 +165,14 @@ function calculateDuration() {
     if (days > 0) duration += days + ' Day';
 
     $('#duration').val(duration.trim());
+    
+    let totalMonths = (years * 12) + months + (days / 30);
+    let price = parseFloat($('#price').val()) || 0;
+    let totalAmount = price * totalMonths;
+    $('#total_amount').val(totalAmount > 0 ? Math.round(totalAmount).toFixed(2) : '');
 }
 
-$('#start_date, #end_date').on('change', calculateDuration);
+$('#start_date, #end_date, #price').on('change keyup', calculateDuration);
             var authToken = localStorage.getItem('authToken');
 
             // Extract plan ID from the URL  e.g. /plans/edit/5 → 5
@@ -225,6 +198,7 @@ $('#start_date, #end_date').on('change', calculateDuration);
                     $('#plan_id').val(plan.id);
                     $('#name').val(plan.name);
                     $('#price').val(plan.price);
+                    $('#total_amount').val(plan.total_amount);
                     $('#start_date').val(plan.start_date ? plan.start_date.substring(0, 10) : '');
                     $('#end_date').val(plan.end_date ? plan.end_date.substring(0, 10) : '');
                     $('#duration').val(plan.duration);
@@ -243,18 +217,15 @@ $('#start_date, #end_date').on('change', calculateDuration);
                     $('#subtitle').val(plan.subtitle);
 
                     // Populate features
-                    var wrapper = document.getElementById('featuresWrapper');
-                    wrapper.innerHTML = '';
-
-                    var features = (plan.features && plan.features.length) ?
-                        plan.features :
-                        [{
-                            feature: ''
-                        }];
-
-                    features.forEach(function(f) {
-                        wrapper.appendChild(makeFeatureRow(f.feature || ''));
-                    });
+                    if (plan.features && Array.isArray(plan.features)) {
+                        // Features is an array, join by newline
+                        $('#features').val(plan.features.join('\n'));
+                    } else if (plan.features) {
+                        $('#features').val(plan.features);
+                    }
+                    
+                    // Auto-calculate the total amount using the fetched dates and price
+                    calculateDuration();
                 },
                 error: function(xhr) {
                     console.error(xhr.responseText);
@@ -274,8 +245,7 @@ $('#start_date, #end_date').on('change', calculateDuration);
                         )
                     .prop('disabled', true);
 
-                // Clear previous errors
-                $('.error_name, .error_price, .error_start_date, .error_end_date,' +
+                $('.error_name, .error_price, .error_total_amount, .error_start_date, .error_end_date,' +
                     '.error_duration, .error_is_active, .error_user_limit, ' +
                     '.error_branch_limit, .error_storage_limit,.error_subtitle, .error_features').text('');
 

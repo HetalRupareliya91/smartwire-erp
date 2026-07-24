@@ -28,11 +28,17 @@
                         <span class="error_name text-danger"></span>
                     </div>
 
-                    <div class="col-md-3">
-                        <label class="form-label">Price</label>
-                        <input type="number" name="price" id="price" class="form-control" step="0.01" min="0">
-                        <span class="error_price text-danger"></span>
-                    </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Price <span class="text-danger">*</span></label>
+                            <input type="number" name="price" id="price" class="form-control" step="0.01" min="0">
+                            <span class="error_price text-danger"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Total Amount</label>
+                            <input type="number" name="total_amount" id="total_amount" class="form-control" step="0.01" min="0" readonly>
+                            <span class="error_total_amount text-danger"></span>
+                        </div>
 
                     <div class="col-md-3">
     <label class="form-label">Start Date <span class="text-danger">*</span></label>
@@ -84,30 +90,18 @@
                         <span class="error_storage_limit text-danger"></span>
                     </div>
 
-                    <div class="col-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Features</label>
+                        <textarea name="features" id="features" class="form-control" rows="3" placeholder="Enter features separated by new lines or commas"></textarea>
+                        <span class="error_features text-danger"></span>
+                    </div>
+
+                    <div class="col-3 d-none">
                         <label class="form-label">Subtitle</label>
                         <textarea name="subtitle" id="subtitle" class="form-control" rows="3"></textarea>
                         <span class="error_subtitle text-danger"></span>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Features</h5>
-                <button type="button" class="btn btn-sm btn-primary" id="addFeatureBtn">
-                    <i class="fa-solid fa-plus"></i> Add Feature
-                </button>
-            </div>
-            <div class="card-body">
-                <div id="featuresWrapper">
-                    <div class="input-group mb-2 feature-row">
-                        <input type="text" name="features[]" class="form-control" placeholder="Enter feature">
-                        <button type="button" class="btn btn-outline-danger remove-feature">Remove</button>
-                    </div>
-                </div>
-                <span class="error_features text-danger"></span>
             </div>
         </div>
 
@@ -123,30 +117,7 @@
 
 @push('js')
 <script>
-    // ─── Add / Remove feature rows ───────────────────────────────────────────
-    document.addEventListener('DOMContentLoaded', function () {
-        const wrapper  = document.getElementById('featuresWrapper');
-        const addBtn   = document.getElementById('addFeatureBtn');
-
-        addBtn.addEventListener('click', function () {
-            const row = document.createElement('div');
-            row.className = 'input-group mb-2 feature-row';
-            row.innerHTML = '<input type="text" name="features[]" class="form-control" placeholder="Enter feature">'
-                          + '<button type="button" class="btn btn-outline-danger remove-feature">Remove</button>';
-            wrapper.appendChild(row);
-        });
-
-        wrapper.addEventListener('click', function (e) {
-            if (e.target.classList.contains('remove-feature')) {
-                // keep at least one row
-                if (wrapper.querySelectorAll('.feature-row').length > 1) {
-                    e.target.closest('.feature-row').remove();
-                } else {
-                    e.target.closest('.feature-row').querySelector('input').value = '';
-                }
-            }
-        });
-    });
+    // Feature rows functionality removed as features is now a text area
 
     // ─── Submit via Ajax ─────────────────────────────────────────────────────
     $(document).ready(function () {
@@ -189,10 +160,15 @@ function calculateDuration() {
         if (days > 0) duration += days + ' Day';
 
         $('#duration').val(duration.trim());
+        
+        let totalMonths = (years * 12) + months + (days / 30);
+        let price = parseFloat($('#price').val()) || 0;
+        let totalAmount = price * totalMonths;
+        $('#total_amount').val(totalAmount > 0 ? Math.round(totalAmount).toFixed(2) : '');
     }
 }
 
-$('#start_date, #end_date').on('change', calculateDuration);
+$('#start_date, #end_date, #price').on('change keyup', calculateDuration);
         $(document).on('click', '.submit', function (e) {
             e.preventDefault();
 
@@ -214,7 +190,7 @@ $('#start_date, #end_date').on('change', calculateDuration);
             }
 
             // clear all previous errors
-            $('.error_name, .error_price, .error_duration, .error_is_active, ' +
+            $('.error_name, .error_price, .error_total_amount, .error_duration, .error_is_active, ' +
               '.error_user_limit, .error_branch_limit, .error_storage_limit, ' +
               '.error_subtitle, .error_features').text('');
 
@@ -251,7 +227,7 @@ $('#start_date, #end_date').on('change', calculateDuration);
                         var errors = xhr.responseJSON.errors;
 
                         // clear first
-                        $('.error_name, .error_price, .error_duration, .error_is_active, ' +
+                        $('.error_name, .error_price, .error_total_amount, .error_duration, .error_is_active, ' +
                           '.error_user_limit, .error_branch_limit, .error_storage_limit, ' +
                           '.error_subtitle, .error_features').text('');
 

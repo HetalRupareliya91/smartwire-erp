@@ -32,14 +32,14 @@
         <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap">
             <div class="mb-3 mb-md-0">
                 <div class="d-flex align-items-center mb-3">
-                    <h2 class="mb-0 text-white me-3" style="font-weight: 700;">{{ $plan->name }}</h2>
+                    <h2 class="mb-0 text-white me-3 text-capitalize" style="font-weight: 700;">{{ $plan->name }}</h2>
                     @if($planDaysRemaining <= 30)
                     <span class="badge rounded-pill" style="background-color: rgba(243, 156, 18, 0.2); color: #ffd166; border: 1px solid #ffd166; padding: 6px 12px; font-weight: 600;">
                         <i class="fas fa-exclamation-triangle me-1"></i> Expiring Soon
                     </span>
                     @endif
                 </div>
-                <p class="mb-4 text-capitalize" style="opacity: 0.8; font-size: 14px;">{{ $plan->subtitle ?? 'ddasd' }}</p>
+                <p class="mb-4 text-capitalize" style="opacity: 0.8; font-size: 14px;">{{ $plan->subtitle ?? '' }}</p>
                 <div class="d-flex gap-4" style="font-size: 13px; font-weight: 500;">
                     <div><i class="far fa-calendar-alt" style="color: #ffd166;"></i> Start Date: {{ $plan->start_date ? \Carbon\Carbon::parse($plan->start_date)->format('d-m-Y') : 'N/A' }}</div>
                     <div><i class="far fa-calendar-alt" style="color: #ffd166;"></i> End Date: {{ $plan->end_date ? \Carbon\Carbon::parse($plan->end_date)->format('d-m-Y') : 'N/A' }}</div>
@@ -47,9 +47,9 @@
             </div>
             
             <div style="background-color: rgba(255,255,255,0.15); padding: 15px 30px; border-radius: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">
-                <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; margin-bottom: 5px; font-weight: 600;">Subscription Price</div>
-                <h2 class="mb-1 text-white" style="font-weight: 700;">₹{{ number_format($plan->price ?? 0, 2) }}</h2>
-                <div style="font-size: 13px; color: #ffd166; font-weight: 500;">
+                <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; margin-bottom: 5px; font-weight: 600;">Total Amount</div>
+                <h2 class="mb-1 text-white" style="font-weight: 700;">₹{{ number_format($plan->total_amount ?? ($plan->price ?? 0), 2) }}</h2>
+                <div style="font-size: 13px; color: #ffd166; font-weight: 500; margin-bottom: 5px;">
                     @if($plan->duration == 'month')
                         1 Month
                     @elseif($plan->duration == 'year')
@@ -58,6 +58,9 @@
                         {{ $plan->duration }}
                     @endif
                 </div>
+                <!-- <div style="font-size: 12px; opacity: 0.8; font-weight: 500;">
+                    (Price: ₹{{ number_format($plan->price ?? 0, 2) }})
+                </div> -->
             </div>
         </div>
     </div>
@@ -72,11 +75,11 @@
         </div>
         <div class="card-body p-4">
             <div class="row">
-            @if($plan->features && $plan->features->count() > 0)
+            @if(is_array($plan->features) && count($plan->features) > 0)
                 @foreach($plan->features as $feature)
                     <div class="col-md-12 mb-3">
                         <div class="p-3" style="background-color: #fafbfc; border-radius: 8px; border: 1px solid #f1f1f1; color: #555; font-weight: 500;">
-                            <i class="fas fa-check text-success me-2" style="background-color: #e6f9ed; padding: 5px; border-radius: 50%; font-size: 10px;"></i> {{ $feature->feature }}
+                            <i class="fas fa-check text-success me-2" style="background-color: #e6f9ed; padding: 5px; border-radius: 50%; font-size: 10px;"></i> {{ $feature }}
                         </div>
                     </div>
                 @endforeach
