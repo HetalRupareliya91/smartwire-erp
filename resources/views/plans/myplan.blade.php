@@ -77,7 +77,7 @@
             <div class="row">
             @if(is_array($plan->features) && count($plan->features) > 0)
                 @foreach($plan->features as $feature)
-                    <div class="col-md-12 mb-3">
+                    <div class="col-md-3 mb-3">
                         <div class="p-3" style="background-color: #fafbfc; border-radius: 8px; border: 1px solid #f1f1f1; color: #555; font-weight: 500;">
                             <i class="fas fa-check text-success me-2" style="background-color: #e6f9ed; padding: 5px; border-radius: 50%; font-size: 10px;"></i> {{ $feature }}
                         </div>
