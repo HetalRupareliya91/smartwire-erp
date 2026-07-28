@@ -923,7 +923,9 @@ class SalesController extends Controller
                         'discount'        => $item['discount'] ?? 0,
                         'discount_amount' => $item['discount_amount'] ?? 0,
                         'profit_amt'      => $item['profit_amt'] ?? 0,
-                        'total_amount' => $item['price'] * $item['quantity'],
+                        'is_wifi'         => $item['is_wifi'] ?? 0,
+                        'wifi_price'      => $item['wifi_price'] ?? 0,
+                        'total_amount' => ($item['price'] * $item['quantity']) + (isset($item['is_wifi']) && $item['is_wifi'] ? ($item['wifi_price'] ?? 1275) : 0),
                         'branch_id'    => $branchIdToUse,
                         'created_by'   => $userData->id,
                         'conf_switches_6a'      => $item['config']['switches_6a'] ?? null,
@@ -1809,9 +1811,14 @@ class SalesController extends Controller
                     }
                     
                     $totalItemDiscountAmt += ($itemDiscountAmt * $quantity);
-                    $finalPrice = $price - $itemDiscountAmt;
-                    $subtotal += $finalPrice * $quantity;
-                    $preDiscountSubtotal += $price * $quantity;
+                    
+                    $isWifi = !empty($request->is_wifi[$productId]) ? 1 : 0;
+                    $wifiPrice = $isWifi ? ($request->wifi_prices[$productId] ?? 1275) : 0;
+                    
+                    $sellingPrice = $price + $profitAmt;
+                    $finalPrice = $sellingPrice - $itemDiscountAmt;
+                    $subtotal += ($finalPrice * $quantity) + $wifiPrice;
+                    $preDiscountSubtotal += ($sellingPrice * $quantity) + $wifiPrice;
                 }
             }
 
@@ -2011,8 +2018,12 @@ class SalesController extends Controller
                         $itemDiscountAmt = $price * ($itemDiscountPerc / 100);
                     }
                     
-                    $finalPrice = $price - $itemDiscountAmt;
-                    $total = $price * $quantity; // Store total_amount without discount
+                    $isWifi = !empty($request->is_wifi[$productId]) ? 1 : 0;
+                    $wifiPrice = $isWifi ? ($request->wifi_prices[$productId] ?? 1275) : 0;
+                    
+                    $sellingPrice = $price + $profitAmt;
+                    $finalPrice = $sellingPrice - $itemDiscountAmt;
+                    $total = ($sellingPrice * $quantity) + $wifiPrice; // Store total_amount without discount
 
                     $itemConfig = $request->configuration_details[$productId] ?? [];
 
@@ -2032,6 +2043,9 @@ class SalesController extends Controller
                             'total_amount' => $total,
                             'branch_id'    => $branchIdToUse,
                             'created_by'   => $userData->id,
+                            
+                            'is_wifi'      => $isWifi,
+                            'wifi_price'   => $wifiPrice,
                             
                             'conf_switches_6a' => $itemConfig['switches_6a'] ?? null,
                             'conf_switches_16a' => $itemConfig['switches_16a'] ?? null,

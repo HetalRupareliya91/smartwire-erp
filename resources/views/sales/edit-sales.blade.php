@@ -729,6 +729,7 @@
                                 <tr>
                                     <th>#</th>
                                     <th>Product Name</th>
+                                    <th class="wifi-col">Wifi</th>
                                     <th>QTY</th>
                                     <th>Price</th>
                                     <th>Profit Amt</th>
@@ -886,6 +887,12 @@
                                             @endphp
                                             <a href="javascript:void(0);">{{ $displayName }}</a>
                                             {!! $configDetailsHtml !!}
+                                        </td>
+                                        <td data-label="Wifi" class="wifi-col">
+                                            <div class="form-check form-switch mb-1">
+                                                <input class="form-check-input wifi-checkbox" type="checkbox" name="is_wifi[{{ $item->product_id }}]" value="1" {{ $item->is_wifi ? 'checked' : '' }} data-product-id="{{ $item->product_id }}">
+                                            </div>
+                                            <input type="number" name="wifi_prices[{{ $item->product_id }}]" class="form-control wifi-price-input {{ $item->is_wifi ? '' : 'd-none' }}" value="{{ $item->is_wifi ? ($item->wifi_price > 0 ? number_format($item->wifi_price, 0, '.', '') : '1275') : '' }}" step="1" min="0" data-product-id="{{ $item->product_id }}" placeholder="Price" style="width: 80px;" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
                                         </td>
                                         <td data-label="QTY">
                                             <input type="number" name="quantities[{{ $item->product_id }}]"
@@ -1501,7 +1508,9 @@ $(document).ready(function () {
             // Add product to table
             function addProductToTable(productId, productName, productImage, productPrice, quantity = 1, configData = null) {
                 const profitPercent = parseFloat($('#profit-input').val()) || 0;
-                const sellingPrice = parseFloat(productPrice) * (1 + profitPercent / 100);
+                const basePriceInput = parseFloat(productPrice);
+                const profitPerUnit = basePriceInput * (profitPercent / 100);
+                const sellingPrice = basePriceInput + profitPerUnit;
                 const rowCount = $('tbody tr[data-product-id]').length + 1;
                 
                 let configDetailsHtml = '';
@@ -1556,6 +1565,12 @@ $(document).ready(function () {
                     <a href="javascript:void(0);">${productName}</a>
                     ${configDetailsHtml}
                 </td>
+                <td data-label="Wifi" class="wifi-col">
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input wifi-checkbox" type="checkbox" name="is_wifi[${productId}]" value="1" data-product-id="${productId}">
+                    </div>
+                    <input type="number" name="wifi_prices[${productId}]" class="form-control wifi-price-input d-none" value="" step="1" min="0" data-product-id="${productId}" placeholder="Price" style="width: 80px;" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                </td>
                 <td data-label="QTY">
                     <input type="number"
                            name="quantities[${productId}]"
@@ -1570,7 +1585,7 @@ $(document).ready(function () {
                     <input type="number"
                            name="prices[${productId}]"
                            class="form-control price-input"
-                           value="${parseInt(sellingPrice)}"
+                           value="${parseInt(basePriceInput)}"
                            step="1"
                            min="0"
                            data-product-id="${productId}"
@@ -1674,19 +1689,27 @@ $(document).ready(function () {
                     const basePrice = parseFloat(option.data('price')) || 0;
 
                     const quantity = parseFloat($row.find('.quantity-input').val()) || 0;
-                    const sellingPrice = parseFloat($row.find('.price-input').val()) || 0;
+                    const basePriceFromInput = parseFloat($row.find('.price-input').val()) || 0;
                     
-                    // Calculate Profit Amount per unit (Selling Price - Base Price)
-                    const profitPerUnit = sellingPrice - basePrice;
+                    // Calculate Profit Amount per unit based on Profit(%)
+                    const profitPercent = parseFloat($('#profit-input').val()) || 0;
+                    const profitPerUnit = basePriceFromInput * (profitPercent / 100);
                     $row.find('.profit-amount').text(profitPerUnit.toFixed(2));
+                    
+                    const sellingPrice = basePriceFromInput + profitPerUnit;
+                    
+                    let wifiPrice = 0;
+                    if ($row.find('.wifi-checkbox').is(':checked')) {
+                        wifiPrice = parseFloat($row.find('.wifi-price-input').val()) || 0;
+                    }
                     
                     const itemDiscountPerc = parseFloat($row.find('.item-discount-input').val()) || 0;
                     
-                    const rowPreDiscountTotal = quantity * sellingPrice;
+                    const rowPreDiscountTotal = (quantity * sellingPrice) + wifiPrice;
                     const itemDiscountAmt = sellingPrice * (itemDiscountPerc / 100);
                     const rowDiscountAmt = quantity * itemDiscountAmt;
                     const finalSellingPrice = sellingPrice - itemDiscountAmt;
-                    const rowTotal = quantity * finalSellingPrice;
+                    const rowTotal = (quantity * finalSellingPrice) + wifiPrice;
 
                     // Update row displays
                     $row.find('.total-amount').text(rowPreDiscountTotal.toFixed(2));
@@ -1914,6 +1937,7 @@ $(document).ready(function () {
             });
 
             // Handle profit input change
+            // Handle profit input change
             $('#profit-input').on('input', function() {
                 let profitPercent = parseFloat($(this).val()) || 0;
                 
@@ -1921,15 +1945,6 @@ $(document).ready(function () {
                     profitPercent = 100;
                     $(this).val(100);
                 }
-                
-                $('tbody tr[data-product-id]').each(function() {
-                    const productId = $(this).data('product-id');
-                    const option = $('.product-select option[value="' + productId + '"]');
-                    const basePrice = parseFloat(option.data('price')) || 0;
-                    
-                    const sellingPrice = basePrice * (1 + profitPercent / 100);
-                    $(this).find('.price-input').val(sellingPrice.toFixed(2));
-                });
                 
                 window.calculateAllTotals();
             });
@@ -2281,13 +2296,11 @@ $(document).ready(function () {
                             }
                             
                             tr.find('.quantity-input').val(qty);
-                            const profitPercent = parseFloat($('#profit-input').val()) || 0;
-                            const sellingPrice = parseFloat(price) * (1 + profitPercent / 100);
-                            tr.find('.price-input').val(parseInt(sellingPrice));
+                            tr.find('.price-input').val(parseInt(price));
                             
                             let option = $('.product-select option[value="' + editConfigProductId + '"]');
                             if (option.length) {
-                                option.text(productName + ' - ' + parseInt(sellingPrice));
+                                option.text(productName + ' - ' + parseInt(price));
                                 option.data('name', productName);
                                 option.data('price', price); 
                             }
@@ -2352,6 +2365,25 @@ $(document).ready(function () {
                     $('#configurator-section').removeClass('d-none');
                 }
 
+                // Handle Wifi checkbox change
+                $(document).on('change', '.wifi-checkbox', function() {
+                    const priceInput = $(this).closest('td').find('.wifi-price-input');
+                    if ($(this).is(':checked')) {
+                        priceInput.removeClass('d-none');
+                        if (!priceInput.val()) {
+                            priceInput.val('1275');
+                        }
+                    } else {
+                        priceInput.addClass('d-none');
+                    }
+                    window.calculateAllTotals();
+                });
+
+                // Handle Wifi price input change
+                $(document).on('input', '.wifi-price-input', function() {
+                    window.calculateAllTotals();
+                });
+
                 // Form submission handler
             $(document).on("click", '.btn-submit', function(e) {
                
@@ -2375,6 +2407,8 @@ $(document).ready(function () {
                     product_ids: $('.product-select').val(),
                     quantities: {},
                     prices: {},
+                    is_wifi: {},
+                    wifi_prices: {},
                     profit_amts: {},
                     item_discounts: {},
                     item_discount_amounts: {},
@@ -2424,6 +2458,20 @@ $(document).ready(function () {
                 $('.price-input').each(function() {
                     const productId = $(this).closest('tr').data('product-id');
                     formData.prices[productId] = $(this).val();
+                });
+
+                // Collect wifi data
+                $('.wifi-checkbox').each(function() {
+                    const productId = $(this).closest('tr').data('product-id');
+                    const isChecked = $(this).is(':checked');
+                    formData.is_wifi[productId] = isChecked ? 1 : 0;
+                    
+                    if (isChecked) {
+                        const wifiPrice = $(this).closest('td').find('.wifi-price-input').val();
+                        formData.wifi_prices[productId] = wifiPrice || 1275;
+                    } else {
+                        formData.wifi_prices[productId] = 0;
+                    }
                 });
 
                 // Collect profit_amts and calculate sale_profit

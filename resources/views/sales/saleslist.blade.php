@@ -1389,7 +1389,7 @@
                             </div>
                         </div>`,
                         order.created_date,
-                        order.user?.name || '',
+                        `<div style="word-wrap: break-word; word-break: break-word; white-space: normal; min-width: 150px; max-width: 250px; line-height: 1.4;">${order.user?.name || ''}</div>`,
                         quotationStatusHtml,
                         PaymentStatusHtml,
                         deliveryStatusHtml,
