@@ -515,6 +515,11 @@
                                                         $details[] = "{$label}: {$val}";
                                                     }
                                                 }
+                                                
+                                                if ($item->is_wifi) {
+                                                    $wifiPrice = $item->wifi_price ?: 1275;
+                                                    $details[] = "Wifi: {$wifiPrice}";
+                                                }
                                             @endphp
                                             @if(!empty($details))
                                                 <div style="font-size: 10px; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word;">

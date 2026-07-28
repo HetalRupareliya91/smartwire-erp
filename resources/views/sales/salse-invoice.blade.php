@@ -742,6 +742,11 @@
                                         details.push(`<b>${label}:</b> ${val}`);
                                     }
                                 }
+                                
+                                if (item.is_wifi) {
+                                    details.push(`<b>Wifi:</b> ${item.wifi_price || 1275}`);
+                                }
+                                
                                 if (details.length > 0) {
                                     configDetailsHTML += `<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word;">${details.join(' | ')}</div>`;
                                 }

@@ -47,6 +47,8 @@ class OrderItem extends Model
         'conf_curtain_capacity',
         'conf_curtain_track_type',
         'conf_track_size',
+        'is_wifi',
+        'wifi_price',
         'created_at',
         'updated_at',
     ];

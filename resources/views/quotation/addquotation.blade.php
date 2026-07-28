@@ -841,7 +841,7 @@
     }
 }
 .product-table {
-    height: 20vh !important;
+    height: 50vh !important;
     overflow: auto;
 }
 
@@ -1859,14 +1859,19 @@
                     // Calculate subtotal from selected items
                     selectedItems.forEach(function(item) {
                         const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
+                        let itemTotal = 0;
                         if (item.config && item.config.price !== undefined && item.config.discountAmt !== undefined) {
                             const originalPrice = parseFloat(item.config.price);
                             const discountAmt = parseFloat(item.config.discountAmt);
-                            subtotal += (originalPrice * item.quantity);
+                            itemTotal = (originalPrice * item.quantity);
                             itemLevelDiscount += (discountAmt * item.quantity);
                         } else {
-                            subtotal += (price * item.quantity);
+                            itemTotal = (price * item.quantity);
                         }
+                        if (item.is_wifi) {
+                            itemTotal += parseFloat(item.wifi_price || 1275);
+                        }
+                        subtotal += itemTotal;
                     });
 
                     // Add labour items to subtotal - only for subAdminId == 1 and userRole == 'admin'
@@ -1890,12 +1895,17 @@
                     let productsSubtotal = 0;
                     selectedItems.forEach(function(item) {
                         const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
+                        let itemTotal = 0;
                         if (item.config && item.config.price !== undefined) {
                             const originalPrice = parseFloat(item.config.price);
-                            productsSubtotal += (originalPrice * item.quantity);
+                            itemTotal = (originalPrice * item.quantity);
                         } else {
-                            productsSubtotal += (price * item.quantity);
+                            itemTotal = (price * item.quantity);
                         }
+                        if (item.is_wifi) {
+                            itemTotal += parseFloat(item.wifi_price || 1275);
+                        }
+                        productsSubtotal += itemTotal;
                     });
 
                     // Calculate labour items subtotal - only for subAdminId == 1 and userRole == 'admin'
@@ -2090,17 +2100,37 @@
 
                         productHtml += `
                         <ul class="product-lists">
-                            <li style="max-width: 800px !important;">
+                            <li style="flex: 1 1 auto; min-width: 0; padding-right: 15px;">
                                 <div class="productimg">
                                     <div class="productcontet" style="text-align: left;">
                                         <h4 style="text-transform: capitalize; white-space: normal; line-height: 1.2; text-align: left;justify-content: left;">${item.name}</h4>
                                         ${configDetailsHtml}
-                                        <div class="increment-decrement" style="margin-top: 6px;">
-                                            <div class="input-groups">
-                                                <input type="button" value="-" class="button-minus dec button" data-id="${item.id}">
-                                                <input type="text" name="quantity" value="${item.quantity}" class="quantity-field" data-id="${item.id}" data-stock="${item.stock}">
-                                                <input type="button" value="+" class="button-plus inc button" data-id="${item.id}">
+                                        <div style="display: flex; align-items: center; gap: 20px; margin-top: 6px; flex-wrap: wrap;">
+                                            <div class="increment-decrement">
+                                                <div class="input-groups">
+                                                    <input type="button" value="-" class="button-minus dec button" data-id="${item.id}">
+                                                    <input type="text" name="quantity" value="${item.quantity}" class="quantity-field" data-id="${item.id}" data-stock="${item.stock}">
+                                                    <input type="button" value="+" class="button-plus inc button" data-id="${item.id}">
+                                                </div>
                                             </div>
+                                            
+                                            <!-- Wifi Section Start -->
+                                            <div class="wifi-section" style="display: ${(new URLSearchParams(window.location.search).get('sale_type') === 'home_quotation' || $('#homeQuotationToggle').is(':checked')) ? 'block' : 'none'};" data-id="${item.id}">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="form-check form-switch" style="padding-left: 2.5em; margin-bottom: -5px;">
+                                                        <input class="form-check-input wifi-checkbox" type="checkbox" data-id="${item.id}" id="wifi_${item.id}" ${item.is_wifi ? 'checked' : ''} style="cursor: pointer; width: 2.5em; height: 1.25em;">
+                                                        <label class="form-check-label mb-0 fw-bold" for="wifi_${item.id}" style="font-size: 13px; color: #5e5873; cursor: pointer; user-select: none;">Wifi</label>
+                                                    </div>
+                                                    <input type="number" 
+                                                           class="form-control form-control-sm wifi-price-input" 
+                                                           data-id="${item.id}"
+                                                           value="${item.wifi_price || 1275}"
+                                                           step="1" min="0" onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                                                           style="width: 100px; text-align: right; visibility: ${item.is_wifi ? 'visible' : 'hidden'};"
+                                                           placeholder="Price">
+                                                </div>
+                                            </div>
+                                            <!-- Wifi Section End -->
                                         </div>
 
                                     </div>
@@ -2251,6 +2281,40 @@
                                 item.config.discountAmt = (newPrice * parseFloat(item.config.discountPerc)) / 100;
                             }
                         }
+                        selectedItems.set(itemId, item);
+                        updateTotalItems();
+                    }
+                });
+
+                $(document).on("change", ".wifi-checkbox", function() {
+                    var itemId = $(this).data("id");
+                    var isChecked = $(this).is(":checked");
+                    
+                    if (selectedItems.has(itemId)) {
+                        var item = selectedItems.get(itemId);
+                        item.is_wifi = isChecked;
+                        if (isChecked && !item.wifi_price) {
+                            item.wifi_price = 1275;
+                        }
+                        selectedItems.set(itemId, item);
+                        
+                        var $section = $(this).closest('.wifi-section');
+                        $section.find('.wifi-price-input').css('visibility', isChecked ? 'visible' : 'hidden');
+                        if (isChecked) {
+                            $section.find('.wifi-price-input').val(item.wifi_price);
+                        }
+                        
+                        updateTotalItems();
+                    }
+                });
+
+                $(document).on("change", ".wifi-price-input", function() {
+                    var itemId = $(this).data("id");
+                    var newPrice = parseFloat($(this).val()) || 0;
+                    
+                    if (selectedItems.has(itemId)) {
+                        var item = selectedItems.get(itemId);
+                        item.wifi_price = newPrice;
                         selectedItems.set(itemId, item);
                         updateTotalItems();
                     }
@@ -2489,16 +2553,23 @@
                         let orderItems = [];
                     selectedItems.forEach(function(item) {
                         const price = parseFloat(String(item.price).replace(/[^0-9.-]+/g, ""));
+                        let total = price * item.quantity;
+                        if (item.is_wifi) {
+                            total += parseFloat(item.wifi_price || 1275);
+                        }
+                        
                         orderItems.push({
                             product_id: item.productId,
                             name: item.name,
                             quantity: item.quantity,
                             categoryId: item.categoryId,
                             price: price,
-                            total: price * item.quantity,
+                            total: total,
                             discount: item.config && item.config.discountPerc ? parseFloat(item.config.discountPerc) : 0,
                             discount_amount: item.config && item.config.discountAmt ? parseFloat(item.config.discountAmt) : 0,
-                            config: item.config || null
+                            config: item.config || null,
+                            is_wifi: item.is_wifi ? 1 : 0,
+                            wifi_price: item.is_wifi ? parseFloat(item.wifi_price || 1275) : 0
                         });
                     });
 
