@@ -35,8 +35,21 @@
                         </div>
 
                         <div class="col-md-3">
+                            <label class="form-label">Discount (%)</label>
+                            <input type="number" name="discount_percent" id="discount_percent" class="form-control" step="0.01" min="0" max="100" placeholder="0">
+                            <span class="error_discount_percent text-danger"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Final Price</label>
+                            <input type="number" name="final_price" id="final_price" class="form-control" step="0.01" min="0" readonly>
+                            <span class="error_final_price text-danger"></span>
+                        </div>
+
+                        <div class="col-md-3">
                             <label class="form-label">Total Amount</label>
                             <input type="number" name="total_amount" id="total_amount" class="form-control" step="0.01" min="0" readonly>
+                            <input type="hidden" name="total_price" id="total_price">
                             <span class="error_total_amount text-danger"></span>
                         </div>
 
@@ -96,8 +109,8 @@
                         <span class="error_features text-danger"></span>
                     </div>
 
-                    <div class="col-3 d-none">
-                        <label class="form-label">Subtitle</label>
+                    <div class="col-3">
+                        <label class="form-label">Remark</label>
                         <textarea name="subtitle" id="subtitle" class="form-control" rows="3"></textarea>
                         <span class="error_subtitle text-danger"></span>
                     </div>
@@ -122,6 +135,20 @@
     // ─── Submit via Ajax ─────────────────────────────────────────────────────
     $(document).ready(function () {
 function calculateDuration() {
+    let price = parseFloat($('#price').val()) || 0;
+    let discountPercent = parseFloat($('#discount_percent').val()) || 0;
+    if (discountPercent < 0) discountPercent = 0;
+    if (discountPercent > 100) discountPercent = 100;
+
+    let finalPrice = price - (price * (discountPercent / 100));
+    if (finalPrice < 0) finalPrice = 0;
+
+    if (price > 0) {
+        $('#final_price').val(finalPrice.toFixed(2));
+    } else {
+        $('#final_price').val('');
+    }
+
     let start = $('#start_date').val();
     let end = $('#end_date').val();
 
@@ -162,13 +189,15 @@ function calculateDuration() {
         $('#duration').val(duration.trim());
         
         let totalMonths = (years * 12) + months + (days / 30);
-        let price = parseFloat($('#price').val()) || 0;
-        let totalAmount = price * totalMonths;
-        $('#total_amount').val(totalAmount > 0 ? Math.round(totalAmount).toFixed(2) : '');
+        let payableRate = finalPrice > 0 ? finalPrice : price;
+        let totalAmount = payableRate * totalMonths;
+        let totalVal = totalAmount > 0 ? Math.round(totalAmount).toFixed(2) : '';
+        $('#total_amount').val(totalVal);
+        $('#total_price').val(totalVal);
     }
 }
 
-$('#start_date, #end_date, #price').on('change keyup', calculateDuration);
+$('#start_date, #end_date, #price, #discount_percent').on('change keyup input', calculateDuration);
         $(document).on('click', '.submit', function (e) {
             e.preventDefault();
 
@@ -190,7 +219,7 @@ $('#start_date, #end_date, #price').on('change keyup', calculateDuration);
             }
 
             // clear all previous errors
-            $('.error_name, .error_price, .error_total_amount, .error_duration, .error_is_active, ' +
+            $('.error_name, .error_price, .error_discount_percent, .error_final_price, .error_total_amount, .error_duration, .error_is_active, ' +
               '.error_user_limit, .error_branch_limit, .error_storage_limit, ' +
               '.error_subtitle, .error_features').text('');
 
@@ -227,7 +256,7 @@ $('#start_date, #end_date, #price').on('change keyup', calculateDuration);
                         var errors = xhr.responseJSON.errors;
 
                         // clear first
-                        $('.error_name, .error_price, .error_total_amount, .error_duration, .error_is_active, ' +
+                        $('.error_name, .error_price, .error_discount_percent, .error_final_price, .error_total_amount, .error_duration, .error_is_active, ' +
                           '.error_user_limit, .error_branch_limit, .error_storage_limit, ' +
                           '.error_subtitle, .error_features').text('');
 
@@ -266,6 +295,16 @@ $('#start_date, #end_date, #price').on('change keyup', calculateDuration);
                 $('.error_price').text('Price cannot be negative.');
             } else {
                 $('.error_price').text('');
+            }
+        });
+
+        // validate discount percent
+        $(document).on('input keyup', '#discount_percent', function () {
+            var value = parseFloat($(this).val());
+            if (!isNaN(value) && (value < 0 || value > 100)) {
+                $('.error_discount_percent').text('Discount % must be between 0 and 100.');
+            } else {
+                $('.error_discount_percent').text('');
             }
         });
     });

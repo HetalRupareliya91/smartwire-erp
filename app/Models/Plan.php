@@ -11,6 +11,8 @@ class Plan extends Model
     protected $fillable = [
         'name',
         'price',
+        'discount_percent',
+        'final_price',
         'duration',
         'start_date',
         'end_date',
@@ -22,11 +24,15 @@ class Plan extends Model
         'sub_branch_id',
         'features',
         'total_amount',
+        'total_price',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'discount_percent' => 'decimal:2',
+        'final_price' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'total_price' => 'decimal:2',
         'user_limit' => 'integer',
         'branch_limit' => 'integer',
         'storage_limit' => 'integer',
