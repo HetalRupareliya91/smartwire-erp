@@ -9,6 +9,18 @@ use Illuminate\Support\Facades\DB;
 
 class PlanController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            if (auth()->check() && auth()->user()->role === 'admin') {
+                if ($request->route()->getActionMethod() !== 'myplan') {
+                    abort(404);
+                }
+            }
+            return $next($request);
+        });
+    }
+
     public function index()
     {
         $plans = Plan::latest()->get();
