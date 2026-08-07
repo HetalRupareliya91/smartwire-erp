@@ -950,7 +950,7 @@ if ($userPlan && $userPlan->end_date) {
             display: none !important;
            } */
             .search-view {
-                width: 285px !important;
+                width: 250px !important;
             }
 
             .logo-view {
@@ -1031,7 +1031,7 @@ if ($userPlan && $userPlan->end_date) {
         }
 
         .search-view {
-            width: 285px !important;
+            width: 250px !important;
         }
 
         .logo-view {
