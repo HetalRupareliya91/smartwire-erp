@@ -330,6 +330,7 @@
                             {{ $sales->gst_option === 'with_gst' ? 'checked' : '' }} />
                         With GST
                     </label>
+                    <a href="{{ route('sales.list') }}" class="btn btn-secondary btn-sm" style="margin-left: 15px; padding: 4px 12px; border-radius: 4px; text-decoration: none;">Back</a>
                 </div>
             </div>
             <div id="gst-tax-type" class="gst-tax-type mb-2">
@@ -2245,109 +2246,171 @@ $(document).ready(function () {
                             track_size: $('#conf_track_size').val() || ''
                     };
                     
-                    if (editConfigProductId && editConfigRowElement) {
-                        let tr = editConfigRowElement;
-                        if (tr.length) {
-                            tr.attr('data-config', JSON.stringify(configData).replace(/'/g, "&apos;"));
-                            
-                            let configDetailsHtml = '';
-                            const details = [];
-                            const map = {
-                                color: 'Color',
-                                switches_6a: '6A SW',
-                                switches_16a: 'Switches (16A)',
-                                switches_2way: 'TW SW',
-                                switches_heavy: 'HV Switches',
-                                switches_curtain: 'Curtain Switches',
-                                switch_dimmer_2: '2DIM SW',
-                                socket_6a: 'Socket (6A)',
-                                socket_16a: 'Socket (16A)',
-                                fan_reg: 'Fan Regulator',
-                                door_bell: 'Door Bell',
-                                scene_ctrl: 'SC',
-                                panel_color: 'Panel Color',
-                                frame_color: 'Frame Color',
-                                icon_color: 'Icon Color',
-                                door_lock: 'Digital Door Lock',
-                                room: 'Room',
-                                location_in_room: 'Location',
-                                custom_icon: 'Custom Icon',
-                                technology: 'Technology',
-                                curtain_motor: 'Curtain Motor',
-                                curtain_type: 'Type',
-                                curtain_capacity: 'Capacity',
-                                curtain_track_type: 'Curtain Track Type',
-                                track_size: 'Track Size'
-                            };
-                            for (const [key, label] of Object.entries(map)) {
-                                const val = configData[key];
-                                if (val && val !== '0' && val !== 0 && val !== 'No' && val !== 'DC') {
-                                    details.push(`<b>${label}:</b> ${val}`);
+                    let btn = $(this);
+                    btn.prop('disabled', true);
+                    
+                    let authToken = localStorage.getItem("authToken");
+                    
+                    $.ajax({
+                        url: '/api/products/create-configured',
+                        type: 'POST',
+                        headers: { "Authorization": "Bearer " + authToken },
+                        data: {
+                            _token: '{{ csrf_token() }}',
+                            ...configData
+                        },
+                        success: function(res) {
+                            btn.prop('disabled', false);
+                            if (res.success) {
+                                let realProductId = res.product_id;
+                                let realProductName = res.name;
+                                
+                                if (editConfigProductId && editConfigRowElement) {
+                                    let tr = editConfigRowElement;
+                                    if (tr.length) {
+                                        // Update data-product-id if it changed
+                                        tr.attr('data-product-id', realProductId);
+                                        tr.attr('data-config', JSON.stringify(configData).replace(/'/g, "&apos;"));
+                                        
+                                        let configDetailsHtml = '';
+                                        const details = [];
+                                        const map = {
+                                            color: 'Color',
+                                            switches_6a: '6A SW',
+                                            switches_16a: 'Switches (16A)',
+                                            switches_2way: 'TW SW',
+                                            switches_heavy: 'HV Switches',
+                                            switches_curtain: 'Curtain Switches',
+                                            switch_dimmer_2: '2DIM SW',
+                                            socket_6a: 'Socket (6A)',
+                                            socket_16a: 'Socket (16A)',
+                                            fan_reg: 'Fan Regulator',
+                                            door_bell: 'Door Bell',
+                                            scene_ctrl: 'SC',
+                                            panel_color: 'Panel Color',
+                                            frame_color: 'Frame Color',
+                                            icon_color: 'Icon Color',
+                                            door_lock: 'Digital Door Lock',
+                                            room: 'Room',
+                                            location_in_room: 'Location',
+                                            custom_icon: 'Custom Icon',
+                                            technology: 'Technology',
+                                            curtain_motor: 'Curtain Motor',
+                                            curtain_type: 'Type',
+                                            curtain_capacity: 'Capacity',
+                                            curtain_track_type: 'Curtain Track Type',
+                                            track_size: 'Track Size'
+                                        };
+                                        for (const [key, label] of Object.entries(map)) {
+                                            const val = configData[key];
+                                            if (val && val !== '0' && val !== 0 && val !== 'No' && val !== 'DC') {
+                                                details.push(`<b>${label}:</b> ${val}`);
+                                            }
+                                        }
+                                        if (details.length > 0) {
+                                            configDetailsHtml = `<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">${details.join(' | ')}</div>`;
+                                        }
+                                        
+                                        tr.find('.product-name-cell a:not(.product-img)').text(realProductName);
+                                        tr.find('.product-name-cell div').remove(); 
+                                        if (configDetailsHtml) {
+                                            tr.find('.product-name-cell').append(configDetailsHtml);
+                                        }
+                                        
+                                        tr.find('.quantity-input').val(qty);
+                                        tr.find('.price-input').val(parseInt(price));
+                                        
+                                        let option = $('.product-select option[value="' + editConfigProductId + '"]');
+                                        if (option.length) {
+                                            if (editConfigProductId != realProductId) {
+                                                // If ID changed, we should update the option value or replace it
+                                                option.val(realProductId);
+                                            }
+                                            option.text(realProductName + ' - ' + parseInt(price));
+                                            option.data('name', realProductName);
+                                            option.data('price', price); 
+                                            // trigger change to sync selected values
+                                            $('.product-select').trigger('change.select2');
+                                        }
+                                        
+                                        if (typeof window.calculateAllTotals === 'function') {
+                                            window.calculateAllTotals();
+                                        } else {
+                                            $('.quantity-input').first().trigger('change');
+                                        }
+                                        
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Updated',
+                                            text: 'Product updated successfully!',
+                                            timer: 1000,
+                                            showConfirmButton: false
+                                        });
+                                    }
+                                    
+                                    editConfigProductId = null;
+                                    $('#btn-add-configured-product').text('+ Save');
+                                    
+                                } else {
+                                    // Check if duplicate exists
+                                    let existingTr = $('tbody tr[data-product-id="' + realProductId + '"]');
+                                    if (existingTr.length > 0) {
+                                        let qtyInput = existingTr.find('.quantity-input');
+                                        let currentQty = parseInt(qtyInput.val()) || 0;
+                                        qtyInput.val(currentQty + qty);
+                                        if (typeof window.calculateAllTotals === 'function') {
+                                            window.calculateAllTotals();
+                                        }
+                                        
+                                        Swal.fire({
+                                            icon: 'info',
+                                            title: 'Updated',
+                                            text: 'This configuration is already in the cart. Quantity has been increased.',
+                                            timer: 2000,
+                                            showConfirmButton: false
+                                        });
+                                    } else {
+                                        addProductToTable(realProductId, realProductName, '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', price, qty, configData);
+                                        
+                                        const newOption = new Option(realProductName, realProductId, false, true);
+                                        $(newOption).attr('data-price', price);
+                                        $('.product-select').append(newOption).trigger('change');
+                                        
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Added',
+                                            text: 'Product added to cart!',
+                                            timer: 1000,
+                                            showConfirmButton: false
+                                        });
+                                    }
                                 }
-                            }
-                            if (details.length > 0) {
-                                configDetailsHtml = `<div style="font-size: 11px; color: #666; margin-top: 4px; line-height: 1.4; white-space: normal; word-break: break-word; text-align: left;">${details.join(' | ')}</div>`;
-                            }
-                            
-                            tr.find('.product-name-cell a:not(.product-img)').text(productName);
-                            tr.find('.product-name-cell div').remove(); 
-                            if (configDetailsHtml) {
-                                tr.find('.product-name-cell').append(configDetailsHtml);
-                            }
-                            
-                            tr.find('.quantity-input').val(qty);
-                            tr.find('.price-input').val(parseInt(price));
-                            
-                            let option = $('.product-select option[value="' + editConfigProductId + '"]');
-                            if (option.length) {
-                                option.text(productName + ' - ' + parseInt(price));
-                                option.data('name', productName);
-                                option.data('price', price); 
-                            }
-                            
-                            if (typeof window.calculateAllTotals === 'function') {
-                                window.calculateAllTotals();
+
+                                // Reset form
+                                $('#quotation_name').val('');
+                                $('#conf_series, #conf_material').val('').trigger('change');
+                                $('#conf_socket, #conf_color').val('');
+                                $('#conf_qty').val(1);
+                                $('#conf_price').val('0');
+                                $('#conf_switches_6a, #conf_switches_16a, #conf_2way_switches, #conf_heavy_switches, #conf_curtain_switches, #conf_dimmer_switches, #conf_socket_6a, #conf_socket_16a, #conf_fan_regulator, #conf_door_bell, #conf_scene_controller, #conf_location_room').val('');
+                                $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_door_lock, #conf_room, #conf_custom_icon, #conf_technology, #conf_curtain_motor, #conf_curtain_type, #conf_curtain_capacity, #conf_curtain_track_type').val('').trigger('change');
                             } else {
-                                $('.quantity-input').first().trigger('change');
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: res.message || 'Failed to create configured product.'
+                                });
                             }
-                            
+                        },
+                        error: function(xhr) {
+                            btn.prop('disabled', false);
                             Swal.fire({
-                                icon: 'success',
-                                title: 'Updated',
-                                text: 'Product updated successfully!',
-                                timer: 1000,
-                                showConfirmButton: false
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'An error occurred while saving the configuration.'
                             });
                         }
-                        
-                        editConfigProductId = null;
-                        $('#btn-add-configured-product').text('+ Save');
-                        
-                    } else {
-                        let productId = 'custom_' + Date.now();
-                        addProductToTable(productId, productName, '{{ env("ImagePath") }}/admin/assets/img/icons/product.svg', price, qty, configData);
-                        
-                        const newOption = new Option(productName, productId, false, true);
-                        $(newOption).attr('data-price', price);
-                        $('.product-select').append(newOption).trigger('change');
-                        
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Added',
-                            text: 'Product added to cart!',
-                            timer: 1000,
-                            showConfirmButton: false
-                        });
-                    }
-
-                    // Reset form
-                    $('#quotation_name').val('');
-                    $('#conf_series, #conf_material').val('').trigger('change');
-                    $('#conf_socket, #conf_color').val('');
-                    $('#conf_qty').val(1);
-                    $('#conf_price').val('0');
-                    $('#conf_switches_6a, #conf_switches_16a, #conf_2way_switches, #conf_heavy_switches, #conf_curtain_switches, #conf_dimmer_switches, #conf_socket_6a, #conf_socket_16a, #conf_fan_regulator, #conf_door_bell, #conf_scene_controller, #conf_location_room').val('');
-                    $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_door_lock, #conf_room, #conf_custom_icon, #conf_technology, #conf_curtain_motor, #conf_curtain_type, #conf_curtain_capacity, #conf_curtain_track_type').val('').trigger('change');
+                    });
                     $('#conf_track_size').val('');
                 });
                 

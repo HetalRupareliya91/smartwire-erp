@@ -91,7 +91,7 @@ Route::middleware(['auth.api'])->group(function () {
     Route::get('logout', [LoginController::class, 'logoutapi'])->name('logout');
     Route::get('getAllProduct', [ProductController::class, 'getAllProduct'])->name('getAllProduct');
     Route::post('createProduct', [ProductController::class, 'createProduct'])->name('createProduct');
-    Route::post('createProduct', [ProductController::class, 'createProduct'])->name('createProduct');
+    Route::post('/products/create-configured', [ProductController::class, 'createConfiguredProduct'])->name('products.create-configured');
     Route::post('updateProduct', [ProductController::class, 'updateProduct'])->name('updateProduct');
     Route::post('deleteProduct/{id}', [ProductController::class, 'deleteProduct'])->name('deleteProduct');
     Route::post('importProducts', [ProductController::class, 'importProducts'])->name('importProducts');
@@ -240,12 +240,12 @@ Route::middleware(['auth.api'])->group(function () {
     Route::get('modules', [StaffController::class, 'index']);
 
   // Plans CRUD
-    Route::get('/getAllPlans',[PlanController::class, 'getAllPlans'])->name('plans.getAll');
-    Route::get('/getPlanById/{id}',[PlanController::class, 'getPlanById'])->name('plans.getById');
-    Route::post('/createPlan',[PlanController::class, 'createPlan'])->name('plans.create');
-    Route::post('/updatePlan',[PlanController::class, 'updatePlan'])->name('plans.update');
-    Route::post('/deletePlan/{id}',[PlanController::class, 'deletePlan'])->name('plans.delete');
-    Route::post('/togglePlanStatus/{id}',[PlanController::class, 'togglePlanStatus'])->name('plans.toggleStatus');
+        Route::get('/getAllPlans',[PlanController::class, 'getAllPlans'])->name('plans.getAll');
+        Route::get('/getPlanById/{id}',[PlanController::class, 'getPlanById'])->name('plans.getById');
+        Route::post('/createPlan',[PlanController::class, 'createPlan'])->name('plans.create');
+        Route::post('/updatePlan',[PlanController::class, 'updatePlan'])->name('plans.update');
+        Route::post('/deletePlan/{id}',[PlanController::class, 'deletePlan'])->name('plans.delete');
+        Route::post('/togglePlanStatus/{id}',[PlanController::class, 'togglePlanStatus'])->name('plans.toggleStatus');
 
 
 

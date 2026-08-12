@@ -854,56 +854,7 @@ class SalesController extends Controller
                     $productId = $item['product_id'];
                     $product = null;
 
-                    if (is_string($productId) && strpos($productId, 'custom_') === 0) {
-                        $config = $item['config'] ?? [];
-
-                        $productNameToUse = $item['name'] ?? ($config['quotationName'] ?? 'Custom Product');
-
-                        $existingProductQuery = \App\Models\Product::where('name', $productNameToUse);
-                        if (!empty($config['series_id'])) $existingProductQuery->where('category_id', $config['series_id']);
-                        if (!empty($config['material'])) $existingProductQuery->where('frame_material', $config['material']);
-                        if (!empty($config['moduleVal'])) $existingProductQuery->where('module', $config['moduleVal']);
-                        if (!empty($config['socket'])) $existingProductQuery->where('socket', $config['socket']);
-                        if (!empty($config['color'])) $existingProductQuery->where('frame_color', $config['color']);
-                        $existingProduct = $existingProductQuery->first();
-
-                        if ($existingProduct) {
-                            $product = $existingProduct;
-                        } else {
-                            // Create a new product on the fly for custom configurations
-                            $product = \App\Models\Product::create([
-                                'name' => $productNameToUse,
-                                'price' => $item['price'],
-                                'quantity' => $item['quantity'], // default stock matches requested quantity for custom items
-                                'category_id' => $config['series_id'] ?? null,
-                                'status' => 1,
-                                'created_by' => $userData->id ?? null,
-                                'branch_id' => $branchIdToUse,
-                                'frame_material' => $config['material'] ?? null,
-                                'module' => $config['moduleVal'] ?? null,
-                                'socket' => $config['socket'] ?? null,
-                                'frame_color' => $config['color'] ?? null,
-                                'config_discount_perc' => $config['discountPerc'] ?? 0,
-                                'config_discount_amt' => $config['discountAmt'] ?? 0,
-                                'configuration_json' => json_encode($config['configurationDetails'] ?? []),
-                            ]);
-                            
-                            // Create initial inventory record
-                            \App\Models\ProductInventory::create([
-                                'product_id' => $product->id,
-                                'initial_stock' => 0,
-                                'current_stock' => $item['quantity'],
-                                'branch_id' => $branchIdToUse,
-                                'create_by' => $userData->id ?? null,
-                                'type' => 'Custom Product Created',
-                                'date' => now(),
-                            ]);
-                        }
-                        $item['product_id'] = $product->id;
-                        $productId = $product->id; // Update for OrderItem creation below
-                    } else {
-                        $product = Product::find($productId);
-                    }
+                    $product = Product::find($productId);
 
                     // ✅ Reduce stock ONLY for sales and only if should deduct
                     if ($shouldDeductStock) {
@@ -1550,14 +1501,8 @@ class SalesController extends Controller
             'customer_phone' => 'nullable|string',
             'product_ids'    => 'required|array',
             'product_ids.*'  => [
-                function ($attribute, $value, $fail) {
-                    if (is_string($value) && strpos($value, 'custom_') === 0) {
-                        return; // Allow custom products
-                    }
-                    if (!\App\Models\Product::where('id', $value)->exists()) {
-                        $fail("The selected $attribute is invalid.");
-                    }
-                },
+                'required',
+                'exists:products,id'
             ],
             'quantities'     => 'required|array',
             'quantities.*'   => 'numeric|min:0',
@@ -1590,149 +1535,8 @@ class SalesController extends Controller
         try {
             DB::beginTransaction();
 
-            
-            $userData = Auth::guard('api')->user();
-            $userRole = $userData->role;
-            if ($userRole == 'staff') {
-                $branchIdToUse = $userData->branch_id;
-            } elseif (! empty($request->selectedSubAdminId) && $userRole == 'admin') {
-                $branchIdToUse = $request->selectedSubAdminId ?? null;
-            } else {
-                $branchIdToUse = $userData->id;
-            }
-
-            // --- Multi-Product Configurator Custom Products Interception ---
-            $updatedProductIds = [];
-            $updatedQuantities = [];
-            $updatedPrices = [];
-            $updatedProfitAmts = [];
-            $updatedDiscounts = [];
-            $updatedDiscountAmts = [];
-            
-            if ($request->has('product_ids') && is_array($request->product_ids)) {
-                foreach ($request->product_ids as $idx => $productId) {
-                    $discountPerc = $request->item_discounts[$productId] ?? 0;
-                    $discountAmt = $request->item_discount_amounts[$productId] ?? 0;
-
-                    if (is_string($productId) && strpos($productId, 'custom_') === 0) {
-                        $config = $request->configuration_details[$productId] ?? [];
-                        
-                        // Build the full product name the same way the frontend does
-                        $quotationName = isset($config['quotationName']) && strtolower(trim($config['quotationName'])) !== 'custom product' ? trim($config['quotationName']) : '';
-                        $series = $config['series'] ?? '';
-                        $formattedSeries = trim(preg_replace('/\s*Series\s*/i', '', $series));
-                        $material = $config['material'] ?? '';
-                        $moduleVal = $config['moduleVal'] ?? '';
-                        $childModule = $config['childModule'] ?? '';
-                        $nameParts = array_filter([$quotationName, $formattedSeries, $material, $moduleVal, $childModule]);
-                        $productNameToUse = !empty($nameParts) ? implode(' ', $nameParts) : 'Custom Product';
-
-                        $existingProductQuery = \App\Models\Product::where('name', $productNameToUse);
-                        if (!empty($config['series_id'])) $existingProductQuery->where('category_id', $config['series_id']);
-                        if (!empty($config['material'])) $existingProductQuery->where('frame_material', $config['material']);
-                        if (!empty($config['moduleVal'])) $existingProductQuery->where('module', $config['moduleVal']);
-                        if (!empty($config['socket'])) $existingProductQuery->where('socket', $config['socket']);
-                        if (!empty($config['color'])) $existingProductQuery->where('frame_color', $config['color']);
-                        $existingProduct = $existingProductQuery->first();
-
-                        $qty = $request->quantities[$productId] ?? 1;
-                        $price = $request->prices[$productId] ?? 0;
-                        $profitAmt = $request->profit_amts[$productId] ?? 0;
-
-                        if ($existingProduct) {
-                            $newProductId = $existingProduct->id;
-                        } else {
-                            $newProduct = \App\Models\Product::create([
-                                'name' => $productNameToUse,
-                                'price' => $price,
-                                'quantity' => $qty, // default stock
-                                'category_id' => $config['series_id'] ?? null,
-                                'status' => 1,
-                                'created_by' => $userData->id ?? null,
-                                'branch_id' => $branchIdToUse,
-                                'frame_material' => $config['material'] ?? null,
-                                'module' => $config['moduleVal'] ?? null,
-                                'socket' => $config['socket'] ?? null,
-                                'frame_color' => $config['color'] ?? null,
-                                'config_discount_perc' => $config['discountPerc'] ?? 0,
-                                'config_discount_amt' => $config['discountAmt'] ?? 0,
-                                'configuration_json' => json_encode($config),
-                            ]);
-                            $newProductId = $newProduct->id;
-
-                            // Create initial inventory record
-                            \App\Models\ProductInventory::create([
-                                'product_id' => $newProductId,
-                                'initial_stock' => 0,
-                                'current_stock' => $qty,
-                                'branch_id' => $branchIdToUse,
-                                'create_by' => $userData->id ?? null,
-                                'type' => 'Custom Product Created',
-                                'date' => now(),
-                            ]);
-                        }
-                        
-                        $updatedProductIds[] = $newProductId;
-                        $updatedQuantities[$newProductId] = $qty;
-                        $updatedPrices[$newProductId] = $price;
-                        $updatedProfitAmts[$newProductId] = $profitAmt;
-                        $updatedDiscounts[$newProductId] = $discountPerc;
-                        $updatedDiscountAmts[$newProductId] = $discountAmt;
-                        $updatedConfigs[$newProductId] = $config;
-                    } else {
-                        $updatedProductIds[] = $productId;
-                        $updatedQuantities[$productId] = $request->quantities[$productId] ?? 1;
-                        $updatedPrices[$productId] = $request->prices[$productId] ?? 0;
-                        $updatedProfitAmts[$productId] = $request->profit_amts[$productId] ?? 0;
-                        $updatedDiscounts[$productId] = $discountPerc;
-                        $updatedDiscountAmts[$productId] = $discountAmt;
-                        
-                        $config = $request->configuration_details[$productId] ?? [];
-                        $updatedConfigs[$productId] = $config;
-                        
-                        if (!empty($config)) {
-                            $existingProductToUpdate = \App\Models\Product::find($productId);
-                            if ($existingProductToUpdate) {
-                                $productUpdates = [];
-                                $qName = isset($config['quotationName']) && strtolower(trim($config['quotationName'])) !== 'custom product' ? trim($config['quotationName']) : '';
-                                $ser = $config['series'] ?? '';
-                                $formattedSer = trim(preg_replace('/\s*Series\s*/i', '', $ser));
-                                $mat = $config['material'] ?? '';
-                                $mod = $config['moduleVal'] ?? '';
-                                $childMod = $config['childModule'] ?? '';
-                                $nParts = array_filter([$qName, $formattedSer, $mat, $mod, $childMod]);
-                                $newProdName = !empty($nParts) ? implode(' ', $nParts) : '';
-
-                                if (!empty($newProdName)) {
-                                    $productUpdates['name'] = $newProdName;
-                                } elseif (isset($config['quotationName'])) {
-                                    $productUpdates['name'] = $config['quotationName'];
-                                }
-                                if (isset($config['series_id'])) $productUpdates['category_id'] = $config['series_id'];
-                                if (isset($config['material'])) $productUpdates['frame_material'] = $config['material'];
-                                if (isset($config['moduleVal'])) $productUpdates['module'] = $config['moduleVal'];
-                                if (isset($config['socket'])) $productUpdates['socket'] = $config['socket'];
-                                if (isset($config['color'])) $productUpdates['frame_color'] = $config['color'];
-                                $productUpdates['configuration_json'] = json_encode($config);
-                                
-                                $existingProductToUpdate->update($productUpdates);
-                            }
-                        }
-                    }
-                }
-                
-                // Replace request data with new mappings
-                $request->merge([
-                    'product_ids' => $updatedProductIds,
-                    'quantities' => $updatedQuantities,
-                    'prices' => $updatedPrices,
-                    'profit_amts' => $updatedProfitAmts,
-                    'item_discounts' => $updatedDiscounts,
-                    'item_discount_amounts' => $updatedDiscountAmts,
-                    'configuration_details' => $updatedConfigs
-                ]);
-            }
-            // --- End Custom Products Interception ---
+            // --- Removed Multi-Product Configurator Custom Products Interception ---
+            // Now handled entirely by the frontend /api/products/create-configured
 
             $order = Order::findOrFail($request->update_id);
 

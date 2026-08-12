@@ -1415,4 +1415,89 @@ class ProductController extends Controller
         ]);
     }
 
+    public function createConfiguredProduct(Request $request)
+    {
+        $user = Auth::guard('api')->user();
+        $userData = $user;
+        $branchIdToUse = $user->role == 'staff' ? $user->branch_id : ($request->selectedSubAdminId ?? $user->id);
+
+        $validator = Validator::make($request->all(), [
+            'price' => 'required|numeric',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $validator->errors()], 422);
+        }
+
+        $configData = $request->except(['_token', 'selectedSubAdminId']);
+        $price = $request->price ?? 0;
+        
+        $quotationName = isset($configData['quotationName']) && strtolower(trim($configData['quotationName'])) !== 'custom product' ? trim($configData['quotationName']) : '';
+        $series = $configData['series'] ?? '';
+        $formattedSeries = trim(preg_replace('/\s*Series\s*/i', '', $series));
+        $material = $configData['material'] ?? '';
+        $moduleVal = $configData['moduleVal'] ?? '';
+        $childModule = $configData['childModule'] ?? '';
+        $nameParts = array_filter([$quotationName, $formattedSeries, $material, $moduleVal, $childModule]);
+        $productNameToUse = !empty($nameParts) ? implode(' ', $nameParts) : 'Custom Product';
+
+        // Include full configuration check to avoid duplicates for same setup
+        $configJson = json_encode($configData);
+
+        $existingProductQuery = \App\Models\Product::where('name', $productNameToUse)
+            ->where('configuration_json', $configJson)
+            ->where('price', $price);
+            
+        if (!empty($configData['series_id'])) $existingProductQuery->where('category_id', $configData['series_id']);
+        if (!empty($configData['material'])) $existingProductQuery->where('frame_material', $configData['material']);
+        if (!empty($configData['moduleVal'])) $existingProductQuery->where('module', $configData['moduleVal']);
+        if (!empty($configData['socket'])) $existingProductQuery->where('socket', $configData['socket']);
+        if (!empty($configData['color'])) $existingProductQuery->where('frame_color', $configData['color']);
+        
+        $existingProduct = $existingProductQuery->first();
+
+        if ($existingProduct) {
+            return response()->json([
+                'success' => true,
+                'product_id' => $existingProduct->id,
+                'name' => $existingProduct->name,
+                'price' => $existingProduct->price,
+            ]);
+        }
+
+        $newProduct = \App\Models\Product::create([
+            'name' => $productNameToUse,
+            'price' => $price,
+            'quantity' => 1000, // Safe default stock for custom items
+            'category_id' => $configData['series_id'] ?? null,
+            'status' => 1,
+            'created_by' => $userData->id ?? null,
+            'branch_id' => $branchIdToUse,
+            'frame_material' => $configData['material'] ?? null,
+            'module' => $configData['moduleVal'] ?? null,
+            'socket' => $configData['socket'] ?? null,
+            'frame_color' => $configData['color'] ?? null,
+            'config_discount_perc' => $configData['discountPerc'] ?? 0,
+            'config_discount_amt' => $configData['discountAmt'] ?? 0,
+            'configuration_json' => $configJson,
+        ]);
+
+        \App\Models\ProductInventory::create([
+            'product_id' => $newProduct->id,
+            'initial_stock' => 0,
+            'current_stock' => 1000,
+            'branch_id' => $branchIdToUse,
+            'create_by' => $userData->id ?? null,
+            'type' => 'Custom Product Created',
+            'date' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'product_id' => $newProduct->id,
+            'name' => $newProduct->name,
+            'price' => $newProduct->price,
+        ]);
+    }
+
 }
