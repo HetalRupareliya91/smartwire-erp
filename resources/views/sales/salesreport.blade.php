@@ -162,12 +162,10 @@
             .datanew thead th:nth-child(5),
             .datanew thead th:nth-child(6),
             .datanew thead th:nth-child(7),
-            .datanew thead th:nth-child(8),
             .datanew tbody td:nth-child(4),
             .datanew tbody td:nth-child(5),
             .datanew tbody td:nth-child(6),
-            .datanew tbody td:nth-child(7),
-            .datanew tbody td:nth-child(8) {
+            .datanew tbody td:nth-child(7) {
                 display: none;
             }
 
@@ -185,10 +183,8 @@
             /* Small devices - show checkbox, product name, sold amount, sold qty, and details */
             .datanew thead th:nth-child(4),
             .datanew thead th:nth-child(5),
-            .datanew thead th:nth-child(6),
             .datanew tbody td:nth-child(4),
-            .datanew tbody td:nth-child(5),
-            .datanew tbody td:nth-child(6) {
+            .datanew tbody td:nth-child(5) {
                 display: none;
             }
 
@@ -459,7 +455,6 @@
                                 </th>
                                 <th>Product Name</th>
                                 <th class="text-center">Details</th>
-                                <th>SKU</th>
                                 <th>Category</th>
                                 <th>Brand</th>
                                 <th>Sold amount</th>
@@ -567,12 +562,28 @@
             fetchOrderReport();
             loadSalesProductChart();
 
-            // 🔹 Trigger filters
-            $('#date-filter, #month-filter, #year-filter, #vendor-filter, #category-filter').on('change',
-                function() {
-                    fetchOrderReport();
-                    loadSalesProductChart();
-                });
+            // 🔹 Trigger filters with mutual exclusivity for date ranges vs specific month/year
+            $('#date-filter').on('change', function() {
+                if ($(this).val()) {
+                    $('#month-filter').val('');
+                    $('#year-filter').val('');
+                }
+                fetchOrderReport();
+                loadSalesProductChart();
+            });
+
+            $('#month-filter, #year-filter').on('change', function() {
+                if ($(this).val()) {
+                    $('#date-filter').val('');
+                }
+                fetchOrderReport();
+                loadSalesProductChart();
+            });
+
+            $('#vendor-filter, #category-filter').on('change', function() {
+                fetchOrderReport();
+                loadSalesProductChart();
+            });
 
             /** ----------------------------------------------
              * 📱 Mobile Expandable Row Functions
@@ -580,10 +591,6 @@
             function buildSalesReportExpandableRowContent(item) {
                 return `
                     <div class="order-details-content">
-                        <div class="detail-item">
-                            <span class="detail-label">SKU:</span>
-                            <span class="detail-value">${item.SKU || 'N/A'}</span>
-                        </div>
                         <div class="detail-item">
                             <span class="detail-label">Category:</span>
                             <span class="detail-value">${item.category || 'N/A'}</span>
@@ -778,7 +785,6 @@
                             <td class="text-center">
                                 <button class="mobile-toggle-btn-table" onclick="window.toggleSalesReportRowDetails('${item.id}')">+</button>
                             </td>
-                            <td>${item.SKU}</td>
                             <td>${item.category}</td>
                             <td>${item.brand ?? 'N/A'}</td>
                             <td>${item.sold_amount}</td>
@@ -881,7 +887,10 @@
                         $("#noSalesMessage").remove();
                         updateSalesSummary(response);
                         if (!response.status || !response.data.length) {
-                            if (window.salesChart) window.salesChart.destroy();
+                            if (window.salesChart) {
+                                window.salesChart.destroy();
+                                window.salesChart = null;
+                            }
                             chartContainer.append(`
                                 <div id="noSalesMessage"
                                     style="
@@ -920,7 +929,10 @@
                         const labels = sortedEntries.map(entry => entry[0]);
                         const values = sortedEntries.map(entry => entry[1]);
 
-                        if (window.salesChart) window.salesChart.destroy();
+                        if (window.salesChart) {
+                            window.salesChart.destroy();
+                            window.salesChart = null;
+                        }
 
                         const ctx = document.getElementById("salesProductChart").getContext("2d");
                         window.salesChart = new Chart(ctx, {
