@@ -925,7 +925,7 @@ class SalesController extends Controller
                         'profit_amt'      => $item['profit_amt'] ?? 0,
                         'is_wifi'         => $item['is_wifi'] ?? 0,
                         'wifi_price'      => $item['wifi_price'] ?? 0,
-                        'total_amount' => ($item['price'] * $item['quantity']) + (isset($item['is_wifi']) && $item['is_wifi'] ? ($item['wifi_price'] ?? 1275) : 0),
+                        'total_amount' => (($item['price'] + ($item['profit_amt'] ?? 0) - ($item['discount_amount'] ?? 0)) * $item['quantity']) + (isset($item['is_wifi']) && $item['is_wifi'] ? ($item['wifi_price'] ?? 1275) : 0),
                         'branch_id'    => $branchIdToUse,
                         'created_by'   => $userData->id,
                         'conf_switches_6a'      => $item['config']['switches_6a'] ?? null,
@@ -2138,8 +2138,7 @@ class SalesController extends Controller
 
         $query = OrderItem::with(['product.category', 'product.brand', 'order'])
             ->whereHas('order', function ($q) use ($filter, $month, $year, $customerId, $role, $effectiveBranchId, $userId) {
-                $q->where('payment_status', 'completed')
-                    ->where('isDeleted', 0)
+                $q->where('isDeleted', 0)
                     ->where('quotation_status', 'sales');
 
                 // ✅ Role-based filtering
@@ -2215,11 +2214,20 @@ class SalesController extends Controller
         $orderItems = $query->get()->map(function ($item) {
             $product    = $item->product;
             $soldQty    = $item->quantity;
-            $soldAmount = $item->price * $soldQty;
+            
+            // Calculate actual sold amount matching add/update sale logic
+            $basePrice = $item->price + $item->profit_amt - $item->discount_amount;
+            $rowTotalBeforeGlobal = ($basePrice * $soldQty) + $item->wifi_price;
+            
+            // Apply global discount proportionally
+            $discountPercent = $item->order->discount ?? 0;
+            $globalDiscount = $rowTotalBeforeGlobal * ($discountPercent / 100);
+            $soldAmount = $rowTotalBeforeGlobal - $globalDiscount;
 
             // Decode product images
             $decodedImages = json_decode($product->images, true);
-            $firstImage    = $decodedImages[0] ?? 'admin/assets/img/product/noimage.png';
+            $firstImage    = $decodedImages[0] ?? null;
+            $imagePath     = $firstImage ? 'storage/' . $firstImage : 'admin/assets/img/product/noimage.png';
 
             return [
                 'id'          => $item->id,
@@ -2231,7 +2239,7 @@ class SalesController extends Controller
                 'sold_qty'    => $soldQty,
                 'sold_amount' => number_format($soldAmount, 2),
                 // Simple image path
-                'image'       => 'storage/' . $firstImage,
+                'image'       => $imagePath,
                 // Uses accessor (returns full URLs)
                 'image_url'   => $product->image_url,
             ];
