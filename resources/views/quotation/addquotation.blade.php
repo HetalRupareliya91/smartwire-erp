@@ -3464,83 +3464,130 @@ $(document).on('click', '.remove-labour-item', function () {
                     if (childModule) parts.push(childModule);
 
                     let productName = parts.join(' ');
-                    let productId = 'custom_' + Date.now();
+                    let btn = $(this);
+                    btn.prop('disabled', true);
                     
-                    // Final price for the item (Price after discount)
-                    let finalPrice = price - discountAmt;
-
-                    selectedItems.set(productId, {
-                        id: productId,
-                        productId: productId,
-                        categoryId: seriesId || 'Configured',
-                        category_name: series || 'Custom',
-                        name: productName,
+                    let configData = {
+                        quotationName: quotationName,
+                        series_id: seriesId,
+                        series: series,
+                        material: material,
+                        moduleVal: moduleVal,
+                        childModule: childModule,
+                        socket: socket,
+                        color: color,
                         price: price,
-                        image: '{{ asset("admin/assets/img/icons/product.svg") }}', // generic icon
-                        code: "CFG",
-                        quantity: qty,
-                        stock: 999,
-                        config: {
-                            quotationName: quotationName,
-                            series_id: seriesId,
-                            series: series,
-                            material: material,
-                            moduleVal: moduleVal,
-                            childModule: childModule,
-                            socket: socket,
-                            color: color,
-                            price: price,
-                            discountPerc: discountPerc,
-                            discountAmt: discountAmt,
-                            
-                            switches_6a: ($('#conf_switches_6a').val() || '').trim(),
-                            switches_16a: ($('#conf_switches_16a').val() || '').trim(),
-                            switch_2way: ($('#conf_2way_switches').val() || '').trim(),
-                            switches_heavy: ($('#conf_heavy_switches').val() || '').trim(),
-                            switches_curtain: ($('#conf_curtain_switches').val() || '').trim(),
-                            switch_dimmer_2: ($('#conf_dimmer_switches').val() || '').trim(),
-                            socket_6a: ($('#conf_socket_6a').val() || '').trim(),
-                            socket_16a: ($('#conf_socket_16a').val() || '').trim(),
-                            fan_reg: ($('#conf_fan_regulator').val() || '').trim(),
-                            door_bell: ($('#conf_door_bell').val() || '').trim(),
-                            scene_ctrl: ($('#conf_scene_controller').val() || '').trim(),
-                            panel_color: ($('#conf_panel_color').val() || '').trim(),
-                            frame_color: ($('#conf_frame_color').val() || '').trim(),
-                            door_lock: ($('#conf_door_lock').val() || '').trim(),
-                            room: ($('#conf_room').val() || '').trim(),
-                            location_in_room: ($('#conf_location_room').val() || '').trim(),
-                            custom_icon: $('#conf_custom_icon').val(),
-                            icon_color: $('#conf_icon_color').val(),
-                            technology: $('#conf_technology').val(),
-                            curtain_motor: $('#conf_curtain_motor').val(),
-                            curtain_type: $('#conf_curtain_type').val(),
-                            curtain_capacity: $('#conf_curtain_capacity').val(),
-                            curtain_track_type: $('#conf_curtain_track_type').val(),
-                            track_size: $('#conf_track_size').val()
-                        }
-                    });
-
-                    // Update UI
-                    updateTotalItems();
-
-                    // Reset form
-                    $('#quotation_name').val('');
-                    $('#conf_series, #conf_material').val('').trigger('change');
-                    $('#conf_socket, #conf_color').val('');
-                    $('#conf_qty').val('');
-                    $('#conf_price').val('');
-                    $('#conf_switches_6a, #conf_switches_16a, #conf_2way_switches, #conf_heavy_switches, #conf_curtain_switches, #conf_dimmer_switches, #conf_socket_6a, #conf_socket_16a, #conf_fan_regulator, #conf_door_bell, #conf_scene_controller').val('');
-                    $('#conf_door_lock, #conf_room, #conf_location_room').val('').trigger('change');
-                    $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_custom_icon, #conf_technology').val('').trigger('change');
-                    $('#conf_curtain_motor, #conf_curtain_type, #conf_curtain_capacity, #conf_curtain_track_type').val('').trigger('change');
-                    $('#conf_track_size').val('');
+                        discountPerc: discountPerc,
+                        discountAmt: discountAmt,
+                        switches_6a: ($('#conf_switches_6a').val() || '').trim(),
+                        switches_16a: ($('#conf_switches_16a').val() || '').trim(),
+                        switch_2way: ($('#conf_2way_switches').val() || '').trim(),
+                        switches_heavy: ($('#conf_heavy_switches').val() || '').trim(),
+                        switches_curtain: ($('#conf_curtain_switches').val() || '').trim(),
+                        switch_dimmer_2: ($('#conf_dimmer_switches').val() || '').trim(),
+                        socket_6a: ($('#conf_socket_6a').val() || '').trim(),
+                        socket_16a: ($('#conf_socket_16a').val() || '').trim(),
+                        fan_reg: ($('#conf_fan_regulator').val() || '').trim(),
+                        door_bell: ($('#conf_door_bell').val() || '').trim(),
+                        scene_ctrl: ($('#conf_scene_controller').val() || '').trim(),
+                        panel_color: ($('#conf_panel_color').val() || '').trim(),
+                        frame_color: ($('#conf_frame_color').val() || '').trim(),
+                        door_lock: ($('#conf_door_lock').val() || '').trim(),
+                        room: ($('#conf_room').val() || '').trim(),
+                        location_in_room: ($('#conf_location_room').val() || '').trim(),
+                        custom_icon: $('#conf_custom_icon').val() || '',
+                        icon_color: $('#conf_icon_color').val() || '',
+                        technology: $('#conf_technology').val() || '',
+                        curtain_motor: $('#conf_curtain_motor').val() || '',
+                        curtain_type: $('#conf_curtain_type').val() || '',
+                        curtain_capacity: $('#conf_curtain_capacity').val() || '',
+                        curtain_track_type: $('#conf_curtain_track_type').val() || '',
+                        track_size: $('#conf_track_size').val() || ''
+                    };
                     
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Added',
-                        text: 'Product added to cart!',
-                        timer: 1000,
-                        showConfirmButton: false
+                    let authToken = localStorage.getItem("authToken");
+                    
+                    $.ajax({
+                        url: '/api/products/create-configured',
+                        type: 'POST',
+                        headers: { "Authorization": "Bearer " + authToken },
+                        data: {
+                            _token: '{{ csrf_token() }}',
+                            ...configData
+                        },
+                        success: function(res) {
+                            btn.prop('disabled', false);
+                            if (res.success) {
+                                let realProductId = res.product_id;
+                                let realProductName = res.name;
+                                
+                                if (selectedItems.has(realProductId)) {
+                                    // Duplicate check
+                                    let existing = selectedItems.get(realProductId);
+                                    existing.quantity = parseInt(existing.quantity) + qty;
+                                    selectedItems.set(realProductId, existing);
+                                    
+                                    Swal.fire({
+                                        icon: 'info',
+                                        title: 'Updated',
+                                        text: 'This configuration is already in the cart. Quantity has been increased.',
+                                        timer: 2000,
+                                        showConfirmButton: false
+                                    });
+                                } else {
+                                    selectedItems.set(realProductId, {
+                                        id: realProductId,
+                                        productId: realProductId,
+                                        categoryId: seriesId || 'Configured',
+                                        category_name: series || 'Custom',
+                                        name: realProductName,
+                                        price: price,
+                                        image: '{{ asset("admin/assets/img/icons/product.svg") }}', // generic icon
+                                        code: "CFG",
+                                        quantity: qty,
+                                        stock: 999,
+                                        config: configData
+                                    });
+                                    
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Added',
+                                        text: 'Product added to cart!',
+                                        timer: 1000,
+                                        showConfirmButton: false
+                                    });
+                                }
+                                
+                                // Update UI
+                                updateTotalItems();
+                                
+                                // Reset form
+                                $('#quotation_name').val('');
+                                $('#conf_series, #conf_material').val('').trigger('change');
+                                $('#conf_socket, #conf_color').val('');
+                                $('#conf_qty').val('');
+                                $('#conf_price').val('');
+                                $('#conf_switches_6a, #conf_switches_16a, #conf_2way_switches, #conf_heavy_switches, #conf_curtain_switches, #conf_dimmer_switches, #conf_socket_6a, #conf_socket_16a, #conf_fan_regulator, #conf_door_bell, #conf_scene_controller').val('');
+                                $('#conf_door_lock, #conf_room, #conf_location_room').val('').trigger('change');
+                                $('#conf_panel_color, #conf_frame_color, #conf_icon_color, #conf_custom_icon, #conf_technology').val('').trigger('change');
+                                $('#conf_curtain_motor, #conf_curtain_type, #conf_curtain_capacity, #conf_curtain_track_type').val('').trigger('change');
+                                $('#conf_track_size').val('');
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: res.message || 'Failed to create configured product.'
+                                });
+                            }
+                        },
+                        error: function(xhr) {
+                            btn.prop('disabled', false);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'An error occurred while saving the configuration.'
+                            });
+                        }
                     });
                 });
 
