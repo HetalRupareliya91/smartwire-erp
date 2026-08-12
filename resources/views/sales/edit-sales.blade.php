@@ -306,7 +306,7 @@
                             $initialGstTaxMode = ($hasIgst && ! $hasCgstOrSgst) ? 'out_state' : 'in_state';
                         @endphp
                         @if ($subAdminId == 1  &&  $role == 'admin')
-                            <div class="d-flex align-items-center checkboxes">
+                            <div class="d-flex align-items-center checkboxes mt-2">
                                 <div class="form-check ms-3">
                                         <input class="form-check-input" type="checkbox" id="quotationToggle" value="quotation">
                                         <label class="form-check-label" for="quotationToggle">Quotation</label>
@@ -317,7 +317,7 @@
                                 </div>
                             </div>
                         @endif
-            <div class="gst-header mb-2">
+            <div class="gst-header mb-2 mt-2">
                 <div class="gst-header-options">
                     <label class="custom-radio-label">
                         <input type="radio" name="gst_option" id="without_gst" value="without_gst"
@@ -330,10 +330,9 @@
                             {{ $sales->gst_option === 'with_gst' ? 'checked' : '' }} />
                         With GST
                     </label>
-                    <a href="{{ route('sales.list') }}" class="btn btn-secondary btn-sm" style="margin-left: 15px; padding: 4px 12px; border-radius: 4px; text-decoration: none;">Back</a>
                 </div>
             </div>
-            <div id="gst-tax-type" class="gst-tax-type mb-2">
+            <div id="gst-tax-type" class="gst-tax-type mb-2 mt-2">
                 <label class="custom-radio-label">
                     <input type="radio" name="gst_tax_mode" id="in_state_gst" value="in_state"
                         {{ $initialGstTaxMode === 'in_state' ? 'checked' : '' }} />
@@ -345,6 +344,9 @@
                     Out State GST
                 </label>
             </div>
+                 <a href="{{ route('sales.list') }}" class="btn btn-added">
+                    Back
+                </a>
 
         </div>
         <div class="card">
