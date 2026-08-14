@@ -374,7 +374,7 @@
             <thead>
                 <tr style="background-color:#2f198a; color:#fff;">
                     <th style="width:10%; padding: 8px; text-align:center;">Sr No</th>
-                    <th style="padding: 8px; text-align:left;">Product Name</th>
+                    <th style="width:45%; padding: 8px; text-align:left;">Product Name</th>
                     <th style="width:15%; padding: 8px; text-align:center;">Ordered Qty</th>
                     <th style="width:15%; padding: 8px; text-align:center;">Delivered Qty</th>
                     <th style="width:15%; padding: 8px; text-align:center;">Pending Qty</th>
@@ -405,17 +405,13 @@
                             @endphp
 
                             @if($base64)
-                            <table style="border-collapse: collapse;">
-                                <tr>
-                                    <td style="padding: 0; vertical-align: middle;">
-                                        <img src="{{ $base64 }}" alt="img"
-                                            style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
-                                    </td>
-                                    <td style="padding: 0 0 0 5px; vertical-align: middle; white-space: normal; word-wrap: break-word;">
-                                        {{ $item->product->full_name ?? $item->product->name ?? 'Product' }}
-                                    </td>
-                                </tr>
-                            </table>
+                            <div style="display: block;">
+                                <img src="{{ $base64 }}" alt="img"
+                                    style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin-right: 5px;">
+                                <span style="vertical-align: middle; white-space: normal; word-wrap: break-word;">
+                                    {{ $item->product->full_name ?? $item->product->name ?? 'Product' }}
+                                </span>
+                            </div>
                             @else
                             <span style="white-space: normal; word-wrap: break-word;">
                                 {{ $item->product->full_name ?? $item->product->name ?? 'Product' }}
